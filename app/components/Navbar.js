@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import SecimParsomeni from "./SecimParsomeni";
+import SecimMetni from "./SecimMetni";
 import { SignInButton, SignUpButton, UserButton, useUser } from "@clerk/nextjs";
 import { useLanguage } from "../context/LanguageContext";
 import { translations } from "../lib/translations";
@@ -15,8 +17,6 @@ export default function Navbar() {
 
   const t = translations[siteLanguage] || translations["Türkçe"];
 
-  const maideVakfiUrl = "https://maide.kevser.com";
-
   return (
     <nav style={styles.navbar}>
       <div style={styles.left}>
@@ -24,9 +24,12 @@ export default function Navbar() {
           Kevser
         </Link>
 
-        <a href={maideVakfiUrl} style={styles.foundationLink}>
-          Maide Vakfı
-        </a>
+        <div style={styles.documents}>
+          <SecimParsomeni label="Kevser Yayın Evi İrade Beyanı" title="İrade Beyanı" linkStyle={styles.documentLink} />
+          <SecimParsomeni label="Kevser Yayın Evi Ahdi" title="Ahdi" linkStyle={styles.documentLink} />
+          <SecimParsomeni label="Kevser Yayın Evi Sandığı" title="Sandığı" linkStyle={styles.documentLink} />
+          <SecimParsomeni label="Seçim Usulümüz" linkStyle={styles.documentLink}><SecimMetni /></SecimParsomeni>
+        </div>
       </div>
 
       <div style={styles.links}>
@@ -67,9 +70,14 @@ const styles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: "10px 16px",
+    boxSizing: "border-box",
   },
   left: {
     display: "flex",
+    flexWrap: "wrap",
+    maxWidth: "100%",
     alignItems: "center",
     gap: "14px",
   },
@@ -79,7 +87,13 @@ const styles = {
     fontSize: "24px",
     fontWeight: "900",
   },
-  foundationLink: {
+  documents: {
+    display: "flex",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: "6px 12px",
+  },
+  documentLink: {
     color: "#fff",
     textDecoration: "none",
     fontSize: "14px",
@@ -88,6 +102,7 @@ const styles = {
   },
   links: {
     display: "flex",
+    flexWrap: "wrap",
     gap: "14px",
   },
   link: {
