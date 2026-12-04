@@ -1,4 +1,7 @@
-import Link from "next/link";
+import {headers} from "next/headers";
+import ClassicShelf from "../../../../components/ClassicShelf";
+import {classicEditions} from "../../../../lib/classicServer";
+import {countryLanguage} from "../../../../lib/classicLabels";
 import { notFound } from "next/navigation";
 import { turYollari } from "../../../../lib/kitapTurleri";
 import TurBasligi from "./TurBasligi";
@@ -11,14 +14,7 @@ export default async function KitapTuru({ params }) {
   return <main className={styles.page}><div className={styles.wrap}>
     <header className={styles.hero}><TurBasligi lang={lang} index={index} /></header>
     {index === 0 && <p>Aydın’ın tarih sırasıyla bir araya getirdiği gönderileri, birbirine bağlı dizileri ve açıklamaları bu kitap türünde yer alır.</p>}
-    {index === 1 && <>
-      <p>Klasik eserlerin özgün dildeki baskıları bu bölümde toplanır.</p>
-      <section className={styles.paper}><h2>İlahi Komedya</h2><p>Dante Alighieri · İtalyanca</p>
-        <div className={styles.links}><Link href={`/${lang}/books/oku/1000`}>Özgün dilinde oku →</Link><a href="/eserler/1000.epub" download>EPUB indir</a></div>
-      </section>
-      <p>Platon’un Eski Yunanca eserleri ve Ömer Hayyam’ın Farsça rubaileri için özgün dilde baskılar henüz eklenmedi.</p>
-      <Link href={`/${lang}/books`}>Katalogdaki diğer baskılar →</Link>
-    </>}
+    {index === 1 && <ClassicShelf editions={await classicEditions()} lang={lang} localLanguage={countryLanguage((await headers()).get("x-vercel-ip-country"))}/>}
     {index === 2 && <p>Bu bölüme henüz kitap eklenmedi.</p>}
   </div></main>;
 }

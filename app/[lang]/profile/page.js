@@ -3,11 +3,17 @@
 import { useEffect, useState } from "react";
 import { SignInButton, useUser } from "@clerk/nextjs";
 
-export default function ProfilePage({ params }) {
-  const lang = params?.lang || "tr";
+import {useParams} from "next/navigation";
+import {ClassicLibrary} from "../../components/ClassicShelf";
+
+export default function ProfilePage() {
+  const lang = useParams()?.lang || "tr";
   const { user, isSignedIn } = useUser();
 
   const [activeTab, setActiveTab] = useState("messages");
+  useEffect(()=>{
+    if(new URLSearchParams(window.location.search).get("sekme")==="kitaplik")setActiveTab("books");
+  },[]);
   const [expandedBox, setExpandedBox] = useState(null);
 
   const [books, setBooks] = useState([]);
@@ -281,7 +287,7 @@ export default function ProfilePage({ params }) {
           </SideButton>
 
           <SideButton active={activeTab === "books"} onClick={() => setActiveTab("books")}>
-            Kitaplarım
+            Kitaplık
           </SideButton>
 
           <SideButton active={activeTab === "wallet"} onClick={() => setActiveTab("wallet")}>
@@ -366,7 +372,8 @@ export default function ProfilePage({ params }) {
 
           {activeTab === "books" && (
             <>
-              <PanelHeader title="Kitaplarım" desc="Amazon, Google Books veya Kevser mağazasından alınan kitapların mühür kodu burada girilir." />
+              <ClassicLibrary lang={lang}/>
+              <PanelHeader title="Mühürlü kitaplarım" desc="Edindiğiniz nüshanın mühür kodunu buradan ekleyebilirsiniz." />
 
               <section style={styles.twoGrid}>
                 <div style={styles.card}>
@@ -376,7 +383,7 @@ export default function ProfilePage({ params }) {
 
                   {!booksLoading && books.length === 0 && <p style={styles.muted}>Henüz hesabınıza eklenmiş kitap yok.</p>}
 
-                  {(books.length ? books : [{ id: "demo", book_slug: "omerhayyam-rubailer", seal_code: "DEMO-KEV" }]).map((book) => (
+                  {books.map((book) => (
                     <div key={book.id} style={styles.bookCard}>
                       <div style={styles.cover}>Rubailer</div>
                       <div>
