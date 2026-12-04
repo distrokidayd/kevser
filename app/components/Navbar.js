@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import SecimParsomeni from "./SecimParsomeni";
 import { SignInButton, SignUpButton, UserButton, useUser } from "@clerk/nextjs";
 import { useLanguage } from "../context/LanguageContext";
 import { translations } from "../lib/translations";
@@ -27,6 +28,7 @@ export default function Navbar() {
         <a href={maideVakfiUrl} style={styles.foundationLink}>
           Maide Vakfı
         </a>
+        <SecimParsomeni linkStyle={styles.foundationLink} />
       </div>
 
       <div style={styles.links}>
@@ -67,6 +69,9 @@ const styles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: "10px 16px",
+    boxSizing: "border-box",
   },
   left: {
     display: "flex",
@@ -88,6 +93,7 @@ const styles = {
   },
   links: {
     display: "flex",
+    flexWrap: "wrap",
     gap: "14px",
   },
   link: {
