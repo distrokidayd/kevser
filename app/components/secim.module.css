@@ -18,3 +18,10 @@
 .paper h2{font:normal clamp(23px,3vw,30px)/1.23 Georgia,serif;color:#2d463b;border-top:1px solid #cdbb99;padding-top:22px;margin:32px 0 12px}.paper p,.paper ul{margin:0 0 14px}.paper ul{padding-left:1.4em}.paper li{margin:5px 0}.paper blockquote{margin:16px 0;padding:12px 20px;border-left:3px solid #a3844b;background:#dfca9940}.paper table{border-collapse:collapse;width:100%;font-size:.9em;margin:16px 0;font-variant-numeric:tabular-nums}.paper th,.paper td{border-bottom:1px solid #cfbc94;padding:7px 5px;text-align:left}.paper th{color:#3e503f}
 @media(max-width:560px){.scroll{width:98vw;height:94dvh}.sheet{margin:0 7px}.paper{padding-inline:18px}.paper article{font-size:16px}.paper table{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.scroll[open] .sheet,.scroll[open] .roll:last-child{animation:none}}
+.belgeLink{display:inline;background:transparent;border:0;padding:0;font:inherit;color:#174e75;text-decoration:underline;text-underline-offset:.16em;cursor:pointer;text-align:inherit}
+.belgeLink:hover,.belgeLink:focus-visible{color:#08324e;text-decoration-thickness:2px}
+.belge{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(90vw,490px);max-height:80dvh;overflow:auto;background:#fff8e8;border:1px solid #ad9161;border-radius:4px;padding:clamp(20px,4vw,36px);color:#342a20;box-shadow:0 12px 50px #20180c55;font:17px/1.55 Georgia,serif}
+.belge::backdrop{background:#21190f70}
+.belgeTitle{display:block;font:normal 28px/1.2 Georgia,serif;color:#294638}
+.belgeText{display:block;margin-top:14px}
+.geri{display:block;margin-top:22px;background:#294638;color:#fffdf2;border:0;border-radius:4px;padding:8px 14px;font:15px Georgia,serif;cursor:pointer}
