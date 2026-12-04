@@ -1,0 +1,30 @@
+.navbar {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "brand documents account" "sections sections sections";
+  align-items: center;
+  gap: 6px 14px;
+  width: 100%;
+  padding: 8px clamp(12px, 2vw, 28px) 12px;
+  background: #080808;
+  border-bottom: 1px solid #2a2a2a;
+}
+.navbar > a { grid-area: brand; }
+.documents, .sections, .account { display: flex; align-items: center; }
+.documents { grid-area: documents; flex-wrap: wrap; gap: 6px 12px; }
+.account { grid-area: account; justify-self: end; gap: 12px; }
+.sections {
+  grid-area: sections;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px clamp(16px, 2.8vw, 44px);
+  font-size: clamp(18px, 1.7vw, 23px);
+  line-height: 1.35;
+}
+.sections a { padding-block: 3px; white-space: nowrap; }
+.sections a:hover, .sections a:focus-visible { text-decoration: underline !important; text-underline-offset: 4px; }
+@media (max-width: 900px) {
+  .navbar { grid-template-columns: 1fr auto; grid-template-areas: "brand account" "documents documents" "sections sections"; row-gap: 10px; }
+  .documents { gap: 6px 10px; }
+}
