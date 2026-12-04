@@ -7,6 +7,7 @@ import layout from "./navbar.module.css";
 import { SignInButton, SignUpButton, UserButton, useUser } from "@clerk/nextjs";
 import { useLanguage } from "../context/LanguageContext";
 import { translations } from "../lib/translations";
+import { turBasliklari, turYollari } from "../lib/kitapTurleri";
 import { useParams } from "next/navigation";
 
 export default function Navbar() {
@@ -17,6 +18,7 @@ export default function Navbar() {
   const lang = params?.lang || "tr";
 
   const t = translations[siteLanguage] || translations["Türkçe"];
+  const turler = turBasliklari(lang, siteLanguage);
 
   return (
     <nav className={layout.navbar}>
@@ -31,6 +33,7 @@ export default function Navbar() {
           <SecimParsomeni label="Seçim Usulümüz" linkStyle={styles.documentLink}><SecimMetni /></SecimParsomeni>
         </div>
       <div className={layout.sections}>
+        {turYollari.map((yol, i) => <Link key={yol} href={`/${lang}/books/tur/${yol}`} style={styles.link}>{turler[i]}</Link>)}
         <Link href={`/${lang}/books`} style={styles.link}>{t.books}</Link>
         <Link href={`/${lang}/store`} style={styles.link}>{t.store}</Link>
         <Link href={`/${lang}/publishers`} style={styles.link}>{t.publishers}</Link>

@@ -18,8 +18,8 @@
   grid-area: sections;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 4px clamp(16px, 2.8vw, 44px);
-  font-size: clamp(18px, 1.7vw, 23px);
+  gap: 4px clamp(14px, 1.55vw, 30px);
+  font-size: clamp(18px, 1.55vw, 23px);
   line-height: 1.35;
 }
 .sections a { padding-block: 3px; white-space: nowrap; }
