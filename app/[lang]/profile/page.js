@@ -110,7 +110,7 @@ export default function ProfilePage() {
         return;
       }
 
-      setSealMessage("Kitap hesabınıza eklendi.");
+      setSealMessage(data.message || "Kitap hesabınıza eklendi.");
       setSealCode("");
       loadBooks();
     } catch (err) {
@@ -385,16 +385,15 @@ export default function ProfilePage() {
 
                   {books.map((book) => (
                     <div key={book.id} style={styles.bookCard}>
-                      <div style={styles.cover}>Rubailer</div>
+                      <div style={styles.cover}>{book.title || book.book_slug || "Mühürlü nüsha"}</div>
                       <div>
                         <div style={styles.badge}>Şerh / yorum hakkı açık</div>
-                        <h3>{book.book_slug || "Ömer Hayyam — Rubailer"}</h3>
+                        <h3>{book.title || book.book_slug || `Kitap · ${book.book_id}`}</h3>
                         <p style={styles.mutedSmall}>Mühür: {book.seal_code || "—"}</p>
                         <div style={styles.actionRow}>
-                          <a href={`/${lang}/books/omerhayyam/rubailer`} style={styles.linkButton}>
-                            Tahlil’e Git
-                          </a>
-                          <button style={styles.smallButton}>Katkılarımı Gör</button>
+                          {book.workId && <a href={`/${lang}/books/eser/${book.workId}`} style={styles.linkButton}>
+                            Kitap sayfasına git
+                          </a>}
                         </div>
                       </div>
                     </div>
