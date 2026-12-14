@@ -4,4 +4,11 @@ export function countryLanguage(country){
   if(!/^[A-Z]{2}$/.test(country||""))return null;
   return new Intl.Locale("und-"+country).maximize().language;
 }
-export const workUrl=(lang,id,edition)=>"/"+lang+"/books/eser/"+encodeURIComponent(id)+(edition?"?baski="+encodeURIComponent(edition):"");
+function slug(value){
+ return value.toLocaleLowerCase("tr").normalize("NFD").replace(/\p{M}/gu,"").replaceAll("ı","i").replace(/[’']/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+}
+export const workPaths=Object.fromEntries(works.map(b=>[b.id,[b.id==="246"?"omerhayyam":slug(b.author),slug(b.title)]]));
+export function workUrl(lang,id,language){
+ return "/"+[lang,"books",...workPaths[id],language].map(encodeURIComponent).join("/");
+}
+import works from "./klasikler.json";

@@ -24,7 +24,7 @@ export default function ClassicActions({edition,lang,status,onChange,detail=fals
   return <div className={s.actions}>
     <button className={s.add} onClick={add} disabled={!isLoaded||busy||owned||pending}>{busy?"Ekleniyor…":owned?"Kitaplığımda":pending?"Satın alınmayı bekliyor":paid?"Satın alınmak üzere kitaplığa ekle":"Kitaplığıma ekle"}</button>
     {paid&&<small>{priceText(edition.price_kurus)}</small>}
-    {!detail&&<Link className={s.detail} href={workUrl(lang,edition.work_id,edition.id)}>Kitap sayfasına git</Link>}
+    {!detail&&<Link className={s.detail} href={workUrl(lang,edition.work_id,edition.language)}>Kitap sayfasına git</Link>}
     {detail&&(!paid||owned)&&<a className={s.detail} href={access}>Baskıyı aç</a>}
     {(owned||pending)&&<Link href={"/"+lang+"/profile?sekme=kitaplik"}>Kitaplığımı aç</Link>}
     {error&&<small role="alert">{error}</small>}

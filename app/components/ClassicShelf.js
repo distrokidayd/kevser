@@ -47,7 +47,7 @@ export function ClassicLibrary({lang}){
  const rows=library.items.filter(i=>i.status===status);
  return <section key={status}><h2>{label}</h2>{rows.length?<ul>{rows.map(i=>{
  const ed=i.classic_editions,book=books.find(b=>b.id===ed.work_id);
- return <li key={i.edition_id}><a href={workUrl(lang,ed.work_id,i.edition_id)}>{book?.title||ed.work_id} · {languageNames[ed.language]||ed.language}</a>{status==="pending"&&" · "+priceText(ed.price_kurus)}</li>
+ return <li key={i.edition_id}><a href={workUrl(lang,ed.work_id,ed.language)}>{book?.title||ed.work_id} · {languageNames[ed.language]||ed.language}</a>{status==="pending"&&" · "+priceText(ed.price_kurus)}</li>
  })}</ul>:<p>Bu bölümde henüz kitap yok.</p>}</section>
  })}</section>
 }

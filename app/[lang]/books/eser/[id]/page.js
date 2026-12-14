@@ -1,13 +1,13 @@
-import {notFound} from "next/navigation";
-import ClassicShelf from "../../../../components/ClassicShelf";
+import {notFound,redirect} from "next/navigation";
 import {classicEditions} from "../../../../lib/classicServer";
-import books from "../../../../lib/klasikler.json";
-import styles from "../../katalog.module.css";
+import {workUrl,workPaths} from "../../../../lib/classicLabels";
 export const dynamic="force-dynamic";
 export default async function WorkPage({params,searchParams}){
  const {lang,id}=await params;
- const book=books.find(b=>b.id===id);
- if(!book)notFound();
+ if(!workPaths[id])notFound();
  const editions=await classicEditions(id);
- return <main className={styles.page}><div className={styles.wrap}><a href={"/"+lang+"/books/tur/klasikler"}>← Klasikler</a><h1>{book.title}</h1><ClassicShelf editions={editions} lang={lang} workId={id} initial={(await searchParams).baski}/></div></main>
+ const selected=(await searchParams).baski;
+ const edition=selected?editions.find(e=>e.id===selected):editions.find(e=>e.is_original)||editions[0];
+ if(!edition)notFound();
+ redirect(workUrl(lang,id,edition.language));
 }
