@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import BookTranslationDraft from "./BookTranslationDraft";
 import TranslatedContent from "./TranslatedContent";
 
-export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookSlug="omerhayyam-rubailer", editionPanel, languageLabel}) {
+export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookSlug="omerhayyam-rubailer", editionPanel, languageLabel, showTranslations=false, editionKey="246-fa"}) {
   const [expandedPanel, setExpandedPanel] = useState(null);
   const [comments, setComments] = useState([]);
   const [threads, setThreads] = useState([]);
@@ -18,9 +19,11 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
     expandedPanel === "commentary" || expandedPanel === "discussion";
 
   useEffect(() => {
-    loadComments();
-    loadThreads();
-  }, []);
+    if (!showTranslations) {
+      loadComments();
+      loadThreads();
+    }
+  }, [showTranslations,bookSlug]);
 
   async function loadComments() {
     const res = await fetch("/api/get-contributions", {
@@ -278,7 +281,12 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
           </>
         )}
 
-        {(!expandedPanel || expandedPanel === "commentary") && (
+        {!isFullscreen && <nav aria-label="Kitap bölümleri" id="kitap-bolumleri" style={{display:"flex",gap:20,margin:"18px 0"}}>
+          <a aria-current={!showTranslations?"page":undefined} href="?sekme=katkilar#kitap-bolumleri">Katkılar</a>
+          <a aria-current={showTranslations?"page":undefined} href="?sekme=ceviriler#kitap-bolumleri">Çeviriler</a>
+        </nav>}
+        {showTranslations && <BookTranslationDraft key={editionKey} storageKey={"kevser-ceviri-taslagi:"+editionKey} title={title}/>}
+        {!showTranslations && (!expandedPanel || expandedPanel === "commentary") && (
           <section
             style={
               expandedPanel === "commentary"
@@ -436,7 +444,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
           </section>
         )}
 
-        {(!expandedPanel || expandedPanel === "discussion") && (
+        {!showTranslations && (!expandedPanel || expandedPanel === "discussion") && (
           <section
             style={
               expandedPanel === "discussion"
@@ -581,8 +589,8 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
           </section>
         )}
 
-        {!isFullscreen && (
-          <section style={styles.recentBox}>
+        {!showTranslations && !isFullscreen && (
+          <section hidden={showTranslations} style={styles.recentBox}>
             <div style={styles.eyebrow}>Son Katkılar</div>
             <h2>Son 7 Katkı</h2>
 

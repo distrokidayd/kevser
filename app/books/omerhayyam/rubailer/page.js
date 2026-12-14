@@ -1,2 +1,2 @@
 import BookDiscussionPage from "../../../components/BookDiscussionPage";
-export default function Rubailer(){return <BookDiscussionPage/>}
+export default async function Rubailer({searchParams}){return <BookDiscussionPage showTranslations={(await searchParams).sekme==="ceviriler"}/>}
