@@ -14,6 +14,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
   const [selectedReport, setSelectedReport] = useState(null);
   const [appealMessage, setAppealMessage] = useState("");
 
+  const [sending,setSending]=useState(false), [sendStatus,setSendStatus]=useState("");
   const maxChars = 5000;
   const isFullscreen =
     expandedPanel === "commentary" || expandedPanel === "discussion";
@@ -62,24 +63,23 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
   }
 
   async function sendComment() {
-    if (!commentText.trim()) return;
-
-    await fetch("/api/create-contribution", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        content: commentText,
-        type: "commentary",
-        book_slug: bookSlug,
-      }),
-    });
-
-    setCommentText("");
-    loadComments();
+    if (sending || !commentText.trim()) return;
+    setSending(true);
+    setSendStatus("");
+    try {
+      const response=await fetch("/api/create-contribution",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({content:commentText,type:"commentary",book_slug:bookSlug})
+      });
+      const result=await response.json();
+      if(!response.ok || !result.ok) throw Error(result.error || "Gönderim doğrulanamadı.");
+      setCommentText("");
+      setSendStatus("Katkınız kaydedildi.");
+      await loadComments().catch(()=>setSendStatus("Katkınız kaydedildi. Listeyi görmek için sayfayı yenileyin."));
+    } catch(error){
+      setSendStatus(error.message || "Gönderim doğrulanamadı. Tekrar deneyebilirsiniz.");
+    } finally { setSending(false); }
   }
-
   async function voteContribution(id, value) {
     await fetch("/api/vote-contribution", {
       method: "POST",
@@ -429,14 +429,15 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                 </div>
 
                 <textarea
-                  maxLength={maxChars}
+                  disabled={sending} maxLength={maxChars}
                   value={commentText}
                   onChange={(e) => setCommentText(e.target.value)}
                   placeholder="Kitap hakkında yorum, şerh veya tahlilinizi yazın..."
                   style={styles.bigTextarea}
                 />
 
-                <button onClick={sendComment} style={styles.blackButton}>
+                <p role="status">{sendStatus}</p>
+                <button disabled={sending || !commentText.trim()} onClick={sendComment} style={styles.blackButton}>
                   Gönder
                 </button>
               </div>
