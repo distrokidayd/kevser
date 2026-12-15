@@ -11,6 +11,7 @@ function open(storage={},window,navigator={}){
     replaceChildren(){this.children=[]}
     addEventListener(name,fn){this[name]=fn}
     setAttribute(name,value){this[name]=value}
+    focus(){} scrollIntoView(){}
   }
   const nodes={},nav=[new Element(),new Element()];
   const el=id=>nodes[id]??=new Element();
@@ -20,6 +21,25 @@ function open(storage={},window,navigator={}){
     ";({current:()=>[volume,day,page].join('-'),move,sequences,localBooks,fragment,follow})",{document,localStorage:storage,window,navigator});
   return {...state,nav,el};
 }
+test("Yerel cilt okunur, dosya işaretlemesi çalıştırılmaz ve hatalı dosya mevcut sayfayı korur",async()=>{
+ const {el,sequences,current}=open();
+ const rows=sequences[0].map(({day,page})=>'<h1>'+day+' Ocak 2022'+(page>1?' · '+page:'')+'</h1><article id="post"><p>'+day+' &amp; '+page+'<img src="x"></p></article>');
+ const input=el("bookfile");
+ async function choose(data){
+   input.files=[{size:data.length,text:async()=>data}];
+   await input.onchange({target:input});
+ }
+ await choose(',pages='+JSON.stringify(["title",...rows,"<h1>Notlar</h1>"])+';throw Error()');
+ assert.equal(el("reader").hidden,false);
+ assert.equal(el("bodytext").children[1].textContent,"29 & 1");
+ el("nextText").onclick();
+ assert.equal(current(),"0-29-2");
+ await choose(",pages=[]");
+ assert.equal(el("bodytext").children[1].textContent,"29 & 2");
+ el("forget").onclick();
+ assert.equal(el("bodytext").children.length,0);
+ assert.equal(el("reader").hidden,true);
+});
 test("64 sayfa bağlantısı doğru cilt, gün ve sayfayı açar",()=>{
  const reader=open(),links=new Set();
  reader.sequences.forEach((list,i)=>{
