@@ -6,6 +6,7 @@ import { SignInButton, useUser } from "@clerk/nextjs";
 import {useParams,useRouter} from "next/navigation";
 import {ClassicLibrary} from "../../components/ClassicShelf";
 import ReportReview from "../../components/ReportReview";
+import MemberInbox from "../../components/MemberInbox";
 import {languageNames,workUrl,workPaths} from "../../lib/classicLabels";
 import catalog from "../../lib/klasikler.json";
 import {librarySearch} from "../../lib/librarySearch.mjs";
@@ -28,7 +29,6 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
     const name = {books:"kitaplik",wallet:"cuzdan",profile:"kimlik",publisher:"yayinci",messages:"mesajlar"}[tab];
     router.push(profileUrl+"?sekme="+name,{scroll:false});
   }
-  const [expandedBox, setExpandedBox] = useState(null);
 
   const [books, setBooks] = useState([]);
   const library=useClassicLibrary();
@@ -60,7 +60,6 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
     }
   },[isSignedIn,activeTab,targetId]);
 
-  const [notifications, setNotifications] = useState([]);
 
   const [editMode, setEditMode] = useState(false);
   const [religion, setReligion] = useState("islam");
@@ -86,7 +85,6 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
   useEffect(() => {
     if (isSignedIn) {
       loadBooks();
-      loadNotifications();
       loadAgreement();
       setPublisherForm((prev) => ({
         ...prev,
@@ -111,15 +109,6 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
     }
   }
 
-  async function loadNotifications() {
-    try {
-      const res = await fetch("/api/notifications");
-      const data = await res.json();
-      if (data.success) setNotifications(data.notifications || []);
-    } catch (err) {
-      console.error(err);
-    }
-  }
 
   async function loadAgreement() {
     try {
@@ -240,61 +229,6 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
     );
   }
 
-  const sentMessages = [
-    {
-      id: 1,
-      to: "@kitap_dostu",
-      time: "Bugün 14:30",
-      text: "Rubailer üzerine başlattığın yorumu okudum. Çok güzel bir noktaya değinmişsin.",
-    },
-    {
-      id: 2,
-      to: "@serh_defteri",
-      time: "Dün 21:10",
-      text: "Gülistan hakkında yazdığın tahlile cevap verdim.",
-    },
-  ];
-
-  const incomingMessages = [
-    {
-      id: 1,
-      from: "@rubai_okuru",
-      time: "Bugün 15:12",
-      text: "Rubailer tartışmasında yazdığın yoruma katılıyorum.",
-    },
-    {
-      id: 2,
-      from: "@klasik_okur",
-      time: "Bugün 12:44",
-      text: "Aynı kitapları okuyoruz. Arkadaşlık isteğimi kabul eder misin?",
-    },
-  ];
-
-  const sameBookMessages = [
-    {
-      id: 1,
-      username: "@hayyam_notlari",
-      book: "Rubailer",
-      unread: 3,
-      text: "Bu kitabı alan okuyucularla Rubailer’deki içtenlik meselesini konuşmak istiyorum.",
-    },
-    {
-      id: 2,
-      username: "@gulistan_serhi",
-      book: "Gülistan",
-      unread: 1,
-      text: "Gülistan okuyanlar için ahlak ve hikmet bölümleri hakkında ortak okuma yapmak isteyen var mı?",
-    },
-  ];
-
-  const communityMessages = [
-    {
-      id: 1,
-      username: "@okur_meclisi",
-      time: "Bugün",
-      text: "Bu hafta Rubailer üzerine ortak şerh çalışması yapmak isteyenleri tartışma alanına bekliyoruz.",
-    },
-  ];
 
   return (
     <main style={styles.page}>
@@ -346,71 +280,7 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
         </aside>
 
         <section style={styles.content}>
-          {activeTab === "messages" && (
-            <>
-              <PanelHeader
-                title="Mesajlar"
-                desc="Dört mesaj alanı ve sistem mesajları burada gruplanır. Admin kararları Sistem Mesajları alanına düşer."
-              />
-
-              <section style={styles.messageGrid}>
-                <MessageBox id="sent" title="Arkadaşlara Gönderilen Mesajlar" expandedBox={expandedBox} setExpandedBox={setExpandedBox}>
-                  {sentMessages.map((msg) => (
-                    <MessageCard key={msg.id} meta={`Kime: ${msg.to} • ${msg.time}`}>
-                      {msg.text}
-                    </MessageCard>
-                  ))}
-                </MessageBox>
-
-                <MessageBox id="incoming" title="Arkadaşlardan Gelen Mesajlar" expandedBox={expandedBox} setExpandedBox={setExpandedBox}>
-                  {incomingMessages.map((msg) => (
-                    <MessageCard key={msg.id} meta={`Kimden: ${msg.from} • ${msg.time}`}>
-                      {msg.text}
-                      <div style={styles.actionRow}>
-                        <button style={styles.smallButton}>Cevap Yaz</button>
-                      </div>
-                    </MessageCard>
-                  ))}
-                </MessageBox>
-
-                <MessageBox id="sameBook" title="Aynı Kitabı Alanlara Mesajlar" expandedBox={expandedBox} setExpandedBox={setExpandedBox}>
-                  {sameBookMessages.map((msg) => (
-                    <MessageCard key={msg.id} meta={`${msg.username} • ${msg.book} • ${msg.unread} okunmamış`}>
-                      {msg.text}
-                      <div style={styles.actionRow}>
-                        <button style={styles.smallButton}>Mesaj Gönder</button>
-                        <button style={styles.smallButton}>Arkadaşlık İsteği Gönder</button>
-                        <button style={styles.dangerButton}>Bu kişiden mesaj alma</button>
-                      </div>
-                    </MessageCard>
-                  ))}
-                </MessageBox>
-
-                <MessageBox id="community" title="Topluluğa Çağrı Mesajları" expandedBox={expandedBox} setExpandedBox={setExpandedBox}>
-                  {communityMessages.map((msg) => (
-                    <MessageCard key={msg.id} meta={`${msg.username} • ${msg.time}`}>
-                      {msg.text}
-                      <div style={styles.actionRow}>
-                        <button style={styles.smallButton}>Katıl</button>
-                        <button style={styles.dangerButton}>Şikayet Et</button>
-                      </div>
-                    </MessageCard>
-                  ))}
-                </MessageBox>
-
-                <MessageBox id="system" title="Sistem Mesajları" expandedBox={expandedBox} setExpandedBox={setExpandedBox}>
-                  {notifications.length === 0 && <p style={styles.muted}>Henüz sistem mesajı yok.</p>}
-
-                  {notifications.map((n) => (
-                    <MessageCard key={n.id} meta={new Date(n.created_at).toLocaleString("tr-TR")}>
-                      <strong>{n.title}</strong>
-                      <p>{n.message}</p>
-                    </MessageCard>
-                  ))}
-                </MessageBox>
-              </section>
-            </>
-          )}
+          {activeTab === "messages" && <MemberInbox onPublisher={()=>setActiveTab("publisher")}/>}
 
           {activeTab === "books" && (
             <>
@@ -488,30 +358,10 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
           )}
 
           {activeTab === "wallet" && (
-            <>
-              <PanelHeader title="Cüzdan" desc="Mağazada kullanabileceğin bakiye, hediye para ve kupon alanı." />
-
-              <section style={styles.walletGrid}>
-                <div style={styles.card}>
-                  <span style={styles.muted}>Mağaza Bakiyesi</span>
-                  <strong style={styles.balance}>$0.00</strong>
-                </div>
-
-                <div style={styles.card}>
-                  <span style={styles.muted}>Hediye Para</span>
-                  <strong style={styles.balance}>$5.00</strong>
-                </div>
-              </section>
-
-              <div style={styles.card}>
-                <h2 style={styles.cardTitle}>Cüzdan İşlemleri</h2>
-                <div style={styles.actionRow}>
-                  <button style={styles.goldButton}>Kripto ile Bakiye Yükle</button>
-                  <button style={styles.smallButton}>Kupon Kodu Gir</button>
-                  <button style={styles.smallButton}>Harcama Geçmişi</button>
-                </div>
-              </div>
-            </>
+            <section style={styles.card}>
+              <PanelHeader title="Cüzdan" desc="Ödeme ve bakiye işlemleri henüz açılmadı." />
+              <button style={styles.linkButton} onClick={()=>setActiveTab("books")}>Satın alınmayı bekleyen kitapları gör</button>
+            </section>
           )}
 
           {activeTab === "profile" && (
@@ -755,33 +605,6 @@ function PanelHeader({ title, desc, action }) {
   );
 }
 
-function MessageBox({ id, title, expandedBox, setExpandedBox, children }) {
-  const isExpanded = expandedBox === id;
-  const isHidden = expandedBox && !isExpanded;
-
-  if (isHidden) return null;
-
-  return (
-    <div style={isExpanded ? styles.messageBoxExpanded : styles.messageBox}>
-      <div style={styles.boxTop}>
-        <h3>{title}</h3>
-        <button onClick={() => setExpandedBox(isExpanded ? null : id)} style={styles.expandButton}>
-          {isExpanded ? "Sayfayı Küçült" : "Sayfayı Büyüt"}
-        </button>
-      </div>
-      {children}
-    </div>
-  );
-}
-
-function MessageCard({ meta, children }) {
-  return (
-    <div style={styles.messageCard}>
-      <div style={styles.meta}>{meta}</div>
-      <div>{children}</div>
-    </div>
-  );
-}
 
 const styles = {
   page: { minHeight: "100vh", padding: "44px 32px 80px", color: "#163242", background: "linear-gradient(180deg, #f8fdff 0%, #eef9ff 36%, #eefaf7 68%, #d7f1f5 100%)" },

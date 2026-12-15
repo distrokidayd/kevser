@@ -1,0 +1,55 @@
+"use client";
+import {useEffect,useState} from "react";
+import styles from "./memberInbox.module.css";
+
+export default function MemberInbox({onPublisher}){
+  const [items,setItems]=useState([]);
+  const [unread,setUnread]=useState(false);
+  const [pending,setPending]=useState("");
+  const [message,setMessage]=useState("");
+  const [revision,reload]=useState(0);
+  const [status,setStatus]=useState("loading");
+  useEffect(()=>{
+    const controller=new AbortController();
+    setStatus("loading");setMessage("");
+    fetch("/api/notifications",{signal:controller.signal,cache:"no-store"}).then(async res=>{
+      const body=await res.json();
+      if(!res.ok||!Array.isArray(body.notifications))throw Error();
+      if(!controller.signal.aborted){setItems(body.notifications);setStatus("ready")}
+    }).catch(()=>{if(!controller.signal.aborted)setStatus("error")});
+    return ()=>controller.abort();
+  },[revision]);
+  async function mark(id){
+    if(pending)return;
+    setPending(id);setMessage("");
+    try{
+      const response=await fetch("/api/notifications",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});
+      const data=await response.json();
+      if(!response.ok||data.id!==id)throw Error();
+      setItems(rows=>rows.map(row=>row.id===id?{...row,is_read:true}:row));
+      setMessage("Mesaj okundu olarak işaretlendi.");
+    }catch{setMessage("Okundu bilgisi kaydedilemedi. Listeyi yenileyip tekrar deneyin.")}
+    finally{setPending("")}
+  }
+  const remaining=items.filter(n=>!n.is_read);
+  const visible=unread?remaining:items;
+  return <section className={styles.panel}>
+    <h2>Sistem mesajları</h2>
+    <div className={styles.actions}>
+      <button aria-pressed={!unread} onClick={()=>setUnread(false)}>Tümü ({items.length})</button>
+      <button aria-pressed={unread} onClick={()=>setUnread(true)}>Okunmamış ({remaining.length})</button>
+      <button disabled={!!pending||status==="loading"} onClick={()=>reload(n=>n+1)}>Yenile</button>
+    </div>
+    <p role="status">{status==="loading"?"Mesajlar yükleniyor…":status==="error"?"Mesajlar yüklenemedi. Yeniden denemek için Yenile’ye basın.":message}</p>
+    {status==="ready"&&!visible.length&&<p>{unread?"Okunmamış mesajınız yok.":"Henüz sistem mesajınız yok."}</p>}
+    {status==="ready"&&visible.map(n=><article key={n.id}>
+      <small>{n.is_read?"Okundu":"Yeni"} · {new Date(n.created_at).toLocaleString("tr-TR")}</small>
+      <h3>{n.title}</h3>
+      <p dir="auto">{n.message}</p>
+      <div className={styles.actions}>
+        {!n.is_read&&<button disabled={!!pending} onClick={()=>mark(n.id)}>{pending===n.id?"Kaydediliyor…":"Okundu işaretle"}</button>}
+        {n.type==="publisher"&&<button onClick={onPublisher}>Yayıncı / Stüdyo →</button>}
+      </div>
+    </article>)}
+  </section>;
+}
