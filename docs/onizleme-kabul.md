@@ -12,6 +12,8 @@ Ortak veritabanına bağlı Vercel önizlemesinde Klasikler seçimi yalnızca a�
 
 ## Veritabanı denemesi
 
+Ortak Vercel önizlemesinde /tr/admin sayfasından örnek başvuru ve itiraz akışları denenir. Gerçek ses dosyası, sözleşme, karar ve şikâyet kaydı gönderilmez. Yeni yazma uçları varsayılan olarak kapalıdır. Salt okuma için POST kullanan uçlar app/lib/sealPreview.mjs içinde tek tek belirtilir. Ayrı test projesindeki denemelerde gerçek üye bilgilerini kullanmayın.
+
 tests/previewDatabase.mjs dosyasındaki order dizisi SQL dosyalarının bağımlılık sırasını verir. Aynı tarih öneki birden çok dosyada kullanıldığı için doğrudan alfabetik sıralama ve tarih temelli otomatik geçiş uygun değildir. Önce hedefteki geçiş geçmişi ve mevcut nesneler karşılaştırılmalıdır. Özellikle çevrim içi katalogda önceden kurulmuş tablolar olabilir.
 
 Test düzeneği mevcut temel tabloların yalnızca gereken alanlarını bellekte oluşturur. Her SQL dosyasını ayrı işlemde yürütür. Klasik baskı eşlemesindeki geçici tablo bu işlem boyunca korunur. Ardından sunucu rolü ile okur akışını sınar. Gerçek Supabase bağlantısı, Clerk oturumu veya ödeme gerekmez.

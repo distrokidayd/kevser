@@ -2,7 +2,9 @@ import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../lib/classicServer";
 
 function fail(status,error){return Response.json({success:false,error},{status});}
+import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 export async function POST(req){
+  if(previewSealsOnly(process.env))return Response.json({ok:false,success:false,error:"Ortak önizlemede kayıt değiştirilemez."},{status:409});
   const {userId}=await auth();
   if(!userId)return fail(401,"Giriş gerekli.");
   if(process.env.KEVSER_PUBLISHER_REVIEW!=="enabled")return fail(503,"Yayıncı oylaması bu ortamda henüz etkinleştirilmedi.");

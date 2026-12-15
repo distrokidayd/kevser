@@ -313,11 +313,15 @@ function MemberProfile({activeTab,section,targetId,showDemo,trialSeals}) {
           {activeTab === "publisher" && (
             <>
               <PanelHeader title="Yayıncı / Stüdyo" desc="Yayıncı başvurusu ve stüdyo erişimi burada yönetilir." />
-              <ReportReview/>
+              {!trialSeals&&<ReportReview/>}
               {showDemo && lang==="tr" && <p><a href="/tr/inceleme-denemesi">Örnek şikâyet ve itiraz sürecini dene →</a></p>}
 
               <section style={styles.twoGrid}>
-                {["none","rejected"].includes(publisherState)&&<div style={styles.studioCard}>
+                {trialSeals?<div style={styles.studioCard}>
+                  <h2 style={styles.cardTitle}>Yayıncı başvurusunu dene</h2>
+                  <p style={styles.muted}>Örnek bilgilerle formu doldurun, sesli kabulü dinleyin ve yönetici kararını deneyin. Bilgileriniz ve ses dosyanız gönderilmez.</p>
+                  <a href="/tr/basvuru-denemesi" style={styles.linkButton}>Örnek başvuruyu aç →</a>
+                </div>:["none","rejected"].includes(publisherState)&&<div style={styles.studioCard}>
                   <h2 style={styles.cardTitle}>Yayıncı Olarak Başvur</h2>
                   <p style={styles.muted}>Sosyal medya, website, deneyim, anlaşma metni ve sesli kabul ile başvuru yapılır.</p>
 

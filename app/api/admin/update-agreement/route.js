@@ -12,7 +12,9 @@ export async function GET(){
  return Response.json({agreementText:data?.value??"",enabled:process.env.KEVSER_PUBLISHER_AGREEMENT==="enabled"},
    {headers:{"Cache-Control":"private, no-store"}});
 }
+import {previewSealsOnly} from "../../../lib/sealPreview.mjs";
 export async function POST(req){
+  if(previewSealsOnly(process.env))return Response.json({ok:false,success:false,error:"Ortak önizlemede kayıt değiştirilemez."},{status:409});
  if(!await authorized())return fail(403,"Yönetici erişimi gerekiyor.");
  if(process.env.KEVSER_PUBLISHER_AGREEMENT!=="enabled")return fail(503,"Sözleşme değişiklikleri kapalı.");
  const body=await req.json().catch(()=>null);

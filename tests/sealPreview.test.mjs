@@ -1,6 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {samples,tryCopy,previewSealsOnly} from "../app/lib/sealPreview.mjs";
+import {samples,tryCopy,previewSealsOnly,blockPreviewWrite} from "../app/lib/sealPreview.mjs";
+test("Ortak önizleme okuma isteklerini geçirir, başvuru ve karar yazmaz",()=>{
+ const env={VERCEL_ENV:"preview"};
+ for(const path of ["publisher/apply","admin/update-agreement","admin/review-publisher","admin/resolve-appeal","report-content","create-appeal","vote-report","unknown"]){
+   assert.equal(blockPreviewWrite(env,"POST","/api/"+path),true);
+   assert.equal(blockPreviewWrite(env,"GET","/api/"+path),false);
+   assert.equal(blockPreviewWrite({VERCEL_ENV:"production"},"POST","/api/"+path),false);
+ }
+ for(const path of ["get-discussions","get-contributions","check-user-book","get-contribution-translation"]){
+   assert.equal(blockPreviewWrite(env,"POST","/api/"+path),false);
+   assert.equal(blockPreviewWrite(env,"DELETE","/api/"+path),true);
+ }
+ const ref="a".repeat(20);
+ assert.equal(blockPreviewWrite({...env,KEVSER_TEST_SUPABASE_REF:ref,NEXT_PUBLIC_SUPABASE_URL:"https://"+ref+".supabase.co"},"POST","/api/report-content"),false);
+});
 import {readFileSync} from "node:fs";
 
 test("Deneme mühürleri baskıya özeldir ve yanlış esere eklenmez",()=>{

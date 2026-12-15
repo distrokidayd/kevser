@@ -2,7 +2,9 @@ import { auth } from "@clerk/nextjs/server";
 import { createClient } from "@supabase/supabase-js";
 import {appealWindow} from "../../lib/appealWindow.mjs";
 
-export async function POST(req) {
+import {previewSealsOnly} from "../../lib/sealPreview.mjs";
+export async function POST(req){
+  if(previewSealsOnly(process.env))return Response.json({ok:false,success:false,error:"Ortak önizlemede kayıt değiştirilemez."},{status:409});
   try {
     const { userId } = await auth();
 

@@ -1,10 +1,14 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import {blockPreviewWrite} from "./app/lib/sealPreview.mjs";
 
 const langs = ["tr", "en", "ar", "de", "fr", "es", "ru", "fa", "ur", "zh", "id", "ms"];
 
 export default clerkMiddleware((auth, req) => {
   const { pathname } = req.nextUrl;
+  if(blockPreviewWrite(process.env,req.method,pathname)){
+    return NextResponse.json({ok:false,success:false,error:"Ortak önizlemede kayıt değiştirilemez."},{status:409});
+  }
 
   if (
     pathname.startsWith("/eserler/") ||

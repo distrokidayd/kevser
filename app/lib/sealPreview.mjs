@@ -5,6 +5,12 @@ export function previewSealsOnly(env) {
     env.NEXT_PUBLIC_SUPABASE_URL !== "https://" + ref + ".supabase.co";
 }
 
+const readPosts=new Set(["get-contributions","get-discussions","get-contribution-translation","check-user-book"]);
+export function blockPreviewWrite(env,method,path){
+  if(!path.startsWith("/api/")||["GET","HEAD","OPTIONS"].includes(method))return false;
+  return previewSealsOnly(env)&&!(method==="POST"&&readPosts.has(path.slice(5)));
+}
+
 export const samples = [
   {work:"1497",lang:"grc",label:"Devlet · Eski Yunanca"},
   {work:"1497",lang:"en",label:"Devlet · İngilizce"},

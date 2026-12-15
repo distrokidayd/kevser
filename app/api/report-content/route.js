@@ -1,7 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
 import { currentUser } from "@clerk/nextjs/server";
 
-export async function POST(req) {
+import {previewSealsOnly} from "../../lib/sealPreview.mjs";
+export async function POST(req){
+  if(previewSealsOnly(process.env))return Response.json({ok:false,success:false,error:"Ortak önizlemede kayıt değiştirilemez."},{status:409});
   try {
     const user = await currentUser();
 

@@ -6,15 +6,17 @@ import ReportReview from "../../components/ReportReview";
 import SealIssuer from "../../components/SealIssuer";
 
 import { useEffect, useState } from "react";
+import {useLanguage} from "../../context/LanguageContext";
 
 export default function AdminPage() {
+  const {trial}=useLanguage();
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error,setError]=useState("");
   const [notice,tell]=useState("");
   useEffect(() => {
-    loadApplications();
-  }, []);
+    if(!trial)loadApplications();
+  }, [trial]);
 
   async function loadApplications() {
     try {
@@ -40,6 +42,15 @@ export default function AdminPage() {
     tell("Karar kaydedildi. Üyeye bildirim gönderildi.");
     await loadApplications();
   }
+  if(trial)return <main style={styles.page}>
+    <section style={styles.header}><div>
+      <h1 style={styles.title}>Yönetici önizlemesi</h1>
+      <p>Başvuru ve itiraz kararları örnek kayıtlarla denenir. Gerçek üyelerin durumu değişmez.</p>
+      <p><a href="/tr/basvuru-denemesi">Başvuru ve yönetici kararını dene →</a></p>
+      <p><a href="/tr/inceleme-denemesi">Şikâyet ve itiraz sürecini dene →</a></p>
+      <SelectionAdmin/>
+    </div></section>
+  </main>;
   return (
     <main style={styles.page}>
       <section style={styles.header}>

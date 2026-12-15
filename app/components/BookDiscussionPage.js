@@ -56,6 +56,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
   const [openThread, setOpenThread] = useState(null);
   const [selectedUser, setSelectedUser] = useState(null);
   const [selectedReport, setSelectedReport] = useState(null);
+  const [reportBusy,setReportBusy]=useState(false);
   const [appealMessage, setAppealMessage] = useState("");
 
   const [sending,setSending]=useState(false), [sendStatus,setSendStatus]=useState("");
@@ -138,7 +139,10 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
     requestAnimationFrame(()=>document.getElementById("thread-"+threadId)?.scrollIntoView({block:"start"}));
   }
   async function reportContent(payload) {
-    await fetch("/api/report-content", {
+    if(trialVotes||reportBusy)return;
+    setReportBusy(true);setSelectedReport(null);
+    try{
+    const response=await fetch("/api/report-content", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -146,7 +150,12 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
       body: JSON.stringify(payload),
     });
 
-    setSelectedReport("Şikayet yayıncı havuzuna iletildi.");
+    const result=await response.json();
+    if(response.status===401)setSelectedReport("Şikâyet göndermek için giriş yapın.");
+    else if(response.ok&&result.ok===true)setSelectedReport("Şikâyet yayıncı havuzuna iletildi.");
+    else setSelectedReport("Şikâyetin kaydedildiği doğrulanamadı.");
+    }catch{setSelectedReport("Şikâyetin kaydedildiği doğrulanamadı.")}
+    finally{setReportBusy(false)}
   }
 
   async function createAppeal(contributionId) {
@@ -407,7 +416,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                         24 saat içinde yöneticiye itiraz edebilirsiniz.
                       </p>
 
-                      {!item.id?.startsWith("demo") && (
+                      {trialVotes?<a href="/tr/inceleme-denemesi">İtiraz sürecini dene →</a>:!item.id?.startsWith("demo") && (
                         <button
                           style={styles.appealButton}
                           onClick={() => createAppeal(item.id)}
@@ -424,7 +433,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                         {trialVotes ? <a href="/tr/oy-denemesi" target="_blank" rel="noopener noreferrer">Örnek katkılarla oylamayı dene ↗</a> : <VoteDialog id={item.id} onSaved={loadComments} />}
                         {!trialVotes&&isLoaded&&<DiscussionReply key={userId||"guest"} contributionId={item.id} onSaved={showReply}/>}
 
-                        <button
+                        {trialVotes?<a href="/tr/inceleme-denemesi">Şikâyet sürecini dene →</a>:<button disabled={reportBusy}
                           onClick={() =>
                             reportContent({
                               contribution_id: item.id,
@@ -433,7 +442,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                           style={styles.redButton}
                         >
                           Yayıncı Havuzuna Şikayet Olarak İlet
-                        </button>
+                        </button>}
                       </div>
                     )}
                 </article>
@@ -504,6 +513,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
             <div style={styles.panelHeaderGreen}>
               <div>
                 <h2>Tartışma Alanı</h2>
+                {selectedReport&&<p role="status">{selectedReport}</p>}
                 <p style={styles.muted}>
                   Tartışma başlatılan yorumlar burada başlığa dönüşür.
                 </p>
@@ -615,7 +625,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                                 )}
                               </div>
 
-                              <button
+                              {trialVotes?<a href="/tr/inceleme-denemesi">Şikâyet denemesi</a>:<button disabled={reportBusy}
                                 onClick={() =>
                                   reportContent({
                                     reply_id: reply.id,
@@ -623,8 +633,8 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                                 }
                                 style={styles.xButton}
                               >
-                                X
-                              </button>
+                                Yanıtı şikâyet et
+                              </button>}
                             </div>
 
                             <p>{reply.content}</p>
