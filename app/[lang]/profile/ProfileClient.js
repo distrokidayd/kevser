@@ -16,7 +16,7 @@ export default function ProfilePage(props) {
   return <MemberProfile key={user?.id || "guest"} {...props}/>;
 }
 
-function MemberProfile({activeTab,section,targetId}) {
+function MemberProfile({activeTab,section,targetId,showDemo}) {
   const lang = useParams()?.lang || "tr";
   const { user, isSignedIn } = useUser();
   const router = useRouter();
@@ -614,6 +614,7 @@ function MemberProfile({activeTab,section,targetId}) {
             <>
               <PanelHeader title="Yayıncı / Stüdyo" desc="Yayıncı başvurusu ve stüdyo erişimi burada yönetilir." />
               <ReportReview/>
+              {showDemo && lang==="tr" && <p><a href="/tr/inceleme-denemesi">Örnek şikâyet ve itiraz sürecini dene →</a></p>}
 
               <section style={styles.twoGrid}>
                 <div style={styles.studioCard}>
