@@ -22,6 +22,7 @@ export default function ProfilePage({activeTab,section}) {
   const [booksLoading, setBooksLoading] = useState(false);
   const [sealCode, setSealCode] = useState("");
   const [sealMessage, setSealMessage] = useState("");
+  const [claiming,setClaiming]=useState(false);
 
   const [notifications, setNotifications] = useState([]);
 
@@ -95,7 +96,8 @@ export default function ProfilePage({activeTab,section}) {
   }
 
   async function addBookBySeal() {
-    if (!sealCode.trim()) return;
+    if (claiming || !sealCode.trim()) return;
+    setClaiming(true);
 
     try {
       setSealMessage("");
@@ -114,11 +116,10 @@ export default function ProfilePage({activeTab,section}) {
 
       setSealMessage(data.message || "Kitap hesabınıza eklendi.");
       setSealCode("");
-      loadBooks();
-    } catch (err) {
-      console.error(err);
-      setSealMessage("Bir hata oluştu.");
-    }
+      await loadBooks();
+    } catch {
+      setSealMessage("Mühür doğrulanamadı. Tekrar deneyin.");
+    } finally {setClaiming(false)}
   }
 
   function updatePublisherField(field, value) {
@@ -389,11 +390,11 @@ export default function ProfilePage({activeTab,section}) {
                     <div key={book.id} style={styles.bookCard}>
                       <div style={styles.cover}>{book.title || book.book_slug || "Mühürlü nüsha"}</div>
                       <div>
-                        <div style={styles.badge}>Şerh / yorum hakkı açık</div>
+                        <div style={styles.badge}>{book.verified && book.seal_code ? "Mühür doğrulandı" : "Doğrulama bekliyor"}</div>
                         <h3>{book.title || book.book_slug || `Kitap · ${book.book_id}`}</h3>
                         <p style={styles.mutedSmall}>Mühür: {book.seal_code || "—"}</p>
                         <div style={styles.actionRow}>
-                          {book.workId && <a href={`/${lang}/books/eser/${book.workId}`} style={styles.linkButton}>
+                          {book.workId && <a href={`/${lang}/books/eser/${book.workId}`+(book.editionId?"?baski="+encodeURIComponent(book.editionId):"")} style={styles.linkButton}>
                             Kitap sayfasına git
                           </a>}
                         </div>
@@ -406,13 +407,13 @@ export default function ProfilePage({activeTab,section}) {
                   <h2 style={styles.cardTitle}>Kitap Ekle</h2>
                   <p style={styles.muted}>Kitabın içindeki mühür kodunu gir. Sistem kodun hangi kitaba ait olduğunu tanır.</p>
 
-                  <input style={styles.input} value={sealCode} onChange={(e) => setSealCode(e.target.value)} placeholder="Örn: KEV-7H2M9Q4A" />
+                  <input aria-label="Mühür kodu" disabled={claiming} style={styles.input} value={sealCode} onChange={(e) => setSealCode(e.target.value)} placeholder="Örn: KEV-7H2M9Q4A" />
 
-                  <button onClick={addBookBySeal} style={styles.primaryButton}>
-                    Kitabı Hesabıma Ekle
+                  <button disabled={claiming||!sealCode.trim()} onClick={addBookBySeal} style={styles.primaryButton}>
+                    {claiming?"Mühür doğrulanıyor…":"Kitabı Hesabıma Ekle"}
                   </button>
 
-                  {sealMessage && <div style={styles.notice}>{sealMessage}</div>}
+                  {sealMessage && <div role="status" style={styles.notice}>{sealMessage}</div>}
                 </div>
               </section>
             </>
