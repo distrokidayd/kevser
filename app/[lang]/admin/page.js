@@ -1,4 +1,5 @@
 "use client";
+import SelectionAdmin from "../../components/SelectionAdmin";
 
 import { useEffect, useState } from "react";
 
@@ -68,6 +69,7 @@ export default function AdminPage() {
         <div>
           <div style={styles.kicker}>Kevser Admin</div>
           <h1 style={styles.title}>Yayıncı Başvuruları</h1>
+          <SelectionAdmin/>
           <p style={styles.muted}>
             Yayıncı / Stüdyo başvuruları burada incelenir. Onaylanan kullanıcı geleneksel kitap havuzuna erişebilir.
           </p>

@@ -1,4 +1,5 @@
 "use client";
+import SelectionAdmin from "../components/SelectionAdmin";
 
 import { useEffect, useState } from "react";
 
@@ -241,6 +242,7 @@ export default function AdminPanel() {
       <section style={styles.header}>
         <p style={styles.smallTitle}>Kevser Yayın Evi</p>
         <h1 style={styles.title}>Admin Paneli</h1>
+        <SelectionAdmin/>
         <p style={styles.subtitle}>
           Kullanıcı, yayıncı, şikayet, itiraz, kitap, mühür kodu ve platform ayarları yönetimi
         </p>
