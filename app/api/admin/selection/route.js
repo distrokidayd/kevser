@@ -18,7 +18,7 @@ export async function GET(request){
   if(books.error)return fail(503);
   const selected=slug||books.data[0]?.slug;
   if(selected && !books.data.some(book=>book.slug===selected))return fail(404);
-  const round=selected?await db.rpc("preview_book_round",{p_slug:selected}):{data:null};
+  const round=selected?await db.rpc("review_book_round",{p_slug:selected}):{data:null};
   if(round.error)return fail(503);
   return Response.json({policy,books:books.data,selected,round:round.data},{headers:{"Cache-Control":"private, no-store"}});
 }
@@ -26,6 +26,12 @@ export async function POST(request){
   const admin=await getAdmin();
   if(!admin)return fail(403);
   const body=await request.json().catch(()=>null);
+  if(body?.action==="record"){
+    if(typeof body.slug!=="string" || typeof body.version!=="string" || body.published!==true)return fail(400);
+    const result=await classicDb().rpc("record_book_round",{p_slug:body.slug,p_version:body.version,p_admin:admin});
+    if(result.error)return fail(result.error.code==="P1201"?409:503);
+    return Response.json({edition:result.data});
+  }
   if(!Number.isInteger(body?.floor)||body.floor>=0||body.floor < -2147483648||typeof body.version!=="string")return fail(400);
   const {data,error}=await classicDb().from("selection_policy")
     .update({removal_floor:body.floor,changed_by:admin,changed_at:new Date().toISOString()})

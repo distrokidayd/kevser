@@ -8,9 +8,12 @@ export default function SelectionAdmin(){
   const [busy,setBusy]=useState(false);
   const [notice,setNotice]=useState("");
   const [revision,setRevision]=useState(0);
+  const [confirmed,setConfirmed]=useState(false);
+  const [expanded,setExpanded]=useState(false);
   useEffect(()=>{
     const controller=new AbortController();
     setData(null);
+    setConfirmed(false);
     async function load(){
       const result=await fetch("/api/admin/selection?book="+encodeURIComponent(slug),{signal:controller.signal});
       if(result.status===403)return;
@@ -37,10 +40,23 @@ export default function SelectionAdmin(){
     }catch{setNotice("Kaydetme doğrulanamadı. Tekrar deneyin.")}
     finally{setBusy(false)}
   }
+  async function record(){
+    if(!confirmed||busy)return;
+    setBusy(true);
+    try{
+      const response=await fetch("/api/admin/selection",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({action:"record",published:true,slug:data.selected,version:data.round.version})});
+      if(response.status===409)setNotice("Seçim değişti. Yeni listeyi inceleyip tekrar onaylayın.");
+      else if(!response.ok)throw Error();
+      else setNotice((await response.json()).edition+". baskı kaydedildi.");
+      setRevision(n=>n+1);
+    }catch{setNotice("Kayıt doğrulanamadı. Güncel listeyi kontrol edin.");setRevision(n=>n+1)}
+    finally{setBusy(false)}
+  }
   if(data===false)return <button onClick={()=>setRevision(n=>n+1)}>Baskı ayarlarını yeniden yükle</button>;
   if(!data)return null;
   const r=data.round;
-  return <details style={{background:"#fffefa",color:"#153931",padding:18,marginBlock:16,borderRadius:12}}>
+  return <details open={expanded} onToggle={event=>setExpanded(event.currentTarget.open)} style={{background:"#fffefa",color:"#153931",padding:18,marginBlock:16,borderRadius:12}}>
     <summary style={{cursor:"pointer"}}>Baskı seçimi ve silme baremi</summary>
     <form onSubmit={save}>
       <label>Tüm kitaplar için alt barem <input type="number" min="-2147483648" max="-1" required value={floor} onChange={e=>setFloor(e.target.value)}/></label>
@@ -55,7 +71,13 @@ export default function SelectionAdmin(){
       {r.remaining>0?<p>İlk {r.places} çalışmanın seçimi için {r.remaining} katkı daha gerekiyor.</p>:<>
         <p>Yayımlanmış katkılar ve adayların puan ortalaması {r.mean.toLocaleString("tr-TR")}. Sonraki eşik {r.nextThreshold}.</p>
         <p>{r.cutoff===null?"Bu turda otomatik silme uygulanmaz.":"Silme sınırı "+r.cutoff+" puan. Sınırda veya altında kalan "+r.flagged+" bekleyen katkı var."}</p>
-        <ol>{r.selected.map(row=><li key={row.id}><strong>{row.score} puan</strong> · {row.excerpt}</li>)}</ol>
+        <ol>{r.selected.map(row=><li key={row.id}><details><summary>{row.author||"Katkı sahibi"} · {row.score} puan · {row.excerpt}</summary><p style={{whiteSpace:"pre-wrap"}}>{row.content}</p></details></li>)}</ol>
+        {r.excluded.length>0 && <details><summary>Seçimden çıkarılacak kayıtlar ({r.excluded.length})</summary>
+          {r.excluded.map(row=><p key={row.id}>{row.score} · {row.content}</p>)}
+        </details>}
+        <p>Bu işlem yayımlanmış baskıyı Kevser’e kaydeder. Seçilen katkılar oylamadan çıkar ve sınırdaki kayıtlar arşivlenir.</p>
+        <label><input type="checkbox" checked={confirmed} onChange={event=>setConfirmed(event.target.checked)}/> Bu listedeki katkılarla {r.edition}. baskının yayımlandığını doğruluyorum.</label>
+        <button disabled={!confirmed||busy||Number(floor)!==data.policy.removal_floor} onClick={record}>Yayımlanan baskıyı kaydet</button>
       </>}
       <small>Önizleme kayıtlı baremi kullanır. Burada yapılan hesaplama katkıları yayımlamaz veya silmez.</small>
     </>}

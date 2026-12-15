@@ -26,7 +26,7 @@ export async function POST(req) {
         contribution_id,
         started_by,
         created_at,
-        contributions (
+        contributions!inner (
           id,
           user_id,
           content,
@@ -41,6 +41,7 @@ export async function POST(req) {
         )
       `)
       .eq("contributions.book_id", book.id)
+      .eq("contributions.status", "active")
       .order("created_at", { ascending: false });
 
     if (error) {
