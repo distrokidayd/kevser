@@ -40,6 +40,28 @@ test("Yerel cilt okunur, dosya işaretlemesi çalıştırılmaz ve hatalı dosya
  assert.equal(el("bodytext").children.length,0);
  assert.equal(el("reader").hidden,true);
 });
+test("Cilt araması kapalı yanıta gider, başlığı iki kez saymaz ve özel metni kaydetmez",async()=>{
+ const writes=[];
+ const {el,sequences,current,nav}=open({setItem:(key,value)=>writes.push(value)});
+ const rows=sequences[1].map(({day,page})=>'<h1>'+day+' Eylül 2026'+(page>1?' · '+page:'')+'</h1><article id="post"><p>Giriş</p>'+
+  (day===2&&page===3?'<details><summary>+ İNSAN Sûresi</summary><p>İNSAN Sûresi’nde bir söz</p></details>':'')+'</article>');
+ const input=el("bookfile"),find=el("find"),hits=el("hits");
+ input.files=[{size:100,text:async()=>',pages='+JSON.stringify(["title",...rows])}];
+ await input.onchange({target:input});
+ find.value="insan suresinde";find.oninput();
+ assert.equal(hits.children.length,1);
+ nav[0].onclick();hits.children[0].onclick();
+ assert.equal(current(),"1-2-3");
+ const detail=el("bodytext").children.at(-1);
+ assert.equal(detail.open,true);
+ assert.equal(detail.children.at(-1).className,"match");
+ el("returnHits").onclick();
+ find.value="bulunmayan";find.oninput();assert.equal(hits.children.length,0);
+ find.value="giris";find.oninput();assert.equal(hits.children.length,19);
+ el("forget").onclick();
+ assert.equal(find.value,"");assert.equal(hits.children.length,0);
+ assert.equal(writes.some(row=>/insan|sûresi|giris/i.test(row)),false);
+});
 test("64 sayfa bağlantısı doğru cilt, gün ve sayfayı açar",()=>{
  const reader=open(),links=new Set();
  reader.sequences.forEach((list,i)=>{
