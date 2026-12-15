@@ -1,7 +1,9 @@
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../lib/classicServer";
+import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 
 export async function POST(req){
+ if(previewSealsOnly(process.env))return Response.json({ok:false,error:"Önizlemede katkı yayımlanamaz. Taslağınızı indirebilirsiniz."},{status:409});
  const {userId}=await auth();
  if(!userId)return Response.json({ok:false,error:"Katkı göndermek için giriş yapın."},{status:401});
  const body=await req.json().catch(()=>null);

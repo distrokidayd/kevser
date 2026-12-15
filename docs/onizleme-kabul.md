@@ -57,3 +57,6 @@ Kitaplıktan “Bu seçimle oy gücünü dene” bağlantısını açın. İki D
 
 ### Çeviri karşılaştırması
 /tr/books/platon/devlet/grc?sekme=ceviriler#kitap-bolumleri sayfasında aynı bölüm ve kaynak için iki farklı çeviri kaydedin. “Kayıtlı taslaklarımı karşılaştırmaya kat” seçeneğini açın. İki özel taslak aynı kaynak altında görünür. Dil değiştirerek filtreyi deneyin. Seçenek kapatıldığında özel kayıtlar kaybolur. Ayrı test projesi bağlanana kadar önizlemede çeviri paylaşımı kapalıdır.
+
+### Katkı taslağını başka cihazda açma
+/tr/books/platon/devlet/en#katki-yaz bağlantısında şerh yazıp “Taslağı indir” ile kaydedin. Aynı baskıda “Dosyadan aç” ile dosyayı inceleyin. Vazgeçmek açık yazıyı korur. “Düzenleyicide aç” ile metin, tür ve varsa bölüm ve alıntı birlikte gelmeli. Eski Yunanca baskıda aynı dosya reddedilir. Deneme için üyelik gerekmez. Önizleme paylaşılan veritabanını kullanırken katkı ve tartışma yanıtı gönderimi kapalıdır.

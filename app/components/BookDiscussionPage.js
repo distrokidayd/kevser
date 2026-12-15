@@ -11,6 +11,7 @@ import MediaContribution from "./MediaContribution";
 import TranslatedContent from "./TranslatedContent";
 import {contributionText,takePassage} from "../lib/passageDraft.mjs";
 import CommentDrafts from "./CommentDrafts";
+import CommentFile from "./CommentFile";
 import {kinds} from "../lib/commentDrafts.mjs";
 const mediaLabels={video:"Video anlatısı",audio:"Sesli açıklama",image:"Görsel katkı"};
 
@@ -421,7 +422,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                     item.status !== "suspended" && (
                       <div style={styles.actions}>
                         {trialVotes ? <a href="/tr/oy-denemesi" target="_blank" rel="noopener noreferrer">Örnek katkılarla oylamayı dene ↗</a> : <VoteDialog id={item.id} onSaved={loadComments} />}
-                        <DiscussionReply contributionId={item.id} onSaved={showReply}/>
+                        {!trialVotes&&isLoaded&&<DiscussionReply key={userId||"guest"} contributionId={item.id} onSaved={showReply}/>}
 
                         <button
                           onClick={() =>
@@ -469,11 +470,14 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                 />
 
                 {(passage||kind!=="Yorum")&&<details><summary>Gönderilecek metni gör</summary><p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{content}</p></details>}
+                {isLoaded&&!switched&&<CommentFile key={(userId||"guest")+":"+editionKey} busy={sending}
+                  draft={{edition:editionKey,text:commentText,passage,kind}}
+                  restore={row=>{setCommentText(row.text);setPassage(row.passage);setKind(row.kind);setSendStatus("");setNeedsSeal(false)}}/>}
                 {isLoaded&&userId&&!switched&&<CommentDrafts key={userId+":"+editionKey} member={userId} busy={sending}
                   draft={{edition:editionKey,text:commentText,passage,kind}}
                   restore={row=>{setCommentText(row.text);setPassage(row.passage);setKind(row.kind);setSendStatus("");setNeedsSeal(false)}}/>}
                 <p role="status">{content.length>maxChars?"Metni veya alıntıyı kısaltın.":sendStatus}</p>
-                {isLoaded && !isSignedIn ? <SignInButton mode="modal">
+                {trialVotes ? <p>Önizlemede katkı ve yanıt gönderimi kapalı. Taslağınızı indirip başka bir cihazda aynı baskıda açabilirsiniz.</p> : isLoaded && !isSignedIn ? <SignInButton mode="modal">
                   <button style={styles.blackButton}>Katkı göndermek için giriş yap</button>
                 </SignInButton> : <>
                   <p>Katkı için bu eserin mührü gerekir. <a href={sealUrl} target="_blank" rel="noopener noreferrer">
@@ -594,7 +598,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
 
                     {isOpen && (
                       <div style={styles.threadBox}>
-                        <DiscussionReply contributionId={thread.contribution_id} onSaved={showReply}/>
+                        {!trialVotes&&isLoaded&&<DiscussionReply key={userId||"guest"} contributionId={thread.contribution_id} onSaved={showReply}/>}
                         {thread.discussion_replies?.map((reply) => (
                           <div key={reply.id} style={styles.reply}>
                             <div style={styles.commentTop}>

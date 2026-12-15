@@ -1,7 +1,9 @@
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "./classicServer";
+import {previewSealsOnly} from "./sealPreview.mjs";
 
 export async function joinDiscussion(request,reply) {
+  if(previewSealsOnly(process.env))return Response.json({ok:false,error:"Önizlemede yanıt gönderimi kapalı."},{status:409});
   const {userId}=await auth();
   if(!userId)return Response.json({error:"Yanıt vermek için giriş yapın."},{status:401});
   const body=await request.json().catch(()=>null);

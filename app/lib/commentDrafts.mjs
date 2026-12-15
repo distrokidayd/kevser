@@ -1,5 +1,23 @@
 const prefix=member=>"kevser:katki:v1:"+encodeURIComponent(member)+":";
 export const kinds=["Yorum","Şerh","Tahlil","Makale"];
+export const maxDraftBytes=128*1024;
+export function commentFile(draft){
+ if(!valid(draft)||(!draft.text.trim()&&!draft.passage))throw Error("Önce bir metin veya alıntı ekleyin.");
+ const {edition,kind,text,passage}=draft;
+ const data=JSON.stringify({format:"kevser-katki-1",edition,kind,text,
+   passage:passage?{edition,section:passage.section,quote:passage.quote}:null},null,2);
+ if(new TextEncoder().encode(data).length>maxDraftBytes)throw Error("Taslak dosyası çok büyük.");
+ return data;
+}
+export function readCommentFile(data,edition){
+ let row;
+ try{row=JSON.parse(data)}catch{}
+ if(row?.format!=="kevser-katki-1"||typeof row.edition!=="string"||!valid(row))
+   throw Error("Geçerli bir Kevser katkı taslağı seçin.");
+ if(row.edition!==edition)throw Error("Bu dosya başka bir baskıya ait ("+row.edition+"). İlgili kitabı ve dili açın.");
+ const {kind,text,passage}=JSON.parse(commentFile(row));
+ return {edition,kind,text,passage};
+}
 function valid(d){
  return /^\d+-[a-z]{2,3}$/.test(d?.edition)&&kinds.includes(d.kind)&&
    typeof d.text==="string"&&d.text.length<=5000&&
