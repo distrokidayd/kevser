@@ -1,4 +1,5 @@
 import {classicDb} from "../../lib/classicServer";
+import {auth} from "@clerk/nextjs/server";
 
 export async function GET(request) {
   return listComments(new URL(request.url).searchParams.get("book"));
@@ -24,5 +25,8 @@ async function listComments(slug) {
     rows.push(...data);
     if(data.length<pageSize)break;
   }
-  return Response.json({ok:true,data:rows},{headers:{"Cache-Control":"no-store"}});
+  const {userId}=await auth();
+  const visible=rows.filter(row=>row.status==="active" ||
+    (row.status==="suspended" && userId && row.user_id===userId));
+  return Response.json({ok:true,data:visible},{headers:{"Cache-Control":"private, no-store"}});
 }

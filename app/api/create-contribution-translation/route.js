@@ -21,6 +21,7 @@ export async function POST(req) {
       .from("contributions")
       .select("*")
       .eq("id", contributionId)
+      .eq("status","active")
       .single();
 
     if (contributionError || !contribution) {

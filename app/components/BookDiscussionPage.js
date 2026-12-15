@@ -16,7 +16,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
   const [threads, setThreads] = useState([]);
   const [commentText, setCommentText] = useState("");
   const {lang="tr"}=useParams();
-  const {isLoaded,isSignedIn}=useAuth();
+  const {isLoaded,isSignedIn,userId}=useAuth();
   const [needsSeal,setNeedsSeal]=useState(false);
   const sealUrl="/"+encodeURIComponent(lang)+"/profile?sekme=kitaplik&eser="+encodeURIComponent(bookSlug)+"#muhur-ekle";
   const [openThread, setOpenThread] = useState(null);
@@ -34,7 +34,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
       loadComments();
       loadThreads();
     }
-  }, [showTranslations,bookSlug]);
+  }, [showTranslations,bookSlug,userId]);
 
   async function loadComments() {
     setCommentState("loading");
@@ -181,8 +181,14 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
     });
   }
 
-  const published = comments.filter(item=>item.edition!=null).sort((a,b)=>b.edition-a.edition);
-  const allComments = comments.filter(item=>item.edition==null);
+  const [issue,setIssue]=useState("");
+  const [phrase,setPhrase]=useState("");
+  const published = comments.filter(item=>item.edition!=null && item.status==="active").sort((a,b)=>b.edition-a.edition);
+  const issues=[...new Set(published.map(item=>item.edition))];
+  const matches=published.filter(item=>(!issue||String(item.edition)===issue) &&
+    (item.content||"").toLocaleLowerCase("tr").includes(phrase.trim().toLocaleLowerCase("tr")));
+  const allComments = comments.filter(item=>item.edition==null && item.status==="active");
+  const suspended=comments.filter(item=>userId && item.user_id===userId && item.status==="suspended");
   const visibleComments =
     expandedPanel === "commentary" ? allComments : allComments.slice(0, 2);
 
@@ -273,8 +279,19 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
             {commentState==="loading" && <p>Baskılar yükleniyor…</p>}
             {commentState==="error" && <button onClick={loadComments}>Yeniden yükle</button>}
             {commentState==="ready" && !published.length && <p>Bu eserin baskılarına henüz okur katkısı eklenmedi.</p>}
-            {published.map((item,index)=><article key={item.id}>
-              {published[index-1]?.edition!==item.edition && <h3>{item.edition}. baskı</h3>}
+            {published.length>0 && <>
+              <div style={{display:"flex",gap:10,flexWrap:"wrap",marginBlock:16}}>
+                <select aria-label="Yayımlanan baskı" value={issue} onChange={e=>setIssue(e.target.value)}>
+                  <option value="">Tüm baskılar</option>
+                  {issues.map(n=><option key={n} value={n}>{n}. baskı</option>)}
+                </select>
+                <input type="search" aria-label="Yayımlanmış katkılarda ara" placeholder="Katkı metninde ara" value={phrase} onChange={e=>setPhrase(e.target.value)}/>
+                {(issue||phrase)&&<button onClick={()=>{setIssue("");setPhrase("")}}>Filtreleri temizle</button>}
+              </div>
+              <p role="status">{matches.length ? matches.length+" katkı gösteriliyor." : "Bu seçimle eşleşen katkı yok."}</p>
+            </>}
+            {matches.map((item,index)=><article key={item.id}>
+              {matches[index-1]?.edition!==item.edition && <h3>{item.edition}. baskı</h3>}
               <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}} dir="auto">{item.content}</p>
               <small>Seçim puanı · {item.score}</small>
             </article>)}
@@ -343,8 +360,9 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
             >
               {commentState==="error" && <p>Katkılar yüklenemedi. <button onClick={loadComments}>Tekrar dene</button></p>}
               {commentState==="ready" && !allComments.length && <p>Şu anda seçim bekleyen yazılı katkı yok.</p>}
-              {visibleComments.map((item) => (
+              {[...suspended,...visibleComments].map((item) => (
                 <article key={item.id} style={styles.commentCard}>
+                  {item.status==="suspended" && <strong>Askıya alınan katkım · Seçim dışında</strong>}
                   <div style={styles.commentTop}>
                     <div>
                       <div style={styles.meta}>
@@ -353,7 +371,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                       </div>
 
                       <div style={styles.commentText}>
-                        <TranslatedContent contribution={item} />
+                        {item.status==="suspended"?<p dir="auto">{item.content}</p>:<TranslatedContent contribution={item} />}
                       </div>
                     </div>
 
