@@ -21,6 +21,19 @@ node --test tests/*.test.mjs
 node tests/previewDatabase.mjs
 ~~~
 
+## Mevcut kurulumdan geçiş denemesi
+
+Klasik kitaplığı, seçim turları ve oy bakiyeleri bulunan eski önizleme için scripts/previewUpgrade.mjs yalnızca incelenecek SQL metnini üretir. Veritabanı bağlantısı kurmaz. Mevcut tabloları yeniden oluşturmadan eksik nesneleri ve güncellenen işlevleri tek işlemde hazırlar. Aynı paketin ikinci uygulanması durdurulur.
+
+~~~powershell
+node scripts/previewUpgrade.mjs
+node tests/previewDatabase.mjs --upgrade
+~~~
+
+PGlite modülü ayrıysa test komutunda --upgrade öncesine modülün index.js yolunu ekleyin. Deneme, önceki kurulumun sadeleştirilmiş bir modelini ve örnek kayıtları kullanır. İkinci mühür farklı baskıya eklenirken ilk nüsha korunur. İki mühür oy katsayısını dördün üstüne çıkarmaz. Önceki seçim eşiği ve silme ayarı değişmez.
+
+Geçiş metnini kullanmadan önce kurulu işlevlerin imzaları, izinler, şema farkları ve test yedeğinden geri dönüş ayrı bir ortamda doğrulanmalıdır. Bu deneme gerçek veritabanının kopyasıyla yapılmadı.
+
 ## Medya katkıları
 
 Önizlemede seçilen dosya ve deneme oyu tarayıcıda kalır. Her dosyanın ve örnek okurun ayrı deneme bakiyesi vardır. Gerçek işlemlerde üyenin günlük hakları bütün katkılarda ortaktır.

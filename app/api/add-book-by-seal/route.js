@@ -20,5 +20,5 @@ export async function POST(request) {
   if(data==="invalid")return Response.json({ok:false,error:"Kodla eşleşen bir nüsha bulunamadı."},{status:404});
   if(data!=="claimed"&&data!=="already")return Response.json({ok:false,error:"Mühür doğrulanamadı."},{status:503});
   const alreadyAdded=data==="already";
-  return Response.json({ok:true,alreadyAdded,message:alreadyAdded?"Bu eser zaten mühürlü kitaplarınızda.":"Mühür doğrulandı. Kitap hesabınıza eklendi."});
+  return Response.json({ok:true,alreadyAdded,message:alreadyAdded?"Bu mühürlü nüsha zaten kitaplığınızda.":"Mühür doğrulandı. Nüsha kitaplığınıza eklendi."});
 }

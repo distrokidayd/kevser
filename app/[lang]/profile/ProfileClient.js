@@ -272,7 +272,7 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
                   <h2 style={styles.cardTitle}>{target ? target.title+" · Mühür ekle" : "Kitap Ekle"}</h2>
                   {target && <p role="status">{booksLoading ? "Mühürler kontrol ediliyor…" : booksError ? "Mühür durumu kontrol edilemedi." :
                     books.some(b=>b.verified && b.workId===targetId)
-                    ? "Bu eserin mührü doğrulandı. Katkınızı göndermek için önceki sekmeye dönebilirsiniz."
+                    ? "Bu eser için mührünüz var. Başka bir nüsha ekleyebilirsiniz. Aynı eserde oy gücünüz dört kat olarak kalır."
                     : target.author+" · "+target.title+" için doğrulanmış mühür bulunamadı."}</p>}
                   {target?<p style={styles.muted}>Burada yalnızca {target.title} için mühür ekleyebilirsiniz. Başka bir eserin kodu kullanılmaz. <a href={profileUrl+"?sekme=kitaplik#muhur-ekle"}>Başka bir kitap ekle</a></p>:
                   <p style={styles.muted}>Kitabın içindeki mühür kodunu gir. Sistem kodun hangi kitaba ait olduğunu tanır.</p>}

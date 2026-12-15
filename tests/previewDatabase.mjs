@@ -3,7 +3,9 @@ import {readFileSync,readdirSync} from "node:fs";
 import {pathToFileURL} from "node:url";
 import assert from "node:assert/strict";
 import {searchClassics} from "../app/lib/classicSearch.mjs";
-const {PGlite}=await import(process.argv[2]?pathToFileURL(process.argv[2]).href:"@electric-sql/pglite");
+import {previewUpgrade} from "../scripts/previewUpgrade.mjs";
+const modulePath=process.argv.slice(2).find(arg=>!arg.startsWith("--"));
+const {PGlite}=await import(modulePath?pathToFileURL(modulePath).href:"@electric-sql/pglite");
 const db=new PGlite();
 const dir=new URL("../supabase/migrations/",import.meta.url);
 const order=["20261204_classic_library",...[
@@ -33,9 +35,35 @@ create table platform_settings(key text primary key,value text);
 grant select,insert,update on all tables in schema public to service_role;
 grant usage on all sequences in schema public to service_role;
 `);
+const upgrade=process.argv.includes("--upgrade");
 for(const file of order){
- try{await db.exec("begin;\n"+readFileSync(new URL(file,dir),"utf8")+"\ncommit;")}
+ let sql=readFileSync(new URL(file,dir),"utf8");
+ if(upgrade){
+   if(/_(target_seal|active_book_seals|media_entry|publisher_review|appeal_resolution|submit_publisher|review_application)\.sql$/.test(file))continue;
+   if(/_(book_selection_progress|preview_round|book_vote|discussion_reply)\.sql$/.test(file))
+     sql=sql.slice(0,sql.indexOf("create function public."));
+   if(/_(rank_book_comments|book_comment_sections|submit_book_comment|suggest_translation)\.sql$/.test(file))continue;
+   if(file.endsWith("_record_round.sql"))sql=sql.slice(0,sql.indexOf("create function public."))+
+    "create function public.record_book_round(p_slug text,p_version text,p_admin text) returns integer language sql as $$select 0$$;";
+ }
+ try{await db.exec("begin;\n"+sql+"\ncommit;")}
  catch(e){console.error(file,e.message);process.exit(1)}
+}
+if(upgrade){
+ await db.exec(`
+  insert into profiles(id) values('existing');
+  insert into user_books(user_id,book_id,verified,seal_code) select 'existing',id,true,'first' from books where slug='platon-devlet';
+  insert into seal_codes(code,book_id,used_by,is_used,product_number,language_code)
+   select 'first',id,'existing',true,'1497-grc','grc' from books where slug='platon-devlet';
+  insert into seal_codes(code,book_id,product_number,language_code)
+   select 'second',id,'1497-en','en' from books where slug='platon-devlet';
+  insert into book_selection_rounds(book_id,edition,threshold,carried) select id,2,40,20 from books where slug='platon-devlet';
+  update selection_policy set removal_floor=-300;
+ `);
+ const plan=previewUpgrade();
+ await db.exec(plan);
+ await assert.rejects(db.exec(plan),/Unexpected database baseline/);
+ await db.exec("rollback");
 }
 const catalog=JSON.parse(readFileSync(new URL("../app/lib/klasikler.json",import.meta.url)));
 await db.exec("set role service_role");
@@ -54,6 +82,14 @@ assert.ok(found.suggestions.includes("Sokrates’in Savunması"));
 const ed=search({query:"Sokratesin Savunmasi",filter:"all"}).visible[0].current;
 assert.equal(ed.id,"1656-en");
 const one=async(sql,params=[])=>(await db.query(sql,params)).rows[0].v;
+if(upgrade){
+ assert.equal(await one("select removal_floor v from selection_policy"),-300);
+ assert.equal((await one("select book_selection_progress('platon-devlet') v")).threshold,60);
+ assert.equal(await one("select claim_target_seal('existing','second','platon-devlet') v"),'claimed');
+ assert.deepEqual((await db.query("select product_number from active_book_seals where user_id='existing' order by product_number")).rows.map(r=>r.product_number),["1497-en","1497-grc"]);
+ const testId=await one("select submit_book_comment('existing','platon-devlet','Test') v");
+ assert.equal((await one("select book_vote('existing',$1) v",[testId])).factor,4);
+}
 assert.equal(await one("select add_classic_edition('reader',$1) v",[ed.id]),"owned");
 await db.exec(`
  insert into classic_editions(id,work_id,language,is_original,price_kurus,source_kind,source_ref,book_id)
@@ -101,4 +137,4 @@ assert.equal(await one("select edition v from book_comment_sections($1) where id
 assert.equal(await one("select count(*)::int v from book_comment_sections($1) where edition=2 and type in ('video','image','audio')",[slug]),3);
 assert.equal((await one("select book_selection_progress($1) v",[slug])).waiting,20);
 await db.close();
-console.log(order.length+" migrations; 20 works, 22 editions, search, library, seal, comment and vote OK");
+console.log((upgrade?"Incremental upgrade":order.length+" migrations")+"; 20 works, 22 editions, search, library, seal, comment and vote OK");

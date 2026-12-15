@@ -27,5 +27,15 @@ assert.equal((await db.query("select claim_book_seal('a','R2') as result")).rows
 assert.deepEqual((await db.query("select user_id,book_id from user_books where verified order by id")).rows,
  [{user_id:"a",book_id:1},{user_id:"b",book_id:2},{user_id:"a",book_id:2}]);
 assert.equal((await db.query("select has_function_privilege('authenticated','claim_target_seal(text,text,text)','execute') as allowed")).rows[0].allowed,false);
+await db.exec("insert into seal_codes(code,book_id) values('D2',1),('D3',1),('D4',1)");
+assert.equal(await claim("a","D2","platon-devlet"),"claimed");
+assert.equal(await claim("a","D2","platon-devlet"),"already");
+assert.equal(await claim("b","D2","platon-devlet"),"taken");
+await db.exec("insert into user_books(user_id,book_id,verified) values('a',1,false)");
+assert.equal(await claim("a","D","platon-devlet"),"already");
+assert.equal(await claim("a","D3","platon-devlet"),"claimed");
+assert.deepEqual((await db.query("select seal_code from user_books where book_id=1 order by id")).rows.map(r=>r.seal_code),["D","D2","D3"]);
+await db.exec("insert into user_books(user_id,book_id,seal_code) values('a',2,'D4')");
+assert.equal(await claim("a","D4","platon-devlet"),"taken");
 await db.close();
 console.log("Targeted and general seal flows OK");
