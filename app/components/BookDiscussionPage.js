@@ -263,7 +263,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
           <a aria-current={!showTranslations?"page":undefined} href="?sekme=katkilar#kitap-bolumleri">Katkılar</a>
           <a aria-current={showTranslations?"page":undefined} href="?sekme=ceviriler#kitap-bolumleri">Çeviriler</a>
         </nav>}
-        {showTranslations && <BookTranslationDraft key={editionKey} edition={editionKey} storageKey={"kevser-ceviri-taslagi:"+editionKey} title={title}/>}
+        {showTranslations && <BookTranslationDraft key={editionKey} edition={editionKey} storageKey={"kevser-ceviri-taslagi:"+editionKey} title={title} sealUrl={sealUrl}/>}
         {!showTranslations && !isFullscreen && <>
           {commentState==="ready" && <SelectionProgress bookSlug={bookSlug} revision={allComments.length}/>}
           <details style={{background:"#fffdf7",color:"#23443e",padding:18,borderRadius:14,marginBottom:18}}>

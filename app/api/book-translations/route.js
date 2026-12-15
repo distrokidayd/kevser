@@ -43,6 +43,7 @@ export async function POST(request){
     p_source:body.source,p_translation:body.translation,p_language:body.language
   });
   if(!error)return Response.json({id:data});
-  const errors={P1001:"Önce bu eseri mühür koduyla kitaplığınıza ekleyin.",P1002:"Bugünkü üç katkı hakkınızı kullandınız."};
-  return Response.json({error:errors[error.code]||"Öneri kaydedilemedi."},{status:errors[error.code]?403:503});
+  if(error.code==="P1001")return Response.json({error:"Önce bu eseri mühür koduyla kitaplığınıza ekleyin."},{status:403});
+  if(error.code==="P1002")return Response.json({error:"Bugünkü üç katkı hakkınızı kullandınız. Taslağınızı kaydedip yarın tekrar deneyebilirsiniz."},{status:429});
+  return Response.json({error:"Öneri kaydedilemedi."},{status:503});
 }
