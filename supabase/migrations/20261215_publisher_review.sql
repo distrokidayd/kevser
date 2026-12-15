@@ -6,6 +6,7 @@ declare
   approvals int;
   rejections int;
   outcome text := 'pending';
+  voted_at timestamptz;
 begin
   if p_decision is null or p_decision not in ('approve','reject') then
     raise exception using errcode='P1300',message='decision';
@@ -31,10 +32,18 @@ begin
       order by v->>'userId',n
     ) previous;
   if approvals>=2 or rejections>=2 then raise exception using errcode='P1302',message='closed'; end if;
+  voted_at:=clock_timestamp();
   update public.reports set publisher_votes=votes||jsonb_build_array(jsonb_build_object(
-    'userId',p_member,'decision',p_decision,'votedAt',clock_timestamp())) where id=p_report;
+    'userId',p_member,'decision',p_decision,'votedAt',voted_at)) where id=p_report;
   if p_decision='approve' and approvals=1 then
     update public.contributions set status='suspended' where id=r.contribution_id;
+    insert into public.user_notifications(user_id,title,message,type,is_read)
+    select c.user_id,'Katkınız askıya alındı · '||coalesce(b.title,'Kevser'),
+      'İki yayıncı şikâyeti onayladı. Kitabın Katkılar bölümünden 24 saat içinde itiraz edebilirsiniz. Son başvuru '||
+      to_char((voted_at+interval '24 hours') at time zone 'Europe/Istanbul','DD.MM.YYYY HH24:MI:SS')||
+      ' (Türkiye saati).','moderation',false
+    from public.contributions c left join public.books b on b.id=c.book_id
+    where c.id=r.contribution_id and c.user_id is not null;
     outcome:='suspended';
   elsif p_decision='reject' and rejections=1 then
     outcome:='rejected';

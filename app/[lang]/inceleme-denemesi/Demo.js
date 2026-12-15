@@ -23,6 +23,13 @@ export default function Demo(){
           <strong>{r.expired?"İtiraz süresi doldu":r.status}</strong><br/>
           {r.visible?"Katkı okurlara açık.":"Katkı okurlara kapalı."} · {r.yes} onay · {r.no} ret
         </div>
+        {r.yes===2&&<aside aria-live="polite">
+          <h3>Katkı sahibinin sistem mesajları</h3>
+          <strong>Katkınız askıya alındı · Devlet</strong>
+          <p>İki yayıncı şikâyeti onayladı. Kitabın Katkılar bölümünden 24 saat içinde itiraz edebilirsiniz. Son başvuru {new Date(new Date(state.row.publisher_votes.at(-1).votedAt).getTime()+86400000).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})} (Türkiye saati).</p>
+          {state.row.admin_decision&&<><strong>İtiraz kararı · Devlet</strong>
+            <p>{r.visible?"İtirazınız kabul edildi. Katkınız yeniden okurlara açık.":"İtirazınız reddedildi. Katkınız askıda kaldı."}</p></>}
+        </aside>}
       </section>
       <section>
         <small>SIRADAKİ ADIM</small>

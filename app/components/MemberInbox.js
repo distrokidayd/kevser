@@ -1,8 +1,10 @@
 "use client";
 import {useEffect,useState} from "react";
 import styles from "./memberInbox.module.css";
+import {useLanguage} from "../context/LanguageContext";
 
 export default function MemberInbox({onPublisher}){
+  const {trial}=useLanguage();
   const [items,setItems]=useState([]);
   const [unread,setUnread]=useState(false);
   const [pending,setPending]=useState("");
@@ -21,6 +23,11 @@ export default function MemberInbox({onPublisher}){
   },[revision]);
   async function mark(id){
     if(pending)return;
+    if(trial){
+      setItems(rows=>rows.map(row=>row.id===id?{...row,is_read:true}:row));
+      setMessage("Bu görünümde okundu. Listeyi yenilediğinizde kayıtlı durum geri gelir.");
+      return;
+    }
     setPending(id);setMessage("");
     try{
       const response=await fetch("/api/notifications",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});
@@ -35,6 +42,7 @@ export default function MemberInbox({onPublisher}){
   const visible=unread?remaining:items;
   return <section className={styles.panel}>
     <h2>Sistem mesajları</h2>
+    {trial&&<p>Önizlemede okundu işareti geçicidir. <a href="/tr/inceleme-denemesi">Örnek itiraz mesajlarını gör →</a></p>}
     <div className={styles.actions}>
       <button aria-pressed={!unread} onClick={()=>setUnread(false)}>Tümü ({items.length})</button>
       <button aria-pressed={unread} onClick={()=>setUnread(true)}>Okunmamış ({remaining.length})</button>

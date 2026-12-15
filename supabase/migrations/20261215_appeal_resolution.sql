@@ -26,6 +26,11 @@ begin
   end if;
   update public.reports set admin_decision=case when p_action='accept' then 'restore_from_appeal'
     else 'keep_suspended_from_appeal' end,admin_decided_by=p_admin,admin_decided_at=decided where id=r.id;
+  insert into public.user_notifications(user_id,title,message,type,is_read)
+  select owner_id,'İtiraz kararı · '||coalesce(b.title,'Kevser'),
+    case when p_action='accept' then 'İtirazınız kabul edildi. Katkınız yeniden okurlara açık.'
+      else 'İtirazınız reddedildi. Katkınız askıda kaldı.' end,'moderation',false
+  from public.contributions c left join public.books b on b.id=c.book_id where c.id=r.contribution_id;
   return result;
 end $$;
 revoke all on function public.resolve_contribution_appeal(text,uuid,text) from public,anon,authenticated;
