@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {useParams} from "next/navigation";
+import {SignInButton,useAuth} from "@clerk/nextjs";
 import DiscussionReply from "./DiscussionReply";
 import VoteDialog from "./VoteDialog";
 import SelectionProgress from "./SelectionProgress";
@@ -13,6 +15,10 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
   const [commentState,setCommentState]=useState("loading");
   const [threads, setThreads] = useState([]);
   const [commentText, setCommentText] = useState("");
+  const {lang="tr"}=useParams();
+  const {isLoaded,isSignedIn}=useAuth();
+  const [needsSeal,setNeedsSeal]=useState(false);
+  const sealUrl="/"+encodeURIComponent(lang)+"/profile?sekme=kitaplik&eser="+encodeURIComponent(bookSlug)+"#muhur-ekle";
   const [openThread, setOpenThread] = useState(null);
   const [selectedUser, setSelectedUser] = useState(null);
   const [selectedReport, setSelectedReport] = useState(null);
@@ -72,7 +78,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
   }
 
   async function sendComment() {
-    if (sending || !commentText.trim()) return;
+    if (sending || !commentText.trim() || !isSignedIn) return;
     setSending(true);
     setSendStatus("");
     try {
@@ -81,6 +87,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
         body:JSON.stringify({content:commentText,type:"commentary",book_slug:bookSlug})
       });
       const result=await response.json();
+      setNeedsSeal(response.status===403);
       if(!response.ok || !result.ok) throw Error(result.error || "Gönderim doğrulanamadı.");
       setCommentText("");
       setSendStatus("Katkınız kaydedildi.");
@@ -408,9 +415,17 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                 />
 
                 <p role="status">{sendStatus}</p>
-                <button disabled={sending || !commentText.trim()} onClick={sendComment} style={styles.blackButton}>
-                  Gönder
-                </button>
+                {isLoaded && !isSignedIn ? <SignInButton mode="modal">
+                  <button style={styles.blackButton}>Katkı göndermek için giriş yap</button>
+                </SignInButton> : <>
+                  <p>Katkı için bu eserin mührü gerekir. <a href={sealUrl} target="_blank" rel="noopener noreferrer">
+                    Yeni sekmede mühür ekle ↗
+                  </a></p>
+                  {needsSeal && <p>Yazınız bu sekmede duruyor. Mührü ekledikten sonra buraya dönüp gönderimi yeniden deneyin.</p>}
+                  <button disabled={!isLoaded || sending || !commentText.trim()} onClick={sendComment} style={styles.blackButton}>
+                    {sending?"Gönderiliyor…":needsSeal?"Gönderimi yeniden dene":"Gönder"}
+                  </button>
+                </>}
               </div>
             </div>
           </section>

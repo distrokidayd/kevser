@@ -5,7 +5,7 @@ import { SignInButton, useUser } from "@clerk/nextjs";
 
 import {useParams,useRouter} from "next/navigation";
 import {ClassicLibrary} from "../../components/ClassicShelf";
-import {languageNames,workUrl} from "../../lib/classicLabels";
+import {languageNames,workUrl,workPaths} from "../../lib/classicLabels";
 import catalog from "../../lib/klasikler.json";
 import {librarySearch} from "../../lib/librarySearch.mjs";
 import useClassicLibrary from "../../components/useClassicLibrary";
@@ -15,12 +15,13 @@ export default function ProfilePage(props) {
   return <MemberProfile key={user?.id || "guest"} {...props}/>;
 }
 
-function MemberProfile({activeTab,section}) {
+function MemberProfile({activeTab,section,targetId}) {
   const lang = useParams()?.lang || "tr";
   const { user, isSignedIn } = useUser();
   const router = useRouter();
   const profileUrl = "/"+lang+"/profile";
-  const selectedUrl = section ? profileUrl+"?sekme="+section : profileUrl;
+  const target=catalog.find(book=>book.id===targetId);
+  const selectedUrl = target ? profileUrl+"?sekme=kitaplik&eser="+workPaths[targetId].join("-")+"#muhur-ekle" : section ? profileUrl+"?sekme="+section : profileUrl;
   function setActiveTab(tab) {
     const name = {books:"kitaplik",wallet:"cuzdan",profile:"kimlik",publisher:"yayinci",messages:"mesajlar"}[tab];
     router.push(profileUrl+"?sekme="+name,{scroll:false});
@@ -39,6 +40,12 @@ function MemberProfile({activeTab,section}) {
   const [sealCode, setSealCode] = useState("");
   const [sealMessage, setSealMessage] = useState("");
   const [claiming,setClaiming]=useState(false);
+
+  useEffect(()=>{
+    if (isSignedIn && activeTab==="books" && window.location.hash==="#muhur-ekle") {
+      document.getElementById("muhur-ekle")?.scrollIntoView({block:"start"});
+    }
+  },[isSignedIn,activeTab,targetId]);
 
   const [notifications, setNotifications] = useState([]);
 
@@ -436,8 +443,12 @@ function MemberProfile({activeTab,section}) {
                   ))}
                 </div>
 
-                <div style={styles.card}>
-                  <h2 style={styles.cardTitle}>Kitap Ekle</h2>
+                <div id="muhur-ekle" style={{...styles.card,scrollMarginTop:130}}>
+                  <h2 style={styles.cardTitle}>{target ? target.title+" · Mühür ekle" : "Kitap Ekle"}</h2>
+                  {target && <p role="status">{booksLoading ? "Mühürler kontrol ediliyor…" : booksError ? "Mühür durumu kontrol edilemedi." :
+                    books.some(b=>b.verified && b.workId===targetId)
+                    ? "Bu eserin mührü doğrulandı. Katkınızı göndermek için önceki sekmeye dönebilirsiniz."
+                    : target.author+" · "+target.title+" için doğrulanmış mühür bulunamadı. Başka bir eserin kodu yalnızca o esere eklenir."}</p>}
                   <p style={styles.muted}>Kitabın içindeki mühür kodunu gir. Sistem kodun hangi kitaba ait olduğunu tanır.</p>
 
                   <input aria-label="Mühür kodu" disabled={claiming} style={styles.input} value={sealCode} onChange={(e) => setSealCode(e.target.value)} placeholder="Örn: KEV-7H2M9Q4A" />

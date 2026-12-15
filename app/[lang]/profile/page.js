@@ -1,4 +1,5 @@
 import ProfileClient from "./ProfileClient";
+import {workPaths} from "../../lib/classicLabels";
 
 const tabs = new Map([
   ["mesajlar","messages"], ["kitaplik","books"], ["cuzdan","wallet"],
@@ -6,7 +7,8 @@ const tabs = new Map([
 ]);
 
 export default async function ProfilePage({searchParams}) {
-  const requested = (await searchParams).sekme;
+  const {sekme:requested,eser} = await searchParams;
   const section = tabs.has(requested) ? requested : null;
-  return <ProfileClient activeTab={tabs.get(section) || "messages"} section={section}/>;
+  const targetId = section==="kitaplik" && Object.keys(workPaths).find(id=>workPaths[id].join("-")===eser);
+  return <ProfileClient activeTab={tabs.get(section) || "messages"} section={section} targetId={targetId||null}/>;
 }
