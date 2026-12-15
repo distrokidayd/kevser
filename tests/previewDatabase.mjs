@@ -4,6 +4,7 @@ import {pathToFileURL} from "node:url";
 import assert from "node:assert/strict";
 import {searchClassics} from "../app/lib/classicSearch.mjs";
 import {previewUpgrade} from "../scripts/previewUpgrade.mjs";
+import {visibleContributions,authorAppeal} from "../app/lib/appealWindow.mjs";
 const modulePath=process.argv.slice(2).find(arg=>!arg.startsWith("--"));
 const {PGlite}=await import(modulePath?pathToFileURL(modulePath).href:"@electric-sql/pglite");
 const db=new PGlite();
@@ -27,7 +28,7 @@ create table contributions(id uuid primary key default gen_random_uuid(),book_id
 create table contribution_votes(contribution_id uuid,user_id text,value int check(value<>0),primary key(contribution_id,user_id));
 create table discussion_threads(id uuid primary key default gen_random_uuid(),contribution_id uuid unique,started_by text);
 create table discussion_replies(id uuid primary key default gen_random_uuid(),thread_id uuid,user_id text,content text);
-create table reports(id uuid primary key,contribution_id uuid,reply_id uuid,admin_decision text,admin_decided_at timestamptz,publisher_votes jsonb);
+create table reports(id uuid primary key,contribution_id uuid,reply_id uuid,admin_decision text,admin_decided_at timestamptz,admin_decided_by text,publisher_votes jsonb);
 create table appeals(id uuid primary key,report_id uuid,contribution_id uuid,user_id text,status text,admin_decision text,admin_decided_at timestamptz,admin_decided_by text);
 create table publisher_applications(id uuid primary key default gen_random_uuid(),user_id text,status text,full_name text,email text,phone text,experience text,reason text,admin_decision text,admin_decided_by text,admin_decided_at timestamptz,created_at timestamptz default now());
 create table user_notifications(user_id text,title text,message text,type text,is_read boolean);
@@ -140,6 +141,28 @@ for(const target of [video,audio,image])assert.ok(round.selected.some(r=>r.id===
 assert.equal(await one("select record_book_round($1,$2,'admin') v",[slug,round.version]),2);
 assert.equal(await one("select edition v from book_comment_sections($1) where id=$2",[slug,peer]),2);
 assert.equal(await one("select count(*)::int v from book_comment_sections($1) where edition=2 and type in ('video','image','audio')",[slug]),3);
+assert.equal((await one("select book_selection_progress($1) v",[slug])).waiting,20);
+await db.exec("insert into profiles(id) values('pub1'),('pub2')");
+assert.equal(await one("select kevser_change_agreement('','Test') v"),true);
+for(const member of ["pub1","pub2"]){
+ assert.equal(await one("select kevser_submit_publisher($1,$2,$3,'audio/wav') v",
+   [member,JSON.stringify({agreement:"Test",fullName:member}),Buffer.alloc(32).toString("base64")]),"submitted");
+ assert.equal(await one("select kevser_review_application(id,'admin','approve','') v from publisher_applications where user_id=$1",[member]),"approved");
+}
+const report=await one("insert into reports(id,contribution_id) values(gen_random_uuid(),$1) returning id v",[peer]);
+const review=publisher=>one("select review_contribution_report($1,$2,'approve') v",[publisher,report]);
+assert.equal(await review("pub1"),"pending");
+await assert.rejects(review("pub1"),{code:"P1303"});
+assert.equal(await review("pub2"),"suspended");
+const sections=async()=> (await db.query("select * from book_comment_sections($1) where id=$2",[slug,peer])).rows;
+const held=await sections();
+assert.equal(visibleContributions(held,"reader").length,0);
+assert.equal(visibleContributions(held,"writer")[0].edition,2);
+const reports=(await db.query("select * from reports where id=$1",[report])).rows;
+assert.equal(authorAppeal(reports,"writer",Date.now()+1000).state,"open");
+await db.query("insert into appeals(id,report_id,contribution_id,user_id,status) values($1,$1,$2,'writer','pending')",[report,peer]);
+assert.equal(await one("select resolve_contribution_appeal('admin',$1,'accept') v",[report]),"accepted");
+assert.equal(visibleContributions(await sections(),"reader")[0].edition,2);
 assert.equal((await one("select book_selection_progress($1) v",[slug])).waiting,20);
 await db.close();
 console.log((upgrade?"Incremental upgrade":order.length+" migrations")+"; 20 works, 22 editions, search, library, seal, comment and vote OK");

@@ -187,6 +187,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
       }
 
       setAppealMessage(data.message || "İtirazınız yöneticiye iletildi.");
+      setComments(rows=>rows.map(row=>row.id===contributionId?{...row,appeal:{state:"sent"}}:row));
     } catch (error) {
       console.error("İtiraz hatası:", error);
       setAppealMessage("İtiraz gönderilirken hata oluştu.");
@@ -391,7 +392,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
               {commentState==="ready" && !allComments.length && <p>Şu anda seçim bekleyen yazılı katkı yok.</p>}
               {[...suspended,...visibleComments].map((item) => (
                 <article key={item.id} style={styles.commentCard}>
-                  {item.status==="suspended" && <strong>Askıya alınan katkım · Seçim dışında</strong>}
+                  {item.status==="suspended" && <strong>Askıya alınan katkım · {item.edition?item.edition+". baskı":"Seçim dışında"}</strong>}
                   <div style={styles.commentTop}>
                     <div>
                       <div style={styles.meta}>
@@ -410,13 +411,12 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
 
                   {item.status === "suspended" && (
                     <div style={styles.suspendedBox}>
-                      <strong>Bu katkı askıya alınmış.</strong>
-                      <p>
-                        İki yayıncının onayıyla askıya alınan katkınız için ikinci onaydan itibaren
-                        24 saat içinde yöneticiye itiraz edebilirsiniz.
-                      </p>
-
-                      {trialVotes?<a href="/tr/inceleme-denemesi">İtiraz sürecini dene →</a>:!item.id?.startsWith("demo") && (
+                      <p>{{sent:"İtirazınız kayıtlı. Yönetici kararı bekleniyor.",expired:"24 saatlik itiraz süresi doldu.",
+                        closed:"Bu karar için açık bir itiraz süresi bulunmuyor.",
+                        open:"İkinci yayıncı onayından itibaren 24 saat içinde itiraz edebilirsiniz."}[item.appeal?.state]||
+                        "İtiraz durumu yüklenemedi. Başvuru sırasında yeniden kontrol edilir."}</p>
+                      {item.appeal?.end&&item.appeal.state!=="sent"&&<p>Son başvuru · {new Date(item.appeal.end).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})} (Türkiye saati)</p>}
+                      {trialVotes?<a href="/tr/inceleme-denemesi">İtiraz sürecini dene →</a>:(!item.appeal||item.appeal.state==="open")&&!item.id?.startsWith("demo") && (
                         <button
                           style={styles.appealButton}
                           onClick={() => createAppeal(item.id)}

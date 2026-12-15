@@ -1,4 +1,15 @@
 // The second distinct approval starts the appeal period, not the complaint date.
+export function visibleContributions(rows,member){
+  return rows.filter(row=>row.status==="active" ||
+    (row.status==="suspended" && member && row.user_id===member));
+}
+export function authorAppeal(reports,member,now=Date.now()){
+  const window=appealWindow(reports,now);
+  if(!window)return {state:"closed"};
+  const matching=reports.find(report=>report.id===window.reportId);
+  const sent=matching.appeals?.some(a=>a.user_id===member&&a.contribution_id===matching.contribution_id);
+  return {state:sent?"sent":window.expired?"expired":"open",end:window.end};
+}
 export function appealWindow(reports, now = Date.now()) {
   let latest = null;
   for (const report of reports) {

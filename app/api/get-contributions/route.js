@@ -1,5 +1,6 @@
 import {classicDb} from "../../lib/classicServer";
 import {auth} from "@clerk/nextjs/server";
+import {visibleContributions,authorAppeal} from "../../lib/appealWindow.mjs";
 
 export async function GET(request) {
   return listComments(new URL(request.url).searchParams.get("book"));
@@ -26,7 +27,15 @@ async function listComments(slug) {
     if(data.length<pageSize)break;
   }
   const {userId}=await auth();
-  const visible=rows.filter(row=>row.status==="active" ||
-    (row.status==="suspended" && userId && row.user_id===userId));
+  const visible=visibleContributions(rows,userId);
+  const own=visible.filter(row=>row.status==="suspended");
+  for(let i=0;i<own.length;i+=50){
+    const batch=own.slice(i,i+50);
+    const {data,error}=await db.from("reports")
+      .select("id,contribution_id,publisher_votes,admin_decision,admin_decided_at,appeals(user_id,contribution_id)")
+      .in("contribution_id",batch.map(row=>row.id)).is("reply_id",null);
+    if(error||!data||data.length>=1000)continue;
+    for(const row of batch)row.appeal=authorAppeal(data.filter(r=>r.contribution_id===row.id),userId);
+  }
   return Response.json({ok:true,data:visible},{headers:{"Cache-Control":"private, no-store"}});
 }
