@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { SignInButton, useUser, useClerk } from "@clerk/nextjs";
 import PublisherForm from "../../components/PublisherForm";
+import SealPreview from "../../components/SealPreview";
 import PopularLibrary,{usePopularLibrary} from "../../components/PopularLibrary";
 import MemberLanguages from "../../components/MemberLanguages";
 
@@ -22,7 +23,7 @@ export default function ProfilePage(props) {
   return <MemberProfile key={JSON.stringify([user?.id,props.targetId])} {...props}/>;
 }
 
-function MemberProfile({activeTab,section,targetId,showDemo}) {
+function MemberProfile({activeTab,section,targetId,showDemo,trialSeals}) {
   const lang = useParams()?.lang || "tr";
   const { user, isSignedIn } = useUser();
   const router = useRouter();
@@ -144,6 +145,7 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
             <button style={styles.primaryButton}>Giriş Yap</button>
           </SignInButton>
         </section>
+        {trialSeals && activeTab==="books" && <SealPreview lang={lang} target={target} styles={styles}/>}
         {showPopular&&<PopularLibrary shelf={popular}/>}
       </main>
     );
@@ -268,7 +270,7 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
                   ))}
                 </div>
 
-                <div id="muhur-ekle" style={{...styles.card,scrollMarginTop:130}}>
+                {trialSeals ? <SealPreview lang={lang} target={target} styles={styles}/> : <div id="muhur-ekle" style={{...styles.card,scrollMarginTop:130}}>
                   <h2 style={styles.cardTitle}>{target ? target.title+" · Mühür ekle" : "Kitap Ekle"}</h2>
                   {target && <p role="status">{booksLoading ? "Mühürler kontrol ediliyor…" : booksError ? "Mühür durumu kontrol edilemedi." :
                     books.some(b=>b.verified && b.workId===targetId)
@@ -284,7 +286,7 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
                   </button>
 
                   {sealMessage && <div role="status" style={styles.notice}>{sealMessage}</div>}
-                </div>
+                </div>}
               </section>
             </>
           )}

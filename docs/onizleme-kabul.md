@@ -48,3 +48,7 @@ Gerçek yükleme öncesinde sunucu özel depolamadaki nesnenin sahibini, dosya t
 - Yayıncı başvurusu, sözleşme değişiklikleri ve karar işlemleri için gerçek yazma seçenekleri kapalı kalmalıdır. /tr/basvuru-denemesi sayfasındaki kayıt cihazda kalır.
 - /tr/oy-denemesi ve /tr/oy-denemesi#baskilar örnek verilerle çalışır. Popüler Kitaplar örnek rafı sekmeye özeldir. Suhuflar takvimi özel arşivi içermez.
 - Ödeme, mağaza dağıtımı, kalıcı dosya yükleme ve canlıya geçiş bu denemenin dışında tutulur. Canlıya geçiş için ayrıca onay alınır.
+
+### Mühür denemesi
+Vercel önizlemesinde /tr/profile?sekme=kitaplik&eser=platon-devlet#muhur-ekle bağlantısını oturum açmadan deneyin. Önce Rubailer seçildiğinde nüsha eklenmez. Devlet için iki farklı baskı seçildiğinde iki ayrı bağlantı ve tek ×4 görünür. Aynı baskı tekrar sayılmaz. Bu örnekler bellekte tutulur ve gerçek yetki vermez.
+Önizlemede mühür oluşturma ve kullanma uçları varsayılan olarak kapalıdır. Yalnız ayrı test projesinde sunucuya KEVSER_TEST_SUPABASE_REF tanımlanır ve proje adresi birebir eşleşirse açılır. Bu kontrol diğer uçları kapsamaz.

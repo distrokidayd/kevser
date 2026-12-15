@@ -1,7 +1,9 @@
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../lib/classicServer";
+import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 
 export async function POST(request) {
+  if(previewSealsOnly(process.env))return Response.json({ok:false,error:"Önizlemede yalnızca örnek mühürlerle deneme yapabilirsiniz."},{status:403});
   const {userId}=await auth();
   if(!userId)return Response.json({ok:false,error:"Mühür eklemek için giriş yapın."},{status:401});
   const body=await request.json().catch(()=>null);

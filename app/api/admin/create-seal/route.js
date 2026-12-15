@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { randomBytes,createHash } from "node:crypto";
 import { classicDb } from "../../../lib/classicServer";
 import { workPaths } from "../../../lib/classicLabels";
+import {previewSealsOnly} from "../../../lib/sealPreview.mjs";
 
 function fail(status,error){
   return Response.json({success:false,error},{status});
@@ -30,6 +31,7 @@ export async function GET(){
 }
 
 export async function POST(request){
+  if(previewSealsOnly(process.env))return fail(403,"Önizlemede gerçek mühür oluşturulamaz.");
   const {userId}=await auth();
   if(!userId||userId!==process.env.ADMIN_USER_ID)return fail(403,"Yönetici girişi gerekiyor.");
   const body=await request.json().catch(()=>null);
