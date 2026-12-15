@@ -1,6 +1,7 @@
 "use client";
 import {useState,useEffect,useRef} from "react";
 import {accepted,mediaKind,localSource} from "../lib/localMedia.mjs";
+import {packMedia,unpackMedia} from "../lib/mediaDraft.mjs";
 import s from "./mediaContribution.module.css";
 
 function useLocalSource(file){
@@ -14,7 +15,7 @@ function useLocalSource(file){
   return file && source?.file===file ? source.url : null;
 }
 
-export default function MediaContribution({title,language,hidden}){
+export default function MediaContribution({edition,title,language,hidden}){
   const [file,setFile]=useState(null);
   const [caption,setCaption]=useState(null);
   const [section,setSection]=useState("");
@@ -22,6 +23,9 @@ export default function MediaContribution({title,language,hidden}){
   const [description,setDescription]=useState("");
   const [error,setError]=useState("");
   const [captionError,setCaptionError]=useState("");
+  const [busy,wait]=useState(false),[notice,tell]=useState("");
+  const importer=useRef(null);
+  const subtitlePicker=useRef(null);
   const player=useRef(null);
   const picker=useRef(null);
   const box=useRef(null);
@@ -40,17 +44,50 @@ export default function MediaContribution({title,language,hidden}){
   const kind=mediaKind(file);
   useEffect(()=>{if(hidden)player.current?.pause()},[hidden]);
   function choose(next){
-    setCaption(null);setCaptionError("");setDescription("");
+    tell("");setCaption(null);setCaptionError("");setDescription("");
     setError(next&&!mediaKind(next)?"Dosya boş veya biçimi desteklenmiyor. MP4, WebM, MP3, WAV, JPG, PNG veya WebP deneyin.":"");
     setFile(mediaKind(next)?next:null);
+  }
+  function save(){
+    try{
+      const data=packMedia({edition,file,caption,section,note,description});
+      const link=document.createElement("a");
+      link.href=URL.createObjectURL(data);
+      link.download="Kevser-"+edition+"-"+Date.now()+".kevsermedya";
+      setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+      link.click();
+      tell("İndirme başlatıldı. Sayfadan ayrılmadan önce dosyanın kaydedildiğini kontrol edin.");
+    }catch(e){tell(e.message)}
+  }
+  async function restore(event){
+    const data=event.target.files?.[0];
+    event.target.value="";
+    if(!data)return;
+    wait(true);tell("");
+    try{
+      const draft=await unpackMedia(data,edition);
+      if((file||section||note||description)&&!confirm("Açık çalışmanın yerine bu taslak getirilsin mi? Kaydedilmemiş değişiklikler kaybolur."))return;
+      picker.current.value="";
+      choose(draft.file);setCaption(draft.caption);setSection(draft.section);setNote(draft.note);setDescription(draft.description);
+      tell("Taslak açıldı. Dosya cihazınızda kaldı.");
+    }catch(e){tell(e.message)}
+    finally{wait(false)}
   }
   function failed(){setError("Tarayıcı bu dosyayı açamadı. Başka bir dosya seçin.")}
   return <details ref={box} id="medya-katkisi" hidden={hidden} className={s.box}
     onToggle={event=>{if(!event.currentTarget.open)player.current?.pause()}}>
     <summary>Video, ses veya görsel katkısını önizle</summary>
-    <p>Dosya ve metinler bu sekmede kalır. Sayfadan ayrıldığınızda silinir. Bu deneme günlük katkı hakkınızı kullanmaz.</p>
+    <p>Taslağı indirerek aynı baskıda yeniden açabilirsiniz. Dosya medyanızı ve metinlerinizi içerir. Sunucuya gönderilmez ve günlük katkı hakkınızı kullanmaz.</p>
     <div className={s.grid}>
-      <div>
+      <fieldset disabled={busy} style={{border:0,padding:0,margin:0,minWidth:0}}>
+        <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:12}}>
+          <button type="button" onClick={()=>importer.current.click()}>Taslağı aç</button>
+          <input hidden ref={importer} type="file" accept=".kevsermedya" onChange={restore}/>
+          <button type="button" style={{background:"#175347",color:"white",opacity:file?1:.55}}
+            disabled={!file||!!error||!!captionError} onClick={save}>Taslağı indir</button>
+        </div>
+        <div role="status">{busy?"Taslak okunuyor…":notice}</div>
+        {file&&<p>{file.name}{caption?" · Altyazı eklendi":""}</p>}
         <label>Dosya seç<input type="file" ref={picker} accept={accepted}
           onChange={e=>{const next=e.target.files?.[0];if(next)choose(next)}}/></label>
         {error&&<p role="alert">{error}</p>}
@@ -58,15 +95,19 @@ export default function MediaContribution({title,language,hidden}){
         <label>Katkı açıklaması<textarea dir="auto" rows={3} value={note} onChange={e=>setNote(e.target.value)}/></label>
         {kind&&<label>{kind==="image"?"Görselin alternatif metni":"Konuşmanın yazılı dökümü"}<textarea rows={3} dir="auto" value={description} onChange={e=>setDescription(e.target.value)}/></label>}
         {kind==="video"&&<label key={url}>Türkçe altyazı (.vtt, isteğe bağlı)
-          <input type="file" accept=".vtt,text/vtt" onChange={e=>{
+          <input type="file" ref={subtitlePicker} accept=".vtt,text/vtt" onChange={e=>{
             const f=e.target.files?.[0];
             if(!f)return;
             const valid=f.size>0&&/\.vtt$/i.test(f.name);
             setCaptionError(valid?"":"Geçerli bir VTT dosyası seçin.");setCaption(valid?f:null);
           }}/></label>}
         {captionError&&<p role="alert">{captionError}</p>}
-        <button type="button" onClick={()=>{choose(null);setSection("");setNote("");picker.current.value=""}}>Taslağı temizle</button>
-      </div>
+        {(caption||captionError)&&<button type="button" onClick={()=>{setCaption(null);setCaptionError("");subtitlePicker.current.value=""}}>Altyazıyı kaldır</button>}{" "}
+        <button type="button" onClick={()=>{
+          if((file||section||note||description)&&!confirm("Açık taslak temizlensin mi? İndirdiğiniz dosyalar korunur."))return;
+          choose(null);setSection("");setNote("");picker.current.value="";
+        }}>Taslağı temizle</button>
+      </fieldset>
       <article>
         <small>OKUR GÖRÜNÜMÜ</small>
         <h3>{title}{section.trim()&&" · "+section}</h3>
