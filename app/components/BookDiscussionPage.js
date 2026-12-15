@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import VoteDialog from "./VoteDialog";
+import SelectionProgress from "./SelectionProgress";
 import BookTranslationDraft from "./BookTranslationDraft";
 import TranslatedContent from "./TranslatedContent";
 
@@ -262,6 +263,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
           <a aria-current={showTranslations?"page":undefined} href="?sekme=ceviriler#kitap-bolumleri">Çeviriler</a>
         </nav>}
         {showTranslations && <BookTranslationDraft key={editionKey} edition={editionKey} storageKey={"kevser-ceviri-taslagi:"+editionKey} title={title}/>}
+        {!showTranslations && !isFullscreen && commentState==="ready" && <SelectionProgress bookSlug={bookSlug} revision={comments.length}/>}
         {!showTranslations && (!expandedPanel || expandedPanel === "commentary") && (
           <section
             style={
