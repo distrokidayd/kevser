@@ -5,3 +5,6 @@ create view public.active_book_seals with (security_invoker=true) as
  where u.verified is true and s.is_used is true and nullif(trim(u.seal_code),'') is not null;
 revoke all on public.active_book_seals from public,anon,authenticated;
 grant select on public.active_book_seals to service_role;
+-- FOR SHARE requires UPDATE privilege on at least one column.
+-- The join view itself is not automatically updatable.
+grant update(copy_id) on public.active_book_seals to service_role;

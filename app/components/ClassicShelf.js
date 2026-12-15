@@ -3,6 +3,7 @@ import {useState} from "react";
 import books from "../lib/klasikler.json";
 import {languageNames,workUrl,priceText} from "../lib/classicLabels";
 import ClassicActions from "./ClassicActions";
+import {searchClassics} from "../lib/classicSearch.mjs";
 import useClassicLibrary from "./useClassicLibrary";
 import s from "./classicShelf.module.css";
 
@@ -23,20 +24,17 @@ export default function ClassicShelf({editions,lang,localLanguage,workId,initial
  const [filter,setFilter]=useState("original"),[query,setQuery]=useState(""),[sort,setSort]=useState("title");
  const counts={};for(const e of editions) counts[e.language]=(counts[e.language]||0)+1;
  const languages=[...new Set([localLanguage,...Object.keys({...languageNames,...counts}).sort((a,b)=>(counts[b]||0)-(counts[a]||0)||a.localeCompare(b))].filter(Boolean))];
- const normalize=v=>v.toLocaleLowerCase("tr").normalize("NFD").replace(/\p{M}/gu,"").replaceAll("ı","i");
- const found=books.filter(b=>!workId||workId===b.id).map(book=>{
-  const versions=editions.filter(e=>e.work_id===book.id);
-  const current=workId?(versions.find(e=>e.id===initial)||versions.find(e=>e.is_original)||versions[0]):versions.find(e=>filter==="original"?e.is_original:e.language===filter);
-  return {book,versions,current};
- }).filter(v=>v.current).sort((a,b)=>a.book[sort].localeCompare(b.book[sort],"tr"));
- const visible=found.filter(({book})=>normalize(book.title+" "+book.author).includes(normalize(query.trim())));
+ const {visible,hidden,suggestions}=searchClassics(books,editions,{filter,query,sort,workId,initial});
  return <section className={s.shelf}>
  {!workId&&<><div className={s.tools}><input aria-label="Yazar veya kitap adı ile ara" list="classic-search" placeholder="Yazar veya kitap adı ile ara" value={query} onChange={e=>setQuery(e.target.value)}/>
- <datalist id="classic-search">{[...new Set(found.flatMap(({book})=>[book.title,book.author]))].map(v=><option key={v} value={v}/>)}</datalist>
+ <datalist id="classic-search">{suggestions.map(v=><option key={v} value={v}/>)}</datalist>
  <select aria-label="Sıralama" value={sort} onChange={e=>setSort(e.target.value)}><option value="title">Eser adı · A–Z</option><option value="author">Yazar adı · A–Z</option></select></div>
- <div className={s.filters}>{["original",...languages].map(code=><button key={code} aria-pressed={filter===code} onClick={()=>setFilter(code)}>{code==="original"?"Orijinal":languageNames[code]||code}</button>)}</div></>}
- <div className={workId?s.single:s.grid}>{visible.map(({book,versions,current})=><Book key={book.id+current.id} book={book} editions={versions} initial={current.id} lang={lang} library={library} detail={!!workId}/>)}</div>
- {!visible.length&&<p>Bu seçimle eşleşen baskı bulunamadı.</p>}
+ <div className={s.filters}>{["original",...languages,"all"].map(code=><button key={code} aria-pressed={filter===code} onClick={()=>setFilter(code)}>{code==="original"?"Orijinal":code==="all"?"Tüm diller":languageNames[code]||code}</button>)}</div>
+ <div role="status" style={{marginBlock:16}}>{visible.length} eser gösteriliyor. {hidden>0&&<>
+ {filter==="original"?hidden+" eserin yalnızca çevirisi var.":hidden+" eser başka dillerde mevcut."}{" "}
+ <button style={{border:0,background:"transparent",color:"#155844",textDecoration:"underline",cursor:"pointer",font:"inherit"}} onClick={()=>setFilter("all")}>Tüm dillerde göster</button></>}</div></>}
+ <div className={workId?s.single:s.grid}>{visible.map(({book,versions,current})=><Book key={filter+":"+book.id+":"+current.id} book={book} editions={versions} initial={current.id} lang={lang} library={library} detail={!!workId}/>)}</div>
+ {!visible.length&&!hidden&&<p>Bu seçimle eşleşen baskı bulunamadı.</p>}
  </section>
 }
 export function ClassicLibrary({lang,library,filtered}){

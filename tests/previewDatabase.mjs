@@ -1,0 +1,78 @@
+// No connection strings. This test creates a disposable in-memory PostgreSQL database.
+import {readFileSync,readdirSync} from "node:fs";
+import {pathToFileURL} from "node:url";
+import assert from "node:assert/strict";
+import {searchClassics} from "../app/lib/classicSearch.mjs";
+const {PGlite}=await import(process.argv[2]?pathToFileURL(process.argv[2]).href:"@electric-sql/pglite");
+const db=new PGlite();
+const dir=new URL("../supabase/migrations/",import.meta.url);
+const order=["20261204_classic_library",...[
+ "classic_book_ids","claim_book_seal","target_seal","active_book_seals",
+ "rank_book_comments","book_selection_progress","book_comment_sections","preview_round","record_round",
+ "book_vote","guard_selection_vote","submit_book_comment","suggest_translation","discussion_reply",
+ "publisher_review","appeal_resolution","submit_publisher","review_application"
+].map(n=>"20261215_"+n)].map(n=>n+".sql");
+assert.deepEqual([...order].sort(),readdirSync(dir).filter(n=>n.endsWith(".sql")).sort());
+await db.exec(`
+create role anon;create role authenticated;create role service_role bypassrls;
+create schema storage;
+create table storage.buckets(id text primary key,name text,public boolean);
+create table profiles(id text primary key,username text,is_publisher boolean,role text,publisher_status text);
+create table books(id uuid primary key default gen_random_uuid(),slug text unique,title text,author text);
+create table user_books(id serial primary key,user_id text,book_id uuid,verified boolean,seal_code text,created_at timestamp default now());
+create table seal_codes(id serial primary key,code text unique,book_id uuid,used_by text,is_used boolean,language_code text,product_number text,used_at timestamp);
+create table contributions(id uuid primary key default gen_random_uuid(),book_id uuid,user_id text,content text,type text,status text default 'active',source_language text,created_at timestamp default now());
+create table contribution_votes(contribution_id uuid,user_id text,value int check(value<>0),primary key(contribution_id,user_id));
+create table discussion_threads(id uuid primary key default gen_random_uuid(),contribution_id uuid unique,started_by text);
+create table discussion_replies(id uuid primary key default gen_random_uuid(),thread_id uuid,user_id text,content text);
+create table reports(id uuid primary key,contribution_id uuid,reply_id uuid,admin_decision text,admin_decided_at timestamptz,publisher_votes jsonb);
+create table appeals(id uuid primary key,report_id uuid,contribution_id uuid,user_id text,status text,admin_decision text,admin_decided_at timestamptz,admin_decided_by text);
+create table publisher_applications(id uuid primary key default gen_random_uuid(),user_id text,status text,full_name text,email text,phone text,experience text,reason text,admin_decision text,admin_decided_by text,admin_decided_at timestamptz,created_at timestamptz default now());
+create table user_notifications(user_id text,title text,message text,type text,is_read boolean);
+create table platform_settings(key text primary key,value text);
+grant select,insert,update on all tables in schema public to service_role;
+grant usage on all sequences in schema public to service_role;
+`);
+for(const file of order){
+ try{await db.exec("begin;\n"+readFileSync(new URL(file,dir),"utf8")+"\ncommit;")}
+ catch(e){console.error(file,e.message);process.exit(1)}
+}
+const catalog=JSON.parse(readFileSync(new URL("../app/lib/klasikler.json",import.meta.url)));
+await db.exec("set role service_role");
+const editions=(await db.query("select * from classic_editions order by language")).rows;
+assert.equal(editions.length,22);
+assert.ok(editions.every(e=>e.book_id));
+const search=options=>searchClassics(catalog,editions,options);
+assert.equal(search().visible.length,4);
+assert.equal(search({filter:"all"}).visible.length,20);
+assert.equal(search({filter:"all",query:"platon devlet"}).visible[0].current.id,"1497-grc");
+assert.equal(search({filter:"en",query:"platon devlet"}).visible[0].current.id,"1497-en");
+const found=search({query:"Sokratesin Savunmasi"});
+assert.equal(found.hidden,1);
+assert.equal(found.visible.length,0);
+assert.ok(found.suggestions.includes("Sokrates’in Savunması"));
+const ed=search({query:"Sokratesin Savunmasi",filter:"all"}).visible[0].current;
+assert.equal(ed.id,"1656-en");
+const one=async(sql,params=[])=>(await db.query(sql,params)).rows[0].v;
+assert.equal(await one("select add_classic_edition('reader',$1) v",[ed.id]),"owned");
+await db.query("insert into seal_codes(code,book_id,product_number,language_code) values('test',$1,$2,$3)",[ed.book_id,ed.id,ed.language]);
+assert.equal(await one("select claim_target_seal('reader','test','platon-devlet') v"),"mismatch");
+const slug=await one("select slug v from books where id=$1",[ed.book_id]);
+assert.equal(await one("select claim_target_seal('reader','test',$1) v",[slug]),"claimed");
+const id=await one("select submit_book_comment('reader',$1,'Örnek') v",[slug]);
+assert.equal(await one("select id v from book_comment_sections($1)",[slug]),id);
+assert.equal((await one("select book_vote('reader',$1) v",[id])).factor,4);
+await db.exec("insert into profiles(id) values('writer')");
+const peer=await one("select gen_random_uuid() v");
+await db.query("insert into contributions(id,user_id,book_id,type,content) values($1,'writer',$2,'commentary','İkinci yorum')",[peer,ed.book_id]);
+assert.equal((await one("select book_vote('reader',$1,70,book_vote('reader',$1)) v",[peer])).score,280);
+assert.ok(await one("select join_book_discussion('reader',$1,null,'Yanıt',gen_random_uuid()) v",[peer]));
+assert.ok(await one("select suggest_translation('reader',$1,$2,'Source','1','Türkçe','Öneri') v",[slug,ed.id]));
+await db.query("insert into contributions(user_id,book_id,type,content) select 'writer',$1,'commentary',n::text from generate_series(1,38) n",[ed.book_id]);
+const round=await one("select review_book_round($1) v",[slug]);
+assert.equal(round.waiting,40);
+assert.equal(round.selected[0].id,peer);
+assert.equal(await one("select record_book_round($1,$2,'admin') v",[slug,round.version]),2);
+assert.equal(await one("select edition v from book_comment_sections($1) where id=$2",[slug,peer]),2);
+await db.close();
+console.log(order.length+" migrations; 20 works, 22 editions, search, library, seal, comment and vote OK");
