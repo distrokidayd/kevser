@@ -17,7 +17,7 @@ import useClassicLibrary from "../../components/useClassicLibrary";
 
 export default function ProfilePage(props) {
   const {user} = useUser();
-  return <MemberProfile key={user?.id || "guest"} {...props}/>;
+  return <MemberProfile key={JSON.stringify([user?.id,props.targetId])} {...props}/>;
 }
 
 function MemberProfile({activeTab,section,targetId,showDemo}) {
@@ -105,7 +105,7 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
       const res = await fetch("/api/add-book-by-seal", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ seal_code: sealCode.trim() }),
+        body: JSON.stringify({ seal_code: sealCode.trim(),target:target?workPaths[targetId].join("-"):undefined }),
       });
 
       const data = await res.json();
@@ -254,10 +254,11 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
                   {target && <p role="status">{booksLoading ? "Mühürler kontrol ediliyor…" : booksError ? "Mühür durumu kontrol edilemedi." :
                     books.some(b=>b.verified && b.workId===targetId)
                     ? "Bu eserin mührü doğrulandı. Katkınızı göndermek için önceki sekmeye dönebilirsiniz."
-                    : target.author+" · "+target.title+" için doğrulanmış mühür bulunamadı. Başka bir eserin kodu yalnızca o esere eklenir."}</p>}
-                  <p style={styles.muted}>Kitabın içindeki mühür kodunu gir. Sistem kodun hangi kitaba ait olduğunu tanır.</p>
+                    : target.author+" · "+target.title+" için doğrulanmış mühür bulunamadı."}</p>}
+                  {target?<p style={styles.muted}>Burada yalnızca {target.title} için mühür ekleyebilirsiniz. Başka bir eserin kodu kullanılmaz. <a href={profileUrl+"?sekme=kitaplik#muhur-ekle"}>Başka bir kitap ekle</a></p>:
+                  <p style={styles.muted}>Kitabın içindeki mühür kodunu gir. Sistem kodun hangi kitaba ait olduğunu tanır.</p>}
 
-                  <input aria-label="Mühür kodu" disabled={claiming} style={styles.input} value={sealCode} onChange={(e) => setSealCode(e.target.value)} placeholder="Örn: KEV-7H2M9Q4A" />
+                  <input aria-label="Mühür kodu" disabled={claiming} style={styles.input} value={sealCode} onChange={(e) => {setSealCode(e.target.value);setSealMessage("")}} placeholder="Örn: KEV-7H2M9Q4A" />
 
                   <button disabled={claiming||!sealCode.trim()} onClick={addBookBySeal} style={styles.primaryButton}>
                     {claiming?"Mühür doğrulanıyor…":"Kitabı Hesabıma Ekle"}
