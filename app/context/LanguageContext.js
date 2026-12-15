@@ -2,6 +2,9 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import {useAuth} from "@clerk/nextjs";
+import {trialLanguages} from "../lib/languagePreferences.mjs";
+import {translations} from "../lib/translations";
+import {languageNames} from "../lib/classicLabels";
 
 const LanguageContext = createContext({
   siteLanguage: "Türkçe",
@@ -9,7 +12,7 @@ const LanguageContext = createContext({
   reloadLanguage: async () => {},
 });
 
-export function LanguageProvider({ children }) {
+export function LanguageProvider({ children,trial=false }) {
   const {isLoaded,userId}=useAuth();
   const sequence=useRef(0);
   const [siteLanguage, setSiteLanguage] = useState("Türkçe");
@@ -19,6 +22,11 @@ export function LanguageProvider({ children }) {
     const request=++sequence.current;
     try {
       setLoadingLanguage(true);
+      if(trial&&userId){
+        const menus=Object.keys(translations);
+        const local=trialLanguages(sessionStorage,userId,[...menus,...Object.values(languageNames)],menus);
+        if(local){setSiteLanguage(local.site_language);return}
+      }
 
       const res = await fetch("/api/get-site-language",{cache:"no-store"});
       const data = await res.json();
@@ -43,6 +51,7 @@ export function LanguageProvider({ children }) {
   return (
     <LanguageContext.Provider
       value={{
+        trial,
         siteLanguage,
         loadingLanguage,
         reloadLanguage: loadSiteLanguage,

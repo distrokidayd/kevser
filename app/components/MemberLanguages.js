@@ -1,6 +1,8 @@
 "use client";
 import {useEffect,useState} from "react";
 import {useLanguage} from "../context/LanguageContext";
+import {useAuth} from "@clerk/nextjs";
+import {trialLanguages,saveTrialLanguages} from "../lib/languagePreferences.mjs";
 import {translations} from "../lib/translations";
 import {languageNames} from "../lib/classicLabels";
 import styles from "./memberInbox.module.css";
@@ -14,7 +16,8 @@ function values(profile){
     siteLanguage:profile.site_language||(menus.includes(nativeLanguage)?nativeLanguage:"Türkçe")};
 }
 export default function MemberLanguages(){
-  const {reloadLanguage}=useLanguage();
+  const {reloadLanguage,trial}=useLanguage();
+  const {userId}=useAuth();
   const [saved,setSaved]=useState(null),[form,setForm]=useState(null);
   const [busy,setBusy]=useState(false),[message,tell]=useState("");
   const [revision,reload]=useState(0);
@@ -23,18 +26,24 @@ export default function MemberLanguages(){
     tell("");
     fetch("/api/get-my-profile",{cache:"no-store",signal:controller.signal}).then(async response=>{
       const data=await response.json();
-      if(!response.ok||!data.profile)throw Error();
+      if(!response.ok||(!trial&&!data.profile))throw Error();
       if(controller.signal.aborted)return;
-      const initial=values(data.profile);
+      const local=trial&&trialLanguages(sessionStorage,userId,names,menus);
+      const initial=values(local||data.profile||{});
       setSaved(initial);setForm(initial);
     }).catch(()=>{if(!controller.signal.aborted)tell("Dil tercihleri yüklenemedi.")});
     return ()=>controller.abort();
-  },[revision]);
+  },[revision,userId,trial]);
   function edit(patch){tell("");setForm({...form,...patch})}
   async function save(e){
     e.preventDefault();if(busy)return;
     setBusy(true);tell("");
     try{
+      if(trial){
+        const result=values(saveTrialLanguages(sessionStorage,userId,form,names,menus));
+        setSaved(result);setForm(result);
+        await reloadLanguage();tell("Dil seçiminiz bu sekmede uygulandı.");return;
+      }
       const response=await fetch("/api/update-language",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(form)});
       const data=await response.json();
       if(!response.ok||!data.success||!data.profile){tell(data.error||"Kayıt doğrulanamadı.");return}
@@ -48,6 +57,7 @@ export default function MemberLanguages(){
   const changed=JSON.stringify(saved)!==JSON.stringify(form);
   return <form className={styles.panel} onSubmit={save}>
     <h2>Dil tercihleri</h2>
+    {trial&&<p>Deneme · Bu seçim yalnızca bu hesapla açık sekmede geçerlidir. Profil kaydınız değişmez.</p>}
     <p>Ana dilinizden farklı bir menü dili seçebilirsiniz. Bu tercih kitapların baskı dilini değiştirmez.</p>
     <fieldset disabled={busy} style={{border:0,padding:0,minWidth:0}}>
       <div className={styles.actions}>
@@ -64,7 +74,7 @@ export default function MemberLanguages(){
         return <button type="button" key={n} aria-pressed={yes} onClick={()=>edit({knownLanguages:yes?form.knownLanguages.filter(x=>x!==n):[...form.knownLanguages,n]})}>{yes?"✓ ":""}{n}</button>
       })}</div>
       <div style={{marginTop:22}} className={styles.actions}>
-        <button disabled={!changed||!form.nativeLanguage}>{busy?"Kaydediliyor…":"Dilleri kaydet"}</button>
+        <button disabled={!changed||!form.nativeLanguage}>{busy?"Kaydediliyor…":trial?"Bu sekmede uygula":"Dilleri kaydet"}</button>
         <button type="button" disabled={!changed} onClick={()=>{setForm(saved);tell("")}}>Vazgeç</button>
       </div>
     </fieldset>

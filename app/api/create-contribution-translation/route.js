@@ -1,7 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
 import { translateText } from "../../lib/translate";
+import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 
 export async function POST(req) {
+  if(previewSealsOnly(process.env))return Response.json({success:false,error:"Denemede yeni çeviri oluşturulmaz."},{status:409});
   try {
     const { contributionId, targetLanguage } = await req.json();
 

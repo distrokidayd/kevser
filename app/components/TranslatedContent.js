@@ -1,113 +1,39 @@
 "use client";
+import {useEffect,useState} from "react";
+import {useLanguage} from "../context/LanguageContext";
+import {readingTranslation} from "../lib/languagePreferences.mjs";
 
-import { useEffect, useState } from "react";
-import { useLanguage } from "../context/LanguageContext";
-
-export default function TranslatedContent({ contribution }) {
-  const { siteLanguage } = useLanguage();
-
-  const [showOriginal, setShowOriginal] = useState(false);
-  const [translation, setTranslation] = useState(null);
-  const [loading, setLoading] = useState(false);
-
-  const sourceLang = contribution.source_language || "auto";
-
-  useEffect(() => {
-    if (!siteLanguage) return;
-
-    if (sourceLang === siteLanguage) return;
-
-    loadTranslation();
-  }, [siteLanguage]);
-
-  async function loadTranslation() {
-    try {
-      setLoading(true);
-
-      const res = await fetch("/api/get-contribution-translation", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          contributionId: contribution.id,
-          targetLanguage: siteLanguage,
-        }),
-      });
-
-      const data = await res.json();
-
-      if (data.translation) {
-        setTranslation(data.translation);
-        return;
+export default function TranslatedContent({contribution}){
+  const {siteLanguage,trial,loadingLanguage}=useLanguage();
+  const {id,content,source_language:source}=contribution;
+  const [row,setRow]=useState(null);
+  const [original,setOriginal]=useState(false);
+  useEffect(()=>{
+    setRow(null);setOriginal(false);
+    if(loadingLanguage||!siteLanguage||source===siteLanguage)return;
+    const controller=new AbortController();
+    async function load(){
+      const routes=trial?["get"]:["get","create"];
+      for(const action of routes){
+        const response=await fetch("/api/"+action+"-contribution-translation",{
+          method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({contributionId:id,targetLanguage:siteLanguage})
+        });
+        if(!response.ok)return;
+        const data=await response.json();
+        if(controller.signal.aborted||!data.success)return;
+        if(data.translation){setRow(data.translation);return}
       }
-
-      const createRes = await fetch("/api/create-contribution-translation", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          contributionId: contribution.id,
-          targetLanguage: siteLanguage,
-        }),
-      });
-
-      const created = await createRes.json();
-
-      if (created.success) {
-        setTranslation(created.translation);
-      }
-    } catch (error) {
-      console.error("Çeviri yüklenemedi:", error);
-    } finally {
-      setLoading(false);
     }
-  }
-
-  if (sourceLang === siteLanguage) {
-    return <p>{contribution.content}</p>;
-  }
-
-  return (
-    <div>
-      {!showOriginal && translation && (
-        <p>{translation.translated_content}</p>
-      )}
-
-      {showOriginal && <p>{contribution.content}</p>}
-
-      <div style={{ fontSize: "12px", color: "#aaa", marginTop: "6px" }}>
-        {!showOriginal && (
-          <>
-            ↻ {sourceLang} → {siteLanguage} çevrildi ·{" "}
-            <span
-              style={{ cursor: "pointer", textDecoration: "underline" }}
-              onClick={() => setShowOriginal(true)}
-            >
-              Orijinali göster
-            </span>
-          </>
-        )}
-
-        {showOriginal && (
-          <>
-            Orijinal metin ·{" "}
-            <span
-              style={{ cursor: "pointer", textDecoration: "underline" }}
-              onClick={() => setShowOriginal(false)}
-            >
-              Çeviriyi göster
-            </span>
-          </>
-        )}
-      </div>
-
-      {loading && (
-        <div style={{ fontSize: "12px", color: "#666" }}>
-          Çeviri hazırlanıyor...
-        </div>
-      )}
-    </div>
-  );
+    load().catch(()=>{if(!controller.signal.aborted)setRow(null)});
+    return ()=>controller.abort();
+  },[id,source,siteLanguage,trial,loadingLanguage]);
+  const translation=!loadingLanguage&&source!==siteLanguage&&readingTranslation(row,id,siteLanguage);
+  return <div>
+    <p dir="auto" style={{whiteSpace:"pre-wrap"}}>{original||!translation?content:translation}</p>
+    {translation&&<button type="button" onClick={()=>setOriginal(value=>!value)}
+      style={{color:"#155849",border:0,background:"transparent",textDecoration:"underline",cursor:"pointer",padding:4}}>
+      {original?siteLanguage+" çevirisini göster":"Özgün metni göster"}
+    </button>}
+  </div>;
 }

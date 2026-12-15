@@ -3,8 +3,10 @@ import { createClient } from "@supabase/supabase-js";
 import {languagePreferences} from "../../lib/languagePreferences.mjs";
 import {translations} from "../../lib/translations";
 import {languageNames} from "../../lib/classicLabels";
+import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 
 export async function POST(req) {
+  if(previewSealsOnly(process.env))return Response.json({success:false,error:"Deneme dilleri yalnız bu sekmede saklanır."},{status:409});
   try {
     const { userId } = await auth();
 
