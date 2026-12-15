@@ -1,0 +1,52 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>İbrahim Milleti Suhufları · Kevser</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142c39;background:#f8f5ed;font:16px/1.5 system-ui}header{background:#102533;color:#f6db98;display:flex;align-items:center;justify-content:space-between;padding:14px 6%}header b{font: bold 30px Georgia}header small{color:white}main{max-width:1160px;margin:36px auto;padding:0 24px}h1,h2,h3{font-family:Georgia;font-weight:400;margin:0}h1{font-size:clamp(32px,4vw,56px);line-height:1.1;margin-bottom:32px}section{display:grid;grid-template-columns:36% 1fr;gap:5%}
+aside{background:radial-gradient(ellipse at 50% 45%,#25465a,#102638 80%);padding:16px;color:#f4dba1;box-shadow:inset 7px 0 #0003,5px 8px 18px #0c222426;border-radius:3px 10px 10px 3px;min-height:470px}
+article{display:flex;height:100%;align-items:center;justify-content:space-between;flex-direction:column;text-align:center;padding:26px;border:4px double #c49e60;outline:1px solid #ac8c52;outline-offset:-11px}article span{font: italic 23px Georgia}article h2{font-size:clamp(31px,3.1vw,45px);line-height:1.13}article i{display:block;color:#e6b85f;font-size:32px;margin:20px auto}article p{letter-spacing:2px;font-size:13px}
+nav,footer{display:flex;gap:10px;flex-wrap:wrap}button,a{font:inherit;color:inherit;border-radius:8px;border:1px solid #c9c5b7;padding:9px 16px;background:white;cursor:pointer;text-decoration:none}button:disabled{background:transparent;color:#aaa79e;border-color:transparent;cursor:default}button[aria-pressed=true],a{background:#143846;color:white;border-color:#143846}h3{font-size:30px;margin:22px 0 10px}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}.calendar small{padding:3px;color:#705c39}.calendar button{padding:7px 0;min-height:40px}.calendar sup{font-size:10px;margin-left:4px;color:#996926}.calendar [aria-pressed=true] sup{color:#fcd584}footer{align-items:center}footer a{margin-left:auto}#info{font-size:14px;color:#5a605f;margin:10px 0}#preview{font-size:14px}#local{font-weight:600;color:#184b39}
+@media(max-width:760px){section{display:block}aside{min-height:0;margin-bottom:28px}article{padding:24px}article i{margin:4px}article h2{font-size:29px}article p{margin:8px}main{padding:0 16px}nav button{padding:8px}footer a{margin:0}h3{font-size:24px}}
+</style>
+<header><b>Kevser</b><small>Aydın · @saatinoglu</small></header>
+<main><h1>İbrahim Milleti Suhufları</h1>
+<section><aside><article><span>Aydın</span><div><i>✧</i><h2>Kopmayan bir kulba tutunan</h2><i>✧</i></div><p id="period"></p></article></aside>
+<div><nav aria-label="Cilt seçimi"><button>Ocak 2022</button><button>1–10 Eylül 2026</button></nav>
+<h3>Okumak istediğiniz günü seçin</h3>
+<div class="calendar"></div><p id="info">Günlerin sağ üstündeki sayılar o güne ait sayfa sayısını gösterir.</p>
+<h3 id="date"></h3><footer></footer><p id="preview"></p></div></section></main>
+<script>
+const counts=[{"1":6,"2":3,"3":3,"4":2,"5":1,"6":6,"8":1,"9":2,"16":1,"18":1,"19":2,"20":1,"21":2,"22":1,"23":4,"24":1,"25":1,"26":2,"29":3,"30":1,"31":1},{"1":2,"2":3,"3":1,"4":1,"5":1,"6":3,"7":2,"8":3,"9":1,"10":2}];
+const localBooks=null;
+const calendar=document.querySelector(".calendar"),footer=document.querySelector("footer");
+const months=["Ocak 2022","Eylül 2026"];
+let volume=0,day=29,page=1;
+function draw(){
+ const days=counts[volume];
+ document.querySelectorAll("nav button").forEach((b,i)=>{
+ b.setAttribute("aria-pressed",i===volume);
+ b.onclick=()=>{volume=i;day=i?2:29;page=1;draw()};
+ });
+ document.getElementById("period").textContent=months[volume].toLocaleUpperCase("tr");
+ calendar.replaceChildren();
+ for(const name of ["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"]){
+ const label=document.createElement("small");label.textContent=name;calendar.append(label);
+ }
+ for(let i=0;i<(volume?1:5);i++)calendar.append(document.createElement("span"));
+ for(let i=1;i<=(volume?30:31);i++){
+ const b=document.createElement("button");b.textContent=i;b.disabled=!days[i];
+ if(days[i]){const n=document.createElement("sup");n.textContent=days[i];b.append(n)}
+ b.setAttribute("aria-label",i+" "+months[volume]+", "+(days[i]||0)+" sayfa");
+ b.setAttribute("aria-pressed",day===i);b.onclick=()=>{day=i;page=1;draw()};calendar.append(b);
+ }
+ document.getElementById("date").textContent=day+" "+months[volume]+" · "+days[day]+" sayfa";
+ footer.replaceChildren();
+ for(let i=1;i<=days[day];i++){
+ const button=document.createElement("button");button.textContent=i;button.setAttribute("aria-label",i+". sayfa");
+ button.setAttribute("aria-pressed",i===page);button.onclick=()=>{page=i;draw()};footer.append(button);
+ }
+ if(localBooks){
+ const link=document.createElement("a");link.href=localBooks[volume].file+"#"+localBooks[volume].days[day][page-1];
+ link.textContent=page+". sayfayı oku →";footer.append(link);
+ }else document.getElementById("preview").textContent="Takvim önizlemesi · "+page+". sayfa seçildi. Okuma bağlantısı bilgisayardaki taslakta açılır.";
+}
+draw();
+</script></html>
