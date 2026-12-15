@@ -29,6 +29,7 @@ export async function GET() {
 
     return Response.json({
       success: true,
+      canResolve:admin && process.env.KEVSER_PUBLISHER_REVIEW==="enabled",
       reports: data.map(row=>reportReview(row,userId,admin,Date.now(),publisher && process.env.KEVSER_PUBLISHER_REVIEW==="enabled")),
     },{headers:{"Cache-Control":"private, no-store"}});
   } catch (err) {

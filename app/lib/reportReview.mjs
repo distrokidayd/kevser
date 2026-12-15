@@ -12,13 +12,17 @@ export function reportReview(row,member,admin,now=Date.now(),publisher=false){
   }
   const window=row.reply_id?null:appealWindow([row],now);
   const appeal=admin && !row.reply_id && row.appeals?.find(a=>a.contribution_id===row.contribution_id && a.user_id===row.contributions?.user_id);
-  const status=row.admin_decision||row.admin_decided_at?"Karar verildi":
-    appeal?.status==="pending"?"İtiraz bekliyor":no===2?"Şikâyet reddedildi":
+  const status=row.admin_decision==="restore_from_appeal"?"İtiraz kabul edildi":
+    row.admin_decision==="keep_suspended_from_appeal"?"İtiraz reddedildi":
+    row.admin_decision||row.admin_decided_at?"Karar verildi":
+    appeal?.status==="pending"?"Yönetici kararı bekleniyor":no===2?"Şikâyet reddedildi":
     yes===2?(row.contributions?.status==="suspended"?"Askıya alındı":"İki onay kaydedildi"):"Yayıncı incelemesinde";
   return {id:row.id,content_id:row.reply_id||row.contribution_id,reason:row.reason,
     created_at:row.created_at,status,kind:row.reply_id?"Yanıt":"Katkı",
     text:row.reply_id?row.discussion_replies?.content:row.contributions?.content,
     publisher_votes:votes,yes,no,voted:seen.has(member),
+    pendingAppeal:!!(appeal?.status==="pending" && row.contributions?.status==="suspended"
+      && !row.admin_decision && !row.admin_decided_at),
     canVote:publisher && !seen.has(member) && !row.reply_id && row.contributions?.status==="active"
       && !row.admin_decision && !row.admin_decided_at && yes<2 && no<2,
     deadline:window?.end,appeal:appeal?{id:appeal.id,reason:appeal.reason,status:appeal.status}:null};

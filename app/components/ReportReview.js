@@ -14,10 +14,14 @@ export default function ReportReview(){
     setBusy(true);
     tell("");
     try{
-      const response=await fetch("/api/vote-report",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(choice)});
+      const response=await fetch(choice.appealId?"/api/admin/resolve-appeal":"/api/vote-report",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(choice)});
       const data=await response.json();
+      if(choice.appealId){
+        tell(data.success?(data.status==="accepted"?"İtiraz kabul edildi. Katkı yeniden görünür.":"İtiraz reddedildi. Katkı askıda kaldı."):data.error);
+        return;
+      }
       tell(data.success?({pending:"Oyunuz kaydedildi.",suspended:"İkinci onayla katkı askıya alındı.",rejected:"İkinci ret oyuyla şikâyet kapandı."}[data.status]):data.error);
-    }catch{tell("Oy kaydı doğrulanamadı. Güncel listeyi kontrol edin.");}
+    }catch{tell("Karar kaydı doğrulanamadı. Güncel listeyi kontrol edin.");}
     finally{choose(null);setBusy(false);refresh(n=>n+1);}
   }
   useEffect(()=>{
@@ -29,8 +33,8 @@ export default function ReportReview(){
         return;
       }
       if(!res.ok)throw Error();
-      const {reports}=await res.json();
-      if(!controller.signal.aborted)setSnapshot({userId,revision,reports});
+      const {reports,canResolve}=await res.json();
+      if(!controller.signal.aborted)setSnapshot({userId,revision,reports,canResolve});
     }).catch(()=>{if(!controller.signal.aborted)setSnapshot({userId,revision,error:true})});
     return ()=>controller.abort();
   },[userId,revision]);
@@ -56,6 +60,14 @@ export default function ReportReview(){
         </div>)}
         {r.deadline&&<p>İtiraz süresinin sonu · {new Date(r.deadline).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})} (Türkiye saati)</p>}
         {r.appeal&&<p><strong>Katkı sahibinin itirazı</strong> · {r.appeal.reason}</p>}
+        {snapshot.canResolve && r.pendingAppeal && (choice?.appealId===r.appeal.id ? <div>
+          <p>{choice.action==="accept"?"İtirazı kabul ederseniz katkı yeniden görünür olacak.":"İtirazı reddederseniz katkı askıda kalacak."} Bu karar kesinleşecek.</p>
+          <button type="button" disabled={busy} onClick={submit}>Kararı kesinleştir</button>{" "}
+          <button type="button" disabled={busy} onClick={()=>choose(null)}>Vazgeç</button>
+        </div>:<div>
+          <button type="button" disabled={busy} onClick={()=>choose({appealId:r.appeal.id,action:"accept"})}>İtirazı kabul et</button>{" "}
+          <button type="button" disabled={busy} onClick={()=>choose({appealId:r.appeal.id,action:"reject"})}>İtirazı reddet</button>
+        </div>)}
       </details>)}
   </details>;
 }

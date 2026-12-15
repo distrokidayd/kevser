@@ -1,0 +1,32 @@
+create function public.resolve_contribution_appeal(p_admin text,p_appeal uuid,p_action text)
+returns text language plpgsql security invoker set search_path='' as $$
+declare
+  r public.reports%rowtype;
+  owner_id text;
+  decided timestamptz;
+  result text;
+begin
+  if nullif(trim(p_admin),'') is null or p_action is null or p_action not in ('accept','reject') then
+    raise exception using errcode='P1310',message='invalid decision';
+  end if;
+  select * into r from public.reports where id=(select report_id from public.appeals where id=p_appeal)
+    and reply_id is null and admin_decision is null and admin_decided_at is null for update;
+  if not found then raise exception using errcode='P1311',message='closed report'; end if;
+  select user_id into owner_id from public.contributions
+    where id=r.contribution_id and status='suspended' for update;
+  if not found then raise exception using errcode='P1311',message='not suspended'; end if;
+  decided:=clock_timestamp();
+  result:=case when p_action='accept' then 'accepted' else 'rejected' end;
+  update public.appeals set status=result,admin_decision=p_action,admin_decided_by=p_admin,admin_decided_at=decided
+    where id=p_appeal and report_id=r.id and contribution_id=r.contribution_id and user_id=owner_id
+      and status='pending' and admin_decision is null and admin_decided_at is null;
+  if not found then raise exception using errcode='P1311',message='invalid appeal'; end if;
+  if p_action='accept' then
+    update public.contributions set status='active' where id=r.contribution_id;
+  end if;
+  update public.reports set admin_decision=case when p_action='accept' then 'restore_from_appeal'
+    else 'keep_suspended_from_appeal' end,admin_decided_by=p_admin,admin_decided_at=decided where id=r.id;
+  return result;
+end $$;
+revoke all on function public.resolve_contribution_appeal(text,uuid,text) from public,anon,authenticated;
+grant execute on function public.resolve_contribution_appeal(text,uuid,text) to service_role;

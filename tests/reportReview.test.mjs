@@ -16,7 +16,10 @@ test("Yayıncı tekrarlı oyu bir kez görür, itirazı ve kimlikleri alamaz",()
 test("Yönetici yalnızca ilgili katkı sahibinin itirazını görür",()=>{
   const data=reportReview(row,"admin",true);
   assert.equal(data.appeal.reason,"private");
-  assert.equal(data.status,"İtiraz bekliyor");
+  assert.equal(data.status,"Yönetici kararı bekleniyor");
+  assert.equal(data.pendingAppeal,true);
+  assert.equal(reportReview(row,"publisher",false).pendingAppeal,false);
+  assert.equal(reportReview({...row,admin_decision:"restore_from_appeal"},"admin",true).pendingAppeal,false);
 });
 test("Yanıt, üst katkının metnini ve itirazını devralmaz",()=>{
   const data=reportReview({...row,reply_id:"reply",discussion_replies:{content:"answer"}},"admin",true);
