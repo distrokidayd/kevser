@@ -3,7 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 
 export async function GET() {
   try {
-    const { userId } = auth();
+    const { userId } = await auth();
+    if(userId && userId!==process.env.ADMIN_USER_ID)return Response.json({success:false,error:"Yönetici erişimi gerekli."},{status:403});
 
     if (!userId) {
       return Response.json(
@@ -32,7 +33,7 @@ export async function GET() {
     return Response.json({
       success: true,
       appeals: data || [],
-    });
+    },{headers:{"Cache-Control":"private, no-store"}});
   } catch (err) {
     return Response.json(
       { success: false, error: err.message },

@@ -124,30 +124,12 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
         return;
       }
 
-      const reportsRes = await fetch("/api/get-reports");
-      const reportsData = await reportsRes.json();
-
-      if (!reportsData.success) {
-        setAppealMessage("Şikayet kaydı bulunamadı.");
-        return;
-      }
-
-      const matchedReport = (reportsData.reports || []).find(
-        (report) => report.content_id === contributionId
-      );
-
-      if (!matchedReport) {
-        setAppealMessage("Bu içerik için bağlı şikayet kaydı bulunamadı.");
-        return;
-      }
-
       const res = await fetch("/api/create-appeal", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          reportId: matchedReport.id,
           contributionId,
           reason: reason.trim(),
         }),
@@ -160,7 +142,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
         return;
       }
 
-      setAppealMessage("İtirazınız admin paneline gönderildi.");
+      setAppealMessage(data.message || "İtirazınız yöneticiye iletildi.");
     } catch (error) {
       console.error("İtiraz hatası:", error);
       setAppealMessage("İtiraz gönderilirken hata oluştu.");
@@ -382,8 +364,8 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                     <div style={styles.suspendedBox}>
                       <strong>Bu katkı askıya alınmış.</strong>
                       <p>
-                        Yayıncı kararı sonrası içerik askıya alınmıştır. İçerik
-                        sahibi admin incelemesi için itiraz gönderebilir.
+                        İki yayıncının onayıyla askıya alınan katkınız için ikinci onaydan itibaren
+                        24 saat içinde yöneticiye itiraz edebilirsiniz.
                       </p>
 
                       {!item.id?.startsWith("demo") && (
