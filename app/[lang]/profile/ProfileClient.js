@@ -14,6 +14,7 @@ import {languageNames,workUrl,workPaths} from "../../lib/classicLabels";
 import catalog from "../../lib/klasikler.json";
 import {librarySearch} from "../../lib/librarySearch.mjs";
 import {draftIndex} from "../../lib/translationShelf.mjs";
+import {commentIndex} from "../../lib/commentDrafts.mjs";
 import useClassicLibrary from "../../components/useClassicLibrary";
 
 export default function ProfilePage(props) {
@@ -39,10 +40,12 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
   const [language,setLanguage]=useState("");
   const filtered=!!(query.trim() || language);
   const [drafts,setDrafts]=useState([]);
+  const [comments,setComments]=useState([]);
   useEffect(()=>{
     if(activeTab!=="books"||!user?.id)return;
     function reload(){
       try{setDrafts(draftIndex(localStorage,user.id,catalog))}catch{setDrafts(null)}
+      try{setComments(commentIndex(localStorage,user.id,catalog))}catch{setComments(null)}
     }
     reload();
     window.addEventListener("storage",reload);
@@ -51,7 +54,7 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
   },[activeTab,user?.id]);
   const showPopular=showDemo&&lang==="tr"&&activeTab==="books"&&!target;
   const popular=usePopularLibrary(showPopular);
-  const results=librarySearch(library.items,books,catalog,languageNames,query,language,drafts||[],popular.books);
+  const results=librarySearch(library.items,books,catalog,languageNames,query,language,drafts||[],popular.books,comments||[]);
   function clearFilters(){setQuery("");setLanguage("");}
   const [booksLoading, setBooksLoading] = useState(true);
   const [booksError, setBooksError] = useState(false);
@@ -213,6 +216,17 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
               </div>
               <ClassicLibrary lang={lang} library={{...library,items:results.items}} filtered={filtered}/>
               {showPopular&&<PopularLibrary shelf={popular} visible={results.popular}/>}
+              <section id="katki-taslaklari" style={styles.card}>
+                <h2 style={styles.cardTitle}>Katkı taslaklarım ({results.comments.length})</h2>
+                <p style={styles.muted}>Bu tarayıcıda kaydettiğiniz sürümler. Bir sürümü seçip kitap sayfasında “Düzenleyicide aç” düğmesine basın.</p>
+                {!comments?<p role="alert">Taslaklar okunamadı.</p>:!results.comments.length?
+                  <p>{filtered?"Bu seçimle eşleşen katkı yok.":"Henüz katkı taslağı kaydetmediniz."}</p>:
+                  <ul>{results.comments.map(d=><li key={d.version}>
+                    <a href={workUrl(lang,d.id,d.language)+"?sekme=katkilar#katki-taslak-"+d.version}>
+                      {d.title} · {languageNames[d.language]||d.language} · {d.kind} · {d.section}
+                    </a>{" "}<small>{new Date(d.time).toLocaleString("tr-TR")}</small>
+                  </li>)}</ul>}
+              </section>
               <section id="ceviri-taslaklari" style={styles.card}>
                 <h2 style={styles.cardTitle}>Çeviri taslaklarım ({results.drafts.length})</h2>
                 <p style={styles.muted}>Bu tarayıcıda hesabınızla kaydettiğiniz sürümler. Bir sürümü açarak düzenleyebilir veya dosyaya kaydedebilirsiniz.</p>

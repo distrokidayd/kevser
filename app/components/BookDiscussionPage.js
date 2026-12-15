@@ -10,6 +10,8 @@ import BookTranslationDraft from "./BookTranslationDraft";
 import MediaContribution from "./MediaContribution";
 import TranslatedContent from "./TranslatedContent";
 import {contributionText,takePassage} from "../lib/passageDraft.mjs";
+import CommentDrafts from "./CommentDrafts";
+import {kinds} from "../lib/commentDrafts.mjs";
 
 export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookSlug="omerhayyam-rubailer", editionPanel, languageLabel, showTranslations=false, showMedia=false, editionKey="246-fa"}) {
   const [expandedPanel, setExpandedPanel] = useState(null);
@@ -20,7 +22,20 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
   const [passage,setPassage]=useState(null);
   const [kind,setKind]=useState("Yorum");
   const content=contributionText(passage,kind,commentText);
+  const [owner,setOwner]=useState(null);
+  const {isLoaded,isSignedIn,userId}=useAuth();
+  const switched=owner&&owner!==userId;
   useEffect(()=>{
+    if(!isLoaded)return;
+    if(switched){
+      setCommentText("");setPassage(null);setKind("Yorum");setSendStatus("");setNeedsSeal(false);
+    }
+    setOwner(userId||null);
+  },[isLoaded,userId,switched]);
+  useEffect(()=>{
+    if(!showTranslations&&location.hash.startsWith("#katki-taslak-")){
+      setExpandedPanel("commentary");return;
+    }
     if(showTranslations || location.hash!=="#katki-yaz")return;
     try{
       const saved=takePassage(sessionStorage,editionKey);
@@ -29,12 +44,11 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
     setExpandedPanel("commentary");
   },[editionKey,showTranslations]);
   useEffect(()=>{
-    if(expandedPanel==="commentary" && location.hash==="#katki-yaz"){
+    if(expandedPanel==="commentary" && (location.hash==="#katki-yaz"||location.hash.startsWith("#katki-taslak-"))){
       document.getElementById("katki-yaz")?.scrollIntoView({block:"center"});
     }
   },[expandedPanel,commentState]);
   const {lang="tr"}=useParams();
-  const {isLoaded,isSignedIn,userId}=useAuth();
   const [needsSeal,setNeedsSeal]=useState(false);
   const sealUrl="/"+encodeURIComponent(lang)+"/profile?sekme=kitaplik&eser="+encodeURIComponent(bookSlug)+"#muhur-ekle";
   const [openThread, setOpenThread] = useState(null);
@@ -421,16 +435,17 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                 </article>
               ))}
 
-              <div id="katki-yaz" style={styles.writeBox}>
+              <div id="katki-yaz" hidden={!!switched||!!owner&&!isLoaded} style={styles.writeBox}>
                 <div style={styles.writeTop}>
                   <strong>Şerh / Tahlil / Yorum Yaz</strong>
                   <span>Kalan karakter: {maxChars - content.length}</span>
                 </div>
+                  <label>{passage?"Katkı türü":"Taslak türü"} <select disabled={sending} value={kind} onChange={e=>setKind(e.target.value)}>
+                    {kinds.map(k=><option key={k}>{k}</option>)}
+                  </select></label>
+                  {!passage&&kind!=="Yorum"&&<p>Tür taslağa kaydedilir. Gönderide yalnızca yazdığınız metin görünür.</p>}
                 {passage&&<fieldset disabled={sending} style={{minWidth:0,border:"1px solid #d7cebb",borderRadius:12,marginBlock:12}}>
                   <legend>Okuma sayfasından · {title}</legend>
-                  <label>Katkı türü <select value={kind} onChange={e=>setKind(e.target.value)}>
-                    {["Yorum","Şerh","Tahlil","Makale"].map(k=><option key={k}>{k}</option>)}
-                  </select></label>
                   <p>{passage.section} · {languageLabel}</p>
                   {passage.quote&&<><blockquote dir="auto" style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",maxHeight:180,overflowY:"auto"}}>{passage.quote}</blockquote>
                     <details><summary>Alıntıyı kısalt</summary>
@@ -450,7 +465,10 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                   style={styles.bigTextarea}
                 />
 
-                {passage&&<details><summary>Gönderilecek metni gör</summary><p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{content}</p></details>}
+                {(passage||kind!=="Yorum")&&<details><summary>Gönderilecek metni gör</summary><p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{content}</p></details>}
+                {isLoaded&&userId&&!switched&&<CommentDrafts key={userId+":"+editionKey} member={userId} busy={sending}
+                  draft={{edition:editionKey,text:commentText,passage,kind}}
+                  restore={row=>{setCommentText(row.text);setPassage(row.passage);setKind(row.kind);setSendStatus("");setNeedsSeal(false)}}/>}
                 <p role="status">{content.length>maxChars?"Metni veya alıntıyı kısaltın.":sendStatus}</p>
                 {isLoaded && !isSignedIn ? <SignInButton mode="modal">
                   <button style={styles.blackButton}>Katkı göndermek için giriş yap</button>

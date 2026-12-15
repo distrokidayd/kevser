@@ -3,13 +3,13 @@ function fold(value) {
     .replace(/\p{M}/gu, "").replaceAll("ı", "i").replace(/['’]/g, "");
 }
 
-export function librarySearch(items, copies, catalog, names, query, language, drafts=[],popular=[]) {
+export function librarySearch(items, copies, catalog, names, query, language, drafts=[],popular=[],comments=[]) {
   const works = new Map(catalog.map(book => [book.id, book]));
   const editions = items.map(item => {
     const ed = item.classic_editions;
     return {...item, ...works.get(ed?.work_id), language:ed?.language};
   });
-  const all = [...editions, ...copies,...drafts,...popular];
+  const all = [...editions, ...copies,...drafts,...popular,...comments];
   const terms = fold(query).trim().split(/\s+/);
   function matches(book) {
     if (language && book.language !== language) return false;
@@ -23,6 +23,7 @@ export function librarySearch(items, copies, catalog, names, query, language, dr
     items: editions.filter(matches),
     copies: copies.filter(matches),
     drafts: drafts.filter(matches),
-    popular:popular.filter(matches)
+    popular:popular.filter(matches),
+    comments:comments.filter(matches)
   };
 }
