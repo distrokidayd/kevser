@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
+import {readPopular,changePopular} from "../app/lib/popularLibrary.mjs";
+import {librarySearch} from "../app/lib/librarySearch.mjs";
 
 const samples=JSON.parse(readFileSync(new URL("../app/lib/popularSamples.json",import.meta.url),"utf8"));
 const script=readFileSync(new URL("../design/popular.html",import.meta.url),"utf8").split("<script>")[1].split("</script>")[0].replace("/*SAMPLES*/[]",JSON.stringify(samples));
@@ -25,6 +27,29 @@ function open(storage){
   document.nodes.set("test",document);
   return key=>document.querySelector(key);
 }
+test("Katalog, eser ve örnek profil rafı aynı sekmenin seçimlerini paylaşır",()=>{
+ let value=null;
+ const storage={getItem:key=>{assert.equal(key,"kevser:demo:popular:v1");return value},setItem:(key,v)=>{assert.equal(key,"kevser:demo:popular:v1");value=v}};
+ const get=open(storage);
+ get("section").children[1].querySelectorAll("button")[0].onclick();
+ changePopular(storage,samples,samples[0][0],true);
+ const books=changePopular(storage,samples,samples[2][0],true);
+ assert.equal(books.reduce((sum,b)=>sum+b.price,0),155);
+ assert.equal(books.filter(b=>!b.price).length,1);
+ const results=librarySearch([],[],[],{},"ruzgar","tr",[],books);
+ assert.equal(results.popular[0].href,"/tr/books/ada-ural/ruzgarin-defteri/tr");
+ assert.ok(results.suggestions.includes("Ekin Tuna"));
+ assert.equal(results.items.length,0);
+ changePopular(storage,samples,samples[0][0],false);
+ get("test").pageshow({persisted:true});
+ assert.equal(get("#total").textContent,"Örnek toplam · 65 ₺");
+ assert.equal(readPopular(storage,samples).length,2);
+});
+test("Örnek rafta tanımsız ve yinelenen seçimler sayılmaz",()=>{
+ const item=samples[1][0];
+ assert.equal(readPopular({getItem:()=>JSON.stringify([item,item,"eski"])},samples).length,1);
+ assert.throws(()=>readPopular({getItem:()=>"{}"},samples));
+});
 test("Ücretsiz kitap ve bekleyenler ayrılır, tanıtımdan ekleme ve çıkarma toplamı günceller",()=>{
   let saved=null;
   const storage={getItem:()=>saved,setItem:(_,value)=>{saved=value}};

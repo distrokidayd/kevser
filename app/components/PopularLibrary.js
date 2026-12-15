@@ -1,0 +1,52 @@
+"use client";
+import {useEffect,useState} from "react";
+import samples from "../lib/popularSamples.json";
+import {readPopular,changePopular} from "../lib/popularLibrary.mjs";
+
+export function usePopularLibrary(enabled){
+ const [books,setBooks]=useState([]),[error,tell]=useState(false);
+ useEffect(()=>{
+   if(!enabled)return;
+   function sync(){
+     try{setBooks(readPopular(sessionStorage,samples));tell(false)}
+     catch{tell(true)}
+   }
+   sync();
+   if(location.hash==="#populer-raf")document.getElementById("populer-raf")?.scrollIntoView();
+   window.addEventListener("pageshow",sync);
+   return ()=>window.removeEventListener("pageshow",sync);
+ },[enabled]);
+ function remove(title){
+   try{setBooks(changePopular(sessionStorage,samples,title,false));tell(false)}
+   catch{tell(true)}
+ }
+ return {books:enabled?books:[],error,remove};
+}
+
+export default function PopularLibrary({shelf,visible=shelf.books}){
+ const total=shelf.books.reduce((sum,b)=>sum+b.price,0);
+ return <section id="populer-raf" style={{scrollMarginTop:130,background:"#fcfaf3",border:"1px solid #ded6bf",padding:22,borderRadius:16,color:"#183c35",marginBlock:20}}>
+  <small>ÖNİZLEME · POPÜLER KİTAPLAR</small>
+  <h2 style={{fontFamily:"Georgia,serif",marginBlock:10}}>Örnek kitaplığım</h2>
+  <p>Bu seçimler yalnızca bu sekmede tutulur. Hesabınıza kitap eklenmez ve ödeme alınmaz.</p>
+  {shelf.error?<p role="alert">Bu sekmedeki seçimler okunamadı veya kaydedilemedi.</p>:
+   <div aria-live="polite">
+   {!visible.length?<p>{shelf.books.length?"Aramanıza uygun örnek eser bulunamadı.":"Henüz örnek kitap seçmediniz."}</p>:
+   [false,true].map(paid=>{
+     const rows=visible.filter(b=>Boolean(b.price)===paid);
+     if(!rows.length)return null;
+     return <div key={String(paid)}><h3>{paid?"Satın alınmayı bekleyenler":"Ücretsiz kitaplar"} ({rows.length})</h3>
+     {rows.map(book=><div key={book.href} style={{display:"flex",alignItems:"center",flexWrap:"wrap",gap:12,borderTop:"1px solid #ded6bf",paddingBlock:14}}>
+       <div style={{borderLeft:"6px solid "+book.color,paddingLeft:12,flex:"1 1 180px"}}>
+        <a href={book.href} style={{fontSize:18,color:"#14594a"}}>{book.title}</a><br/>
+        <small>{book.author} · {book.type} · Türkçe</small>
+       </div>
+       {paid&&<strong>{book.price} ₺</strong>}
+       <button aria-label={book.title+" adlı örneği çıkar"} onClick={()=>shelf.remove(book.title)} style={{background:"white",color:"#892d3e",border:"1px solid #cbbfab",padding:9,borderRadius:8,cursor:"pointer"}}>Çıkar</button>
+     </div>)}</div>;
+   })}
+   {total>0&&<p><strong>Tüm bekleyenlerin örnek toplamı · {total} ₺</strong></p>}
+   </div>}
+   <a style={{color:"#14594a"}} href="/tr/books/tur/populer-kitaplar">Popüler Kitaplar’a git →</a>
+ </section>;
+}

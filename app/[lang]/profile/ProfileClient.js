@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { SignInButton, useUser, useClerk } from "@clerk/nextjs";
 import PublisherForm from "../../components/PublisherForm";
+import PopularLibrary,{usePopularLibrary} from "../../components/PopularLibrary";
 import MemberLanguages from "../../components/MemberLanguages";
 
 import {useParams,useRouter} from "next/navigation";
@@ -48,7 +49,9 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
     window.addEventListener("pageshow",reload);
     return ()=>{window.removeEventListener("storage",reload);window.removeEventListener("pageshow",reload)};
   },[activeTab,user?.id]);
-  const results=librarySearch(library.items,books,catalog,languageNames,query,language,drafts||[]);
+  const showPopular=showDemo&&lang==="tr"&&activeTab==="books"&&!target;
+  const popular=usePopularLibrary(showPopular);
+  const results=librarySearch(library.items,books,catalog,languageNames,query,language,drafts||[],popular.books);
   function clearFilters(){setQuery("");setLanguage("");}
   const [booksLoading, setBooksLoading] = useState(true);
   const [booksError, setBooksError] = useState(false);
@@ -138,6 +141,7 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
             <button style={styles.primaryButton}>Giriş Yap</button>
           </SignInButton>
         </section>
+        {showPopular&&<PopularLibrary shelf={popular}/>}
       </main>
     );
   }
@@ -208,6 +212,7 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
                 {filtered && <button style={styles.linkButton} onClick={clearFilters}>Filtreleri temizle</button>}
               </div>
               <ClassicLibrary lang={lang} library={{...library,items:results.items}} filtered={filtered}/>
+              {showPopular&&<PopularLibrary shelf={popular} visible={results.popular}/>}
               <section id="ceviri-taslaklari" style={styles.card}>
                 <h2 style={styles.cardTitle}>Çeviri taslaklarım ({results.drafts.length})</h2>
                 <p style={styles.muted}>Bu tarayıcıda hesabınızla kaydettiğiniz sürümler. Bir sürümü açarak düzenleyebilir veya dosyaya kaydedebilirsiniz.</p>

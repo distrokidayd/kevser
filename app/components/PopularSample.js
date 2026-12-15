@@ -2,12 +2,8 @@
 import {useState,useEffect} from "react";
 import styles from "./popularSample.module.css";
 
-const storageKey="kevser:demo:popular:v1";
-function read(){
-  const values=JSON.parse(sessionStorage.getItem(storageKey)||"[]");
-  if(!Array.isArray(values))throw Error();
-  return new Set(values);
-}
+import samples from "../lib/popularSamples.json";
+import {readPopular,changePopular} from "../lib/popularLibrary.mjs";
 
 export default function PopularSample({sample}){
   const [title,author,type,price,color,sun,summary]=sample;
@@ -15,17 +11,15 @@ export default function PopularSample({sample}){
   const [error,setError]=useState(false);
   useEffect(()=>{
     function sync(){
-      try{setAdded(read().has(title));setError(false)}catch{setError(true)}
+      try{setAdded(readPopular(sessionStorage,samples).some(b=>b.title===title));setError(false)}catch{setError(true)}
     }
     sync();window.addEventListener("pageshow",sync);
     return ()=>window.removeEventListener("pageshow",sync);
   },[title]);
   function toggle(){
     try{
-      const current=read();
-      if(added&&price)current.delete(title);else current.add(title);
-      sessionStorage.setItem(storageKey,JSON.stringify([...current]));
-      setAdded(current.has(title));
+      const current=changePopular(sessionStorage,samples,title,!added);
+      setAdded(current.some(b=>b.title===title));
     }catch{setError(true)}
   }
   return <main className={styles.page}>
@@ -44,6 +38,7 @@ export default function PopularSample({sample}){
         {!error&&(!added||price>0)&&<button disabled={added===null} onClick={toggle}>
           {added?"Bekleyenlerden çıkar":price?"Satın alınmak üzere kitaplığa ekle":"Kitaplığıma ekle"}
         </button>}
+        <p><a href="/tr/profile?sekme=kitaplik#populer-raf">Profilde örnek kitaplığımı aç →</a></p>
         <p><small>Eser ve fiyat örnektir. Seçiminiz bu sekmede kalır. Ödeme alınmaz.</small></p>
       </div>
     </section>
