@@ -11,9 +11,9 @@ begin
  if p_thread is not null then
    select contribution_id into target from public.discussion_threads where id=p_thread for share;
  end if;
- perform 1 from public.contributions c join public.user_books b on b.book_id=c.book_id
+ perform 1 from public.contributions c join public.active_book_seals b on b.book_id=c.book_id
  where c.id=target and c.status='active' and c.type<>'translation'
- and b.user_id=p_member and b.verified and nullif(trim(b.seal_code),'') is not null for share of c,b;
+ and b.user_id=p_member for share of c,b;
  if not found then raise exception using errcode='P1001',message='seal required'; end if;
  insert into public.discussion_threads(contribution_id,started_by) values(target,p_member)
  on conflict(contribution_id) do nothing;

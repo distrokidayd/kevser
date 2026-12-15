@@ -1,6 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { createClient } from "@supabase/supabase-js";
 import {workPaths} from "../../lib/classicLabels";
+import {memberSeals} from "../../lib/memberSeals";
 
 export async function GET() {
   try {
@@ -36,10 +37,8 @@ export async function GET() {
     if(metadata.error) return Response.json({success:false,error:"Eser bilgileri yüklenemedi."},{status:503});
     const byId = new Map(metadata.data.map(book=>[book.id,book]));
     const catalog = new Map(Object.entries(workPaths).map(([id,path])=>[path.join("-"),id]));
-    const codes=data.map(row=>row.seal_code).filter(Boolean);
-    const seals=codes.length ? await supabase.from("seal_codes").select("code,book_id,language_code,product_number").in("code",codes) : {data:[]};
-    if(seals.error)return Response.json({success:false,error:"Mühür bilgileri yüklenemedi."},{status:503});
-    const sealByCode=new Map(seals.data.map(seal=>[seal.code,seal]));
+    const sealByCopy=await memberSeals(supabase,userId,data);
+    if(!sealByCopy)return Response.json({success:false,error:"Mühür bilgileri yüklenemedi."},{status:503});
     const editions=ids.length ? await supabase.from("classic_editions").select("id,book_id,work_id,language").in("book_id",ids) : {data:[]};
     if(editions.error)return Response.json({success:false,error:"Baskılar yüklenemedi."},{status:503});
     return Response.json({
@@ -47,15 +46,16 @@ export async function GET() {
       books: data.map(row=>{
         const book=byId.get(row.book_id);
         const workId=catalog.get(book?.slug);
-        const seal=sealByCode.get(row.seal_code);
+        const seal=sealByCopy.get(row.id);
         const language=seal?.book_id===row.book_id ? seal?.language_code?.trim().toLowerCase() : null;
         const versions=editions.data.filter(e=>e.book_id===row.book_id && e.work_id===workId);
         const matching=versions.filter(e=>e.language===language);
         const edition=seal && seal.book_id===row.book_id && (seal.product_number
           ? versions.find(e=>e.id===seal.product_number && (!language || e.language===language))
           : matching.length===1 && matching[0]);
-        return {id:row.id,book_id:row.book_id,book_slug:row.book_slug,seal_code:row.seal_code,
-          verified:!!row.verified && !!seal && seal.book_id===row.book_id,
+        const verified=!!row.verified && !!seal && seal.book_id===row.book_id;
+        return {id:row.id,book_id:row.book_id,book_slug:row.book_slug,seal_code:verified?row.seal_code:null,
+          verified,
           title:book?.title,author:book?.author,workId,editionId:edition?.id,language:edition?.language};
       }),
     },{headers:{"Cache-Control":"private, no-store"}});

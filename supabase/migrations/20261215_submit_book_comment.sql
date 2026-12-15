@@ -4,8 +4,8 @@ declare work uuid; existing uuid; start_day timestamp;
 begin
  if p_member is null or p_content is null or length(trim(p_content)) not between 1 and 5000 then raise exception using errcode='22023',message='invalid'; end if;
  perform pg_advisory_xact_lock(hashtextextended(p_member,101));
- select b.id into work from public.books b join public.user_books u on u.book_id=b.id
- where b.slug=p_slug and u.user_id=p_member and u.verified is true and nullif(trim(u.seal_code),'') is not null limit 1;
+ select b.id into work from public.books b join public.active_book_seals u on u.book_id=b.id
+ where b.slug=p_slug and u.user_id=p_member limit 1 for share of u;
  if work is null then raise exception using errcode='P1001',message='seal required'; end if;
  select id into existing from public.contributions where user_id=p_member and book_id=work and content=trim(p_content) and type='commentary' limit 1;
  if existing is not null then return existing; end if;

@@ -6,8 +6,8 @@ begin
  or coalesce(length(trim(p_language)),0) not between 1 and 60 or coalesce(length(trim(p_translation)),0) not between 1 and 12000 then
  raise exception using errcode='22023',message='invalid'; end if;
  perform pg_advisory_xact_lock(hashtextextended(p_member,101));
- select b.id into work from public.books b join public.user_books u on u.book_id=b.id
- where b.slug=p_slug and u.user_id=p_member and u.verified and nullif(trim(u.seal_code),'') is not null limit 1;
+ select b.id into work from public.books b join public.active_book_seals u on u.book_id=b.id
+ where b.slug=p_slug and u.user_id=p_member limit 1 for share of u;
  if work is null then raise exception using errcode='P1001',message='seal required'; end if;
  payload:=jsonb_build_object('edition',p_edition,'section',trim(p_section),'source',trim(p_source),'language',trim(p_language),'translation',trim(p_translation))::text;
  select id into existing from public.contributions where user_id=p_member and book_id=work and content=payload and type='translation' limit 1;
