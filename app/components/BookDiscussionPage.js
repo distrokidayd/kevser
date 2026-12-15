@@ -261,7 +261,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
           <a aria-current={!showTranslations?"page":undefined} href="?sekme=katkilar#kitap-bolumleri">Katkılar</a>
           <a aria-current={showTranslations?"page":undefined} href="?sekme=ceviriler#kitap-bolumleri">Çeviriler</a>
         </nav>}
-        {showTranslations && <BookTranslationDraft key={editionKey} storageKey={"kevser-ceviri-taslagi:"+editionKey} title={title}/>}
+        {showTranslations && <BookTranslationDraft key={editionKey} edition={editionKey} storageKey={"kevser-ceviri-taslagi:"+editionKey} title={title}/>}
         {!showTranslations && (!expandedPanel || expandedPanel === "commentary") && (
           <section
             style={

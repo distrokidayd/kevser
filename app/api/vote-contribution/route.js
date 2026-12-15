@@ -10,7 +10,10 @@ export async function POST(request) {
       (value !== undefined && (!Number.isInteger(value) || !value || Math.abs(value)>100))) {
     return Response.json({error:"1 ile 100 arasında bir puan seçin."},{status:400});
   }
-  const {data,error} = await classicDb().rpc("book_vote",{
+  const db=classicDb();
+  const {data:target}=await db.from("contributions").select("type").eq("id",body.contribution_id).maybeSingle();
+  if(!target || target.type==="translation")return Response.json({error:"Oylamaya kapalı."},{status:403});
+  const {data,error} = await db.rpc("book_vote",{
     p_member:userId, p_id:body.contribution_id, p_value:value??null, p_expected:body.expected??null
   });
   if (!error) return Response.json(data,{headers:{"Cache-Control":"private, no-store"}});
