@@ -1,0 +1,27 @@
+import {readFileSync} from "node:fs";
+import assert from "node:assert/strict";
+import {pathToFileURL} from "node:url";
+const {PGlite}=await import(process.argv[2]?pathToFileURL(process.argv[2]).href:"@electric-sql/pglite");
+const db=new PGlite();
+await db.exec(`
+create role anon;create role authenticated;create role service_role;
+create table profiles(id text primary key,is_publisher boolean,role text,publisher_status text);
+create table publisher_applications(id uuid primary key default gen_random_uuid(),user_id text,status text,full_name text,email text,phone text,experience text,reason text,admin_decision text,admin_decided_by text,admin_decided_at timestamptz,created_at timestamptz default now());
+create table user_notifications(user_id text,title text,message text,type text,is_read boolean);
+create table platform_settings(key text primary key,value text);
+insert into profiles(id) values('a'),('b');
+insert into platform_settings values('publisher_agreement','V2');
+`);
+for(const file of ["submit_publisher","review_application"])await db.exec(readFileSync("supabase/migrations/20261215_"+file+".sql","utf8"));
+const run=async(member,agreement,size=32)=>(await db.query("select kevser_submit_publisher($1,$2,$3,'audio/wav') as result",[member,JSON.stringify({agreement,fullName:'Test'}),Buffer.alloc(size).toString("base64")])).rows[0].result;
+assert.equal(await run('a','V1'),'changed');
+assert.equal(await run('a','V2'),'submitted');
+assert.equal(await run('a','V2'),'conflict');
+await assert.rejects(run('b','V2',1),e=>e.code==='23514');
+assert.equal((await db.query("select * from publisher_applications")).rows.length,1);
+assert.equal((await db.query("select agreement_text from publisher_acceptances")).rows[0].agreement_text,'V2');
+assert.equal((await db.query("select kevser_review_application(id,'admin','approve','') as decision from publisher_applications")).rows[0].decision,'approved');
+assert.equal(await run('a','V2'),'conflict');
+assert.equal((await db.query("select has_table_privilege('authenticated','publisher_acceptances','select') as allowed")).rows[0].allowed,false);
+await db.close();
+console.log("Application and review OK");

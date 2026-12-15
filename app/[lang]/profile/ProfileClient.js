@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { SignInButton, useUser, useClerk } from "@clerk/nextjs";
+import PublisherForm from "../../components/PublisherForm";
 import MemberLanguages from "../../components/MemberLanguages";
 
 import {useParams,useRouter} from "next/navigation";
@@ -78,33 +79,7 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
     }).catch(()=>{if(!control.signal.aborted)setPublisherState("error")});
     return ()=>control.abort();
   },[activeTab,isSignedIn,publisherRevision]);
-  const [agreementText, setAgreementText] = useState("");
-  const [publisherLoading, setPublisherLoading] = useState(false);
-  const [publisherMessage, setPublisherMessage] = useState("");
-  const [publisherForm, setPublisherForm] = useState({
-    fullName: "",
-    email: "",
-    phone: "",
-    website: "",
-    socialLinks: "",
-    experience: "",
-    reason: "",
-    agreementAccepted: false,
-    voiceFileName: "",
-  });
-
-  useEffect(() => {
-    if (isSignedIn) {
-      loadBooks();
-      loadAgreement();
-      setPublisherForm((prev) => ({
-        ...prev,
-        fullName: user?.fullName || user?.firstName || "",
-        email: user?.primaryEmailAddress?.emailAddress || "",
-      }));
-    }
-  }, [isSignedIn, user]);
-
+  useEffect(()=>{if(isSignedIn)loadBooks()},[isSignedIn]); 
   async function loadBooks() {
     try {
       setBooksLoading(true);
@@ -120,18 +95,6 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
     }
   }
 
-
-  async function loadAgreement() {
-    try {
-      const res = await fetch("/api/get-agreement");
-      const data = await res.json();
-      if (data.success) {
-        setAgreementText(data.agreementText || "");
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  }
 
   async function addBookBySeal() {
     if (claiming || !sealCode.trim()) return;
@@ -159,68 +122,6 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
     } catch {
       setSealMessage("Mühür doğrulanamadı. Tekrar deneyin.");
     } finally {setClaiming(false)}
-  }
-
-  function updatePublisherField(field, value) {
-    setPublisherForm((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
-  }
-
-  async function submitPublisherApplication() {
-    try {
-      setPublisherMessage("");
-
-      if (!publisherForm.fullName || !publisherForm.email || !publisherForm.reason) {
-        setPublisherMessage("Ad soyad, e-posta ve başvuru sebebi zorunludur.");
-        return;
-      }
-
-      if (!publisherForm.agreementAccepted) {
-        setPublisherMessage("Anlaşma metnini kabul etmelisiniz.");
-        return;
-      }
-
-      if (!publisherForm.voiceFileName) {
-        setPublisherMessage("Sesli kabul dosyası yüklemelisiniz.");
-        return;
-      }
-
-      setPublisherLoading(true);
-
-      const res = await fetch("/api/publisher/apply", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          fullName: publisherForm.fullName,
-          email: publisherForm.email,
-          phone: publisherForm.phone,
-          website: publisherForm.website,
-          socialLinks: publisherForm.socialLinks,
-          experience: publisherForm.experience,
-          reason: publisherForm.reason,
-          agreementAccepted: publisherForm.agreementAccepted,
-          voiceAcceptanceNote: `Ses dosyası: ${publisherForm.voiceFileName}`,
-        }),
-      });
-
-      const data = await res.json();
-
-      if (!data.success) {
-        setPublisherMessage(data.error || "Başvuru gönderilemedi.");
-        return;
-      }
-
-      setPublisherMessage("Başvurunuz admin paneline gönderildi.");
-      setPublisherFormOpen(false);
-      recheckPublisher(n=>n+1);
-    } catch (err) {
-      console.error(err);
-      setPublisherMessage("Başvuru gönderilirken hata oluştu.");
-    } finally {
-      setPublisherLoading(false);
-    }
   }
 
   if (!isSignedIn) {
@@ -402,77 +303,8 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
                     {publisherFormOpen ? "Formu Kapat" : "Başvuru Formunu Aç"}
                   </button>
 
-                  {publisherMessage && <div style={styles.notice}>{publisherMessage}</div>}
-
-                  {publisherFormOpen && (
-                    <div style={styles.formBox}>
-                      <input style={styles.input} value={publisherForm.fullName} onChange={(e) => updatePublisherField("fullName", e.target.value)} placeholder="Ad Soyad" />
-                      <input style={styles.input} value={publisherForm.email} onChange={(e) => updatePublisherField("email", e.target.value)} placeholder="E-posta" />
-                      <input style={styles.input} value={publisherForm.phone} onChange={(e) => updatePublisherField("phone", e.target.value)} placeholder="Telefon" />
-                      <input style={styles.input} value={publisherForm.website} onChange={(e) => updatePublisherField("website", e.target.value)} placeholder="Website" />
-
-                      <textarea
-                        style={styles.textarea}
-                        value={publisherForm.socialLinks}
-                        onChange={(e) => updatePublisherField("socialLinks", e.target.value)}
-                        placeholder="Sosyal medya hesapları"
-                      />
-
-                      <textarea
-                        style={styles.textarea}
-                        value={publisherForm.experience}
-                        onChange={(e) => updatePublisherField("experience", e.target.value)}
-                        placeholder="Yayıncılık deneyiminiz"
-                      />
-
-                      <textarea
-                        style={styles.textarea}
-                        value={publisherForm.reason}
-                        onChange={(e) => updatePublisherField("reason", e.target.value)}
-                        placeholder="Neden yayıncı olmak istiyorsunuz?"
-                      />
-
-                      <div style={styles.agreementBox}>
-                        <h3>Anlaşma Metni</h3>
-                        <p style={styles.muted}>Bu metin kullanıcının ana diline göre gösterilecek.</p>
-                        <div style={styles.agreementText}>
-                          {agreementText || "Kevser Yayın Evi platform anlaşma metni yükleniyor..."}
-                        </div>
-
-                        <label style={styles.checkboxLabel}>
-                          <input
-                            type="checkbox"
-                            checked={publisherForm.agreementAccepted}
-                            onChange={(e) => updatePublisherField("agreementAccepted", e.target.checked)}
-                          />
-                          Anlaşma metnini okudum ve kabul ediyorum.
-                        </label>
-                      </div>
-
-                      <div style={styles.agreementBox}>
-                        <h3>Sesli Kabul Dosyası</h3>
-                        <p style={styles.muted}>
-                          Lütfen anlaşma metnini sesli olarak kaydedin ve “kabul ettim” diyerek başvurunuzu tamamlayın.
-                        </p>
-
-                        <input
-                          style={styles.input}
-                          type="file"
-                          accept="audio/*"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            if (file) updatePublisherField("voiceFileName", file.name);
-                          }}
-                        />
-
-                        {publisherForm.voiceFileName && <div style={styles.notice}>Yüklenen ses dosyası: {publisherForm.voiceFileName}</div>}
-                      </div>
-
-                      <button onClick={submitPublisherApplication} disabled={publisherLoading} style={styles.primaryButton}>
-                        {publisherLoading ? "Başvuru gönderiliyor..." : "Başvuruyu Gönder"}
-                      </button>
-                    </div>
-                  )}
+                  {showDemo&&<p><a href="/tr/basvuru-denemesi">Örnek başvuruyu dene →</a></p>}
+                  {publisherFormOpen&&<PublisherForm user={user} onSent={()=>{setPublisherFormOpen(false);recheckPublisher(n=>n+1)}}/>}
                 </div>}
 
                 <div style={styles.card}>
