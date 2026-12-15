@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { SignInButton, useUser } from "@clerk/nextjs";
+import { SignInButton, useUser, useClerk } from "@clerk/nextjs";
+import MemberLanguages from "../../components/MemberLanguages";
 
 import {useParams,useRouter} from "next/navigation";
 import {ClassicLibrary} from "../../components/ClassicShelf";
@@ -61,10 +62,7 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
   },[isSignedIn,activeTab,targetId]);
 
 
-  const [editMode, setEditMode] = useState(false);
-  const [religion, setReligion] = useState("islam");
-  const [isSect, setIsSect] = useState(false);
-  const [sect, setSect] = useState("");
+  const {openUserProfile}=useClerk();
 
   const [publisherFormOpen, setPublisherFormOpen] = useState(false);
   const [agreementText, setAgreementText] = useState("");
@@ -243,13 +241,12 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
 
         <div style={styles.profileMini}>
           <div style={styles.avatar}>
-            {(user?.firstName?.[0] || user?.username?.[0] || "K").toUpperCase()}
+            {user?.imageUrl?<img src={user.imageUrl} alt="" width="70" height="70" style={{borderRadius:"50%",objectFit:"cover"}}/>:(user?.firstName?.[0] || user?.username?.[0] || "K").toUpperCase()}
           </div>
 
           <div>
             <strong>{user?.username || user?.primaryEmailAddress?.emailAddress || "Kevser Üyesi"}</strong>
-            <div style={styles.mutedSmall}>Üye • Ana dil: Türkçe</div>
-            <button style={styles.avatarButton}>Avatar Yükle</button>
+            <div><button style={styles.avatarButton} onClick={()=>openUserProfile()}>Hesabımı yönet</button></div>
           </div>
         </div>
       </section>
@@ -366,120 +363,13 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
 
           {activeTab === "profile" && (
             <>
-              <PanelHeader
-                title="Profil"
-                desc="Kişisel bilgiler, ana dil, bildiği diller ve din bilgisi burada düzenlenir."
-                action={
-                  <button onClick={() => setEditMode(!editMode)} style={styles.primaryButton}>
-                    {editMode ? "Kaydet" : "Düzenle"}
-                  </button>
-                }
-              />
-
-              <section style={styles.profileGrid}>
-                <div style={styles.card}>
-                  <h2 style={styles.cardTitle}>Kimlik Bilgileri</h2>
-                  <input style={styles.input} placeholder="Ad" disabled={!editMode} />
-                  <input style={styles.input} placeholder="Soyad" disabled={!editMode} />
-                  <input style={styles.input} placeholder="Mükim olduğu şehir" disabled={!editMode} />
-                  <input style={styles.input} placeholder="Ülke" disabled={!editMode} />
-                </div>
-
-                <div style={styles.card}>
-                  <h2 style={styles.cardTitle}>İletişim ve Güvenlik</h2>
-                  <input style={styles.input} value={user?.primaryEmailAddress?.emailAddress || ""} disabled readOnly />
-                  <input style={styles.input} placeholder="Telefon" disabled={!editMode} />
-                  <div style={styles.actionRow}>
-                    <button style={styles.primaryButton}>E-posta / Telefonu Güncelle</button>
-                    <button style={styles.smallButton}>Şifreyi Değiştir</button>
-                  </div>
-                </div>
-
-                <div style={styles.card}>
-                  <h2 style={styles.cardTitle}>Ana Dil</h2>
-                  <select style={styles.input} disabled={!editMode}>
-                    <option>Türkçe</option>
-                    <option>English</option>
-                    <option>العربية</option>
-                    <option>Deutsch</option>
-                    <option>Français</option>
-                  </select>
-                </div>
-
-                <div style={styles.card}>
-                  <h2 style={styles.cardTitle}>Bildiği Diller</h2>
-                  <div style={styles.pills}>
-                    <span style={styles.pill}>Türkçe</span>
-                    <span style={styles.pill}>English</span>
-                    <span style={styles.pill}>العربية</span>
-                  </div>
-                  <button style={styles.primaryButton}>Dil Ayarlarını Kaydet</button>
-                </div>
-
-                <div style={styles.cardWide}>
-                  <h2 style={styles.cardTitle}>Din</h2>
-                  <p style={styles.muted}>Din bilgisi profil üzerinden en fazla 2 kez değiştirilebilir.</p>
-
-                  <div style={styles.warning}>Not: Kişi din bilgisini profilinden en fazla 2 defa değiştirebilir.</div>
-
-                  <div style={styles.religionGrid}>
-                    <button style={religion === "islam" ? styles.choiceActive : styles.choice} onClick={() => setReligion("islam")}>
-                      İslam
-                    </button>
-                    <button style={religion === "christian" ? styles.choiceActive : styles.choice} onClick={() => setReligion("christian")}>
-                      Hristiyanlık
-                    </button>
-                    <button style={religion === "jewish" ? styles.choiceActive : styles.choice} onClick={() => setReligion("jewish")}>
-                      Yahudilik
-                    </button>
-                    <button style={religion === "other" ? styles.choiceActive : styles.choice} onClick={() => setReligion("other")}>
-                      Diğer
-                    </button>
-                  </div>
-
-                  {religion === "islam" && (
-                    <div style={styles.innerCard}>
-                      <h3>Fırkalardan mısın?</h3>
-                      <div style={styles.religionGridTwo}>
-                        <button style={!isSect ? styles.choiceActive : styles.choice} onClick={() => setIsSect(false)}>
-                          Müslüman
-                        </button>
-                        <button style={isSect ? styles.choiceActive : styles.choice} onClick={() => setIsSect(true)}>
-                          Fırkalardanım
-                        </button>
-                      </div>
-
-                      {isSect && (
-                        <>
-                          <select style={styles.input} value={sect} onChange={(e) => setSect(e.target.value)}>
-                            <option value="">Fırkanı seç</option>
-                            <option>Hanefî</option>
-                            <option>Şafiî</option>
-                            <option>Malikî</option>
-                            <option>Hanbelî</option>
-                            <option>Caferî</option>
-                            <option>Zeydî</option>
-                            <option>İsmailî</option>
-                            <option>Alevî</option>
-                            <option>Bektaşî</option>
-                            <option>Mâtürîdî</option>
-                            <option>Eş&apos;arî</option>
-                            <option>Selefî</option>
-                            <option>Sûfî</option>
-                            <option>Diğer</option>
-                          </select>
-
-                          <input style={styles.input} placeholder="Diğer ise yazınız" />
-                        </>
-                      )}
-                    </div>
-                  )}
-
-                  {religion !== "islam" && <input style={styles.input} placeholder="Mezhep / gelenek / diğer açıklama" />}
-
-                  <button style={styles.primaryButton}>Din Bilgisini Kaydet</button>
-                </div>
+              <PanelHeader title="Profil" desc="Hesap bilgilerinizi ve dil tercihlerinizi yönetin."/>
+              <section style={styles.card}>
+                <h2 style={styles.cardTitle}>{user.fullName||user.username||"Kevser üyesi"}</h2>
+                <p>{user.primaryEmailAddress?.emailAddress}</p>
+                <button style={styles.primaryButton} onClick={()=>openUserProfile()}>Profil fotoğrafı, iletişim ve güvenlik ayarları</button>
               </section>
+              <MemberLanguages/>
             </>
           )}
 
