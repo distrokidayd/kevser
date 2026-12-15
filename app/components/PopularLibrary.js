@@ -1,6 +1,8 @@
 "use client";
 import {useEffect,useState} from "react";
 import samples from "../lib/popularSamples.json";
+import pages from "../lib/popularPages.json";
+import {bookmark} from "../lib/sampleBookmark.mjs";
 import {readPopular,changePopular} from "../lib/popularLibrary.mjs";
 
 export function usePopularLibrary(enabled){
@@ -8,7 +10,7 @@ export function usePopularLibrary(enabled){
  useEffect(()=>{
    if(!enabled)return;
    function sync(){
-     try{setBooks(readPopular(sessionStorage,samples));tell(false)}
+     try{setBooks(withBookmarks());tell(false)}
      catch{tell(true)}
    }
    sync();
@@ -17,10 +19,17 @@ export function usePopularLibrary(enabled){
    return ()=>window.removeEventListener("pageshow",sync);
  },[enabled]);
  function remove(title){
-   try{setBooks(changePopular(sessionStorage,samples,title,false));tell(false)}
+   try{changePopular(sessionStorage,samples,title,false);setBooks(withBookmarks());tell(false)}
    catch{tell(true)}
  }
  return {books:enabled?books:[],error,remove};
+}
+
+function withBookmarks(){
+ return readPopular(sessionStorage,samples).map(book=>{
+   const work=book.href.split("/").at(-2);
+   return {...book,last:bookmark(sessionStorage,work,pages[work].length)};
+ });
 }
 
 export default function PopularLibrary({shelf,visible=shelf.books}){
@@ -40,6 +49,7 @@ export default function PopularLibrary({shelf,visible=shelf.books}){
        <div style={{borderLeft:"6px solid "+book.color,paddingLeft:12,flex:"1 1 180px"}}>
         <a href={book.href} style={{fontSize:18,color:"#14594a"}}>{book.title}</a><br/>
         <small>{book.author} · {book.type} · Türkçe</small>
+        <br/><a href={book.href+"#ornek-metin"} style={{color:"#14594a"}}>{book.last?"Örneğe devam et · "+book.last+". sayfa":"Örnek sayfaları oku"} →</a>
        </div>
        {paid&&<strong>{book.price} ₺</strong>}
        <button aria-label={book.title+" adlı örneği çıkar"} onClick={()=>shelf.remove(book.title)} style={{background:"white",color:"#892d3e",border:"1px solid #cbbfab",padding:9,borderRadius:8,cursor:"pointer"}}>Çıkar</button>

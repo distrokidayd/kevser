@@ -63,3 +63,6 @@ Kitaplıktan “Bu seçimle oy gücünü dene” bağlantısını açın. İki D
 
 ### Silme baremi denemesi
 Yönetici panelinde eşiğe ulaşmış bir kitap seçin. Ortalaması 800 ve bekleyen bir katkısı −800 olan 40 katkılık örnekte −800 ile −801 değerlerini karşılaştırın. İlkinde 19 katkı kalır ve 41 yeni katkı gerekir. İkincisinde 20 kalır ve 40 gerekir. Her iki durumda sonraki eşik 60 olur. Önizleme ortak veritabanındayken barem ve baskı kaydı kapalıdır. Seçim sorgusu güncellenmeden kayıtlı baremin engellediği adaylar alınamaz.
+
+### Popüler Kitaplar örnek okuma
+/tr/books/ekin-tuna/kiyida-bir-ev/tr#ornek-metin üzerinden ikinci sayfaya geçin. Kapatıp ücretsiz örneği rafa ekleyin. Aynı sekmede profildeki “Örneğe devam et” bağlantısı ikinci sayfaya döner. Ücretli örneği eklemeden de okuyabilirsiniz. Dört eser için yazılan üçer sayfa temsili metindir. Konum bu sekmede eser başına ayrı tutulur.

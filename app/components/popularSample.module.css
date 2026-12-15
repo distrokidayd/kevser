@@ -1,5 +1,11 @@
 .page{background:#f7f5ef;color:#193832;font:17px/1.6 system-ui;padding:clamp(22px,6vw,88px) max(6%,(100% - 960px)/2);min-height:75vh}
 .page a{color:#175548}
+.reader{scroll-margin-top:130px;max-width:620px;margin:48px auto 0;background:#fffef9;padding:clamp(18px,5vw,52px);border:1px solid #ddd3bd;box-shadow:0 10px 26px #42331612;border-radius:6px}
+.reader header{font:15px/1.5 system-ui;color:#685831;padding-bottom:14px;border-bottom:1px solid #d4c9b3}
+.reader p{font:clamp(19px,3vw,23px)/1.65 Georgia,serif;white-space:pre-line}
+.reader footer{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.reader button:disabled{opacity:.45;cursor:default}
+.reader button:last-child{background:transparent;color:#185243;border:1px solid}
 .page section{display:grid;grid-template-columns:1fr 2fr;align-items:center;gap:7%;margin-top:40px}
 .page h1,.page h2{font:normal clamp(38px,5vw,66px)/1.08 Georgia,serif;margin:12px 0}
 .page h2{font-size:26px;color:#645439}

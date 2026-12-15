@@ -3,11 +3,33 @@ import {useState,useEffect} from "react";
 import styles from "./popularSample.module.css";
 
 import samples from "../lib/popularSamples.json";
+import pages from "../lib/popularPages.json";
+import {bookmark,markPage} from "../lib/sampleBookmark.mjs";
 import {readPopular,changePopular} from "../lib/popularLibrary.mjs";
 
 export default function PopularSample({sample}){
   const [title,author,type,price,color,sun,summary]=sample;
   const [added,setAdded]=useState(null);
+  const work=sample[8],texts=pages[work];
+  const [page,turn]=useState(0);
+  const [last,remember]=useState(0);
+  const [unsaved,warn]=useState(false);
+  function openPage(number){
+    turn(number);
+    remember(number);
+    try{markPage(sessionStorage,work,texts.length,number);warn(false)}catch{warn(true)}
+    requestAnimationFrame(()=>{
+      const reader=document.getElementById("ornek-metin");
+      reader?.focus({preventScroll:true});
+      reader?.scrollIntoView({block:"start"});
+    });
+  }
+  useEffect(()=>{
+    let n=0;
+    try{n=bookmark(sessionStorage,work,texts.length)}catch{warn(true)}
+    remember(n);
+    if(location.hash==="#ornek-metin")openPage(n||1);
+  },[work]);
   const [error,setError]=useState(false);
   useEffect(()=>{
     function sync(){
@@ -34,6 +56,7 @@ export default function PopularSample({sample}){
         <h2>{author}</h2>
         <p>{summary}</p>
         <strong>{price?price+" ₺":"Ücretsiz"}</strong>
+        <p><button id="ornek-ac" onClick={()=>openPage(last||1)}>{last?"Okumaya devam et · "+last+". sayfa":"Örnek sayfaları oku"}</button></p>
         <p role="status">{error?"Bu sekmede kitaplık kaydına erişilemiyor.":added?(price?"Satın alınmayı bekliyor.":"Örnek kitaplığınızda."):null}</p>
         {!error&&(!added||price>0)&&<button disabled={added===null} onClick={toggle}>
           {added?"Bekleyenlerden çıkar":price?"Satın alınmak üzere kitaplığa ekle":"Kitaplığıma ekle"}
@@ -42,5 +65,18 @@ export default function PopularSample({sample}){
         <p><small>Eser ve fiyat örnektir. Seçiminiz bu sekmede kalır. Ödeme alınmaz.</small></p>
       </div>
     </section>
+    {page>0&&<article tabIndex={-1} className={styles.reader} id="ornek-metin" aria-label={title+" örneği"}>
+      <header>{title} · Tasarım için yazılmış örnek metin</header>
+      <div aria-live="polite" aria-atomic="true">
+        <p>{texts[page-1]}</p>
+        <small>{page} / {texts.length} · {page===texts.length?"Örnek bitti":"Örnek sayfa"}</small>
+      </div>
+      <footer>
+        <button disabled={page===1} onClick={()=>openPage(page-1)}>← Önceki</button>
+        <button disabled={page===texts.length} onClick={()=>openPage(page+1)}>Sonraki →</button>
+        <button onClick={()=>{turn(0);document.getElementById("ornek-ac")?.focus()}}>Kapat</button>
+      </footer>
+      {unsaved&&<small role="status">Bu sekmede okuma yeriniz saklanamadı.</small>}
+    </article>}
   </main>;
 }

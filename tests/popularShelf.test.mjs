@@ -94,3 +94,28 @@ test("Depolama kapalıysa açık sayfa çalışır ve okuru bilgilendirir",()=>{
   assert.match(get("#notice").textContent,/yenilenince/);
   assert.equal(get("#pending").children.length,1);
 });
+
+import {bookmark,markPage} from "../app/lib/sampleBookmark.mjs";
+test("Popüler örnekler ayrı okuma konumları tutar, seçim ve ödeme durumunu değiştirmez",()=>{
+ const pages=JSON.parse(readFileSync(new URL("../app/lib/popularPages.json",import.meta.url),"utf8"));
+ const data=new Map();
+ const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+ for(const [i,item] of samples.entries()){
+   const work=item[8],count=pages[work].length;
+   assert.equal(count,3);
+   assert.ok(pages[work].every(t=>t.trim().length>50));
+   assert.equal(bookmark(storage,work,count),0);
+   markPage(storage,work,count,1+i%3);
+   assert.throws(()=>markPage(storage,work,count,count+1));
+   assert.throws(()=>markPage(storage,work,count,0));
+ }
+ assert.equal(readPopular(storage,samples).length,0);
+ for(const item of samples)changePopular(storage,samples,item[0],true);
+ const shelf=readPopular(storage,samples);
+ assert.equal(shelf.reduce((sum,b)=>sum+b.price,0),200);
+ for(const [i,book] of shelf.entries()){
+   const work=book.href.split("/").at(-2);
+   assert.equal(bookmark(storage,work,pages[work].length),1+i%3);
+   assert.equal(bookmark({getItem:()=>"99"},work,3),0);
+ }
+});
