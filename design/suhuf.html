@@ -35,6 +35,13 @@ nav,footer{display:flex;gap:10px;flex-wrap:wrap}button,a{font:inherit;color:inhe
 #reader .hidden-text>details[open]>summary,#reader .repeat>details[open]>summary{font-size:0}
 #reader .hidden-text>details[open]>summary::before,#reader .repeat>details[open]>summary::before{content:"− Kapat";font:15px system-ui}
 #reader .reference{background:#def4fa}
+#reader .note summary{color:#10534e;font:600 15px system-ui;display:inline-block;border:1px solid #94baac;background:#f5fffa;border-radius:22px;padding:7px 13px;white-space:normal}
+#reader .note{margin:10px 0;text-align:right}
+#reader .note p{text-align:start;background:#f4f7ed;padding:14px;border-left:3px solid #648963;font-size:17px}
+#notes{margin-top:36px;padding-top:22px;border-top:3px double #ba9550}
+#notes li{margin:18px 0;overflow-wrap:anywhere}
+#notes li::marker{color:#93671e;font-weight:bold}
+#notes button,#toNotes{font-size:15px;color:#185342;background:#f5fffa}
 #reader .rose{display:block;margin:12px 0;padding:clamp(14px,3vw,24px);border-radius:10px;color:#fffaf3;border:3px double #d4aa72;text-shadow:0 1px 3px #25000d;background:
  radial-gradient(circle at 8% 16%,#ffe5c777 0 .6px,transparent 1px) 0 0/57px 49px,
  radial-gradient(circle at 78% 22%,#ffdfb455 0 .7px,transparent 1px) 0 0/83px 71px,
@@ -84,8 +91,10 @@ nav,footer{display:flex;gap:10px;flex-wrap:wrap}button,a{font:inherit;color:inhe
 </div>
 </div></div></section>
 <div id="reader" hidden tabindex="-1"><h2 id="heading"></h2>
+<button id="toNotes" hidden>Notlar ↓</button>
 <button hidden id="returnHits">↑ Arama sonuçlarına dön</button><div id="bodytext"></div>
-<div class="steps"><button id="prevText">← Önceki</button><button id="toplink">Takvim</button><button id="nextText">Sonraki →</button></div></div></main>
+<div class="steps"><button id="prevText">← Önceki</button><button id="toplink">Takvim</button><button id="nextText">Sonraki →</button></div>
+<div id="notes" hidden tabindex="-1"><h2>Notlar</h2><ol id="noteList"></ol></div></div></main>
 <script>
 const counts=[{"1":6,"2":3,"3":3,"4":2,"5":1,"6":6,"8":1,"9":2,"16":1,"18":1,"19":2,"20":1,"21":2,"22":1,"23":4,"24":1,"25":1,"26":2,"29":3,"30":1,"31":1},{"1":2,"2":3,"3":1,"4":1,"5":1,"6":3,"7":2,"8":3,"9":1,"10":2}];
 const localBooks=null;
@@ -111,11 +120,11 @@ function extractBook(raw){
   if(raw[i]==='"')quoted=!quoted;
   if(!quoted&&raw[i]==="]"){
    const rows=JSON.parse(raw.slice(start-1,i+1)).slice(1);
-   if(rows.at(-1)?.includes("<h1>Notlar</h1>"))rows.pop();
+   const appendix=rows.at(-1)?.includes("<h1>Notlar</h1>")?rows.pop():"";
    const index=sequences.findIndex((seq,v)=>seq.length===rows.length&&seq.every(({day,page},j)=>
     typeof rows[j]==="string"&&rows[j].includes("<h1>"+day+" "+months[v]+(page>1?" · "+page:"")+"</h1>")&&rows[j].includes("<article ")));
    if(index<0)throw Error();
-   return {index,rows};
+   return {index,rows,notes:collectNotes(rows,appendix,index)};
   }
  }
  throw Error();
@@ -236,8 +245,60 @@ function threadRows(article){
   return {html,past,veiled,style,indent:has("reply")};
  });
 }
+function collectNotes(rows,appendix,volumeIndex){
+ const notes=new Map(),locations=new Map();
+ function remember(label,text){
+  const key=JSON.stringify([label,text]);
+  if(!notes.has(key))notes.set(key,{label,text,n:notes.size+1});
+  return notes.get(key);
+ }
+ for(const m of appendix.matchAll(/<li><b>([^<]+)<\/b><p>([\s\S]*?)<\/p><\/li>/g))remember(plain(m[1]),plain(m[2]));
+ rows.forEach((html,index)=>{
+  if(!html.includes("inline-note"))return;
+  let paragraph=0;
+  for(const article of html.split(/<article [^>]*>/).slice(1)){
+   for(const row of threadRows(article)){
+    const label=plain(row.html.match(/<span class="label">([^<]+)<\/span>/)?.[1]||"");
+    for(const [tag] of row.html.matchAll(/<p(?: [^>]*)?>[\s\S]*?<\/p>/g)){
+     if(tag.startsWith('<p class="memo">')){
+      const entry=remember(label,plain(tag));
+      locations.set(index+"-"+paragraph,entry.n);
+      const date=sequences[volumeIndex][index].day+" "+months[volumeIndex];
+      const priority=(label.startsWith(date+" ·")?4:0)+(row.past?0:row.veiled?1:row.indent?2:3);
+      if(!entry.target||priority>entry.target.priority)entry.target={index,paragraph,priority};
+     }
+     paragraph++;
+    }
+   }
+  }
+ });
+ return {list:[...notes.values()],locations};
+}
+function listNotes(){
+ const list=byId("noteList");list.replaceChildren();
+ if(!loaded)return;
+ for(const note of loaded.notes.list){
+  const li=document.createElement("li"),heading=document.createElement("strong"),text=document.createElement("p");
+  heading.textContent=note.label;text.textContent=note.text;text.setAttribute("dir","auto");
+  li.append(heading);li.append(text);
+  if(note.target){
+   const button=document.createElement("button");
+   button.textContent="↑ Gönderiye git";
+   button.onclick=()=>{
+    volume=loaded.index;({day,page}=sequences[volume][note.target.index]);
+    draw(note.target.paragraph);
+   };
+   li.append(button);
+  }
+  list.append(li);
+ }
+}
+byId("toNotes").onclick=()=>{byId("notes").focus();byId("notes").scrollIntoView({block:"start"})};
 function showText(index,hit){
  const active=loaded?.index===volume,body=byId("bodytext");
+ const total=active?loaded.notes.list.length:0;
+ byId("notes").hidden=byId("toNotes").hidden=!total;
+ byId("toNotes").textContent="Notlar ("+total+") ↓";
  byId("searchbox").hidden=!loaded;
  byId("returnHits").hidden=!lastHit;
  byId("reader").hidden=!active;byId("read").hidden=!active;byId("forget").hidden=!loaded;
@@ -262,12 +323,14 @@ function showText(index,hit){
   root.className="entry "+row.style+(row.indent?" indented":"");
   container.append(root);
  }
- let parent=root,concealed=false,mainReply=null;
+ let parent=root,concealed=false,mainReply=null,replyDetail=null;
  // Create only text nodes and fixed elements. Never insert file markup or attributes.
  for(const [tag] of row.html.matchAll(/<details[^>]*>|<\/details>|<summary[^>]*>[\s\S]*?<\/summary>|<span class="label">[\s\S]*?<\/span>|<p(?: [^>]*)?>[\s\S]*?<\/p>/g)){
   if(tag.startsWith("<details")){
    parent=document.createElement("details");
    const note=tag.includes("inline-note");
+   if(note)parent.className="note";
+   else replyDetail=parent;
    (note&&mainReply?mainReply:root).append(parent);
    concealed=row.veiled&&!note;
    if(concealed)mainReply=parent;
@@ -281,6 +344,9 @@ function showText(index,hit){
     const summary=parent.querySelector?.("summary");
     if(summary)summary.hidden=true;
    }
+  }else if(tag.startsWith("<summary")&&parent.className==="note"){
+   const n=loaded.notes.locations.get(index+"-"+number);
+   node.textContent=(n?"["+n+"] ":"")+plain(tag);
   }else if(tag.startsWith("<summary")&&concealed){
    node.textContent="+";node.setAttribute("aria-label","Sonradan yazılan yanıtı aç veya kapat");
   }else node.textContent=(tag.startsWith("<summary")&&row.style==="repeat"?"+ ":"")+(plain(tag)||"Devamını göster");
@@ -288,6 +354,7 @@ function showText(index,hit){
   if(tag.startsWith("<p")&&number++===hit){
    if(parent!==root)parent.open=true;
    if(mainReply)mainReply.open=true;
+   if(replyDetail)replyDetail.open=true;
    if(row.past)history.open=true;
    node.className="match";node.tabIndex=-1;selected=node;
   }
@@ -301,7 +368,7 @@ byId("read").onclick=focusReader;
 byId("toplink").onclick=()=>byId("pages").scrollIntoView();
 byId("prevText").onclick=()=>{move(-1);focusReader()};
 byId("nextText").onclick=()=>{move(1);focusReader()};
-byId("forget").onclick=()=>{loaded=null;clearSearch();byId("result").textContent="Dosya kapatıldı.";draw()};
+byId("forget").onclick=()=>{loaded=null;clearSearch();listNotes();byId("result").textContent="Dosya kapatıldı.";draw()};
 byId("bookfile").onchange=async event=>{
  const input=event.target,file=input.files[0];input.value="";
  if(!file)return;
@@ -311,7 +378,7 @@ byId("bookfile").onchange=async event=>{
   const raw=await file.text(),parsed=extractBook(raw);
   parsed.verses=verseIndex(raw);
   parsed.texts=parsed.rows.map(paragraphs);
-  loaded=parsed;clearSearch();
+  loaded=parsed;clearSearch();listNotes();
   byId("find").placeholder=months[loaded.index]+" · Gönderiler ve yanıtlar";
   volume=loaded.index;({day,page}=positions[volume]);draw();
   byId("result").textContent=months[volume]+" · "+loaded.rows.length+" sayfa açıldı.";

@@ -112,6 +112,28 @@ test("Dizide kesintiden sonraki yanıtlar gizlenir, tekrar ve geçmiş ayrı aç
  assert.equal(body.children[1].open,true);
  assert.equal(body.children[1].children[1].children[1].open,true);
 });
+test("Tekrarlanan notun tek numarası vardır ve bağlantısı kendi günündeki yanıtı açar",async()=>{
+ const {el,sequences,current}=open();
+ const label="2 Eylül 2026 · 22.57 · Atıf";
+ const note='<div class="reply atif"><span class="label">'+label+'</span><details><summary>Yanıt</summary><p>Metin</p></details><details class="inline-note"><summary>Atıf</summary><p class="memo">Not metni</p></details></div>';
+ const rows=sequences[1].map(({day,page})=>'<h1>'+day+' Eylül 2026'+(page>1?' · '+page:'')+'</h1><article id="post"><div class=""><span class="label">12.00</span><p>Başlık</p></div>'+(day<=2&&page===1?note:"")+'</article>');
+ const appendix='<h1>Notlar</h1><ol><li><b>'+label+'</b><p>Not metni</p></li></ol>';
+ const file=el("bookfile");
+ file.files=[{size:100,text:async()=>',pages='+JSON.stringify(["title",...rows,appendix])}];
+ await file.onchange({target:file});
+ const notes=el("noteList");
+ assert.equal(notes.children.length,1);
+ el("back").onclick();
+ assert.equal(current(),"1-1-2");
+ notes.children[0].children[2].onclick();
+ assert.equal(current(),"1-2-1");
+ const [,reply,memo]=el("bodytext").children.at(-1).children;
+ assert.equal(reply.open,true);assert.equal(memo.open,true);
+ assert.equal(memo.children[0].textContent,"[1] Atıf");
+ assert.equal(memo.children[1].className,"match");
+ el("forget").onclick();
+ assert.equal(notes.children.length,0);assert.equal(el("notes").hidden,true);
+});
 test("64 sayfa bağlantısı doğru cilt, gün ve sayfayı açar",()=>{
  const reader=open(),links=new Set();
  reader.sequences.forEach((list,i)=>{
