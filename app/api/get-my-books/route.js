@@ -37,11 +37,10 @@ export async function GET() {
     const byId = new Map(metadata.data.map(book=>[book.id,book]));
     const catalog = new Map(Object.entries(workPaths).map(([id,path])=>[path.join("-"),id]));
     const codes=data.map(row=>row.seal_code).filter(Boolean);
-    const seals=codes.length ? await supabase.from("seal_codes").select("code,book_id,language_code").in("code",codes) : {data:[]};
+    const seals=codes.length ? await supabase.from("seal_codes").select("code,book_id,language_code,product_number").in("code",codes) : {data:[]};
     if(seals.error)return Response.json({success:false,error:"Mühür bilgileri yüklenemedi."},{status:503});
     const sealByCode=new Map(seals.data.map(seal=>[seal.code,seal]));
-    const workIds=metadata.data.map(book=>catalog.get(book.slug)).filter(Boolean);
-    const editions=workIds.length ? await supabase.from("classic_editions").select("id,work_id,language").in("work_id",workIds) : {data:[]};
+    const editions=ids.length ? await supabase.from("classic_editions").select("id,book_id,work_id,language").in("book_id",ids) : {data:[]};
     if(editions.error)return Response.json({success:false,error:"Baskılar yüklenemedi."},{status:503});
     return Response.json({
       success: true,
@@ -50,7 +49,9 @@ export async function GET() {
         const workId=catalog.get(book?.slug);
         const seal=sealByCode.get(row.seal_code);
         const language=seal?.book_id===row.book_id ? seal?.language_code?.trim().toLowerCase() : null;
-        const edition=editions.data.find(e=>e.work_id===workId && e.language===language);
+        const versions=editions.data.filter(e=>e.book_id===row.book_id && e.work_id===workId);
+        const edition=seal?.book_id===row.book_id && (versions.find(e=>e.id===seal.product_number) ||
+          versions.find(e=>e.language===language));
         return {...row,title:book?.title,author:book?.author,workId,editionId:edition?.id};
       }),
     },{headers:{"Cache-Control":"private, no-store"}});

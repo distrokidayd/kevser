@@ -8,15 +8,13 @@ function fail(status,error){
 }
 
 async function catalog(db){
-  const [books,editions]=await Promise.all([
-    db.from("books").select("id,slug,title,author"),
-    db.from("classic_editions").select("id,work_id,language,is_original")
-  ]);
-  if(books.error||editions.error)throw Error("catalog");
-  const bySlug=new Map(books.data.map(book=>[book.slug,book]));
+  const editions=await db.from("classic_editions")
+    .select("id,work_id,language,is_original,books!inner(id,slug,title,author)")
+    .order("work_id").order("is_original",{ascending:false});
+  if(editions.error)throw Error("catalog");
   return editions.data.flatMap(edition=>{
     const path=workPaths[edition.work_id];
-    const book=path && bySlug.get(path.join("-"));
+    const book=path?.join("-")===edition.books.slug && edition.books;
     return book?[{id:edition.id,bookId:book.id,title:book.title,author:book.author,
       language:edition.language,original:edition.is_original,authorCode:path[0]}]:[];
   });
