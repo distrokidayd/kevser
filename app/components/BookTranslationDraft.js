@@ -1,11 +1,13 @@
 "use client";
 import {useEffect,useState,useRef} from "react";
 import {takePassage,translationKey,translationStart} from "../lib/passageDraft.mjs";
+import {blank,readShelf,saveVersion} from "../lib/translationShelf.mjs";
 import {SignInButton,useAuth} from "@clerk/nextjs";
 import styles from "../[lang]/books/katalog.module.css";
 
 export default function BookTranslationDraft({storageKey,title,edition,sealUrl}){
-  const {isLoaded,isSignedIn}=useAuth();
+  const {isLoaded,isSignedIn,userId}=useAuth();
+  const member=userId||null;
   const [needsSeal,setNeedsSeal]=useState(false);
   const [review,setReview]=useState(false);
   const [shared,setShared]=useState("");
@@ -42,36 +44,59 @@ export default function BookTranslationDraft({storageKey,title,edition,sealUrl})
   }
   const [draft,setDraft]=useState(null);
   const [incoming,setIncoming]=useState(null);
-  const [replace,setReplace]=useState(false);
+  const [versions,setVersions]=useState([]);
+  const [owner,setOwner]=useState(undefined);
+  const [current,setCurrent]=useState("");
   const initialized=useRef(null);
   const [message,setMessage]=useState("");
   useEffect(()=>{
-    if(initialized.current===storageKey)return;
-    initialized.current=storageKey;
-    const fields={section:"",source:"",language:"Türkçe",translation:""};
-    try{
-      const saved=JSON.parse(localStorage.getItem(storageKey));
-      for(const key of Object.keys(fields)){
-        if(typeof saved?.[key]==="string") fields[key]=saved[key];
-      }
-    }catch{}
+    if(!isLoaded||initialized.current?.key===storageKey&&initialized.current.member===member)return;
+    const fromGuest=initialized.current?.key===storageKey&&initialized.current.member===null&&member;
+    initialized.current={key:storageKey,member};
+    setOwner(member);
+    let rows=[];
+    try{rows=readShelf(localStorage,storageKey,member)}catch{}
+    setVersions(rows);
+    setReview(false);setNeedsSeal(false);setShared("");setMessage("");
+    if(fromGuest && draft && (draft.source||draft.translation||draft.section)){
+      setCurrent("");
+      setMessage("Açık metin korundu. Hesabınıza ait yerel kopyayı saklamak için kaydedin.");
+      return;
+    }
     let passage=null;
     if(location.hash==="#ceviri-yaz"){
       try{passage=takePassage(sessionStorage,edition,translationKey)}
       catch{setMessage("Seçim okunamadı. Metni okuma sayfasından yeniden seçin.")}
       requestAnimationFrame(()=>document.getElementById("ceviri-yaz")?.scrollIntoView({block:"start"}));
     }
-    const start=translationStart(fields,passage);
+    const found=passage&&rows.find(r=>r.draft.section===passage.section&&r.draft.source===passage.quote);
+    const saved=found||rows[0];
+    const start=translationStart(saved?.draft||blank(),passage);
+    setCurrent(saved?.id||"");
     setDraft(start.draft);
     setIncoming(start.incoming||null);
-  },[storageKey,edition]);
+  },[storageKey,edition,isLoaded,member]);
+  useEffect(()=>{
+    function sync(event){
+      if(event.key&&!event.key.startsWith(storageKey))return;
+      try{setVersions(readShelf(localStorage,storageKey,member))}catch{}
+    }
+    window.addEventListener("storage",sync);
+    return ()=>window.removeEventListener("storage",sync);
+  },[storageKey,member]);
+  function switchDraft(id){
+    const selected=versions.find(r=>r.id===id);
+    const original=versions.find(r=>r.id===current)?.draft||blank();
+    if(JSON.stringify(original)!==JSON.stringify(draft)&&!window.confirm("Kaydedilmemiş değişikliklerden vazgeçilsin mi?"))return;
+    setCurrent(id);setDraft(selected?.draft||blank());setReview(false);setMessage("");setNeedsSeal(false);
+  }
   function save(event){
     event.preventDefault();
     if(!draft||incoming||busy)return;
-    if(replace&&!window.confirm("Bu baskıda kayıtlı taslağınız yeni çeviriyle değiştirilsin mi?"))return;
     try{
-      localStorage.setItem(storageKey,JSON.stringify(draft));
-      setReplace(false);
+      const row=saveVersion(localStorage,storageKey,member,draft);
+      if(!row){setMessage("Önce bir bölüm veya metin girin.");return}
+      setCurrent(row.id);setVersions(readShelf(localStorage,storageKey,member));
       setMessage("Taslak bu cihazda kaydedildi.");
     }catch{setMessage("Taslak kaydedilemedi. Metninizi sayfadan ayrılmadan kopyalayın.")}
   }
@@ -85,18 +110,27 @@ export default function BookTranslationDraft({storageKey,title,edition,sealUrl})
       <details><summary>Kaynak metin</summary><p dir="auto" style={{whiteSpace:"pre-wrap"}}>{item.source}</p></details>
     </article>)}
     <h3 id="ceviri-yaz" style={{scrollMarginTop:120}}>Çeviri öner</h3>
+    {isLoaded && owner===member && <>
     {incoming&&<aside style={{background:"#f6f0dd",padding:18,borderRadius:12,overflowWrap:"anywhere"}}>
       <strong>Bu baskı için kayıtlı bir taslağınız var.</strong>
       <p>Kayıtlı taslak · {draft.section||"Bölüm belirtilmedi"}</p>
       <blockquote dir="auto">{(draft.source||draft.translation).slice(0,180)}</blockquote>
       <p>Yeni seçim · {incoming.section}</p>
       <blockquote dir="auto">{incoming.source.slice(0,180)}</blockquote>
-      <p>Yeni seçimi açarsanız eski taslak, değişikliği kaydetmeyi onaylayana kadar cihazda kalır.</p>
+      <p>Yeni seçim ayrı bir taslak olarak kaydedilir. Eski taslağınız korunur.</p>
       <button onClick={()=>setIncoming(null)}>Kayıtlı taslağa devam et</button>{" "}
-      <button onClick={()=>{setDraft(incoming);setIncoming(null);setReplace(true);setMessage("Yeni seçim henüz kaydedilmedi.")}}>Yeni seçimle başla</button>
+      <button onClick={()=>{setDraft(incoming);setIncoming(null);setCurrent("");setMessage("Yeni seçim henüz kaydedilmedi.")}}>Yeni seçimle başla</button>
     </aside>}
-    <p>Taslak bu cihazda saklanır. Paylaştığınızda kaynak metin ve çeviri tüm okurlara görünür.</p>
+    <p>Değişen metinler bu tarayıcıya ayrı kopyalar olarak kaydedilir. {member?"Önceki ortak taslaklar misafir bölümünde kalır.":"Misafir taslakları bu tarayıcıyı kullanan diğer misafirlere de görünür."} Paylaştığınızda kaynak metin ve çeviri tüm okurlara görünür.</p>
     <form hidden={!!incoming} style={incoming?{display:"none"}:undefined} onSubmit={save} className={styles.reader}>
+      <label>Bu baskıdaki taslaklarım ({versions.length}){" "}
+        <select value={current} disabled={busy} style={{maxWidth:"100%"}} onChange={e=>switchDraft(e.target.value)}>
+          <option value="">Yeni taslak</option>
+          {versions.map(({id,time,draft:d})=><option key={id} value={id}>
+            {(d.section||d.source||d.translation).slice(0,55)} · {d.language} · {time?new Date(time).toLocaleString("tr-TR"):"Önceki kayıt"}
+          </option>)}
+        </select>
+      </label>
       {[["section","Bölüm veya sayfa"],["language","Çeviri dili"],["source","Kaynak metin"],["translation","Çevirim"]].map(([key,label])=>{
         const props={value:draft?.[key]||"",disabled:!draft||busy,maxLength:key==="section"?200:key==="language"?60:12000,dir:"auto",onChange:e=>{setReview(false);setDraft({...draft,[key]:e.target.value});setMessage("Kaydedilmemiş değişiklik");}};
         return <label key={key}>{label}{key==="source"||key==="translation"?<textarea rows={5} {...props}/>:<input {...props}/>}</label>
@@ -118,5 +152,6 @@ export default function BookTranslationDraft({storageKey,title,edition,sealUrl})
         </section>}
       <p role="status">{message}</p>
     </form>
+    </>}
   </section>
 }
