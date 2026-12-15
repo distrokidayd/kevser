@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import VoteDialog from "./VoteDialog";
 import BookTranslationDraft from "./BookTranslationDraft";
 import TranslatedContent from "./TranslatedContent";
 
@@ -86,21 +87,6 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
       setSendStatus(error.message || "Gönderim doğrulanamadı. Tekrar deneyebilirsiniz.");
     } finally { setSending(false); }
   }
-  async function voteContribution(id, value) {
-    await fetch("/api/vote-contribution", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        contribution_id: id,
-        value,
-      }),
-    });
-
-    loadComments();
-  }
-
   async function startDiscussion(id) {
     await fetch("/api/start-discussion", {
       method: "POST",
@@ -378,20 +364,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                   {!item.id?.startsWith("demo") &&
                     item.status !== "suspended" && (
                       <div style={styles.actions}>
-                        <button
-                          onClick={() => voteContribution(item.id, 1)}
-                          style={styles.smallButton}
-                        >
-                          Yorumu Yukarı Çıkar
-                        </button>
-
-                        <button
-                          onClick={() => voteContribution(item.id, -1)}
-                          style={styles.smallButton}
-                        >
-                          Yorumu Aşağı İndir
-                        </button>
-
+                        <VoteDialog id={item.id} onSaved={loadComments} />
                         <button
                           onClick={() => startDiscussion(item.id)}
                           style={styles.greenButton}

@@ -1,58 +1,24 @@
-import { createClient } from "@supabase/supabase-js";
-import { currentUser } from "@clerk/nextjs/server";
+import {auth} from "@clerk/nextjs/server";
+import {classicDb} from "../../lib/classicServer";
 
-export async function POST(req) {
-  try {
-    const user = await currentUser();
-
-    if (!user) {
-      return Response.json(
-        { ok: false, error: "Unauthorized" },
-        { status: 401 }
-      );
-    }
-
-    const { contribution_id, value } = await req.json();
-
-    if (!contribution_id || ![1, -1].includes(value)) {
-      return Response.json(
-        { ok: false, error: "Eksik veya hatalı veri" },
-        { status: 400 }
-      );
-    }
-
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
-    );
-
-    const { data, error } = await supabase
-      .from("contribution_votes")
-      .upsert({
-        contribution_id,
-        user_id: user.id,
-        value
-      }, {
-        onConflict: "contribution_id,user_id"
-      })
-      .select();
-
-    if (error) {
-      return Response.json(
-        { ok: false, error: error.message },
-        { status: 500 }
-      );
-    }
-
-    return Response.json({
-      ok: true,
-      data
-    });
-
-  } catch (err) {
-    return Response.json(
-      { ok: false, error: err.message },
-      { status: 500 }
-    );
+export async function POST(request) {
+  const {userId} = await auth();
+  if (!userId) return Response.json({error:"Oy vermek için giriş yapın."},{status:401});
+  const body = await request.json().catch(()=>null);
+  const value = body?.value;
+  if (typeof body?.contribution_id !== "string" ||
+      (value !== undefined && (!Number.isInteger(value) || !value || Math.abs(value)>100))) {
+    return Response.json({error:"1 ile 100 arasında bir puan seçin."},{status:400});
   }
+  const {data,error} = await classicDb().rpc("book_vote",{
+    p_member:userId, p_id:body.contribution_id, p_value:value??null, p_expected:body.expected??null
+  });
+  if (!error) return Response.json(data,{headers:{"Cache-Control":"private, no-store"}});
+  const messages = {
+    P1101:"Bu katkı oylamaya kapalı.",
+    P1102:"Oy veya bakiye değişti. Pencereyi yeniden açın.",
+    P1103:"Günlük puanınız yetersiz.",
+    "23503":"Önce üye profilinizi tamamlayın."
+  };
+  return Response.json({error:messages[error.code]||"Oy işlemi tamamlanamadı."},{status:409});
 }
