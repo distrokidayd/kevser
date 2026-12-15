@@ -1,0 +1,11 @@
+.page{background:#f7f5ef;color:#193832;font:17px/1.6 system-ui;padding:clamp(22px,6vw,88px) max(6%,(100% - 960px)/2);min-height:75vh}
+.page a{color:#175548}
+.page section{display:grid;grid-template-columns:1fr 2fr;align-items:center;gap:7%;margin-top:40px}
+.page h1,.page h2{font:normal clamp(38px,5vw,66px)/1.08 Georgia,serif;margin:12px 0}
+.page h2{font-size:26px;color:#645439}
+.page button{background:#185243;color:white;border:0;border-radius:8px;padding:13px 18px;font:600 16px system-ui;cursor:pointer}
+.cover{font:clamp(25px,3vw,39px)/1.1 Georgia,serif;color:#fff6db;aspect-ratio:145/204;box-sizing:border-box;padding:13% 12%;position:relative;overflow:hidden;box-shadow:4px 8px 16px #332a1b30,inset 6px 0 #0002,inset 9px 0 #fff2}
+.cover small{display:block;font:15px system-ui;margin-bottom:12%}
+.cover:before,.cover:after{content:"";position:absolute;width:110%;aspect-ratio:1;bottom:-46%;left:-20%;border-radius:50%;border:1px solid #fff8;box-shadow:0 0 0 14px #fff1,0 0 0 28px #fff1}
+.cover:after{width:30%;left:46%;bottom:18%;background:var(--sun);box-shadow:none}
+@media(max-width:680px){.page section{grid-template-columns:1fr;gap:26px}.cover{width:170px;padding:24px 16px;margin:auto}}

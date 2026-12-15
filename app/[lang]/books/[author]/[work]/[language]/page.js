@@ -4,12 +4,19 @@ import EditionPanel from "../../../../../components/EditionPanel";
 import books from "../../../../../lib/klasikler.json";
 import {workPaths,languageNames} from "../../../../../lib/classicLabels";
 import {classicEditions} from "../../../../../lib/classicServer";
+import samples from "../../../../../lib/popularSamples.json";
+import PopularSample from "../../../../../components/PopularSample";
 
 export const dynamic="force-dynamic";
 export default async function EditionPage({params,searchParams}){
  const {lang,author,work,language}=await params;
  const book=books.find(b=>workPaths[b.id][0]===author && workPaths[b.id][1]===work);
- if(!book)notFound();
+ if(!book){
+   const sample=process.env.VERCEL_ENV==="preview" && lang==="tr" && language==="tr" &&
+     samples.find(item=>item[7]===author && item[8]===work);
+   if(!sample)notFound();
+   return <PopularSample key={work} sample={sample}/>;
+ }
  const editions=await classicEditions(book.id);
  const edition=editions.find(e=>e.language===language);
  if(!edition)notFound();

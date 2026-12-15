@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 
-const script=readFileSync(new URL("../design/popular.html",import.meta.url),"utf8").split("<script>")[1].split("</script>")[0];
+const samples=JSON.parse(readFileSync(new URL("../app/lib/popularSamples.json",import.meta.url),"utf8"));
+const script=readFileSync(new URL("../design/popular.html",import.meta.url),"utf8").split("<script>")[1].split("</script>")[0].replace("/*SAMPLES*/[]",JSON.stringify(samples));
 function open(storage){
   class Element{
     style={setProperty(){}};
@@ -19,7 +20,9 @@ function open(storage){
     setAttribute(){}before(){}focus(){}scrollIntoView(){}
   }
   const document=new Element();
-  runInNewContext(script,{document,Option:Element,sessionStorage:storage});
+  const window={top:{location:{assign(url){document.url=url}}},addEventListener(event,fn){document[event]=fn}};
+  runInNewContext(script,{window,document,Option:Element,sessionStorage:storage});
+  document.nodes.set("test",document);
   return key=>document.querySelector(key);
 }
 test("Ücretsiz kitap ve bekleyenler ayrılır, tanıtımdan ekleme ve çıkarma toplamı günceller",()=>{
@@ -30,10 +33,11 @@ test("Ücretsiz kitap ve bekleyenler ayrılır, tanıtımdan ekleme ve çıkarma
   actions(1)[0].onclick();
   assert.equal(get("#owned").children.length,1);
   assert.equal(get("#total").textContent,"");
-  actions(0)[1].onclick();
+  actions(0)[0].onclick();
+  get("#pending").children[0].children[0].onclick();
   assert.equal(get("dialog").open,true);
-  get("#choose").onclick();
-  assert.equal(get("dialog").open,false);
+  assert.equal(get("#choose").disabled,true);
+  get("dialog").close();
   assert.equal(actions(0)[0].disabled,true);
   actions(2)[0].onclick();
   assert.equal(get("#total").textContent,"Örnek toplam · 155 ₺");
@@ -42,6 +46,21 @@ test("Ücretsiz kitap ve bekleyenler ayrılır, tanıtımdan ekleme ve çıkarma
   get("#pending").children[0].children[2].onclick();
   assert.equal(get("#total").textContent,"Örnek toplam · 65 ₺");
   assert.equal(actions(0)[0].disabled,false);
+  assert.equal(get("#owned").children.length,1);
+});
+test("Dört eser ayrı adrese gider, geri dönülünce raf güncellenir",()=>{
+  let saved=null;
+  const get=open({getItem:()=>saved});
+  const urls=new Set();
+  for(const [index,item] of samples.entries()){
+    get("section").children[index].querySelectorAll("button")[1].onclick();
+    assert.equal(get("test").url,"/tr/books/"+item[7]+"/"+item[8]+"/tr");
+    urls.add(get("test").url);
+  }
+  assert.equal(urls.size,4);
+  saved=JSON.stringify([samples[0][0],samples[1][0]]);
+  get("test").pageshow({persisted:true});
+  assert.equal(get("#total").textContent,"Örnek toplam · 90 ₺");
   assert.equal(get("#owned").children.length,1);
 });
 test("Depolama kapalıysa açık sayfa çalışır ve okuru bilgilendirir",()=>{

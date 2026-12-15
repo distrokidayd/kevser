@@ -50,11 +50,7 @@ footer button:disabled{opacity:.75;cursor:default}
 <dialog aria-labelledby="bookTitle"><h2 id="bookTitle"></h2><p></p><p></p><strong id="price"></strong><form method="dialog"><button type="button" id="choose"></button> <button>Kitaplara dön</button></form></dialog>
 </main>
 <script>
-const titles=[
-["Rüzgârın Defteri","Ada Ural","Roman",90,"#204744","#ebac5e","Bir sahafın eline geçen seyir defteri, üç kuşağın hikâyesini aynı limanda buluşturuyor."],
-["Kıyıda Bir Ev","Ekin Tuna","Öykü",0,"#963f2e","#f3d3a3","Bir kıyı kasabasında kış boyunca açık kalan tek evin çevresinde geçen öyküler."],
-["Sessiz Haritalar","Selim Derin","Deneme",65,"#303862","#edd1b0","Şehirlerin değişen sokakları ve belleğimizde bıraktıkları izler üzerine denemeler."],
-["Gecenin Eşiği","İdil Aras","Şiir",45,"#5d334c","#e7ad75","Gün batımından sabaha uzanan dört bölümde gece ve şehir şiirleri."]];
+const titles=/*SAMPLES*/[];
 const grid=document.querySelector("section"), search=document.querySelector("input"), sort=document.querySelector("select"), modal=document.querySelector("dialog");
 const keyName="kevser:demo:popular:v1";
 const shelf=new Set();
@@ -128,7 +124,7 @@ function render(){
  if(key>=0)results.sort((a,b)=>a[key].localeCompare(b[key],"tr"));
  grid.replaceChildren();
  document.getElementById("notice").textContent=results.length?"":"Eşleşen kitap bulunamadı.";
- for(const [title,author,type,price,color,sun,summary] of results){
+ for(const [title,author,type,price,color,sun,summary,writer,work] of results){
   const card=document.createElement("article");
   card.innerHTML='<div aria-hidden="true" class="cover"><small></small><span></span></div><small></small><h2></h2><p></p><footer><strong></strong><button></button><button>Kitap sayfasına git</button></footer>';
   card.style.setProperty("--color",color);card.style.setProperty("--sun",sun);
@@ -140,9 +136,18 @@ function render(){
   add.disabled=shelf.has(title);
   add.textContent=label(title,price);
   add.onclick=()=>change(title,true);
-  detail.onclick=()=>detailOf([title,author,type,price,color,sun,summary]);
+  detail.onclick=()=>window.top.location.assign("/tr/books/"+writer+"/"+work+"/tr");
   grid.append(card);
  }
 }
 search.oninput=sort.onchange=render;render();
+window.addEventListener("pageshow",event=>{
+ if(!event.persisted)return;
+ try{
+  const saved=JSON.parse(sessionStorage.getItem(keyName))||[];
+  if(!Array.isArray(saved))return;
+  shelf.clear();for(const [title] of titles)if(saved.includes(title))shelf.add(title);
+  render();
+ }catch{}
+});
 </script></html>
