@@ -2,6 +2,8 @@
 
 ## Okur akışı
 
+Ortak veritabanına bağlı Vercel önizlemesinde Klasikler seçimi yalnızca açık sekmede ve oturuma göre saklanır. Devlet için Eski Yunanca ve İngilizce baskıları seçin. Kitaplıkta dil filtresiyle bir denemeyi çıkarın. Diğer baskı ve gerçek kayıtlar korunmalıdır. Önceden edinilmiş bir baskı tekrar deneme olarak eklenmez. Gerçek kayıt adımları ayrı test veritabanı içindir.
+
 1. /tr/books/tur/klasikler adresindeki Orijinal görünümünde “Sokratesin Savunmasi” yazın. Başlık önerilerde yer alır. Türkçe başlıkla arama yapılması Türkçe bir baskı bulunduğu anlamına gelmez.
 2. “Tüm dillerde göster” ile İngilizce baskıyı açın. Beklenen adres /tr/books/platon/sokratesin-savunmasi/en. Devlet için özgün baskı /tr/books/platon/devlet/grc adresindedir.
 3. Test hesabıyla ücretsiz baskıyı kitaplığa ekleyin. Kitaplığımdaki bağlantı aynı esere ve baskı diline dönmelidir. Ücretsiz ekleme tek başına mühür yetkisi vermez.

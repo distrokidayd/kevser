@@ -14,7 +14,7 @@ function Book({book, editions, initial, lang, library, detail}){
    <div className={s.book}><img src={"/eserler/"+book.cover} alt="" width="64" height="92"/><div><h2>{book.title}</h2><p>{book.author}</p></div></div>
    <div className={s.pills} aria-label="Baskı dili">{[...editions].sort((a,b)=>Number(b.is_original)-Number(a.is_original)).map(e=><button key={e.id} onClick={()=>choose(e.id)} aria-pressed={e.id===edition.id}>{e.language.toUpperCase()}{e.is_original?" · Özgün":""}</button>)}</div>
    <small>{languageNames[edition.language]||edition.language} · {edition.price_kurus?priceText(edition.price_kurus):"Ücretsiz"}</small>
-   <ClassicActions edition={edition} lang={lang} status={library.statuses[edition.id]} onChange={library.reload} detail={detail}/>
+   <ClassicActions edition={edition} lang={lang} library={library} detail={detail}/>
    {detail&&edition.source_kind==="catalog"&&<a href={"/api/classic-access/"+edition.id+"?download=1"}>EPUB indir</a>}
    {detail&&book.id==="246"&&<a href={"/"+lang+"/books/omerhayyam/rubailer"}>Rubailer · Kitap tahlili</a>}
  </article>
@@ -40,12 +40,15 @@ export default function ClassicShelf({editions,lang,localLanguage,workId,initial
 export function ClassicLibrary({lang,library,filtered}){
  if(library.loading)return <p>Kitaplık yükleniyor…</p>;
  if(library.error)return <p>Kitaplık yüklenemedi. <button onClick={library.reload}>Tekrar dene</button></p>;
- return <section>{[["owned","Kitaplığım"],["pending","Satın alınmayı bekleyenler"]].map(([status,label])=>{
+ return <section>
+ {library.trial&&<p role="status">{library.storageError?"Deneme seçimlerine erişilemedi.":"Deneme etiketli baskılar bu sekmede tutulur. Hesabınız ve ödeme durumunuz değişmez."}</p>}
+ {[["owned","Kitaplığım"],["pending","Satın alınmayı bekleyenler"]].map(([status,label])=>{
  const rows=library.items.filter(i=>i.status===status);
  return <section key={status}><h2>{label} ({rows.length})</h2>{rows.length?<ul>{rows.map(i=>{
  if(!i.classic_editions)return <li key={i.edition_id}>Baskı bilgileri eksik.</li>;
  const ed=i.classic_editions,book=books.find(b=>b.id===ed.work_id);
- return <li key={i.edition_id}><a href={workUrl(lang,ed.work_id,ed.language)}>{book?.title||ed.work_id} · {languageNames[ed.language]||ed.language}</a>{status==="pending"&&" · "+priceText(ed.price_kurus)}</li>
+ return <li key={i.edition_id}><a href={workUrl(lang,ed.work_id,ed.language)}>{book?.title||ed.work_id} · {languageNames[ed.language]||ed.language}</a>{status==="pending"&&" · "+priceText(ed.price_kurus)}
+ {i.trial&&<> · Deneme <button onClick={()=>library.select(i.edition_id,false)}>Denemeden çıkar</button></>}</li>
  })}</ul>:<p>{filtered?"Bu bölümde eşleşme yok.":"Bu bölümde henüz kitap yok."}</p>}</section>
  })}</section>
 }
