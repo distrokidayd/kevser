@@ -14,13 +14,18 @@ export async function GET(request){
   const slug=new URL(request.url).searchParams.get("book");
   const {data:policy,error}=await db.from("selection_policy").select("removal_floor,changed_at").single();
   if(error)return fail(503);
-  const books=await db.from("books").select("title,author,slug").order("title");
+  const books=await db.from("books").select("id,title,author,slug").order("title");
   if(books.error)return fail(503);
   const selected=slug||books.data[0]?.slug;
   if(selected && !books.data.some(book=>book.slug===selected))return fail(404);
   const round=selected?await db.rpc("review_book_round",{p_slug:selected}):{data:null};
   if(round.error)return fail(503);
-  return Response.json({policy,books:books.data,selected,round:round.data},{headers:{"Cache-Control":"private, no-store"}});
+  const book=books.data.find(item=>item.slug===selected);
+  const history=book?await db.from("book_selection_rounds")
+    .select("edition,threshold,carried,published_at,selection_mean,cutoff,book_selection_entries(count)")
+    .eq("book_id",book.id).order("edition",{ascending:false}):{data:[]};
+  return Response.json({policy,books:books.data,selected,round:round.data,history:history.error?null:history.data},
+    {headers:{"Cache-Control":"private, no-store"}});
 }
 export async function POST(request){
   const admin=await getAdmin();

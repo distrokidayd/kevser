@@ -1,0 +1,62 @@
+// Isolated PostgreSQL only. Pass a path to the PGlite module as the first argument.
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {pathToFileURL} from "node:url";
+const {PGlite}=await import(process.argv[2]?pathToFileURL(process.argv[2]).href:"@electric-sql/pglite");
+const db=new PGlite();
+await db.exec(`
+create role anon;create role authenticated;create role service_role;
+create table books(id uuid primary key default gen_random_uuid(),slug text);
+create table profiles(id text primary key,username text);
+create table contributions(id uuid primary key default gen_random_uuid(),user_id text,book_id uuid,
+ type text default 'commentary',content text,created_at timestamp default now(),status text default 'active',source_language text);
+create table contribution_votes(contribution_id uuid,value int);
+insert into books(slug) values ('work'),('other');
+`);
+for(const name of ["rank_book_comments","book_selection_progress","preview_round","record_round"]){
+  await db.exec(readFileSync(new URL("../supabase/migrations/20261215_"+name+".sql",import.meta.url),"utf8"));
+}
+const review=async()=> (await db.query("select review_book_round('work') as data")).rows[0].data;
+const record=async r=>db.query("select record_book_round('work',$1,'admin')",[r.version]);
+await db.exec(`
+insert into contributions(user_id,book_id,content)
+ select 'reader',id,n::text from books cross join generate_series(1,40) n where slug='work';
+insert into contribution_votes select id,case when content::int<=20 then 800 when content='40' then -1100 else 0 end from contributions;
+insert into contribution_votes select id,300 from contributions where content='40';
+insert into contributions(user_id,book_id,content,type) select 'reader',id,'text','translation' from books;
+`);
+let r=await review();
+assert.equal(r.waiting,40);
+assert.equal(r.selected.length,20);
+assert.equal(r.cutoff,-800);
+assert.equal(r.excluded.length,1);
+assert.equal(r.excluded[0].score,-800);
+await db.exec("begin; update contribution_votes set value=40 where value=800");
+const low=await review();
+assert.equal(low.mean,40);
+assert.equal(low.cutoff,null);
+assert.equal(low.excluded.length,0);
+await assert.rejects(record(r),{code:"P1201"});
+await db.exec("rollback");
+await record(r);
+r=await review();
+assert.equal(r.edition,3);
+assert.equal(r.threshold,60);
+assert.equal(r.waiting,19);
+assert.equal(r.remaining,41);
+await db.exec(`
+insert into contributions(user_id,book_id,content)
+ select 'reader',id,n::text from books cross join generate_series(41,81) n where slug='work';
+insert into contribution_votes select id,case when content='41' then 643 else 633 end
+ from contributions where type='commentary' and content between '41' and '81' and length(content)=2;
+`);
+r=await review();
+assert.equal(r.selected.length,30);
+assert.equal(r.mean,700);
+assert.equal(r.cutoff,-700);
+await record(r);
+assert.equal((await review()).threshold,70);
+const history=(await db.query("select edition,threshold,carried,cutoff::int,count(*)::int as total from book_selection_rounds join book_selection_entries using(book_id,edition) join books on books.id=book_id where slug='work' group by 1,2,3,4 order by edition desc")).rows;
+assert.deepEqual(history,[{edition:3,threshold:60,carried:30,cutoff:-700,total:30},{edition:2,threshold:40,carried:20,cutoff:-800,total:20}]);
+await db.close();
+console.log("Selection history, thresholds, exclusions and stale review passed");

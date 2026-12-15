@@ -67,6 +67,18 @@ export default function SelectionAdmin(){
       <label>Eser <select disabled={busy} value={data.selected} onChange={e=>{setNotice("");setSlug(e.target.value)}}>
         {data.books.map(book=><option key={book.slug} value={book.slug}>{book.author} — {book.title}</option>)}
       </select></label>
+      <details style={{marginBlock:16,padding:14,background:"#f5f1e7",borderRadius:10}}>
+        <summary style={{cursor:"pointer"}}>Geçmiş baskıların seçim kayıtları {data.history && "("+data.history.length+")"}</summary>
+        {!data.history?<p>Kayıtlar yüklenemedi. <button disabled={busy} onClick={()=>setRevision(n=>n+1)}>Yeniden dene</button></p>:
+         !data.history.length?<p>Bu eser için henüz katkılı baskı kaydı yok.</p>:
+         data.history.map(h=><article key={h.edition} style={{borderTop:"1px solid #cfc7b6",marginTop:12}}>
+          <h4>{h.edition}. baskı · {h.book_selection_entries?.[0]?.count??"—"} katkı seçildi</h4>
+          <p>Kayıt tarihi · {new Date(h.published_at).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})} (Türkiye saati)</p>
+          <p>Seçim eşiği {h.threshold} katkı. Yayımlanan katkıların o tarihteki ortalaması {h.selection_mean==null?"kayıtlı değil":Number(h.selection_mean).toLocaleString("tr-TR")}.</p>
+          <p>{h.cutoff==null?(h.selection_mean==null?"Silme bilgisi kayıtlı değil.":"Otomatik silme uygulanmadı."):"Silme sınırı "+Number(h.cutoff).toLocaleString("tr-TR")+" puandı."}</p>
+          <p>Sonraki baskının eşiği · {h.carried} devreden + 40 yeni = <strong>{h.carried+40} katkı</strong>. Silinen katkılar bu eşiği düşürmez.</p>
+         </article>)}
+      </details>
       <h3>{r.edition}. baskı önizlemesi · {r.waiting} / {r.threshold} katkı</h3>
       {r.remaining>0?<p>İlk {r.places} çalışmanın seçimi için {r.remaining} katkı daha gerekiyor.</p>:<>
         <p>Yayımlanmış katkılar ve adayların puan ortalaması {r.mean.toLocaleString("tr-TR")}. Sonraki eşik {r.nextThreshold}.</p>
