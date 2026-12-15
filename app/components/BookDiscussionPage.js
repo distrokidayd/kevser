@@ -7,6 +7,7 @@ import TranslatedContent from "./TranslatedContent";
 export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookSlug="omerhayyam-rubailer", editionPanel, languageLabel, showTranslations=false, editionKey="246-fa"}) {
   const [expandedPanel, setExpandedPanel] = useState(null);
   const [comments, setComments] = useState([]);
+  const [commentState,setCommentState]=useState("loading");
   const [threads, setThreads] = useState([]);
   const [commentText, setCommentText] = useState("");
   const [openThread, setOpenThread] = useState(null);
@@ -27,6 +28,8 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
   }, [showTranslations,bookSlug]);
 
   async function loadComments() {
+    setCommentState("loading");
+    try {
     const res = await fetch("/api/get-contributions", {
       method: "POST",
       headers: {
@@ -41,6 +44,9 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
 
     if (data.ok) {
       setComments(data.data || []);
+      setCommentState("ready");
+    } else {throw Error();}
+    } catch {setCommentState("error");
     }
   }
 
@@ -188,23 +194,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
     });
   }
 
-  const demoComments = [
-    {
-      id: "demo-1",
-      user_id: "@rubai_okuru",
-      content:
-        "Ömer Hayyam’ın şiirlerinde içtenlik her sayfasında apaçık ortadadır.\nSizce en içten mısraları hangileridir?",
-      created_at: new Date().toISOString(),
-      score: 18,
-      status: "active",
-      source_language: "Türkçe",
-    },
-  ];
-
-  const allComments = [...comments, ...(bookSlug==="omerhayyam-rubailer"?demoComments:[])].filter(
-    (item) => item.type === "commentary" || item.id?.startsWith("demo")
-  );
-
+  const allComments = comments;
   const visibleComments =
     expandedPanel === "commentary" ? allComments : allComments.slice(0, 2);
 
@@ -347,6 +337,8 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                   : styles.whiteAreaSmall
               }
             >
+              {commentState==="error" && <p>Katkılar yüklenemedi. <button onClick={loadComments}>Tekrar dene</button></p>}
+              {commentState==="ready" && !allComments.length && <p>Bu eser için henüz yazılı katkı yok.</p>}
               {visibleComments.map((item) => (
                 <article key={item.id} style={styles.commentCard}>
                   <div style={styles.commentTop}>
@@ -361,7 +353,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                       </div>
                     </div>
 
-                    <div style={styles.score}>Puan: {item.score || 0}</div>
+                    <div style={styles.score}>Net {item.score || 0} · Olumlu +{item.positive || 0} · Olumsuz −{item.negative || 0}</div>
                   </div>
 
                   {item.status === "suspended" && (
@@ -595,7 +587,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
             <div style={styles.eyebrow}>Son Katkılar</div>
             <h2>Son 7 Katkı</h2>
 
-            {allComments.slice(0, 7).map((item) => (
+            {[...allComments].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0, 7).map((item) => (
               <article key={item.id} style={styles.recentItem}>
                 <div style={styles.meta}>
                   {item.type || "commentary"} • {item.user_id || "Kullanıcı"} •{" "}
