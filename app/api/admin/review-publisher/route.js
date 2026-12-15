@@ -1,93 +1,20 @@
-import { auth } from "@clerk/nextjs/server";
-import { createClient } from "@supabase/supabase-js";
-
-export async function POST(req) {
-  try {
-    const { userId } = auth();
-
-    // Basit admin kontrolü (şimdilik manuel)
-    const ADMIN_ID = process.env.ADMIN_USER_ID;
-
-    if (!userId || userId !== ADMIN_ID) {
-      return Response.json(
-        { success: false, error: "Yetkisiz erişim." },
-        { status: 403 }
-      );
-    }
-
-    const { applicationId, decision, adminNote } = await req.json();
-
-    if (!applicationId || !decision) {
-      return Response.json(
-        { success: false, error: "Eksik veri." },
-        { status: 400 }
-      );
-    }
-
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
-    );
-
-    // Başvuruyu al
-    const { data: appData, error: appError } = await supabase
-      .from("publisher_applications")
-      .select("*")
-      .eq("id", applicationId)
-      .single();
-
-    if (appError || !appData) {
-      return Response.json(
-        { success: false, error: "Başvuru bulunamadı." },
-        { status: 404 }
-      );
-    }
-
-    // DURUM GÜNCELLE
-    const status = decision === "approve" ? "approved" : "rejected";
-
-    await supabase
-      .from("publisher_applications")
-      .update({
-        status,
-        admin_note: adminNote || "",
-        reviewed_by: userId,
-        reviewed_at: new Date(),
-      })
-      .eq("id", applicationId);
-
-    // PROFİL GÜNCELLE
-    await supabase
-      .from("profiles")
-      .update({
-        is_publisher: decision === "approve",
-        publisher_status: status,
-      })
-      .eq("user_id", appData.user_id);
-
-    // KULLANICIYA MESAJ
-    const message =
-      decision === "approve"
-        ? "Yayıncı başvurunuz onaylandı. Artık yayıncı paneline erişebilirsiniz."
-        : `Yayıncı başvurunuz reddedildi. Not: ${adminNote || "Belirtilmedi."}`;
-
-    await supabase.from("user_notifications").insert([
-      {
-        user_id: appData.user_id,
-        title: "Yayıncı Başvurusu",
-        message,
-        type: "publisher",
-      },
-    ]);
-
-    return Response.json({
-      success: true,
-      message: "İşlem tamamlandı.",
-    });
-  } catch (err) {
-    return Response.json(
-      { success: false, error: err.message },
-      { status: 500 }
-    );
-  }
+import {auth} from "@clerk/nextjs/server";
+import {classicDb} from "../../../lib/classicServer";
+function fail(status,error){return Response.json({success:false,error},{status})}
+export async function POST(req){
+  const {userId}=await auth();
+  if(!userId||userId!==process.env.ADMIN_USER_ID)return fail(403,"Yönetici erişimi gerekiyor.");
+  const body=await req.json().catch(()=>null);
+  const action=body?.action??body?.decision;
+  const note=body?.adminNote??"";
+  if(!["approve","reject"].includes(action)||typeof body.applicationId!=="string"||
+    !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(body.applicationId)||
+    typeof note!=="string"||note.length>500)return fail(400,"Başvuru veya karar geçersiz.");
+  if(process.env.KEVSER_PUBLISHER_REVIEW!=="enabled")return fail(503,"Gerçek başvurular için karar işlemi henüz açılmadı.");
+  const {data,error}=await classicDb().rpc("kevser_review_application",{
+    p_application:body.applicationId,p_admin:userId,p_action:action,p_note:note.trim()
+  });
+  if(error)return fail(503,"Karar kaydedilemedi. Başvuruları yenileyin.");
+  if(!["approved","rejected"].includes(data))return fail(409,"Başvuru artık işleme uygun değil. Listeyi yenileyin.");
+  return Response.json({success:true,status:data});
 }

@@ -1,4 +1,5 @@
 "use client";
+import PublisherDecision from "../components/PublisherDecision";
 import SealIssuer from "../components/SealIssuer";
 import SelectionAdmin from "../components/SelectionAdmin";
 
@@ -74,44 +75,30 @@ export default function AdminPanel() {
     }
   };
 
+  const [applicationError,setApplicationError]=useState("");
   const loadApplications = async () => {
+    setApplicationsLoading(true);
+    setApplicationError("");
     try {
-      setApplicationsLoading(true);
-      const res = await fetch("/api/admin/get-publisher-applications");
-      const data = await res.json();
-      if (data.success) setApplications(data.applications || []);
-    } catch (error) {
-      console.error("Yayıncı başvuruları alınamadı:", error);
-    } finally {
-      setApplicationsLoading(false);
-    }
+      const res=await fetch("/api/admin/get-publisher-applications",{cache:"no-store"});
+      const data=await res.json();
+      if(!data.success)throw Error();
+      setApplications(data.applications||[]);
+    }catch{
+      setApplications([]);
+      setApplicationError("Başvurular alınamadı. Yönetici oturumunu kontrol edip yeniden deneyin.");
+    }finally{setApplicationsLoading(false)}
   };
 
-  const resolveApplication = async (applicationId, action) => {
-    try {
-      const res = await fetch("/api/admin/resolve-publisher-application", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ applicationId, action })
-      });
-
-      const data = await res.json();
-
-      if (!data.success) {
-        alert(data.error || "Başvuru kararı kaydedilemedi.");
-        return;
-      }
-
-      alert("Başvuru kararı kaydedildi.");
-      await loadApplications();
-    } catch (error) {
-      console.error("Başvuru karar hatası:", error);
-      alert("Başvuru kararı verilirken hata oluştu.");
-    }
-  };
-
+  async function resolveApplication(applicationId,action,adminNote){
+    const res=await fetch("/api/admin/resolve-publisher-application",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({applicationId,action,adminNote})
+    });
+    const data=await res.json();
+    if(!data.success)throw Error(data.error||"Karar kaydedilemedi.");
+    await loadApplications();
+  }
   const loadReports = async () => {
     try {
       setReportsLoading(true);
@@ -281,7 +268,7 @@ export default function AdminPanel() {
 
           {applicationsLoading && <p style={styles.emptyText}>Başvurular yükleniyor...</p>}
 
-          {!applicationsLoading && applications.length === 0 && (
+          {applicationError&&<p role="alert">{applicationError}</p>}{!applicationError && !applicationsLoading && applications.length === 0 && (
             <p style={styles.emptyText}>Henüz yayıncı başvurusu yok.</p>
           )}
 
@@ -290,7 +277,7 @@ export default function AdminPanel() {
               <div key={application.id} style={styles.reportCard}>
                 <div style={styles.reportTop}>
                   <span style={styles.badge}>Yayıncı Başvurusu</span>
-                  <span style={styles.status}>{application.status || "pending"}</span>
+                  <span style={styles.status}>{{approved:"Onaylandı",rejected:"Reddedildi",pending:"Bekliyor"}[application.status]||"Durum belirsiz"}</span>
                 </div>
 
                 <p><strong>Başvuru ID:</strong> {application.id}</p>
@@ -302,15 +289,7 @@ export default function AdminPanel() {
                 <pre style={styles.preBox}>{application.experience || "Belirtilmemiş"}</pre>
                 <p><strong>Başvuru Sebebi:</strong> {application.reason}</p>
 
-                <div style={styles.adminActions}>
-                  <button style={styles.restoreButton} onClick={() => resolveApplication(application.id, "approve")}>
-                    Yayıncı Olarak Onayla
-                  </button>
-
-                  <button style={styles.keepSuspendedButton} onClick={() => resolveApplication(application.id, "reject")}>
-                    Başvuruyu Reddet
-                  </button>
-                </div>
+                {application.status==="pending"&&<PublisherDecision name={application.full_name} onDecision={(action,note)=>resolveApplication(application.id,action,note)}/>}
               </div>
             ))}
           </div>
