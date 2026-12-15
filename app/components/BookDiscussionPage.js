@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import DiscussionReply from "./DiscussionReply";
 import VoteDialog from "./VoteDialog";
 import SelectionProgress from "./SelectionProgress";
 import BookTranslationDraft from "./BookTranslationDraft";
@@ -88,20 +89,12 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
       setSendStatus(error.message || "Gönderim doğrulanamadı. Tekrar deneyebilirsiniz.");
     } finally { setSending(false); }
   }
-  async function startDiscussion(id) {
-    await fetch("/api/start-discussion", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        contribution_id: id,
-      }),
-    });
-
-    loadThreads();
+  async function showReply(threadId) {
+    await loadThreads();
+    setOpenThread(threadId);
+    setExpandedPanel("discussion");
+    requestAnimationFrame(()=>document.getElementById("thread-"+threadId)?.scrollIntoView({block:"start"}));
   }
-
   async function reportContent(payload) {
     await fetch("/api/report-content", {
       method: "POST",
@@ -383,12 +376,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                     item.status !== "suspended" && (
                       <div style={styles.actions}>
                         <VoteDialog id={item.id} onSaved={loadComments} />
-                        <button
-                          onClick={() => startDiscussion(item.id)}
-                          style={styles.greenButton}
-                        >
-                          Tartışma Başlat
-                        </button>
+                        <DiscussionReply contributionId={item.id} onSaved={showReply}/>
 
                         <button
                           onClick={() =>
@@ -473,7 +461,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                 const isOpen = openThread === thread.id;
 
                 return (
-                  <article key={thread.id} style={styles.commentCard}>
+                  <article key={thread.id} id={"thread-"+thread.id} style={styles.commentCard}>
                     <div style={styles.commentTop}>
                       <div>
                         <div style={styles.threadLabel}>
@@ -533,6 +521,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
 
                     {isOpen && (
                       <div style={styles.threadBox}>
+                        <DiscussionReply contributionId={thread.contribution_id} onSaved={showReply}/>
                         {thread.discussion_replies?.map((reply) => (
                           <div key={reply.id} style={styles.reply}>
                             <div style={styles.commentTop}>
