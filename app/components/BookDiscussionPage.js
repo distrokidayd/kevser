@@ -181,7 +181,8 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
     });
   }
 
-  const allComments = comments;
+  const published = comments.filter(item=>item.edition!=null).sort((a,b)=>b.edition-a.edition);
+  const allComments = comments.filter(item=>item.edition==null);
   const visibleComments =
     expandedPanel === "commentary" ? allComments : allComments.slice(0, 2);
 
@@ -263,7 +264,22 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
           <a aria-current={showTranslations?"page":undefined} href="?sekme=ceviriler#kitap-bolumleri">Çeviriler</a>
         </nav>}
         {showTranslations && <BookTranslationDraft key={editionKey} edition={editionKey} storageKey={"kevser-ceviri-taslagi:"+editionKey} title={title}/>}
-        {!showTranslations && !isFullscreen && commentState==="ready" && <SelectionProgress bookSlug={bookSlug} revision={comments.length}/>}
+        {!showTranslations && !isFullscreen && <>
+          {commentState==="ready" && <SelectionProgress bookSlug={bookSlug} revision={allComments.length}/>}
+          <details style={{background:"#fffdf7",color:"#23443e",padding:18,borderRadius:14,marginBottom:18}}>
+            <summary style={{cursor:"pointer",fontWeight:700}}>
+              Yayımlanmış Katkılar {commentState==="ready" && "("+published.length+")"}
+            </summary>
+            {commentState==="loading" && <p>Baskılar yükleniyor…</p>}
+            {commentState==="error" && <button onClick={loadComments}>Yeniden yükle</button>}
+            {commentState==="ready" && !published.length && <p>Bu eserin baskılarına henüz okur katkısı eklenmedi.</p>}
+            {published.map((item,index)=><article key={item.id}>
+              {published[index-1]?.edition!==item.edition && <h3>{item.edition}. baskı</h3>}
+              <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}} dir="auto">{item.content}</p>
+              <small>Seçim puanı · {item.score}</small>
+            </article>)}
+          </details>
+        </>}
         {!showTranslations && (!expandedPanel || expandedPanel === "commentary") && (
           <section
             style={
@@ -326,7 +342,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
               }
             >
               {commentState==="error" && <p>Katkılar yüklenemedi. <button onClick={loadComments}>Tekrar dene</button></p>}
-              {commentState==="ready" && !allComments.length && <p>Bu eser için henüz yazılı katkı yok.</p>}
+              {commentState==="ready" && !allComments.length && <p>Şu anda seçim bekleyen yazılı katkı yok.</p>}
               {visibleComments.map((item) => (
                 <article key={item.id} style={styles.commentCard}>
                   <div style={styles.commentTop}>

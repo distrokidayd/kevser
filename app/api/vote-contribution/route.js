@@ -11,6 +11,9 @@ export async function POST(request) {
     return Response.json({error:"1 ile 100 arasında bir puan seçin."},{status:400});
   }
   const db=classicDb();
+  const published=await db.from("book_selection_entries").select("edition").eq("contribution_id",body.contribution_id).maybeSingle();
+  if(published.error)return Response.json({error:"Baskı kontrol edilemedi."},{status:503});
+  if(published.data)return Response.json({error:"Bu katkı daha önce yayımlandı."},{status:409});
   const {data:target}=await db.from("contributions").select("type").eq("id",body.contribution_id).maybeSingle();
   if(!target || target.type==="translation")return Response.json({error:"Oylamaya kapalı."},{status:403});
   const {data,error} = await db.rpc("book_vote",{
