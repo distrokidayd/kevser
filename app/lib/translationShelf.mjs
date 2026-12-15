@@ -32,3 +32,34 @@ export function saveVersion(storage,key,member,draft){
   storage.setItem(row.id,JSON.stringify(row));
   return row;
 }
+export function draftIndex(storage,member,catalog){
+  if(!member)return [];
+  const works=new Map(catalog.map(book=>[book.id,book]));
+  const rows=[];
+  for(let i=0;i<storage.length;i++){
+    const id=storage.key(i);
+    const match=/^kevser-ceviri-taslagi:(\d+)-([a-z]{2,3}):v2:([^:]+):([a-f0-9-]{36})$/.exec(id);
+    if(!match||match[3]!==encodeURIComponent(member))continue;
+    const book=works.get(match[1]);
+    if(!book)continue;
+    try{
+      const {time,draft}=JSON.parse(storage.getItem(id));
+      if(Number.isFinite(time)&&draft)rows.push({...book,language:match[2],version:match[4],time,
+        section:fields(draft).section,target:fields(draft).language});
+    }catch{}
+  }
+  return rows.sort((a,b)=>b.time-a.time);
+}
+export function draftFile(edition,draft){
+  return JSON.stringify({format:"kevser-ceviri-1",edition,draft:fields(draft)},null,2);
+}
+export function importDraft(text,edition){
+  let item;
+  try{item=JSON.parse(text)}catch{}
+  if(item?.format!=="kevser-ceviri-1")throw Error("Geçerli bir Kevser çeviri taslağı seçin.");
+  if(item.edition!==edition)throw Error("Bu dosya başka bir baskıya ait. İlgili baskının Çeviriler sekmesinde açın.");
+  for(const [name,max] of Object.entries({section:200,language:60,source:12000,translation:12000})){
+    if(typeof item.draft?.[name]!=="string"||item.draft[name].length>max)throw Error("Taslak alanları eksik veya çok uzun.");
+  }
+  return fields(item.draft);
+}

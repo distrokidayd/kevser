@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useState,useRef} from "react";
 import {takePassage,translationKey,translationStart} from "../lib/passageDraft.mjs";
-import {blank,readShelf,saveVersion} from "../lib/translationShelf.mjs";
+import {blank,readShelf,saveVersion,draftFile,importDraft} from "../lib/translationShelf.mjs";
 import {SignInButton,useAuth} from "@clerk/nextjs";
 import styles from "../[lang]/books/katalog.module.css";
 
@@ -64,6 +64,14 @@ export default function BookTranslationDraft({storageKey,title,edition,sealUrl})
       return;
     }
     let passage=null;
+    const version=location.hash.match(/^#taslak-([a-f0-9-]{36})$/)?.[1];
+    if(version){
+      const selected=rows.find(r=>r.id.endsWith(":"+version));
+      setCurrent(selected?.id||"");setDraft(selected?.draft||blank());setIncoming(null);
+      if(!selected)setMessage("Bu sürüm burada bulunamadı. Aynı hesap ve tarayıcıyla açın.");
+      requestAnimationFrame(()=>document.getElementById("ceviri-yaz")?.scrollIntoView({block:"start"}));
+      return;
+    }
     if(location.hash==="#ceviri-yaz"){
       try{passage=takePassage(sessionStorage,edition,translationKey)}
       catch{setMessage("Seçim okunamadı. Metni okuma sayfasından yeniden seçin.")}
@@ -89,6 +97,28 @@ export default function BookTranslationDraft({storageKey,title,edition,sealUrl})
     const original=versions.find(r=>r.id===current)?.draft||blank();
     if(JSON.stringify(original)!==JSON.stringify(draft)&&!window.confirm("Kaydedilmemiş değişikliklerden vazgeçilsin mi?"))return;
     setCurrent(id);setDraft(selected?.draft||blank());setReview(false);setMessage("");setNeedsSeal(false);
+  }
+  function download(){
+    const link=document.createElement("a");
+    link.href=URL.createObjectURL(new Blob([draftFile(edition,draft)],{type:"application/json"}));
+    link.download="kevser-ceviri-"+edition+".json";
+    link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+  }
+  async function openFile(event){
+    const file=event.target.files?.[0];
+    event.target.value="";
+    if(!file)return;
+    if(file.size>200000){setMessage("Dosya bir çeviri taslağı için fazla büyük.");return}
+    setBusy(true);
+    try{
+      const next=importDraft(await file.text(),edition);
+      if(initialized.current?.member!==member)return;
+      const original=versions.find(r=>r.id===current)?.draft||blank();
+      if(JSON.stringify(original)!==JSON.stringify(draft)&&!window.confirm("Kaydedilmemiş değişikliklerden vazgeçip dosyayı açmak istiyor musunuz?"))return;
+      setDraft(next);setCurrent("");setReview(false);setNeedsSeal(false);
+      setMessage("Dosya açıldı. Bu tarayıcıda saklamak için taslağı kaydedin.");
+    }catch(error){setMessage(error.message)}
+    finally{setBusy(false)}
   }
   function save(event){
     event.preventDefault();
@@ -136,6 +166,8 @@ export default function BookTranslationDraft({storageKey,title,edition,sealUrl})
         return <label key={key}>{label}{key==="source"||key==="translation"?<textarea rows={5} {...props}/>:<input {...props}/>}</label>
       })}
       <button disabled={!draft||busy}>Taslağı kaydet</button>{" "}
+      <button type="button" disabled={!draft||busy} onClick={download}>JSON olarak indir</button>{" "}
+      <label>Bu baskının taslak dosyasını aç <input type="file" accept=".json,application/json" disabled={busy} onChange={openFile}/></label>
       {shared===JSON.stringify(draft) ? <span>Bu öneriyi paylaştınız.</span> :
         !review ? <button type="button" onClick={()=>setReview(true)} disabled={busy||!draft||Object.values(draft).some(v=>!v.trim())}>Paylaşmadan önce incele</button> :
         <section aria-label="Çeviri önizlemesi" style={{overflowWrap:"anywhere"}}>

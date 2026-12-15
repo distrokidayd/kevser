@@ -9,6 +9,7 @@ import ReportReview from "../../components/ReportReview";
 import {languageNames,workUrl,workPaths} from "../../lib/classicLabels";
 import catalog from "../../lib/klasikler.json";
 import {librarySearch} from "../../lib/librarySearch.mjs";
+import {draftIndex} from "../../lib/translationShelf.mjs";
 import useClassicLibrary from "../../components/useClassicLibrary";
 
 export default function ProfilePage(props) {
@@ -34,7 +35,18 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
   const [query,setQuery]=useState("");
   const [language,setLanguage]=useState("");
   const filtered=!!(query.trim() || language);
-  const results=librarySearch(library.items,books,catalog,languageNames,query,language);
+  const [drafts,setDrafts]=useState([]);
+  useEffect(()=>{
+    if(activeTab!=="books"||!user?.id)return;
+    function reload(){
+      try{setDrafts(draftIndex(localStorage,user.id,catalog))}catch{setDrafts(null)}
+    }
+    reload();
+    window.addEventListener("storage",reload);
+    window.addEventListener("pageshow",reload);
+    return ()=>{window.removeEventListener("storage",reload);window.removeEventListener("pageshow",reload)};
+  },[activeTab,user?.id]);
+  const results=librarySearch(library.items,books,catalog,languageNames,query,language,drafts||[]);
   function clearFilters(){setQuery("");setLanguage("");}
   const [booksLoading, setBooksLoading] = useState(true);
   const [booksError, setBooksError] = useState(false);
@@ -414,6 +426,17 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
                 {filtered && <button style={styles.linkButton} onClick={clearFilters}>Filtreleri temizle</button>}
               </div>
               <ClassicLibrary lang={lang} library={{...library,items:results.items}} filtered={filtered}/>
+              <section id="ceviri-taslaklari" style={styles.card}>
+                <h2 style={styles.cardTitle}>Çeviri taslaklarım ({results.drafts.length})</h2>
+                <p style={styles.muted}>Bu tarayıcıda hesabınızla kaydettiğiniz sürümler. Bir sürümü açarak düzenleyebilir veya dosyaya kaydedebilirsiniz.</p>
+                {!drafts?<p role="alert">Tarayıcı depolamasına erişilemedi.</p>:!results.drafts.length?
+                  <p>{filtered?"Bu seçimle eşleşen taslak yok.":"Henüz kayıtlı çeviri taslağınız yok."}</p>:
+                  <ul>{results.drafts.map(d=><li key={d.version}>
+                    <a href={workUrl(lang,d.id,d.language)+"?sekme=ceviriler#taslak-"+d.version}>
+                      {d.title} · {languageNames[d.language]||d.language} → {d.target||"Dil seçilmedi"} · {d.section||"Bölüm belirtilmedi"}
+                    </a>{" "} <small>{new Date(d.time).toLocaleString("tr-TR")}</small>
+                  </li>)}</ul>}
+              </section>
               <PanelHeader title="Mühürlü kitaplarım" desc="Edindiğiniz nüshanın mühür kodunu buradan ekleyebilirsiniz." />
 
               <section style={styles.twoGrid}>
