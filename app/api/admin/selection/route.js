@@ -1,5 +1,6 @@
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../../lib/classicServer";
+import {previewSealsOnly} from "../../../lib/sealPreview.mjs";
 
 async function getAdmin(){
   const {userId}=await auth();
@@ -24,12 +25,13 @@ export async function GET(request){
   const history=book?await db.from("book_selection_rounds")
     .select("edition,threshold,carried,published_at,selection_mean,cutoff,book_selection_entries(count)")
     .eq("book_id",book.id).order("edition",{ascending:false}):{data:[]};
-  return Response.json({policy,books:books.data,selected,round:round.data,history:history.error?null:history.data},
+  return Response.json({readOnly:previewSealsOnly(process.env),policy,books:books.data,selected,round:round.data,history:history.error?null:history.data},
     {headers:{"Cache-Control":"private, no-store"}});
 }
 export async function POST(request){
   const admin=await getAdmin();
   if(!admin)return fail(403);
+  if(previewSealsOnly(process.env))return fail(403);
   const body=await request.json().catch(()=>null);
   if(body?.action==="record"){
     if(typeof body.slug!=="string" || typeof body.version!=="string" || body.published!==true)return fail(400);

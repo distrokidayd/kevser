@@ -1,5 +1,6 @@
 // Isolated PostgreSQL only. Pass a path to the PGlite module as the first argument.
 import assert from "node:assert/strict";
+import {roundImpact} from "../app/lib/roundImpact.mjs";
 import {readFileSync} from "node:fs";
 import {pathToFileURL} from "node:url";
 const {PGlite}=await import(process.argv[2]?pathToFileURL(process.argv[2]).href:"@electric-sql/pglite");
@@ -43,12 +44,26 @@ assert.equal(r.cutoff,-800);
 assert.equal(r.excluded.length,1);
 assert.equal(r.excluded[0].score,-800);
 assert.equal(r.flagged,r.excluded.length);
+assert.equal(roundImpact(r,-200).needed,41);
+assert.equal(roundImpact(r,-801).needed,40);
+assert.equal(roundImpact(r,-800).carried,19);
+assert.equal(roundImpact(r,0),null);
+await db.exec("begin; update selection_policy set removal_floor=-900,changed_at=clock_timestamp()");
+const disabled=await review();
+assert.equal(disabled.excluded.length,0);
+assert.deepEqual(roundImpact(disabled,-800).excluded,r.excluded);
+await assert.rejects(record(r),{code:"P1201"});
+await db.exec("rollback");
+await db.exec("begin; update selection_policy set removal_floor=-201,changed_at=clock_timestamp()");
+await assert.rejects(record(r),{code:"P1201"});
+await db.exec("rollback");
 assert.equal((await db.query("select * from book_comment_sections('work')")).rows.length,40);
 for(const score of [0,-10,199,200]){
  await db.exec("begin; update contribution_votes set value="+score+" where value=800");
  const sample=await review();
  assert.equal(sample.cutoff,score===200?-200:null);
  assert.equal(sample.excluded.length,score===200?1:0);
+ assert.deepEqual(roundImpact(sample,-200).excluded,sample.excluded);
  await db.exec("rollback");
 }
 await db.exec("begin; update contribution_votes set value=40 where value=800");

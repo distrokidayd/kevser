@@ -1,5 +1,6 @@
 "use client";
 import {useState,useEffect} from "react";
+import {roundImpact} from "../lib/roundImpact.mjs";
 
 export default function SelectionAdmin(){
   const [slug,setSlug]=useState("");
@@ -29,6 +30,7 @@ export default function SelectionAdmin(){
   },[slug,revision]);
   async function save(event){
     event.preventDefault();
+    if(data.readOnly||busy||Number(floor)===data.policy.removal_floor)return;
     setBusy(true);
     try{
       const result=await fetch("/api/admin/selection",{method:"POST",headers:{"Content-Type":"application/json"},
@@ -41,7 +43,7 @@ export default function SelectionAdmin(){
     finally{setBusy(false)}
   }
   async function record(){
-    if(!confirmed||busy)return;
+    if(data.readOnly||!confirmed||busy||Number(floor)!==data.policy.removal_floor)return;
     setBusy(true);
     try{
       const response=await fetch("/api/admin/selection",{method:"POST",headers:{"Content-Type":"application/json"},
@@ -56,11 +58,22 @@ export default function SelectionAdmin(){
   if(data===false)return <button onClick={()=>setRevision(n=>n+1)}>Baskı ayarlarını yeniden yükle</button>;
   if(!data)return null;
   const r=data.round;
+  const impact=roundImpact(r,Number(floor));
+  const changed=Number(floor)!==data.policy.removal_floor;
   return <details open={expanded} onToggle={event=>setExpanded(event.currentTarget.open)} style={{background:"#fffefa",color:"#153931",padding:18,marginBlock:16,borderRadius:12}}>
     <summary style={{cursor:"pointer"}}>Baskı seçimi ve silme baremi</summary>
     <form onSubmit={save}>
-      <label>Tüm kitaplar için alt barem <input type="number" min="-2147483648" max="-1" required value={floor} onChange={e=>setFloor(e.target.value)}/></label>
-      <button disabled={busy||Number(floor)===data.policy.removal_floor}>Baremi kaydet</button>
+      <label>Tüm kitaplar için alt barem <input type="number" disabled={busy} min="-2147483648" max="-1" required value={floor} onChange={e=>{setFloor(e.target.value);setConfirmed(false);setNotice("")}}/></label>
+      {data.readOnly&&<p>Deneme modunda baremi değiştirebilir ve etkisini inceleyebilirsiniz. Ayarlar ve baskılar kaydedilmez.</p>}
+      {changed&&<button type="button" disabled={busy} onClick={()=>setFloor(String(data.policy.removal_floor))}>Kayıtlı değere dön</button>}
+      {changed&&r?.remaining===0&&!impact&&<p role="status">Deneme hesaplanamadı. Geçerli bir negatif tam sayı girin. Sorun sürerse baskı verilerinin güncellenmesi gerekir.</p>}
+      {changed&&impact&&<aside aria-live="polite" style={{padding:16,background:"#fff2d1",borderRadius:12,marginBlock:12}}>
+        <strong>{data.books.find(book=>book.slug===data.selected)?.title} · Kaydedilmemiş barem denemesi</strong>
+        <p>{impact.cutoff===null?"Otomatik silme uygulanmaz.":"Silme sınırı "+impact.cutoff.toLocaleString("tr-TR")+" puan."} Silinecek katkı sayısı kayıtlı baremle {r.flagged}, denemede {impact.excluded.length}.</p>
+        <p>{impact.carried} katkı kalır. Sonraki eşik {r.nextThreshold} olarak korunur. {impact.needed} yeni katkı gerekir.</p>
+        {impact.excluded.length>0&&<details><summary>Etkilenen katkılar</summary>{impact.excluded.map(item=><p key={item.id} dir="auto">{item.score} · {item.content}</p>)}</details>}
+      </aside>}
+      {!data.readOnly&&<button disabled={busy||!changed}>Baremi kaydet</button>}
     </form>
     <p role="status">{notice}</p>
     {r && <>
@@ -80,6 +93,7 @@ export default function SelectionAdmin(){
          </article>)}
       </details>
       <h3>{r.edition}. baskı önizlemesi · {r.waiting} / {r.threshold} katkı</h3>
+      {changed&&<p>Aşağıdaki liste kayıtlı bareme göre hesaplandı.</p>}
       {r.remaining>0?<p>İlk {r.places} çalışmanın seçimi için {r.remaining} katkı daha gerekiyor.</p>:<>
         <p>Yayımlanmış katkılar ve adayların puan ortalaması {r.mean.toLocaleString("tr-TR")}. Sonraki eşik {r.nextThreshold}.</p>
         <p>{r.cutoff===null?"Bu turda otomatik silme uygulanmaz.":"Silme sınırı "+r.cutoff+" puan. Sınırda veya altında kalan "+r.flagged+" bekleyen katkı var."}</p>
@@ -87,9 +101,10 @@ export default function SelectionAdmin(){
         {r.excluded.length>0 && <details><summary>Seçimden çıkarılacak kayıtlar ({r.excluded.length})</summary>
           {r.excluded.map(row=><p key={row.id}>{row.score} · {row.content}</p>)}
         </details>}
-        <p>Bu işlem yayımlanmış baskıyı Kevser’e kaydeder. Seçilen katkılar oylamadan çıkar ve sınırdaki kayıtlar arşivlenir.</p>
+        {!data.readOnly&&!changed&&<><p>Bu işlem yayımlanmış baskıyı Kevser’e kaydeder. Seçilen katkılar oylamadan çıkar ve sınırdaki kayıtlar arşivlenir.</p>
         <label><input type="checkbox" checked={confirmed} onChange={event=>setConfirmed(event.target.checked)}/> Bu listedeki katkılarla {r.edition}. baskının yayımlandığını doğruluyorum.</label>
         <button disabled={!confirmed||busy||Number(floor)!==data.policy.removal_floor} onClick={record}>Yayımlanan baskıyı kaydet</button>
+        </>}
       </>}
       <small>Önizleme kayıtlı baremi kullanır. Burada yapılan hesaplama katkıları yayımlamaz veya silmez.</small>
     </>}

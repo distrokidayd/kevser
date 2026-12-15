@@ -60,3 +60,6 @@ Kitaplıktan “Bu seçimle oy gücünü dene” bağlantısını açın. İki D
 
 ### Katkı taslağını başka cihazda açma
 /tr/books/platon/devlet/en#katki-yaz bağlantısında şerh yazıp “Taslağı indir” ile kaydedin. Aynı baskıda “Dosyadan aç” ile dosyayı inceleyin. Vazgeçmek açık yazıyı korur. “Düzenleyicide aç” ile metin, tür ve varsa bölüm ve alıntı birlikte gelmeli. Eski Yunanca baskıda aynı dosya reddedilir. Deneme için üyelik gerekmez. Önizleme paylaşılan veritabanını kullanırken katkı ve tartışma yanıtı gönderimi kapalıdır.
+
+### Silme baremi denemesi
+Yönetici panelinde eşiğe ulaşmış bir kitap seçin. Ortalaması 800 ve bekleyen bir katkısı −800 olan 40 katkılık örnekte −800 ile −801 değerlerini karşılaştırın. İlkinde 19 katkı kalır ve 41 yeni katkı gerekir. İkincisinde 20 kalır ve 40 gerekir. Her iki durumda sonraki eşik 60 olur. Önizleme ortak veritabanındayken barem ve baskı kaydı kapalıdır. Seçim sorgusu güncellenmeden kayıtlı baremin engellediği adaylar alınamaz.
