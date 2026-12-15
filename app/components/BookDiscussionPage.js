@@ -7,9 +7,10 @@ import DiscussionReply from "./DiscussionReply";
 import VoteDialog from "./VoteDialog";
 import SelectionProgress from "./SelectionProgress";
 import BookTranslationDraft from "./BookTranslationDraft";
+import MediaContribution from "./MediaContribution";
 import TranslatedContent from "./TranslatedContent";
 
-export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookSlug="omerhayyam-rubailer", editionPanel, languageLabel, showTranslations=false, editionKey="246-fa"}) {
+export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookSlug="omerhayyam-rubailer", editionPanel, languageLabel, showTranslations=false, showMedia=false, editionKey="246-fa"}) {
   const [expandedPanel, setExpandedPanel] = useState(null);
   const [comments, setComments] = useState([]);
   const [commentState,setCommentState]=useState("loading");
@@ -252,6 +253,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
           <a aria-current={showTranslations?"page":undefined} href="?sekme=ceviriler#kitap-bolumleri">Çeviriler</a>
         </nav>}
         {showTranslations && <BookTranslationDraft key={editionKey} edition={editionKey} storageKey={"kevser-ceviri-taslagi:"+editionKey} title={title} sealUrl={sealUrl}/>}
+        {showMedia && !showTranslations && <MediaContribution key={editionKey} title={title} language={languageLabel} hidden={isFullscreen}/>}
         {!showTranslations && !isFullscreen && <>
           {commentState==="ready" && <SelectionProgress bookSlug={bookSlug} revision={allComments.length}/>}
           <details style={{background:"#fffdf7",color:"#23443e",padding:18,borderRadius:14,marginBottom:18}}>

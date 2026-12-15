@@ -13,5 +13,5 @@ export default async function EditionPage({params,searchParams}){
  const editions=await classicEditions(book.id);
  const edition=editions.find(e=>e.language===language);
  if(!edition)notFound();
- return <BookDiscussionPage key={edition.id} editionKey={edition.id} showTranslations={(await searchParams).sekme==="ceviriler"} author={book.author} title={book.title} bookSlug={author+"-"+work} languageLabel={(languageNames[language]||language)+(edition.is_original?" · Özgün baskı":" · Çeviri")} editionPanel={<EditionPanel lang={lang} edition={edition} editions={editions}/>}/>;
+ return <BookDiscussionPage showMedia={process.env.VERCEL_ENV==="preview"} key={edition.id} editionKey={edition.id} showTranslations={(await searchParams).sekme==="ceviriler"} author={book.author} title={book.title} bookSlug={author+"-"+work} languageLabel={(languageNames[language]||language)+(edition.is_original?" · Özgün baskı":" · Çeviri")} editionPanel={<EditionPanel lang={lang} edition={edition} editions={editions}/>}/>;
 }
