@@ -9,6 +9,7 @@ import SelectionProgress from "./SelectionProgress";
 import BookTranslationDraft from "./BookTranslationDraft";
 import MediaContribution from "./MediaContribution";
 import TranslatedContent from "./TranslatedContent";
+import {contributionText,takePassage} from "../lib/passageDraft.mjs";
 
 export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookSlug="omerhayyam-rubailer", editionPanel, languageLabel, showTranslations=false, showMedia=false, editionKey="246-fa"}) {
   const [expandedPanel, setExpandedPanel] = useState(null);
@@ -16,6 +17,22 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
   const [commentState,setCommentState]=useState("loading");
   const [threads, setThreads] = useState([]);
   const [commentText, setCommentText] = useState("");
+  const [passage,setPassage]=useState(null);
+  const [kind,setKind]=useState("Yorum");
+  const content=contributionText(passage,kind,commentText);
+  useEffect(()=>{
+    if(showTranslations || location.hash!=="#katki-yaz")return;
+    try{
+      const saved=takePassage(sessionStorage,editionKey);
+      if(saved)setPassage(saved);
+    }catch{setSendStatus("Alıntı açılamadı. Okuma sayfasından yeniden seçin.")}
+    setExpandedPanel("commentary");
+  },[editionKey,showTranslations]);
+  useEffect(()=>{
+    if(expandedPanel==="commentary" && location.hash==="#katki-yaz"){
+      document.getElementById("katki-yaz")?.scrollIntoView({block:"center"});
+    }
+  },[expandedPanel,commentState]);
   const {lang="tr"}=useParams();
   const {isLoaded,isSignedIn,userId}=useAuth();
   const [needsSeal,setNeedsSeal]=useState(false);
@@ -79,18 +96,19 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
   }
 
   async function sendComment() {
-    if (sending || !commentText.trim() || !isSignedIn) return;
+    if (sending || !commentText.trim() || !isSignedIn || content.length>maxChars) return;
     setSending(true);
     setSendStatus("");
     try {
       const response=await fetch("/api/create-contribution",{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({content:commentText,type:"commentary",book_slug:bookSlug})
+        body:JSON.stringify({content,type:"commentary",book_slug:bookSlug})
       });
       const result=await response.json();
       setNeedsSeal(response.status===403);
       if(!response.ok || !result.ok) throw Error(result.error || "Gönderim doğrulanamadı.");
       setCommentText("");
+      setPassage(null);
       setSendStatus("Katkınız kaydedildi.");
       await loadComments().catch(()=>setSendStatus("Katkınız kaydedildi. Listeyi görmek için sayfayı yenileyin."));
     } catch(error){
@@ -402,11 +420,26 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                 </article>
               ))}
 
-              <div style={styles.writeBox}>
+              <div id="katki-yaz" style={styles.writeBox}>
                 <div style={styles.writeTop}>
                   <strong>Şerh / Tahlil / Yorum Yaz</strong>
-                  <span>Kalan karakter: {maxChars - commentText.length}</span>
+                  <span>Kalan karakter: {maxChars - content.length}</span>
                 </div>
+                {passage&&<fieldset disabled={sending} style={{minWidth:0,border:"1px solid #d7cebb",borderRadius:12,marginBlock:12}}>
+                  <legend>Okuma sayfasından · {title}</legend>
+                  <label>Katkı türü <select value={kind} onChange={e=>setKind(e.target.value)}>
+                    {["Yorum","Şerh","Tahlil","Makale"].map(k=><option key={k}>{k}</option>)}
+                  </select></label>
+                  <p>{passage.section} · {languageLabel}</p>
+                  {passage.quote&&<><blockquote dir="auto" style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",maxHeight:180,overflowY:"auto"}}>{passage.quote}</blockquote>
+                    <details><summary>Alıntıyı kısalt</summary>
+                      <textarea aria-label="Alıntı" rows={5} dir="auto" style={{width:"100%"}} maxLength={4000}
+                        value={passage.quote} onChange={e=>setPassage({...passage,quote:e.target.value})}/>
+                    </details>
+                    <button onClick={()=>setPassage({...passage,quote:""})}>Alıntıyı kaldır</button>{" "}</>}
+                  <button onClick={()=>setPassage(null)}>Bölüm bilgisini ve alıntıyı kaldır</button>
+                  <p>Bölüm bilgisi ve varsa alıntı, yazınızla birlikte yayımlanır.</p>
+                </fieldset>}
 
                 <textarea
                   disabled={sending} maxLength={maxChars}
@@ -416,7 +449,8 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                   style={styles.bigTextarea}
                 />
 
-                <p role="status">{sendStatus}</p>
+                {passage&&<details><summary>Gönderilecek metni gör</summary><p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{content}</p></details>}
+                <p role="status">{content.length>maxChars?"Metni veya alıntıyı kısaltın.":sendStatus}</p>
                 {isLoaded && !isSignedIn ? <SignInButton mode="modal">
                   <button style={styles.blackButton}>Katkı göndermek için giriş yap</button>
                 </SignInButton> : <>
@@ -424,7 +458,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                     Yeni sekmede mühür ekle ↗
                   </a></p>
                   {needsSeal && <p>Yazınız bu sekmede duruyor. Mührü ekledikten sonra buraya dönüp gönderimi yeniden deneyin.</p>}
-                  <button disabled={!isLoaded || sending || !commentText.trim()} onClick={sendComment} style={styles.blackButton}>
+                  <button disabled={!isLoaded || sending || !commentText.trim() || content.length>maxChars} onClick={sendComment} style={styles.blackButton}>
                     {sending?"Gönderiliyor…":needsSeal?"Gönderimi yeniden dene":"Gönder"}
                   </button>
                 </>}
@@ -793,7 +827,7 @@ const styles = {
     borderRadius: "20px",
     padding: "20px",
     maxHeight: "620px",
-    overflow: "hidden",
+      overflow: "auto",
   },
   whiteAreaExpanded: {
     marginTop: "16px",

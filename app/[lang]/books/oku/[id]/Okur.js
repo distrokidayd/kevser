@@ -1,5 +1,8 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useState,useRef} from "react";
+import {useRouter} from "next/navigation";
+import {workUrl} from "../../../../lib/classicLabels";
+import {makePassage,passageKey} from "../../../../lib/passageDraft.mjs";
 import Link from "next/link";
 import styles from "../../katalog.module.css";
 
@@ -49,6 +52,26 @@ async function parseBook(buffer){
   return pages;
 }
 export default function Okur({book,lang}){
+  const router=useRouter(),paper=useRef(null);
+  const [quote,setQuote]=useState(""),[warning,setWarning]=useState("");
+  useEffect(()=>{
+    function select(){
+      const s=window.getSelection();
+      if(!s||s.isCollapsed)return;
+      if(paper.current?.contains(s.anchorNode)&&paper.current.contains(s.focusNode)){
+        setQuote(s.toString().trim());setWarning("");
+      }
+    }
+    document.addEventListener("selectionchange",select);
+    return ()=>document.removeEventListener("selectionchange",select);
+  },[]);
+  function write(){
+    try{
+      const draft=makePassage(book,pages[pos],pos,quote);
+      sessionStorage.setItem(passageKey,JSON.stringify(draft));
+      router.push(workUrl(lang,book.id,book.language)+"?sekme=katkilar#katki-yaz");
+    }catch(e){setWarning(quote.length>4000?e.message:"Alıntı bu sekmeye kaydedilemedi. Tarayıcının depolama iznini kontrol edin.")}
+  }
   const [pages,setPages]=useState([]),[pos,setPos]=useState(0),[error,setError]=useState("");
   useEffect(()=>{const controller=new AbortController();let active=true;
     (async()=>{const response=await fetch("/eserler/"+book.id+".epub",{signal:controller.signal});
@@ -57,13 +80,20 @@ export default function Okur({book,lang}){
         setPos(Math.max(0,Math.min(result.length-1,saved)));setPages(result)}
     })().catch(e=>{if(active)setError(e.message)});return()=>{active=false;controller.abort()}
   },[book.id]);
-  function go(n){setPos(n);try{localStorage.setItem("kevser-sayfa-"+book.id,String(n))}catch{}}
+  function go(n){setQuote("");setWarning("");setPos(n);try{localStorage.setItem("kevser-sayfa-"+book.id,String(n))}catch{}}
   return <main className={styles.page}><div className={styles.reader}><Link href={`/${lang}/books`}>← Kitaplığa dön</Link>
     <header><h1>{book.title}</h1><p>{book.author} · {book.language==="it"?"İtalyanca":"İngilizce"}</p></header>
     <div className={styles.links}><a href={`/eserler/${book.id}.epub`} download>EPUB indir</a><a href={book.source}>Kaynak kaydı ↗</a><a href={book.edition}>Baskı kaydı ↗</a></div>
     <details><summary>Baskı bilgisi</summary><p>{book.original}</p><p>Bu dosya Project Gutenberg metninin GITenberg EPUB baskısıdır. Kaynak kaydındaki hak bilgisi: {book.rights}</p></details>
     {error?<p role="alert">{error} Yukarıdaki EPUB bağlantısını kullanabilirsin.</p>:!pages.length?<p role="status">Kitap açılıyor…</p>:<>
     <div className={styles.filters}><button disabled={!pos} onClick={()=>go(pos-1)}>← Önceki</button><label>Bölüm<select value={pos} onChange={e=>go(+e.target.value)}>{pages.map((p,i)=><option key={i} value={i}>{i+1} · {p.title}</option>)}</select></label><button disabled={pos===pages.length-1} onClick={()=>go(pos+1)}>Sonraki →</button></div>
-    <article className={styles.paper} lang={book.language}><pre>{pages[pos].text}</pre></article></>}
+    <aside style={{position:quote?"sticky":"static",top:96,zIndex:2,background:"#f4eedf",padding:14,borderRadius:12}}>
+      {quote?<><p dir="auto" style={{marginTop:0,overflowWrap:"anywhere"}}>“{quote.slice(0,120)}{quote.length>120?"…":""}” · {quote.length} karakter</p>
+        <button onClick={()=>{setQuote("");setWarning("");window.getSelection()?.removeAllRanges()}}>Seçimi temizle</button>{" "}</>:
+        <p>Bir bölüme katkı yazabilir veya metinden birkaç satır seçerek alıntı yapabilirsiniz.</p>}
+      <button onClick={write}>{quote?"Seçtiğim metne katkı yaz":"Bu bölüme katkı yaz"}</button>
+      {warning&&<p role="alert">{warning}</p>}
+    </aside>
+    <article ref={paper} className={styles.paper} lang={book.language}><pre>{pages[pos].text}</pre></article></>}
   </div></main>
 }
