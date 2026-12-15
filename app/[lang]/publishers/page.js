@@ -6,5 +6,6 @@ export default async function Publishers({params}){
    <p>Yayıncı başvurunuzu takip etmek veya onaylı hesabınızla stüdyoya girmek için profilinizi açın.</p>
    <a href={"/"+lang+"/profile?sekme=yayinci"}>Yayıncı / Stüdyo →</a>
    {lang==="tr"&&process.env.VERCEL_ENV==="preview"&&<p><a href="/tr/basvuru-denemesi">Örnek başvuruyu dene →</a></p>}
+   {lang==="tr"&&process.env.VERCEL_ENV==="preview"&&<p><a href="/tr/sozlesme-denemesi">Sözleşme taslağını başvuru formunda dene →</a></p>}
  </main>
 }

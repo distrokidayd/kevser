@@ -5,8 +5,8 @@ import PublisherReview from "./PublisherReview";
 const box={display:"block",width:"100%",boxSizing:"border-box",padding:10,border:"1px solid #b5c8be",borderRadius:8,font:"inherit",background:"#fff",color:"#173e36"};
 const button={background:"#145546",border:0,color:"white",borderRadius:8,padding:12,fontWeight:600};
 const fields=[["fullName","Ad soyad",true],["email","E-posta",true],["phone","Telefon"],["website","İnternet sitesi"],["socialLinks","Sosyal medya hesapları"],["experience","Yayıncılık deneyimi"],["reason","Başvuru sebebi",true]];
-export default function PublisherForm({demo=false,user,onSent}){
- const [agreement,setAgreement]=useState(demo?"Bu örnek metni yalnızca başvuru adımlarını denemek için okuyorum. Bu işlem bir sözleşme oluşturmaz.":null);
+export default function PublisherForm({demo=false,user,onSent,demoAgreement}){
+ const [agreement,setAgreement]=useState(demo?(demoAgreement||"Bu örnek metni yalnızca başvuru adımlarını denemek için okuyorum. Bu işlem bir sözleşme oluşturmaz."):null);
  const [message,tell]=useState(""),[url,play]=useState(""),[busy,wait]=useState(false),[ready,allow]=useState(false),[done,finish]=useState(false);
  const version=useRef(0);
  useEffect(()=>{

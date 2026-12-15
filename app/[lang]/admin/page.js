@@ -1,5 +1,6 @@
 "use client";
 import PublisherReview from "../../components/PublisherReview";
+import AgreementEditor from "../../components/AgreementEditor";
 import SelectionAdmin from "../../components/SelectionAdmin";
 import ReportReview from "../../components/ReportReview";
 import SealIssuer from "../../components/SealIssuer";
@@ -45,6 +46,10 @@ export default function AdminPage() {
         <div>
           <div style={styles.kicker}>Kevser Admin</div>
           <h1 style={styles.title}>Yayıncı Başvuruları</h1>
+          <details style={{marginBlock:18}}>
+            <summary style={{cursor:"pointer"}}>Yayıncı sözleşmesini düzenle</summary>
+            <AgreementEditor/>
+          </details>
           <SelectionAdmin/>
           <ReportReview/>
           <SealIssuer/>

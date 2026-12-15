@@ -16,8 +16,15 @@ for(const file of ["submit_publisher","review_application"])await db.exec(readFi
 const run=async(member,agreement,size=32)=>(await db.query("select kevser_submit_publisher($1,$2,$3,'audio/wav') as result",[member,JSON.stringify({agreement,fullName:'Test'}),Buffer.alloc(size).toString("base64")])).rows[0].result;
 assert.equal(await run('a','V1'),'changed');
 assert.equal(await run('a','V2'),'submitted');
+const change=async(previous,text)=>(await db.query("select kevser_change_agreement($1,$2) as ok",[previous,text])).rows[0].ok;
+assert.equal(await change('V2','V3'),true);
+assert.equal(await change('V2','V4'),false);
+assert.equal(await change('','V5'),false);
+assert.equal(await run('b','V2'),'changed');
+await assert.rejects(change('V3',' '),e=>e.code==='22023');
+assert.equal((await db.query("select has_function_privilege('authenticated','kevser_change_agreement(text,text)','execute') as allowed")).rows[0].allowed,false);
 assert.equal(await run('a','V2'),'conflict');
-await assert.rejects(run('b','V2',1),e=>e.code==='23514');
+await assert.rejects(run('b','V3',1),e=>e.code==='23514');
 assert.equal((await db.query("select * from publisher_applications")).rows.length,1);
 assert.equal((await db.query("select agreement_text from publisher_acceptances")).rows[0].agreement_text,'V2');
 assert.equal((await db.query("select kevser_review_application(id,'admin','approve','') as decision from publisher_applications")).rows[0].decision,'approved');

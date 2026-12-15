@@ -31,3 +31,20 @@ begin
 end $$;
 revoke all on function public.kevser_submit_publisher(text,jsonb,text,text) from public,anon,authenticated;
 grant execute on function public.kevser_submit_publisher(text,jsonb,text,text) to service_role;
+
+create function public.kevser_change_agreement(p_previous text,p_text text)
+returns boolean language plpgsql security invoker set search_path='' as $$
+begin
+ if p_previous is null or nullif(trim(p_text),'') is null or length(p_text)>60000 then
+   raise exception using errcode='22023',message='invalid agreement';
+ end if;
+ update public.platform_settings set value=p_text
+  where key='publisher_agreement' and coalesce(value,'')=p_previous;
+ if found then return true; end if;
+ if p_previous<>'' then return false; end if;
+ insert into public.platform_settings(key,value) values('publisher_agreement',p_text)
+  on conflict(key) do nothing;
+ return found;
+end $$;
+revoke all on function public.kevser_change_agreement(text,text) from public,anon,authenticated;
+grant execute on function public.kevser_change_agreement(text,text) to service_role;
