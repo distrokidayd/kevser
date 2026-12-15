@@ -21,16 +21,18 @@ grant select on public.book_selection_rounds,public.book_selection_entries to se
 create function public.waiting_book_entries(p_slug text)
 returns table(id uuid,score bigint,created_at timestamp,content text)
 language sql stable security invoker set search_path='' as $$
-  select distinct on (c.user_id,btrim(c.content)) c.id,c.score,c.created_at,c.content
+  select distinct on (c.user_id,c.type,case when c.type='commentary' then btrim(c.content) else c.id::text end)
+    c.id,c.score,c.created_at,c.content
   from public.rank_book_comments(p_slug) c
   where c.status='active' and nullif(btrim(c.content),'') is not null
   and not exists (select 1 from public.contributions old
-    where old.book_id=c.book_id and old.type=c.type and old.status='excluded'
+    where c.type='commentary' and old.book_id=c.book_id and old.type=c.type and old.status='excluded'
     and old.user_id=c.user_id and btrim(old.content)=btrim(c.content))
   and not exists (select 1 from public.book_selection_entries e
     join public.contributions old on old.id=e.contribution_id
-    where e.book_id=c.book_id and old.user_id=c.user_id and btrim(old.content)=btrim(c.content))
-  order by c.user_id,btrim(c.content),c.created_at,c.id
+    where e.book_id=c.book_id and (old.id=c.id or (c.type='commentary' and old.type=c.type
+      and old.user_id=c.user_id and btrim(old.content)=btrim(c.content))))
+  order by c.user_id,c.type,case when c.type='commentary' then btrim(c.content) else c.id::text end,c.created_at,c.id
 $$;
 revoke all on function public.waiting_book_entries(text) from public,anon,authenticated;
 grant execute on function public.waiting_book_entries(text) to service_role;

@@ -2,7 +2,29 @@
 import {useState,useEffect,useRef} from "react";
 import {accepted,mediaKind,localSource} from "../lib/localMedia.mjs";
 import {packMedia,unpackMedia} from "../lib/mediaDraft.mjs";
+import {VoteButtons} from "./VoteDialog";
+import {newDay,balance,cast} from "../lib/voteDemo.mjs";
 import s from "./mediaContribution.module.css";
+
+function MediaVote(){
+  const [state,set]=useState(()=>newDay());
+  const [factor,change]=useState(4);
+  function simulate({value}){
+    if(value===undefined)return balance(state,"media",factor);
+    set(cast(state,"media",factor,value));
+  }
+  return <section style={{borderTop:"1px solid #dbd4c4",marginTop:14,paddingTop:12}}>
+    <strong>Örnek okur oyu</strong>
+    <p>Bu dosya için puan hesabını deneyin. Dosya ve oy yayımlanmaz. Okur değişince deneme sıfırlanır.</p>
+    <label>Okur <select value={factor} onChange={e=>{change(Number(e.target.value));set(newDay())}}>
+      <option value={4}>Mühürlü · ×4</option><option value={1}>Mühürsüz · ×1</option>
+    </select></label>
+    <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
+      <VoteButtons key={factor} simulate={simulate} onSaved={()=>{}}/>
+    </div>
+    <p role="status">Örnek puan · {state.votes.media?.score??0}<br/>Kalan hak · {state.positive} olumlu · {state.negative} olumsuz</p>
+  </section>
+}
 
 function useLocalSource(file){
   const [source,setSource]=useState(null);
@@ -120,6 +142,7 @@ export default function MediaContribution({edition,title,language,hidden}){
         </video>}
         <p dir="auto">{note}</p>
         {description&&kind!=="image"&&<details><summary>Yazılı döküm</summary><p dir="auto">{description}</p></details>}
+        {url&&!error&&!captionError&&<MediaVote key={url}/>}
       </article>
     </div>
   </details>;

@@ -11,6 +11,7 @@ create table profiles(id text primary key,username text);
 create table contributions(id uuid primary key default gen_random_uuid(),user_id text,book_id uuid,
  type text default 'commentary',content text,created_at timestamp default now(),status text default 'active',source_language text);
 create table contribution_votes(contribution_id uuid,value int);
+create table contribution_media(contribution_id uuid,member_id text,book_id uuid,kind text);
 insert into books(slug) values ('work'),('other');
 `);
 const examples=JSON.parse(readFileSync(new URL("../app/lib/roundExamples.json",import.meta.url),"utf8"));

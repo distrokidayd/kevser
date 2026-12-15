@@ -7,7 +7,7 @@ const {PGlite}=await import(process.argv[2]?pathToFileURL(process.argv[2]).href:
 const db=new PGlite();
 const dir=new URL("../supabase/migrations/",import.meta.url);
 const order=["20261204_classic_library",...[
- "classic_book_ids","claim_book_seal","target_seal","active_book_seals",
+ "classic_book_ids","claim_book_seal","target_seal","active_book_seals","media_entry",
  "rank_book_comments","book_selection_progress","book_comment_sections","preview_round","record_round",
  "book_vote","guard_selection_vote","submit_book_comment","suggest_translation","discussion_reply",
  "publisher_review","appeal_resolution","submit_publisher","review_application"
@@ -75,11 +75,30 @@ await db.query("insert into contributions(id,user_id,book_id,type,content) value
 assert.equal((await one("select book_vote('reader',$1,70,book_vote('reader',$1)) v",[peer])).score,280);
 assert.ok(await one("select join_book_discussion('reader',$1,null,'Yanıt',gen_random_uuid()) v",[peer]));
 assert.ok(await one("select suggest_translation('reader',$1,$2,'Source','1','Türkçe','Öneri') v",[slug,ed.id]));
-await db.query("insert into contributions(user_id,book_id,type,content) select 'writer',$1,'commentary',n::text from generate_series(1,38) n",[ed.book_id]);
+const media=(member,kind,digest,edition=ed.id)=>one(
+ "select register_media_entry($1,$2,gen_random_uuid(),$3,$4,'Aynı açıklama') v",
+ [member,edition,digest.repeat(64),kind]);
+await assert.rejects(media("reader","video","a","1497-grc"),{code:"P1001"});
+await assert.rejects(media("writer","audio","b"),{code:"P1001"});
+const video=await media("reader","video","a");
+assert.equal(await media("reader","video","a"),video);
+await assert.rejects(media("reader","audio","b"),{code:"P1002"});
+await db.query("insert into seal_codes(code,book_id) values('test2',$1)",[ed.book_id]);
+assert.equal(await one("select claim_target_seal('writer','test2',$1) v",[slug]),"claimed");
+const audio=await media("writer","audio","b");
+const image=await media("writer","image","c");
+assert.equal(await one("select has_table_privilege('authenticated','contribution_media','select') v"),false);
+for(const [who,target] of [["writer",video],["reader",audio],["reader",image]]){
+ assert.equal((await one("select book_vote($1,$2,10,book_vote($1,$2)) v",[who,target])).score,40);
+}
+await db.query("insert into contributions(user_id,book_id,type,content) select 'writer',$1,'commentary',n::text from generate_series(1,35) n",[ed.book_id]);
 const round=await one("select review_book_round($1) v",[slug]);
 assert.equal(round.waiting,40);
 assert.equal(round.selected[0].id,peer);
+for(const target of [video,audio,image])assert.ok(round.selected.some(r=>r.id===target));
 assert.equal(await one("select record_book_round($1,$2,'admin') v",[slug,round.version]),2);
 assert.equal(await one("select edition v from book_comment_sections($1) where id=$2",[slug,peer]),2);
+assert.equal(await one("select count(*)::int v from book_comment_sections($1) where edition=2 and type in ('video','image','audio')",[slug]),3);
+assert.equal((await one("select book_selection_progress($1) v",[slug])).waiting,20);
 await db.close();
 console.log(order.length+" migrations; 20 works, 22 editions, search, library, seal, comment and vote OK");

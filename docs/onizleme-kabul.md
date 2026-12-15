@@ -10,7 +10,7 @@
 
 ## Veritabanı denemesi
 
-tests/previewDatabase.mjs dosyasındaki order dizisi 19 SQL dosyasının bağımlılık sırasını verir. Aynı tarih öneki birden çok dosyada kullanıldığı için doğrudan alfabetik sıralama ve tarih temelli otomatik geçiş uygun değildir. Önce hedefteki geçiş geçmişi ve mevcut nesneler karşılaştırılmalıdır. Özellikle çevrim içi katalogda önceden kurulmuş tablolar olabilir.
+tests/previewDatabase.mjs dosyasındaki order dizisi SQL dosyalarının bağımlılık sırasını verir. Aynı tarih öneki birden çok dosyada kullanıldığı için doğrudan alfabetik sıralama ve tarih temelli otomatik geçiş uygun değildir. Önce hedefteki geçiş geçmişi ve mevcut nesneler karşılaştırılmalıdır. Özellikle çevrim içi katalogda önceden kurulmuş tablolar olabilir.
 
 Test düzeneği mevcut temel tabloların yalnızca gereken alanlarını bellekte oluşturur. Her SQL dosyasını ayrı işlemde yürütür. Klasik baskı eşlemesindeki geçici tablo bu işlem boyunca korunur. Ardından sunucu rolü ile okur akışını sınar. Gerçek Supabase bağlantısı, Clerk oturumu veya ödeme gerekmez.
 
@@ -20,6 +20,14 @@ PowerShell ile proje dizininde çalıştırın. PGlite modülü ayrı kurulduysa
 node --test tests/*.test.mjs
 node tests/previewDatabase.mjs
 ~~~
+
+## Medya katkıları
+
+Önizlemede seçilen dosya ve deneme oyu tarayıcıda kalır. Her dosyanın ve örnek okurun ayrı deneme bakiyesi vardır. Gerçek işlemlerde üyenin günlük hakları bütün katkılarda ortaktır.
+
+Veritabanı denemesinde aynı açıklamalı üç ayrı dosya oy alır ve ikinci baskıya girer. Aynı üyenin aynı esere sunduğu aynı dosya tek katkı sayılır. Bir dosyanın farklı kodlanmış kopyaları farklı dosya özeti üretir. İçeriğin özgünlüğü ayrıca değerlendirilmelidir.
+
+Gerçek yükleme öncesinde sunucu özel depolamadaki nesnenin sahibini, dosya türünü ve özetini doğrulamalıdır. Kayıt işlevine tarayıcıdan nesne kimliği veya dosya özeti aktarılmaz. Dosya sunumu ve yetkili oynatma henüz bağlı değildir.
 
 ## Paylaşıma açmadan önce
 
