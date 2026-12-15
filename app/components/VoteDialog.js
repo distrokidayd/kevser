@@ -1,7 +1,11 @@
 "use client";
 import {useRef,useState} from "react";
+import {votePreview} from "../lib/votePreview.mjs";
+import {useAuth,useClerk} from "@clerk/nextjs";
 
 export default function VoteDialog({id,onSaved}){
+  const {isLoaded,isSignedIn}=useAuth();
+  const {openSignIn}=useClerk();
   const dialog=useRef(null);
   const [direction,setDirection]=useState(1);
   const [points,setPoints]=useState(1);
@@ -14,10 +18,11 @@ export default function VoteDialog({id,onSaved}){
       body:JSON.stringify({contribution_id:id,...change})
     });
     const data=await response.json();
-    if(!response.ok)throw Error(data.error);
+    if(!response.ok)throw Object.assign(Error(data.error),{refresh:data.refresh});
     return data;
   }
   async function open(sign){
+    if(!isSignedIn){openSignIn();return}
     setDirection(sign);
     setMessage("");
     setBalance(null);
@@ -31,22 +36,29 @@ export default function VoteDialog({id,onSaved}){
     finally{setBusy(false)}
   }
   async function confirm(){
+    if(busy || !preview?.allowed)return;
     setBusy(true);
+    setMessage("");
     try{
       await requestVote({value:direction*points,expected:balance});
       dialog.current.close();
       await onSaved();
-    }catch(error){setMessage(error.message)}
+    }catch(error){
+      if(error.refresh){
+        setBalance(null);
+        try{setBalance(await requestVote({}));}
+        catch{setMessage("Güncel bakiye alınamadı. Pencereyi kapatıp yeniden deneyin.");return;}
+      }
+      setMessage(error.message);
+    }
     finally{setBusy(false)}
   }
-  const same=balance && Math.sign(balance.previous)===direction;
-  const cost=same?Math.max(-balance.paid,points-Math.abs(balance.previous)):points;
-  const available=direction>0?balance?.positive:balance?.negative;
+  const preview=balance && votePreview(balance,direction,points);
   const label=direction>0?"Sonraki baskıda olsun":"Sonraki baskıda olmasın";
   const button={border:0,borderRadius:12,padding:"10px 14px",color:"white",cursor:"pointer"};
   return <>
-    <button disabled={busy} style={{...button,background:"#155844"}} onClick={()=>open(1)}>Sonraki baskıda olsun</button>
-    <button disabled={busy} style={{...button,background:"#892d3e"}} onClick={()=>open(-1)}>Sonraki baskıda olmasın</button>
+    <button disabled={!isLoaded||busy} style={{...button,background:"#155844"}} onClick={()=>open(1)}>Sonraki baskıda olsun</button>
+    <button disabled={!isLoaded||busy} style={{...button,background:"#892d3e"}} onClick={()=>open(-1)}>Sonraki baskıda olmasın</button>
     <dialog ref={dialog} aria-label={label} style={{border:0,borderRadius:18,padding:24,width:"min(390px,80vw)",color:"#193b37"}}>
       <h3>{label}</h3>
       {balance && <>
@@ -56,10 +68,18 @@ export default function VoteDialog({id,onSaved}){
           <input style={{width:"100%",accentColor:"#155844"}} type="range" min="1" max="100" value={points}
             disabled={busy} onChange={e=>setPoints(Number(e.target.value))}/>
         </label>
-        <p>{balance.factor===4?"Kitap mührünüzle ":""}{points} × {balance.factor} = <strong>{direction>0?"+":"−"}{points*balance.factor}</strong></p>
-        <p>{cost>available?"Günlük hakkınızı aşıyorsunuz.":cost<0?(-cost)+" puan iade edilecek.":cost+" puan kullanılacak."}</p>
-        {!same && balance.paid>0 && <p>Önceki yönde bugün kullandığınız {balance.paid} puan iade edilecek.</p>}
-        <button disabled={busy||cost>available} onClick={confirm}>Oyu onayla</button>{" "}
+        <p>{balance.factor===4?"Kitap mührünüzle ":""}{points} × {balance.factor} = <strong>{direction>0?"+":"−"}{Math.abs(preview.score)}</strong></p>
+        <div aria-live="polite" style={{padding:"0.75rem",marginBottom:"1rem",borderRadius:10,background:preview.allowed?"#edf6ef":"#fff0ec"}}>
+          {preview.allowed ? <>
+            <strong>Onaydan sonra kalan puan</strong>
+            <p>{preview.afterPositive} olumlu · {preview.afterNegative} olumsuz</p>
+            {preview.cost<0 ? (-preview.cost)+" puan iade edilecek." : preview.cost+" puan kullanılacak."}
+            {preview.refund>0 && <p>Önceki yönde bugün kullandığınız {preview.refund} puan iade edilecek.</p>}
+          </> : votePreview(balance,direction,1).allowed
+            ? "Günlük hakkınızı aşıyorsunuz. Daha düşük bir puan seçin."
+            : "Bu yönde bugün kullanabileceğiniz puan kalmadı."}
+        </div>
+        <button disabled={busy||!preview.allowed} onClick={confirm}>Oyu onayla</button>{" "}
       </>}
       <button onClick={()=>dialog.current.close()}>Kapat</button>
       <div role="status">{busy?"İşleniyor…":message}</div>

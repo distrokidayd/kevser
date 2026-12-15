@@ -22,9 +22,9 @@ export async function POST(request) {
   if (!error) return Response.json(data,{headers:{"Cache-Control":"private, no-store"}});
   const messages = {
     P1101:"Bu katkı oylamaya kapalı.",
-    P1102:"Oy veya bakiye değişti. Pencereyi yeniden açın.",
+    P1102:"Oy veya bakiye değişti. Güncel hesabı kontrol edip yeniden onaylayın.",
     P1103:"Günlük puanınız yetersiz.",
     "23503":"Önce üye profilinizi tamamlayın."
   };
-  return Response.json({error:messages[error.code]||"Oy işlemi tamamlanamadı."},{status:409});
+  return Response.json({error:messages[error.code]||"Oy işlemi tamamlanamadı.",refresh:error.code==="P1102"},{status:409});
 }
