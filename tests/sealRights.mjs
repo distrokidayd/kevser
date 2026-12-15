@@ -17,6 +17,8 @@ create table discussion_threads(id uuid primary key default gen_random_uuid(),co
 create table discussion_replies(id uuid primary key default gen_random_uuid(),thread_id uuid,user_id text,content text);
 insert into profiles values('a'),('b');
 insert into books(slug) values('devlet'),('rubailer');
+create table classic_editions(id text primary key,book_id uuid);
+insert into classic_editions select 'edition',id from books where slug='devlet';
 insert into contributions(book_id,user_id,type,content) select id,'b','commentary',slug from books;
 insert into user_books(user_id,book_id,verified,seal_code) select 'a',id,true,'D' from books;
 insert into seal_codes(code,book_id,used_by,is_used) select 'D',id,'a',true from books where slug='devlet';

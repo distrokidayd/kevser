@@ -110,7 +110,12 @@ const peer=await one("select gen_random_uuid() v");
 await db.query("insert into contributions(id,user_id,book_id,type,content) values($1,'writer',$2,'commentary','İkinci yorum')",[peer,ed.book_id]);
 assert.equal((await one("select book_vote('reader',$1,70,book_vote('reader',$1)) v",[peer])).score,280);
 assert.ok(await one("select join_book_discussion('reader',$1,null,'Yanıt',gen_random_uuid()) v",[peer]));
-assert.ok(await one("select suggest_translation('reader',$1,$2,'Source','1','Türkçe','Öneri') v",[slug,ed.id]));
+const propose=edition=>one("select suggest_translation('reader',$1,$2,'Source','1','Türkçe','Öneri') v",[slug,edition]);
+for(const wrong of ["1497-grc","missing",null])await assert.rejects(propose(wrong),{code:"P1003"});
+const suggestion=await propose(ed.id);
+assert.ok(suggestion);
+assert.equal(await propose(ed.id),suggestion);
+await assert.rejects(one("select book_vote('reader',$1) v",[suggestion]),{code:"P1101"});
 const media=(member,kind,digest,edition=ed.id)=>one(
  "select register_media_entry($1,$2,gen_random_uuid(),$3,$4,'Aynı açıklama') v",
  [member,edition,digest.repeat(64),kind]);

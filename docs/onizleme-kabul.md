@@ -54,3 +54,6 @@ Vercel önizlemesinde /tr/profile?sekme=kitaplik&eser=platon-devlet#muhur-ekle b
 Önizlemede mühür oluşturma ve kullanma uçları varsayılan olarak kapalıdır. Yalnız ayrı test projesinde sunucuya KEVSER_TEST_SUPABASE_REF tanımlanır ve proje adresi birebir eşleşirse açılır. Bu kontrol diğer uçları kapsamaz.
 
 Kitaplıktan “Bu seçimle oy gücünü dene” bağlantısını açın. İki Devlet nüshası ve sıfır Rubailer nüshasıyla Devlet için +70, Rubailer için −70 verin. Sonuç +280 ve −70 olmalı. Her iki bakiye de 30 olur. Bağlantı yalnızca örnek baskı kimliklerini taşır. Ayrı test veritabanı yapılandırılana kadar önizlemede gerçek oy kaydı kapalıdır.
+
+### Çeviri karşılaştırması
+/tr/books/platon/devlet/grc?sekme=ceviriler#kitap-bolumleri sayfasında aynı bölüm ve kaynak için iki farklı çeviri kaydedin. “Kayıtlı taslaklarımı karşılaştırmaya kat” seçeneğini açın. İki özel taslak aynı kaynak altında görünür. Dil değiştirerek filtreyi deneyin. Seçenek kapatıldığında özel kayıtlar kaybolur. Ayrı test projesi bağlanana kadar önizlemede çeviri paylaşımı kapalıdır.

@@ -5,7 +5,11 @@ import {blank,readShelf,saveVersion,draftFile,importDraft} from "../lib/translat
 import {SignInButton,useAuth} from "@clerk/nextjs";
 import styles from "../[lang]/books/katalog.module.css";
 
-export default function BookTranslationDraft({storageKey,title,edition,sealUrl}){
+import {translationGroups} from "../lib/translationGroups.mjs";
+
+export default function BookTranslationDraft({storageKey,title,edition,sealUrl,trial=false}){
+  const [compare,setCompare]=useState(false);
+  const [filter,setFilter]=useState("");
   const {isLoaded,isSignedIn,userId}=useAuth();
   const member=userId||null;
   const [needsSeal,setNeedsSeal]=useState(false);
@@ -25,7 +29,7 @@ export default function BookTranslationDraft({storageKey,title,edition,sealUrl})
     return ()=>controller.abort();
   },[edition,revision]);
   async function share(){
-    if(!review || busy || !isSignedIn || !draft || shared===JSON.stringify(draft))return;
+    if(trial || !review || busy || !isSignedIn || !draft || shared===JSON.stringify(draft))return;
     setBusy(true);
     setMessage("");
     try{
@@ -54,6 +58,7 @@ export default function BookTranslationDraft({storageKey,title,edition,sealUrl})
     const fromGuest=initialized.current?.key===storageKey&&initialized.current.member===null&&member;
     initialized.current={key:storageKey,member};
     setOwner(member);
+    setCompare(false);setFilter("");
     let rows=[];
     try{rows=readShelf(localStorage,storageKey,member)}catch{}
     setVersions(rows);
@@ -130,15 +135,32 @@ export default function BookTranslationDraft({storageKey,title,edition,sealUrl})
       setMessage("Taslak bu cihazda kaydedildi.");
     }catch{setMessage("Taslak kaydedilemedi. Metninizi sayfadan ayrılmadan kopyalayın.")}
   }
+  const own=isLoaded && owner===member;
+  const groups=translationGroups(edition,Array.isArray(items)?items:[],own&&compare?versions:[]);
+  const languages=[...new Set(groups.flatMap(g=>g.rows.map(r=>r.language.trim())))];
+  const active=languages.includes(filter)?filter:"";
   return <section className={styles.paper} aria-labelledby="translation-title">
     <h2 id="translation-title">{title} · Çeviriler</h2>
     {items===false && <button onClick={()=>setRevision(n=>n+1)}>Çevirileri yeniden yükle</button>}
-    {items?.length===0 && <p>Bu baskı için henüz çeviri önerisi yok.</p>}
-    {Array.isArray(items)&&items.map(item=><article key={item.id}>
-      <h3>{item.section} · {item.language}</h3>
-      <p dir="auto" style={{whiteSpace:"pre-wrap"}}>{item.translation}</p>
-      <details><summary>Kaynak metin</summary><p dir="auto" style={{whiteSpace:"pre-wrap"}}>{item.source}</p></details>
-    </article>)}
+    {own && versions.length>0 && <label><input type="checkbox" checked={compare} onChange={e=>{setCompare(e.target.checked);setFilter("")}}/> Kayıtlı taslaklarımı karşılaştırmaya kat</label>}
+    {own && compare && <p>Yalnızca bu cihazda görebileceğiniz, tüm alanları dolu taslaklar eklenir. Aynı bölüm ve kaynak metne ait çeviriler yan yana gösterilir.</p>}
+    {languages.length>1 && <label>Çeviri dili <select value={active} onChange={e=>setFilter(e.target.value)}>
+      <option value="">Tüm diller</option>{languages.map(l=><option key={l}>{l}</option>)}
+    </select></label>}
+    {items?.length===0 && <p>Bu baskıda henüz yayımlanmış çeviri önerisi yok.</p>}
+    {groups.map(group=>{
+      const rows=group.rows.filter(item=>!active||item.language.trim()===active);
+      return rows.length>0 && <article key={group.key} style={{overflowWrap:"anywhere",marginBlock:"1.5rem"}}>
+        <h3 dir="auto">{group.section}</h3>
+        <details open={rows.length>1}><summary>Kaynak metin</summary><p dir="auto" style={{whiteSpace:"pre-wrap"}}>{group.source}</p></details>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,17rem),1fr))",gap:12}}>
+          {rows.map(item=><div key={item.id} style={{background:item.local?"#fff6dc":"#edf6f1",padding:16,borderRadius:12,color:"#183f36"}}>
+            <strong><bdi>{item.language}</bdi> · {item.local?"Özel taslağım":"Okur önerisi"}</strong>
+            <p dir="auto" style={{whiteSpace:"pre-wrap"}}>{item.translation}</p>
+          </div>)}
+        </div>
+      </article>;
+    })}
     <h3 id="ceviri-yaz" style={{scrollMarginTop:120}}>Çeviri öner</h3>
     {isLoaded && owner===member && <>
     {incoming&&<aside style={{background:"#f6f0dd",padding:18,borderRadius:12,overflowWrap:"anywhere"}}>
@@ -176,10 +198,12 @@ export default function BookTranslationDraft({storageKey,title,edition,sealUrl})
             <div><strong>Kaynak metin</strong><p dir="auto" style={{whiteSpace:"pre-wrap"}}>{draft.source}</p></div>
             <div><strong>Çevirim</strong><p dir="auto" style={{whiteSpace:"pre-wrap"}}>{draft.translation}</p></div>
           </div>
+          {trial?<p>Önizlemede herkese açık paylaşım kapalı. Taslağı kaydedip yukarıdaki karşılaştırmaya ekleyebilirsiniz.</p>:<>
           <p>Bu öneri kitabın Çeviriler sekmesinde tüm okurlara görünür. Paylaşmak için kitabın mührü gerekir.</p>
           {needsSeal && <p><a href={sealUrl} target="_blank" rel="noopener noreferrer">Yeni sekmede mühür ekle ↗</a> Ardından bu sekmeye dönüp paylaşımı tekrar deneyin.</p>}
           {isLoaded && !isSignedIn ? <SignInButton mode="modal"><button type="button">Paylaşmak için giriş yap</button></SignInButton> :
             <button type="button" onClick={share} disabled={!isLoaded||busy}>{busy?"Paylaşılıyor…":"Öneriyi herkese açık paylaş"}</button>}
+          </>}
           {" "}<button type="button" disabled={busy} onClick={()=>setReview(false)}>Önizlemeyi kapat</button>
         </section>}
       <p role="status">{message}</p>

@@ -9,6 +9,8 @@ begin
  select b.id into work from public.books b join public.active_book_seals u on u.book_id=b.id
  where b.slug=p_slug and u.user_id=p_member limit 1 for share of u;
  if work is null then raise exception using errcode='P1001',message='seal required'; end if;
+ perform 1 from public.classic_editions where id=p_edition and book_id=work for share;
+ if not found then raise exception using errcode='P1003',message='edition mismatch'; end if;
  payload:=jsonb_build_object('edition',p_edition,'section',trim(p_section),'source',trim(p_source),'language',trim(p_language),'translation',trim(p_translation))::text;
  select id into existing from public.contributions where user_id=p_member and book_id=work and content=payload and type='translation' limit 1;
  if existing is not null then return existing; end if;

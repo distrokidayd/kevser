@@ -1,12 +1,14 @@
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../lib/classicServer";
 import {workPaths} from "../../lib/classicLabels";
+import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 
 async function resolveEdition(db,id){
   if(typeof id!=="string" || !id || id.length>100)return null;
-  const {data,error}=await db.from("classic_editions").select("work_id").eq("id",id).maybeSingle();
+  const {data,error}=await db.from("classic_editions").select("work_id,books!inner(slug)").eq("id",id).maybeSingle();
   if(error)throw error;
-  return workPaths[data?.work_id]?.join("-");
+  const slug=workPaths[data?.work_id]?.join("-");
+  return slug && data.books.slug===slug ? slug : null;
 }
 
 export async function GET(request){
@@ -30,6 +32,7 @@ export async function GET(request){
 }
 
 export async function POST(request){
+  if(previewSealsOnly(process.env))return Response.json({error:"Önizlemede çevirinizi taslak olarak saklayabilirsiniz."},{status:409});
   const {userId}=await auth();
   if(!userId)return Response.json({error:"Öneri paylaşmak için giriş yapın."},{status:401});
   const db=classicDb();
@@ -43,6 +46,7 @@ export async function POST(request){
     p_source:body.source,p_translation:body.translation,p_language:body.language
   });
   if(!error)return Response.json({id:data});
+  if(error.code==="P1003")return Response.json({error:"Bu baskı eserle eşleşmiyor. Taslağınızı kaydedip baskıyı kontrol edin."},{status:409});
   if(error.code==="P1001")return Response.json({error:"Önce bu eseri mühür koduyla kitaplığınıza ekleyin."},{status:403});
   if(error.code==="P1002")return Response.json({error:"Bugünkü üç katkı hakkınızı kullandınız. Taslağınızı kaydedip yarın tekrar deneyebilirsiniz."},{status:429});
   return Response.json({error:"Öneri kaydedilemedi."},{status:503});
