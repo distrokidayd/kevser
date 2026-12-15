@@ -12,9 +12,8 @@ details as (
       join public.contributions c on c.id=(item->>'id')::uuid
       left join public.profiles p on p.id=c.user_id),'[]'::jsonb),
    'excluded',coalesce((select jsonb_agg(jsonb_build_object('id',c.id,'score',c.score,'content',c.content) order by c.id)
-      from public.rank_book_comments(p_slug) c
-      where c.status='active' and c.score<=(info->>'cutoff')::numeric
-      and not exists(select 1 from public.book_selection_entries e where e.contribution_id=c.id)
+      from public.waiting_book_entries(p_slug) c
+      where c.score<=(info->>'cutoff')::numeric
       and not exists(select 1 from jsonb_array_elements(info->'selected') s where (s->>'id')::uuid=c.id)),'[]'::jsonb)
  ) as report from preview
 )
