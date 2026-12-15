@@ -21,13 +21,33 @@ footer{margin-top:auto}footer button{background:#1b4d42;color:white;flex:1;borde
 dialog{max-width:min(90%,480px);padding:30px;color:inherit;border:0;border-radius:14px}dialog::backdrop{background:#10211da8}
 @media(max-width:1100px){section{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:840px){section{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:610px){section{grid-template-columns:1fr}header span{max-width:52%;font-size:12px}select{margin:0}input{width:100%}article{display:grid;grid-template-columns:100px 1fr;gap:4px 16px}.cover{grid-row:1/5;width:100px;height:150px;font-size:18px;padding:12px;margin:0}.cover:after{bottom:15px;left:35px;width:30px;height:30px}footer{grid-column:1/-1}}
+#shelf{margin-top:24px;background:#fffdf8;border:1px solid #d5cebb;border-radius:12px;padding:16px 20px}
+#shelf summary{cursor:pointer;font-weight:600;color:#154b40}
+#shelf small{display:block;color:#635b4c;margin-top:10px}
+.columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px 30px}
+.columns h2{margin-top:18px;font-size:23px}
+.entry{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid #e6e0d0;padding:12px 0}
+.entry button{font-size:14px;padding:6px 9px}
+.entry button:first-child{margin-right:auto;color:#14594a;text-decoration:underline;border:0;background:none;text-align:left;padding-left:0}
+.entry button:last-child:not(:first-child){color:#852933}
+#total{display:block;margin-top:12px}
+#notice{min-height:1.5em}
+footer button:disabled{opacity:.75;cursor:default}
 </style>
 <header><b>Kevser</b><span>Tasarım önizlemesi · Örnek eserler ve fiyatlar</span></header>
 <main>
 <div class="top"><h1>Popüler Kitaplar</h1><input type="search" aria-label="Eser veya yazar ara" placeholder="Kitap veya yazar adıyla ara" list="suggestions"><datalist id="suggestions"></datalist></div>
 <nav aria-label="Tür"><select aria-label="Sıralama"><option>Öne çıkanlar</option><option>Kitap adı · A–Z</option><option>Yazar adı · A–Z</option></select></nav>
-<section aria-live="polite"></section><p id="notice" role="status"></p>
-<dialog><h2></h2><p></p><p></p><form method="dialog"><button>Kitaplara dön</button></form></dialog>
+<section aria-label="Kitaplar"></section><p id="notice" role="status"></p>
+<details id="shelf">
+  <summary>Örnek kitaplığım</summary>
+  <small>Seçimler yalnızca bu sekmede saklanır. Gerçek sipariş oluşmaz. Kitap adına basarak tanıtımı açabilirsiniz.</small>
+  <div class="columns">
+    <div><h2>Kitaplığımdakiler</h2><div id="owned"></div></div>
+    <div><h2>Satın alınmayı bekleyenler</h2><div id="pending"></div><strong id="total"></strong></div>
+  </div>
+</details>
+<dialog aria-labelledby="bookTitle"><h2 id="bookTitle"></h2><p></p><p></p><strong id="price"></strong><form method="dialog"><button type="button" id="choose"></button> <button>Kitaplara dön</button></form></dialog>
 </main>
 <script>
 const titles=[
@@ -36,7 +56,64 @@ const titles=[
 ["Sessiz Haritalar","Selim Derin","Deneme",65,"#303862","#edd1b0","Şehirlerin değişen sokakları ve belleğimizde bıraktıkları izler üzerine denemeler."],
 ["Gecenin Eşiği","İdil Aras","Şiir",45,"#5d334c","#e7ad75","Gün batımından sabaha uzanan dört bölümde gece ve şehir şiirleri."]];
 const grid=document.querySelector("section"), search=document.querySelector("input"), sort=document.querySelector("select"), modal=document.querySelector("dialog");
+const keyName="kevser:demo:popular:v1";
 const shelf=new Set();
+const panel=document.getElementById("shelf"),notice=document.getElementById("notice");
+try{
+ const saved=JSON.parse(sessionStorage.getItem(keyName));
+ if(Array.isArray(saved))for(const [title] of titles)if(saved.includes(title))shelf.add(title);
+}catch{}
+function groups(catalog,selected){
+ const picked=catalog.filter(([title])=>selected.has(title));
+ const pending=picked.filter(t=>t[3]>0),owned=picked.filter(t=>t[3]===0);
+ return {pending,owned,total:pending.reduce((sum,t)=>sum+t[3],0)};
+}
+function label(title,price){
+ return shelf.has(title)?(price?"Satın alınmayı bekliyor":"Kitaplığımda"):(price?"Satın alınmak üzere kitaplığa ekle":"Kitaplığıma ekle");
+}
+function change(title,add){
+ const item=titles.find(t=>t[0]===title);
+ if(!item||(!add&&!item[3]))return;
+ if(add)shelf.add(title);else shelf.delete(title);
+ let message=title+(add?(item[3]?" satın alınmayı bekleyenlere eklendi.":" örnek kitaplığınıza eklendi."):" bekleyenlerden çıkarıldı.");
+ try{sessionStorage.setItem(keyName,JSON.stringify([...shelf]))}catch{message+=" Seçimler sayfa yenilenince silinecek."}
+ render();panel.open=true;
+ notice.textContent=message;
+ panel.querySelector("summary").focus({preventScroll:true});
+ panel.scrollIntoView({block:"nearest"});
+}
+function detailOf(item){
+ const [title,author,type,price,,,summary]=item;
+ modal.querySelector("h2").textContent=title;
+ const notes=modal.querySelectorAll("p");
+ notes[0].textContent=author+" · "+type+" · Türkçe";notes[1].textContent=summary;
+ document.getElementById("price").textContent=price?price+" ₺":"Ücretsiz";
+ const choose=document.getElementById("choose");
+ choose.disabled=shelf.has(title);choose.textContent=label(title,price);
+ choose.onclick=()=>{modal.close();change(title,true)};
+ modal.showModal();
+}
+function renderShelf(){
+ const {pending,owned,total}=groups(titles,shelf);
+ panel.querySelector("summary").textContent="Örnek kitaplığım · "+owned.length+" kitap · "+pending.length+" bekleyen";
+ for(const [id,list] of [["owned",owned],["pending",pending]]){
+  const area=document.getElementById(id);
+  area.replaceChildren();
+  if(!list.length)area.textContent=id==="owned"?"Henüz ücretsiz kitap eklemediniz.":"Bekleyen kitap yok.";
+  for(const item of list){
+   const [title,,,price]=item;
+   const row=document.createElement("div"),book=document.createElement("button");
+   row.className="entry";book.textContent=title;book.onclick=()=>detailOf(item);row.append(book);
+   if(price){
+    const remove=document.createElement("button");
+    remove.textContent="Çıkar";remove.setAttribute("aria-label",title+" kitabını bekleyenlerden çıkar");
+    remove.onclick=()=>change(title,false);row.append(price+" ₺",remove);
+   }
+   area.append(row);
+  }
+ }
+ document.getElementById("total").textContent=pending.length?"Örnek toplam · "+total+" ₺":"";
+}
 let genre="Tümü";
 for(const label of ["Tümü",...new Set(titles.map(t=>t[2]))]){
  const button=document.createElement("button");button.textContent=label;
@@ -44,6 +121,7 @@ for(const label of ["Tümü",...new Set(titles.map(t=>t[2]))]){
 }
 for(const name of titles.flatMap(t=>t.slice(0,2)))document.querySelector("datalist").append(new Option(name,name));
 function render(){
+ renderShelf();
  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",b.textContent===genre));
  const results=titles.filter(t=>(genre==="Tümü"||t[2]===genre)&&t.slice(0,2).join(" ").toLocaleLowerCase("tr").includes(search.value.trim().toLocaleLowerCase("tr")));
  const key=sort.selectedIndex-1;
@@ -60,9 +138,9 @@ function render(){
   card.querySelector("strong").textContent=price?price+" ₺":"Ücretsiz";
   const [add,detail]=card.querySelectorAll("button");
   add.disabled=shelf.has(title);
-  add.textContent=add.disabled?(price?"Satın alınmayı bekliyor":"Kitaplığımda"):(price?"Satın alınmak üzere kitaplığa ekle":"Kitaplığıma ekle");
-  add.onclick=()=>{shelf.add(title);render()};
-  detail.onclick=()=>{modal.querySelector("h2").textContent=title;const notes=modal.querySelectorAll("p");notes[0].textContent=author+" · "+type;notes[1].textContent=summary;modal.showModal()};
+  add.textContent=label(title,price);
+  add.onclick=()=>change(title,true);
+  detail.onclick=()=>detailOf([title,author,type,price,color,sun,summary]);
   grid.append(card);
  }
 }
