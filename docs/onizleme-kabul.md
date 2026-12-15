@@ -52,3 +52,5 @@ Gerçek yükleme öncesinde sunucu özel depolamadaki nesnenin sahibini, dosya t
 ### Mühür denemesi
 Vercel önizlemesinde /tr/profile?sekme=kitaplik&eser=platon-devlet#muhur-ekle bağlantısını oturum açmadan deneyin. Önce Rubailer seçildiğinde nüsha eklenmez. Devlet için iki farklı baskı seçildiğinde iki ayrı bağlantı ve tek ×4 görünür. Aynı baskı tekrar sayılmaz. Bu örnekler bellekte tutulur ve gerçek yetki vermez.
 Önizlemede mühür oluşturma ve kullanma uçları varsayılan olarak kapalıdır. Yalnız ayrı test projesinde sunucuya KEVSER_TEST_SUPABASE_REF tanımlanır ve proje adresi birebir eşleşirse açılır. Bu kontrol diğer uçları kapsamaz.
+
+Kitaplıktan “Bu seçimle oy gücünü dene” bağlantısını açın. İki Devlet nüshası ve sıfır Rubailer nüshasıyla Devlet için +70, Rubailer için −70 verin. Sonuç +280 ve −70 olmalı. Her iki bakiye de 30 olur. Bağlantı yalnızca örnek baskı kimliklerini taşır. Ayrı test veritabanı yapılandırılana kadar önizlemede gerçek oy kaydı kapalıdır.

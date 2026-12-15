@@ -25,3 +25,23 @@ test("Önizlemede yalnız ayrı ve açıkça yapılandırılmış test projesine
  }
  assert.equal(previewSealsOnly({VERCEL_ENV:"production"}),false);
 });
+
+import {trialUrl,trialCopies,trialWeight} from "../app/lib/sealPreview.mjs";
+import {cast,newDay} from "../app/lib/voteDemo.mjs";
+test("Örnek kitaplıktan oylamaya yalnızca seçili baskılar geçer",()=>{
+ for(let mask=0;mask<8;mask++){
+  const selected=samples.filter((_,i)=>mask&(1<<i));
+  const link=new URL(trialUrl([...selected,{work:"private",lang:"hidden"}]),"https://example.org");
+  assert.equal(link.href.includes("private"),false);
+  const copies=trialCopies(link.searchParams.get("ornek"));
+  assert.deepEqual(copies,selected);
+  const first=trialWeight(copies,"1497"),second=trialWeight(copies,"246");
+  assert.equal(first.count,Number(!!(mask&1))+Number(!!(mask&2)));
+  const state=cast(cast(newDay(),"devlet",first.factor,70),"rubailer",second.factor,-70);
+  assert.equal(state.votes.devlet.score,mask&3?280:70);
+  assert.equal(state.votes.rubailer.score,mask&4?-280:-70);
+  assert.deepEqual([state.positive,state.negative],[30,30]);
+ }
+ assert.deepEqual(trialCopies("1497-en,1497-en,246-other"),[samples[1]]);
+ assert.deepEqual(trialCopies(["1497-en"]),[]);
+});

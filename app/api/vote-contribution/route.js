@@ -1,7 +1,9 @@
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../lib/classicServer";
+import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 
 export async function POST(request) {
+  if(previewSealsOnly(process.env))return Response.json({error:"Bu önizlemede gerçek oylama kapalı. Örnek oyları deneyebilirsiniz."},{status:403});
   const {userId} = await auth();
   if (!userId) return Response.json({error:"Oy vermek için giriş yapın."},{status:401});
   const body = await request.json().catch(()=>null);

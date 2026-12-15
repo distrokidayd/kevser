@@ -1,4 +1,5 @@
 import {notFound} from "next/navigation";
+import {previewSealsOnly} from "../../../../../lib/sealPreview.mjs";
 import BookDiscussionPage from "../../../../../components/BookDiscussionPage";
 import EditionPanel from "../../../../../components/EditionPanel";
 import books from "../../../../../lib/klasikler.json";
@@ -20,5 +21,5 @@ export default async function EditionPage({params,searchParams}){
  const editions=await classicEditions(book.id);
  const edition=editions.find(e=>e.language===language);
  if(!edition)notFound();
- return <BookDiscussionPage showMedia={process.env.VERCEL_ENV==="preview"} key={edition.id} editionKey={edition.id} showTranslations={(await searchParams).sekme==="ceviriler"} author={book.author} title={book.title} bookSlug={author+"-"+work} languageLabel={(languageNames[language]||language)+(edition.is_original?" · Özgün baskı":" · Çeviri")} editionPanel={<EditionPanel lang={lang} edition={edition} editions={editions}/>}/>;
+ return <BookDiscussionPage trialVotes={previewSealsOnly(process.env)} showMedia={process.env.VERCEL_ENV==="preview"} key={edition.id} editionKey={edition.id} showTranslations={(await searchParams).sekme==="ceviriler"} author={book.author} title={book.title} bookSlug={author+"-"+work} languageLabel={(languageNames[language]||language)+(edition.is_original?" · Özgün baskı":" · Çeviri")} editionPanel={<EditionPanel lang={lang} edition={edition} editions={editions}/>}/>;
 }

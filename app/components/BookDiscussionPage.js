@@ -14,7 +14,7 @@ import CommentDrafts from "./CommentDrafts";
 import {kinds} from "../lib/commentDrafts.mjs";
 const mediaLabels={video:"Video anlatısı",audio:"Sesli açıklama",image:"Görsel katkı"};
 
-export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookSlug="omerhayyam-rubailer", editionPanel, languageLabel, showTranslations=false, showMedia=false, editionKey="246-fa"}) {
+export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookSlug="omerhayyam-rubailer", editionPanel, languageLabel, showTranslations=false, showMedia=false, trialVotes=false, editionKey="246-fa"}) {
   const [expandedPanel, setExpandedPanel] = useState(null);
   const [comments, setComments] = useState([]);
   const [commentState,setCommentState]=useState("loading");
@@ -420,7 +420,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                   {!item.id?.startsWith("demo") &&
                     item.status !== "suspended" && (
                       <div style={styles.actions}>
-                        <VoteDialog id={item.id} onSaved={loadComments} />
+                        {trialVotes ? <a href="/tr/oy-denemesi" target="_blank" rel="noopener noreferrer">Örnek katkılarla oylamayı dene ↗</a> : <VoteDialog id={item.id} onSaved={loadComments} />}
                         <DiscussionReply contributionId={item.id} onSaved={showReply}/>
 
                         <button

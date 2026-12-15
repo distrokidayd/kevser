@@ -3,13 +3,15 @@ import {useState} from "react";
 import {VoteButtons} from "../../components/VoteDialog";
 import {newDay,balance,cast} from "../../lib/voteDemo.mjs";
 import rounds from "../../lib/roundExamples.json";
+import {trialCopies,trialWeight} from "../../lib/sealPreview.mjs";
 
 const examples=[
- ["devlet",4,"Devlet","Şerh","Mağara benzetmesinde dışarıya çıkan kişinin geri dönüşü, öğrenen insanın başkalarına karşı sorumluluğunu da düşündürüyor."],
- ["rubailer",1,"Rubailer","Yorum","Aynı rubainin iki çevirisinde son dizeyi yan yana okumak, sözcük seçiminin şiirin sesini nasıl değiştirdiğini gösteriyor."]
+ ["devlet","1497","Devlet","Şerh","Mağara benzetmesinde dışarıya çıkan kişinin geri dönüşü, öğrenen insanın başkalarına karşı sorumluluğunu da düşündürüyor."],
+ ["rubailer","246","Rubailer","Yorum","Aynı rubainin iki çevirisinde son dizeyi yan yana okumak, sözcük seçiminin şiirin sesini nasıl değiştirdiğini gösteriyor."]
 ];
 const action={background:"#fffdf7",color:"#16473e",border:"1px solid #bdbaaa",borderRadius:9,padding:"10px 16px",cursor:"pointer"};
-export default function Demo(){
+export default function Demo({selection}){
+ const copies=trialCopies(selection);
  const [state,set]=useState(()=>newDay());
  const [selected,select]=useState(0);
  const round=rounds[selected];
@@ -21,21 +23,24 @@ export default function Demo(){
  <div role="status" style={{display:"flex",gap:16,flexWrap:"wrap",justifyContent:"space-between",background:"#143f37",color:"white",padding:20,borderRadius:14}}>
  <strong>{state.day}. gün · Kalan hak</strong><span>Olumlu <b>{state.positive} / 100</b></span><span>Olumsuz <b>{state.negative} / 100</b></span></div>
  <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,350px),1fr))",gap:16,marginBlock:20}}>
- {examples.map(([id,factor,title,type,text])=>{
+ {examples.map(([id,work,title,type,text])=>{
+ const {count,factor}=trialWeight(copies,work);
  const vote=state.votes[id];
  function simulate({value}){
    if(value===undefined)return balance(state,id,factor);
    set(cast(state,id,factor,value));
  }
  return <article key={id} style={{background:"white",border:"1px solid #ddd5c6",borderRadius:16,padding:22}}>
- <small style={{color:"#794624"}}>{factor===4?"Mühürlü · ×4":"Mühürsüz · ×1"} · Örnek {type.toLowerCase()}</small>
+ <small style={{color:"#794624"}}>{count?count+" mühürlü nüsha · ×4":"Mühürsüz · ×1"} · Örnek {type.toLowerCase()}</small>
+ {count>1 && <p>Aynı eserin birden fazla mührü oy gücünü artırmaz.</p>}
  <h2 style={{fontFamily:"Georgia,serif",marginBlock:8}}>{title}</h2>
  <p>{text}</p>
  <p aria-live="polite">{vote?<><b>Oyunuz {vote.value>0?"+":""}{vote.value} × {factor} = {vote.score>0?"+":""}{vote.score}</b><br/>Bugün bu oy için kullanılan puan · {balance(state,id,factor).paid}</>:"Henüz oy vermediniz."}</p>
  <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><VoteButtons simulate={simulate} onSaved={()=>{}}/></div>
  </article>})}</div>
  <div style={{display:"flex",gap:12,flexWrap:"wrap"}}><button style={action} onClick={()=>set(newDay(state))}>Ertesi güne geç →</button>
- <button style={action} onClick={()=>set(newDay())}>Baştan dene</button></div>
+ <button style={action} onClick={()=>set(newDay())}>Oyları sıfırla</button>
+ <a style={action} href="/tr/profile?sekme=kitaplik#muhur-ekle">Örnek mühürleri seç</a></div>
  <p>Örneğin bugün 50 olumlu puan verin. Ertesi gün aynı oyu önce 60’a çıkarın, sonra 40’a indirin. Yalnızca o gün harcadığınız 10 puan geri gelir.</p>
  <section id="baskilar" style={{marginTop:32,padding:"18px 4%",background:"white",borderRadius:16,border:"1px solid #ddd5c6"}}>
  <h2 style={{fontFamily:"Georgia,serif"}}>Sonraki baskıya kaç katkı girer?</h2>

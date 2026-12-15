@@ -1,6 +1,6 @@
 "use client";
 import {useState} from "react";
-import {samples,tryCopy} from "../lib/sealPreview.mjs";
+import {samples,tryCopy,trialUrl} from "../lib/sealPreview.mjs";
 import {workUrl} from "../lib/classicLabels";
 
 export default function SealPreview({lang,target,styles}) {
@@ -21,7 +21,10 @@ export default function SealPreview({lang,target,styles}) {
         <ul>{copies.map(copy=><li key={copy.label}><a href={workUrl(lang,work,copy.lang)}>{copy.label} →</a></li>)}</ul>
       </div>;
     })}
-    {works.length>0 && <button style={styles.linkButton} onClick={()=>setState({copies:[],message:"Deneme sıfırlandı."})}>Sıfırla</button>}
+    <div style={styles.actionRow}>
+      <a href={trialUrl(state.copies)} target="_blank" rel="noopener noreferrer" style={{...styles.linkButton,background:"#155844",color:"white"}}>Bu seçimle oy gücünü dene ↗</a>
+      {works.length>0 && <button style={styles.linkButton} onClick={()=>setState({copies:[],message:"Deneme sıfırlandı."})}>Sıfırla</button>}
+    </div>
     {target && <p><a href={"/"+lang+"/profile?sekme=kitaplik#muhur-ekle"}>Tüm örnekleri dene</a></p>}
   </section>;
 }
