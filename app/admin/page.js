@@ -1,4 +1,5 @@
 "use client";
+import SealIssuer from "../components/SealIssuer";
 import SelectionAdmin from "../components/SelectionAdmin";
 
 import { useEffect, useState } from "react";
@@ -14,11 +15,6 @@ export default function AdminPanel() {
 
   const [appeals, setAppeals] = useState([]);
   const [appealsLoading, setAppealsLoading] = useState(false);
-
-  const [bookId, setBookId] = useState("");
-  const [sealCode, setSealCode] = useState("");
-  const [sealLoading, setSealLoading] = useState(false);
-  const [sealMessage, setSealMessage] = useState("");
 
   const [agreementText, setAgreementText] = useState("");
   const [agreementLoading, setAgreementLoading] = useState(false);
@@ -191,44 +187,6 @@ export default function AdminPanel() {
     } catch (error) {
       console.error("İtiraz karar hatası:", error);
       alert("İtiraz kararı verilirken hata oluştu.");
-    }
-  };
-
-  const createSealCode = async () => {
-    try {
-      setSealLoading(true);
-      setSealMessage("");
-      setSealCode("");
-
-      if (!bookId.trim()) {
-        setSealMessage("Lütfen kitap ID gir.");
-        return;
-      }
-
-      const res = await fetch("/api/admin/create-seal", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          bookId: bookId.trim()
-        })
-      });
-
-      const data = await res.json();
-
-      if (!data.success) {
-        setSealMessage(data.error || "Mühür kodu oluşturulamadı.");
-        return;
-      }
-
-      setSealCode(data.code || "");
-      setSealMessage("Mühür kodu başarıyla oluşturuldu.");
-    } catch (error) {
-      console.error("Mühür kodu hatası:", error);
-      setSealMessage("Mühür kodu oluşturulurken hata oluştu.");
-    } finally {
-      setSealLoading(false);
     }
   };
 
@@ -476,36 +434,7 @@ export default function AdminPanel() {
         </section>
       )}
 
-      {activeTab === "seal" && (
-        <section style={styles.card}>
-          <h2 style={styles.sectionTitle}>Mühür Kodu</h2>
-
-          <div style={styles.formBox}>
-            <label style={styles.label}>Kitap ID</label>
-
-            <input
-              style={styles.input}
-              value={bookId}
-              onChange={(e) => setBookId(e.target.value)}
-              placeholder="Örn: omerhayyam-rubailer"
-            />
-
-            <button style={styles.primaryButton} onClick={createSealCode} disabled={sealLoading}>
-              {sealLoading ? "Oluşturuluyor..." : "Mühür Kodu Oluştur"}
-            </button>
-
-            {sealMessage && <p style={styles.message}>{sealMessage}</p>}
-
-            {sealCode && (
-              <div style={styles.sealResult}>
-                <p style={styles.sealLabel}>Oluşturulan Mühür Kodu</p>
-                <strong style={styles.sealCode}>{sealCode}</strong>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
-
+      {activeTab === "seal" && <SealIssuer/>}
       {activeTab === "settings" && (
         <section style={styles.card}>
           <div style={styles.sectionHeader}>
