@@ -19,6 +19,22 @@ nav,footer{display:flex;gap:10px;flex-wrap:wrap}button,a{font:inherit;color:inhe
 #reader details{margin:10px 0;padding:8px 14px;border-left:2px solid #b49c69}
 #reader summary{cursor:pointer;overflow-wrap:anywhere}
 #reader hr{border:0;border-top:1px solid #ded1b4;margin:22px 0}
+#reader .entry{padding:8px 12px;margin:5px 0;min-width:0;overflow-wrap:anywhere}
+#reader .entry small{margin:0 0 5px}
+#reader .entry p{margin:6px 0}
+#reader .entry details{border:0;margin:0;padding:0}
+#reader .entry summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#reader .indented{margin-left:4%;border-left:2px solid #cad8ca}
+#reader .past{border:0;padding:0;margin:10px 0}
+#reader .past>summary{color:#14573f;background:#edf7ef;border:1px solid #97bca4;padding:6px 14px;border-radius:24px;width:fit-content}
+#reader .hidden-text{background:#ffc184;border-left:3px solid #c3641b}
+#reader .hidden-text:has(>details[open]),#reader .later{background:#ffeb9d;border-left:3px solid #c7a640}
+#reader .repeat{background:#e1f3df;border-left:3px solid #78a87b}
+#reader .hidden-text>details>summary,#reader .repeat>details>summary{list-style:none}
+#reader .hidden-text>details>summary{text-align:right;font-weight:bold}
+#reader .hidden-text>details[open]>summary,#reader .repeat>details[open]>summary{font-size:0}
+#reader .hidden-text>details[open]>summary::before,#reader .repeat>details[open]>summary::before{content:"− Kapat";font:15px system-ui}
+#reader .reference{background:#def4fa}
 #reader .rose{display:block;margin:12px 0;padding:clamp(14px,3vw,24px);border-radius:10px;color:#fffaf3;border:3px double #d4aa72;text-shadow:0 1px 3px #25000d;background:
  radial-gradient(circle at 8% 16%,#ffe5c777 0 .6px,transparent 1px) 0 0/57px 49px,
  radial-gradient(circle at 78% 22%,#ffdfb455 0 .7px,transparent 1px) 0 0/83px 71px,
@@ -204,6 +220,22 @@ function search(){
 }
 byId("find").oninput=search;
 byId("returnHits").onclick=()=>{const target=lastHit||byId("find");target.focus();target.scrollIntoView({block:"center"})};
+function threadRows(article){
+ const rows=article.split(/(?=<div (?:id="[^"]*" )?class="[^"]*"><span class="label">)/g);
+ if(!/^<div (?:id="[^"]*" )?class="[^"]*"><span class="label">/.test(rows[0]))rows.shift();
+ if(!rows.length)return [{html:article,style:"",past:false}];
+ const flags=rows.map(row=>row.match(/^<div [^>]*?class="([^"]*)"/)?.[1].split(/\s+/)||[]);
+ const center=flags.findIndex(list=>!list.includes("reply"));
+ let interrupted=false;
+ return rows.map((html,i)=>{
+  const has=flag=>flags[i].includes(flag);
+  const past=center>=0&&i<center;
+  if(center>=0&&i>center&&has("late"))interrupted=true;
+  const veiled=interrupted&&!has("expanded-rt")&&!html.includes('class="verse-sky"');
+  const style=has("green-rt")?"repeat":veiled?"hidden-text":has("late")?"later":has("atif")?"reference":"";
+  return {html,past,veiled,style,indent:has("reply")};
+ });
+}
 function showText(index,hit){
  const active=loaded?.index===volume,body=byId("bodytext");
  byId("searchbox").hidden=!loaded;
@@ -213,25 +245,54 @@ function showText(index,hit){
  if(!active)return;
  byId("heading").textContent=byId("date").textContent;
  byId("prevText").disabled=previous.disabled;byId("nextText").disabled=next.disabled;
- let parent=body,number=0,selected=null;
+ let number=0,selected=null;
+ for(const article of loaded.rows[index].split(/<article [^>]*>/).slice(1)){
+ body.append(document.createElement("hr"));
+ const rows=threadRows(article),prior=rows.filter(r=>r.past).length;
+ let history;
+ if(prior){
+  history=document.createElement("details");history.className="past";
+  const toggle=document.createElement("summary");toggle.textContent="↶ Önceki iletiler ("+prior+")";
+  history.append(toggle);body.append(history);
+ }
+ for(const row of rows){
+ const container=row.past?history:body;
+ const root=row.veiled===undefined?body:document.createElement("div");
+ if(root!==body){
+  root.className="entry "+row.style+(row.indent?" indented":"");
+  container.append(root);
+ }
+ let parent=root,concealed=false,mainReply=null;
  // Create only text nodes and fixed elements. Never insert file markup or attributes.
- for(const [tag] of loaded.rows[index].matchAll(/<article [^>]*>|<details[^>]*>|<\/details>|<summary[^>]*>[\s\S]*?<\/summary>|<span class="label">[\s\S]*?<\/span>|<p(?: [^>]*)?>[\s\S]*?<\/p>/g)){
-  if(tag.startsWith("<article")){parent=body;body.append(document.createElement("hr"));continue}
-  if(tag.startsWith("<details")){parent=document.createElement("details");body.append(parent);continue}
-  if(tag==="</details>"){parent=body;continue}
+ for(const [tag] of row.html.matchAll(/<details[^>]*>|<\/details>|<summary[^>]*>[\s\S]*?<\/summary>|<span class="label">[\s\S]*?<\/span>|<p(?: [^>]*)?>[\s\S]*?<\/p>/g)){
+  if(tag.startsWith("<details")){
+   parent=document.createElement("details");
+   const note=tag.includes("inline-note");
+   (note&&mainReply?mainReply:root).append(parent);
+   concealed=row.veiled&&!note;
+   if(concealed)mainReply=parent;
+   continue;
+  }
+  if(tag==="</details>"){parent=root;continue}
   const node=document.createElement(tag.startsWith("<summary")?"summary":tag.startsWith("<span")?"small":"p");
   if(tag.startsWith("<p")&&renderVerses(node,tag,loaded.verses)){
-   if(parent!==body){
+   if(parent!==root){
     parent.open=true;
     const summary=parent.querySelector?.("summary");
     if(summary)summary.hidden=true;
    }
-  }else node.textContent=plain(tag)||"Devamını göster";
+  }else if(tag.startsWith("<summary")&&concealed){
+   node.textContent="+";node.setAttribute("aria-label","Sonradan yazılan yanıtı aç veya kapat");
+  }else node.textContent=(tag.startsWith("<summary")&&row.style==="repeat"?"+ ":"")+(plain(tag)||"Devamını göster");
   node.setAttribute("dir","auto");parent.append(node);
   if(tag.startsWith("<p")&&number++===hit){
-   if(parent!==body)parent.open=true;
+   if(parent!==root)parent.open=true;
+   if(mainReply)mainReply.open=true;
+   if(row.past)history.open=true;
    node.className="match";node.tabIndex=-1;selected=node;
   }
+ }
+ }
  }
  if(selected){selected.focus();selected.scrollIntoView({block:"center"})}
 }

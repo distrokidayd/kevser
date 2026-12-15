@@ -86,6 +86,32 @@ test("Ayet bölümü yorumdan ayrılır, yanıt açık gelir ve mühür yerel Ar
  const bad=await load("Eşleşmiyor");
  assert.equal(bad.children[1].children[1].children.length,2);
 });
+test("Dizide kesintiden sonraki yanıtlar gizlenir, tekrar ve geçmiş ayrı açılır",async()=>{
+ const {el,sequences}=open();
+ const row=(style,text,closed=true)=>'<div class="'+style+'"><span class="label">12.30</span>'+
+   (closed?'<details><summary>'+text+'</summary><p>'+text+'</p></details>':'<p>'+text+'</p>')+'</div>';
+ const rows=sequences[1].map(({day,page})=>'<h1>'+day+' Eylül 2026'+(page>1?' · '+page:'')+'</h1><article id="post">'+
+  row('reply ','Eskiden')+row('late ','Şimdi',false)+row('reply ','Devam')+row('reply late ','Gizli')+
+  row('reply ','Devamı gizli')+row('reply expanded-rt ','Açık',false)+row('reply late expanded-rt green-rt ','Tekrar')+'</article>');
+ const input=el("bookfile");
+ input.files=[{size:100,text:async()=>',pages='+JSON.stringify(["title",...rows])}];
+ await input.onchange({target:input});
+ const body=el("bodytext");
+ const [,past,now,next,late,following,expanded,repeated]=body.children;
+ assert.equal(past.className,"past");assert.ok(!past.open);
+ assert.match(now.className,/later/);
+ assert.equal(next.children[1].children[0].textContent,"Devam");
+ for(const entry of [late,following]){
+  assert.match(entry.className,/hidden-text/);
+  assert.equal(entry.children[1].children[0].textContent,"+");
+ }
+ assert.equal(expanded.children[1].textContent,"Açık");
+ assert.match(repeated.className,/repeat/);
+ assert.equal(repeated.children[1].children[0].textContent,"+ Tekrar");
+ el("find").value="Eskiden";el("find").oninput();el("hits").children[0].onclick();
+ assert.equal(body.children[1].open,true);
+ assert.equal(body.children[1].children[1].children[1].open,true);
+});
 test("64 sayfa bağlantısı doğru cilt, gün ve sayfayı açar",()=>{
  const reader=open(),links=new Set();
  reader.sequences.forEach((list,i)=>{
