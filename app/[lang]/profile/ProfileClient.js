@@ -65,6 +65,19 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
   const {openUserProfile}=useClerk();
 
   const [publisherFormOpen, setPublisherFormOpen] = useState(false);
+  const [publisherState,setPublisherState]=useState("loading");
+  const [publisherRevision,recheckPublisher]=useState(0);
+  useEffect(()=>{
+    if(!isSignedIn||activeTab!=="publisher")return;
+    const control=new AbortController();
+    setPublisherState("loading");
+    fetch("/api/publisher/status",{signal:control.signal,cache:"no-store"}).then(async res=>{
+      if(!res.ok)throw Error();
+      const data=await res.json();
+      if(!control.signal.aborted)setPublisherState(data.status);
+    }).catch(()=>{if(!control.signal.aborted)setPublisherState("error")});
+    return ()=>control.abort();
+  },[activeTab,isSignedIn,publisherRevision]);
   const [agreementText, setAgreementText] = useState("");
   const [publisherLoading, setPublisherLoading] = useState(false);
   const [publisherMessage, setPublisherMessage] = useState("");
@@ -201,6 +214,7 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
 
       setPublisherMessage("Başvurunuz admin paneline gönderildi.");
       setPublisherFormOpen(false);
+      recheckPublisher(n=>n+1);
     } catch (err) {
       console.error(err);
       setPublisherMessage("Başvuru gönderilirken hata oluştu.");
@@ -380,7 +394,7 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
               {showDemo && lang==="tr" && <p><a href="/tr/inceleme-denemesi">Örnek şikâyet ve itiraz sürecini dene →</a></p>}
 
               <section style={styles.twoGrid}>
-                <div style={styles.studioCard}>
+                {["none","rejected"].includes(publisherState)&&<div style={styles.studioCard}>
                   <h2 style={styles.cardTitle}>Yayıncı Olarak Başvur</h2>
                   <p style={styles.muted}>Sosyal medya, website, deneyim, anlaşma metni ve sesli kabul ile başvuru yapılır.</p>
 
@@ -459,12 +473,16 @@ function MemberProfile({activeTab,section,targetId,showDemo}) {
                       </button>
                     </div>
                   )}
-                </div>
+                </div>}
 
                 <div style={styles.card}>
-                  <h2 style={styles.cardTitle}>Stüdyoya Git</h2>
-                  <p style={styles.muted}>Yayıncı olarak kabul edilmeden bu alan aktif olmaz.</p>
-                  <button style={styles.smallButton}>Yayıncı olarak kabul edilmeniz gerekiyor</button>
+                  <h2 style={styles.cardTitle}>Yayıncı stüdyosu</h2>
+                  <p role="status">{{loading:"Durum kontrol ediliyor…",approved:"Stüdyo erişiminiz açık.",pending:"Başvurunuz inceleniyor.",rejected:"Başvurunuz reddedildi. Sistem mesajlarını kontrol edin.",sync:"Başvurunuz onaylandı ancak erişim henüz tanımlanmadı.",none:"Stüdyo erişimi yayıncı onayıyla açılır.",error:"Durum alınamadı."}[publisherState]}</p>
+                  <div style={styles.actionRow}>
+                    {publisherState==="approved"&&<a style={styles.primaryButton} href={profileUrl.replace(/profile$/,"studyo")}>Stüdyoya git →</a>}
+                    {showDemo&&<a style={styles.linkButton} href={`/${lang}/studyo-onizleme`}>Stüdyoyu dene</a>}
+                    <button style={styles.smallButton} disabled={publisherState==="loading"} onClick={()=>recheckPublisher(n=>n+1)}>Durumu yenile</button>
+                  </div>
                 </div>
               </section>
             </>

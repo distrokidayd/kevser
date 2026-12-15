@@ -3,7 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 
 export async function GET() {
   try {
-    const { userId } = auth();
+    const { userId } = await auth();
+    if(!userId||userId!==process.env.ADMIN_USER_ID)return Response.json({success:false},{status:403});
 
     if (!userId) {
       return Response.json(
