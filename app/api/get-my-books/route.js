@@ -50,9 +50,13 @@ export async function GET() {
         const seal=sealByCode.get(row.seal_code);
         const language=seal?.book_id===row.book_id ? seal?.language_code?.trim().toLowerCase() : null;
         const versions=editions.data.filter(e=>e.book_id===row.book_id && e.work_id===workId);
-        const edition=seal?.book_id===row.book_id && (versions.find(e=>e.id===seal.product_number) ||
-          versions.find(e=>e.language===language));
-        return {...row,title:book?.title,author:book?.author,workId,editionId:edition?.id};
+        const matching=versions.filter(e=>e.language===language);
+        const edition=seal && seal.book_id===row.book_id && (seal.product_number
+          ? versions.find(e=>e.id===seal.product_number && (!language || e.language===language))
+          : matching.length===1 && matching[0]);
+        return {id:row.id,book_id:row.book_id,book_slug:row.book_slug,seal_code:row.seal_code,
+          verified:!!row.verified && !!seal && seal.book_id===row.book_id,
+          title:book?.title,author:book?.author,workId,editionId:edition?.id,language:edition?.language};
       }),
     },{headers:{"Cache-Control":"private, no-store"}});
   } catch (err) {

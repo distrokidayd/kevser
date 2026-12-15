@@ -5,8 +5,14 @@ import { SignInButton, useUser } from "@clerk/nextjs";
 
 import {useParams,useRouter} from "next/navigation";
 import {ClassicLibrary} from "../../components/ClassicShelf";
+import {languageNames,workUrl} from "../../lib/classicLabels";
 
-export default function ProfilePage({activeTab,section}) {
+export default function ProfilePage(props) {
+  const {user} = useUser();
+  return <MemberProfile key={user?.id || "guest"} {...props}/>;
+}
+
+function MemberProfile({activeTab,section}) {
   const lang = useParams()?.lang || "tr";
   const { user, isSignedIn } = useUser();
   const router = useRouter();
@@ -19,7 +25,8 @@ export default function ProfilePage({activeTab,section}) {
   const [expandedBox, setExpandedBox] = useState(null);
 
   const [books, setBooks] = useState([]);
-  const [booksLoading, setBooksLoading] = useState(false);
+  const [booksLoading, setBooksLoading] = useState(true);
+  const [booksError, setBooksError] = useState(false);
   const [sealCode, setSealCode] = useState("");
   const [sealMessage, setSealMessage] = useState("");
   const [claiming,setClaiming]=useState(false);
@@ -63,11 +70,13 @@ export default function ProfilePage({activeTab,section}) {
   async function loadBooks() {
     try {
       setBooksLoading(true);
-      const res = await fetch("/api/get-my-books");
+      setBooksError(false);
+      const res = await fetch("/api/get-my-books",{cache:"no-store"});
       const data = await res.json();
-      if (data.success) setBooks(data.books || []);
+      if (!res.ok || !data.success || !Array.isArray(data.books)) throw Error();
+      setBooks(data.books);
     } catch (err) {
-      console.error(err);
+      setBooksError(true);
     } finally {
       setBooksLoading(false);
     }
@@ -384,7 +393,8 @@ export default function ProfilePage({activeTab,section}) {
 
                   {booksLoading && <p style={styles.muted}>Yükleniyor...</p>}
 
-                  {!booksLoading && books.length === 0 && <p style={styles.muted}>Henüz hesabınıza eklenmiş kitap yok.</p>}
+                  {booksError && <div role="alert">Mühürlü nüshalar yüklenemedi. <button onClick={loadBooks} style={styles.linkButton}>Tekrar dene</button></div>}
+                  {!booksLoading && !booksError && books.length === 0 && <p style={styles.muted}>Henüz mühürlü nüsha eklemediniz.</p>}
 
                   {books.map((book) => (
                     <div key={book.id} style={styles.bookCard}>
@@ -392,11 +402,12 @@ export default function ProfilePage({activeTab,section}) {
                       <div>
                         <div style={styles.badge}>{book.verified && book.seal_code ? "Mühür doğrulandı" : "Doğrulama bekliyor"}</div>
                         <h3>{book.title || book.book_slug || `Kitap · ${book.book_id}`}</h3>
+                        <p style={styles.mutedSmall}>{[book.author,languageNames[book.language] || book.language].filter(Boolean).join(" · ")}</p>
                         <p style={styles.mutedSmall}>Mühür: {book.seal_code || "—"}</p>
                         <div style={styles.actionRow}>
-                          {book.workId && <a href={`/${lang}/books/eser/${book.workId}`+(book.editionId?"?baski="+encodeURIComponent(book.editionId):"")} style={styles.linkButton}>
+                          {book.workId && book.language ? <a href={workUrl(lang,book.workId,book.language)} style={styles.linkButton}>
                             Kitap sayfasına git
-                          </a>}
+                          </a> : <span style={styles.mutedSmall}>Baskı eşleşmesi doğrulanamadı.</span>}
                         </div>
                       </div>
                     </div>
