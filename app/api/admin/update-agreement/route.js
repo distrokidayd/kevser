@@ -3,20 +3,21 @@ import { createClient } from "@supabase/supabase-js";
 
 export async function POST(req) {
   try {
-    const { userId } = auth();
+    const { userId } = await auth();
 
-    if (!userId) {
+    if (!userId || userId!==process.env.ADMIN_USER_ID) {
       return Response.json(
-        { success: false, error: "Giriş yapılmamış." },
-        { status: 401 }
+        { success: false, error: "Yönetici erişimi gerekiyor." },
+        { status: 403 }
       );
     }
 
+    if(process.env.KEVSER_PUBLISHER_AGREEMENT!=="enabled")return Response.json({success:false,error:"Sözleşme değişiklikleri henüz açılmadı."},{status:503});
     const { agreementText } = await req.json();
 
-    if (!agreementText || !agreementText.trim()) {
+    if (typeof agreementText!=="string" || !agreementText.trim() || agreementText.length>60000) {
       return Response.json(
-        { success: false, error: "Anlaşma metni boş olamaz." },
+        { success: false, error: "Sözleşme 1 ile 60.000 karakter arasında olmalıdır." },
         { status: 400 }
       );
     }

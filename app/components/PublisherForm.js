@@ -1,6 +1,7 @@
 "use client";
 import {useState,useEffect,useRef} from "react";
 import {maxVoice,voiceType} from "../lib/voice.mjs";
+import PublisherReview from "./PublisherReview";
 const box={display:"block",width:"100%",boxSizing:"border-box",padding:10,border:"1px solid #b5c8be",borderRadius:8,font:"inherit",background:"#fff",color:"#173e36"};
 const button={background:"#145546",border:0,color:"white",borderRadius:8,padding:12,fontWeight:600};
 const fields=[["fullName","Ad soyad",true],["email","E-posta",true],["phone","Telefon"],["website","İnternet sitesi"],["socialLinks","Sosyal medya hesapları"],["experience","Yayıncılık deneyimi"],["reason","Başvuru sebebi",true]];
@@ -30,7 +31,11 @@ export default function PublisherForm({demo=false,user,onSent}){
  async function submit(e){
    e.preventDefault();
    if(!ready||busy||!agreement)return;
-   if(demo){finish(true);play("");return}
+   if(demo){
+     const values=new FormData(e.currentTarget);
+     finish({name:values.get("fullName"),reason:values.get("reason"),agreement,url,acceptedAt:new Date().toISOString()});
+     return;
+   }
    const body=new FormData(e.currentTarget);
    body.set("agreement",agreement);
    wait(true);tell("");
@@ -42,8 +47,13 @@ export default function PublisherForm({demo=false,user,onSent}){
    }catch{tell("Bağlantı kesildi. Tekrar göndermeden önce başvuru durumunu kontrol edin.")}
    finally{wait(false)}
  }
- if(done)return <section role="status"><h2>Örnek başvuru incelemede</h2><p>Gerçek başvuru gönderilmedi.</p>
- <a href="/tr/yayinci-denemesi">Yönetici kararını dene →</a><p><button onClick={()=>{allow(false);finish(false)}}>Yeniden dene</button></p></section>;
+ if(done)return <section style={{overflowWrap:"anywhere"}}>
+ {done.action?<div role="status"><h2>Üyeye gösterilecek örnek mesaj</h2>
+ <p>{done.action==="approve"?"Yayıncı başvurunuz onaylandı. Profilinizden stüdyoya girebilirsiniz.":"Yayıncı başvurunuz reddedildi."} {done.note}</p>
+ {done.action==="approve"&&<a href="/tr/studyo-onizleme">Örnek stüdyoya geç →</a>}</div>:
+ <><h2>Yönetici görünümü</h2><p>Bu bir denemedir. Başvuru gönderilmedi.</p><strong>{done.name}</strong><p>{done.reason}</p>
+ <PublisherReview name={done.name} demo={done} onDecision={(action,note)=>{finish({action,note});play("")}}/></>}
+ <p><button onClick={()=>{play("");allow(false);finish(false)}}>Yeniden dene</button></p></section>;
  if(!agreement)return <p role="status">{agreement===null?"Sözleşme kontrol ediliyor…":"Başvuru şu anda kapalı. Sözleşme ve sesli kabul hazır olduğunda form açılacak."}</p>;
  const defaults=demo?{fullName:"Deniz Örnek",email:"deniz@example.org",reason:"Klasik eserlerin farklı çevirilerini karşılaştıran bir baskı hazırlamak istiyorum."}:{fullName:user?.fullName||"",email:user?.primaryEmailAddress?.emailAddress||""};
  return <form onSubmit={submit} method="post" style={{display:"grid",gap:12}}>

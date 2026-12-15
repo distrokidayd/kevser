@@ -1,5 +1,5 @@
 "use client";
-import PublisherDecision from "../components/PublisherDecision";
+import PublisherReview from "../components/PublisherReview";
 import SealIssuer from "../components/SealIssuer";
 import SelectionAdmin from "../components/SelectionAdmin";
 
@@ -93,7 +93,7 @@ export default function AdminPanel() {
   async function resolveApplication(applicationId,action,adminNote){
     const res=await fetch("/api/admin/resolve-publisher-application",{
       method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({applicationId,action,adminNote})
+      body:JSON.stringify({applicationId,action,adminNote,reviewed:true})
     });
     const data=await res.json();
     if(!data.success)throw Error(data.error||"Karar kaydedilemedi.");
@@ -289,7 +289,7 @@ export default function AdminPanel() {
                 <pre style={styles.preBox}>{application.experience || "Belirtilmemiş"}</pre>
                 <p><strong>Başvuru Sebebi:</strong> {application.reason}</p>
 
-                {application.status==="pending"&&<PublisherDecision name={application.full_name} onDecision={(action,note)=>resolveApplication(application.id,action,note)}/>}
+                {application.status==="pending"&&<PublisherReview id={application.id} name={application.full_name} onDecision={(action,note)=>resolveApplication(application.id,action,note)}/>}
               </div>
             ))}
           </div>
