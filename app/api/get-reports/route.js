@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import {auth} from "@clerk/nextjs/server";
+import {reportReview} from "../../lib/reportReview.mjs";
 
 export async function GET() {
   try {
@@ -10,29 +11,30 @@ export async function GET() {
       process.env.SUPABASE_SERVICE_ROLE_KEY
     );
 
-    if(userId!==process.env.ADMIN_USER_ID){
+    const admin=userId===process.env.ADMIN_USER_ID;
+    if(!admin){
       const profile=await supabase.from("profiles").select("is_publisher").eq("id",userId).maybeSingle();
       if(profile.error || !profile.data?.is_publisher)return Response.json({success:false,error:"Yayıncı erişimi gerekli."},{status:403});
     }
     const { data, error } = await supabase
       .from("reports")
-      .select("id,contribution_id,reply_id,reason,created_at,publisher_votes,admin_decision")
+      .select("id,contribution_id,reply_id,reason,created_at,publisher_votes,admin_decision,admin_decided_at,contributions(content,status,user_id),discussion_replies(content)"+(admin?",appeals(id,reason,status,contribution_id,user_id)":""))
       .order("created_at", { ascending: false });
 
     if (error) {
       return Response.json(
-        { success: false, error: error.message },
+        { success: false, error: "Şikâyetler yüklenemedi." },
         { status: 500 }
       );
     }
 
     return Response.json({
       success: true,
-      reports: data.map(row=>({...row,content_id:row.contribution_id||row.reply_id})),
+      reports: data.map(row=>reportReview(row,userId,admin)),
     },{headers:{"Cache-Control":"private, no-store"}});
   } catch (err) {
     return Response.json(
-      { success: false, error: err.message },
+      { success: false, error: "Şikâyetler yüklenemedi." },
       { status: 500 }
     );
   }

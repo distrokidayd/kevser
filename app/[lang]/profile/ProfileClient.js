@@ -5,6 +5,7 @@ import { SignInButton, useUser } from "@clerk/nextjs";
 
 import {useParams,useRouter} from "next/navigation";
 import {ClassicLibrary} from "../../components/ClassicShelf";
+import ReportReview from "../../components/ReportReview";
 import {languageNames,workUrl,workPaths} from "../../lib/classicLabels";
 import catalog from "../../lib/klasikler.json";
 import {librarySearch} from "../../lib/librarySearch.mjs";
@@ -612,6 +613,7 @@ function MemberProfile({activeTab,section,targetId}) {
           {activeTab === "publisher" && (
             <>
               <PanelHeader title="Yayıncı / Stüdyo" desc="Yayıncı başvurusu ve stüdyo erişimi burada yönetilir." />
+              <ReportReview/>
 
               <section style={styles.twoGrid}>
                 <div style={styles.studioCard}>

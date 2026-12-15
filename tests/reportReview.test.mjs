@@ -1,0 +1,26 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {reportReview} from "../app/lib/reportReview.mjs";
+
+const row={id:"r",contribution_id:"c",contributions:{user_id:"author",content:"text",status:"suspended"},
+  appeals:[{contribution_id:"c",user_id:"wrong",reason:"wrong"},{contribution_id:"c",user_id:"author",reason:"private",status:"pending"}],
+  publisher_votes:["one","one","two"].map(userId=>({userId,decision:"approve",votedAt:"2026-01-01T00:00:00Z"}))};
+test("Yayıncı tekrarlı oyu bir kez görür, itirazı ve kimlikleri alamaz",()=>{
+  const data=reportReview(row,"one",false);
+  assert.equal(data.yes,2);
+  assert.equal(data.voted,true);
+  assert.equal(data.appeal,null);
+  assert.equal(data.deadline,Date.parse("2026-01-02T00:00:00Z"));
+  assert.doesNotMatch(JSON.stringify(data),/private|author|one|two/);
+});
+test("Yönetici yalnızca ilgili katkı sahibinin itirazını görür",()=>{
+  const data=reportReview(row,"admin",true);
+  assert.equal(data.appeal.reason,"private");
+  assert.equal(data.status,"İtiraz bekliyor");
+});
+test("Yanıt, üst katkının metnini ve itirazını devralmaz",()=>{
+  const data=reportReview({...row,reply_id:"reply",discussion_replies:{content:"answer"}},"admin",true);
+  assert.equal(data.text,"answer");
+  assert.equal(data.appeal,null);
+  assert.equal(data.deadline,undefined);
+});

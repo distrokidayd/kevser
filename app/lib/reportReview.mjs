@@ -1,0 +1,23 @@
+import {appealWindow} from "./appealWindow.mjs";
+
+export function reportReview(row,member,admin,now=Date.now()){
+  const seen=new Set(), votes=[];
+  let yes=0,no=0;
+  for(const v of Array.isArray(row.publisher_votes)?row.publisher_votes:[]){
+    if(!v?.userId||seen.has(v.userId)||!["approve","reject"].includes(v.decision))continue;
+    seen.add(v.userId);
+    votes.push({decision:v.decision});
+    if(v.decision==="approve")yes++;else no++;
+    if(yes===2||no===2)break;
+  }
+  const window=row.reply_id?null:appealWindow([row],now);
+  const appeal=admin && !row.reply_id && row.appeals?.find(a=>a.contribution_id===row.contribution_id && a.user_id===row.contributions?.user_id);
+  const status=row.admin_decision||row.admin_decided_at?"Karar verildi":
+    appeal?.status==="pending"?"İtiraz bekliyor":no===2?"Şikâyet reddedildi":
+    yes===2?(row.contributions?.status==="suspended"?"Askıya alındı":"İki onay kaydedildi"):"Yayıncı incelemesinde";
+  return {id:row.id,content_id:row.reply_id||row.contribution_id,reason:row.reason,
+    created_at:row.created_at,status,kind:row.reply_id?"Yanıt":"Katkı",
+    text:row.reply_id?row.discussion_replies?.content:row.contributions?.content,
+    publisher_votes:votes,yes,no,voted:seen.has(member),
+    deadline:window?.end,appeal:appeal?{id:appeal.id,reason:appeal.reason,status:appeal.status}:null};
+}
