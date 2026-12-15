@@ -6,6 +6,9 @@ import { SignInButton, useUser } from "@clerk/nextjs";
 import {useParams,useRouter} from "next/navigation";
 import {ClassicLibrary} from "../../components/ClassicShelf";
 import {languageNames,workUrl} from "../../lib/classicLabels";
+import catalog from "../../lib/klasikler.json";
+import {librarySearch} from "../../lib/librarySearch.mjs";
+import useClassicLibrary from "../../components/useClassicLibrary";
 
 export default function ProfilePage(props) {
   const {user} = useUser();
@@ -25,6 +28,12 @@ function MemberProfile({activeTab,section}) {
   const [expandedBox, setExpandedBox] = useState(null);
 
   const [books, setBooks] = useState([]);
+  const library=useClassicLibrary();
+  const [query,setQuery]=useState("");
+  const [language,setLanguage]=useState("");
+  const filtered=!!(query.trim() || language);
+  const results=librarySearch(library.items,books,catalog,languageNames,query,language);
+  function clearFilters(){setQuery("");setLanguage("");}
   const [booksLoading, setBooksLoading] = useState(true);
   const [booksError, setBooksError] = useState(false);
   const [sealCode, setSealCode] = useState("");
@@ -125,6 +134,7 @@ function MemberProfile({activeTab,section}) {
 
       setSealMessage(data.message || "Kitap hesabınıza eklendi.");
       setSealCode("");
+      clearFilters();
       await loadBooks();
     } catch {
       setSealMessage("Mühür doğrulanamadı. Tekrar deneyin.");
@@ -384,19 +394,31 @@ function MemberProfile({activeTab,section}) {
 
           {activeTab === "books" && (
             <>
-              <ClassicLibrary lang={lang}/>
+              <div role="search" aria-label="Kitaplık" style={styles.actionRow}>
+                <input type="search" list="library-suggestions" aria-label="Kitaplığımda eser veya yazar ara"
+                  style={{...styles.input,maxWidth:350}} placeholder="Kitaplığımda eser veya yazar ara"
+                  value={query} onChange={e=>setQuery(e.target.value)}/>
+                <datalist id="library-suggestions">{results.suggestions.map(name=><option key={name} value={name}/>)}</datalist>
+                <select aria-label="Baskı dili" style={{...styles.input,maxWidth:180}} value={language} onChange={e=>setLanguage(e.target.value)}>
+                  <option value="">Tüm baskı dilleri</option>
+                  {results.languages.map(code=><option key={code} value={code}>{languageNames[code]||code}</option>)}
+                </select>
+                {filtered && <button style={styles.linkButton} onClick={clearFilters}>Filtreleri temizle</button>}
+              </div>
+              <ClassicLibrary lang={lang} library={{...library,items:results.items}} filtered={filtered}/>
               <PanelHeader title="Mühürlü kitaplarım" desc="Edindiğiniz nüshanın mühür kodunu buradan ekleyebilirsiniz." />
 
               <section style={styles.twoGrid}>
                 <div style={styles.card}>
-                  <h2 style={styles.cardTitle}>Kitaplarım</h2>
+                  <h2 style={styles.cardTitle}>Mühürlü nüshalar {!booksLoading && !booksError && `(${results.copies.length})`}</h2>
 
                   {booksLoading && <p style={styles.muted}>Yükleniyor...</p>}
 
                   {booksError && <div role="alert">Mühürlü nüshalar yüklenemedi. <button onClick={loadBooks} style={styles.linkButton}>Tekrar dene</button></div>}
                   {!booksLoading && !booksError && books.length === 0 && <p style={styles.muted}>Henüz mühürlü nüsha eklemediniz.</p>}
 
-                  {books.map((book) => (
+                  {!booksLoading && !booksError && books.length>0 && !results.copies.length && <p>Bu aramayla eşleşen mühürlü nüsha yok.</p>}
+                  {results.copies.map((book) => (
                     <div key={book.id} style={styles.bookCard}>
                       <div style={styles.cover}>{book.title || book.book_slug || "Mühürlü nüsha"}</div>
                       <div>

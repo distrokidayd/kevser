@@ -1,0 +1,26 @@
+function fold(value) {
+  return String(value ?? "").toLocaleLowerCase("tr").normalize("NFD")
+    .replace(/\p{M}/gu, "").replaceAll("ı", "i").replace(/['’]/g, "");
+}
+
+export function librarySearch(items, copies, catalog, names, query, language) {
+  const works = new Map(catalog.map(book => [book.id, book]));
+  const editions = items.map(item => {
+    const ed = item.classic_editions;
+    return {...item, ...works.get(ed?.work_id), language:ed?.language};
+  });
+  const all = [...editions, ...copies];
+  const terms = fold(query).trim().split(/\s+/);
+  function matches(book) {
+    if (language && book.language !== language) return false;
+    const text = fold([book.title,book.author,book.original,book.book_slug,
+      book.language,names[book.language]].join(" "));
+    return terms.every(term => text.includes(term));
+  }
+  return {
+    suggestions: [...new Set(all.flatMap(b => [b.title,b.author]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"tr")),
+    languages: [...new Set(all.map(b => b.language).filter(Boolean))].sort(),
+    items: editions.filter(matches),
+    copies: copies.filter(matches)
+  };
+}
