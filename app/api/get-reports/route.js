@@ -12,10 +12,9 @@ export async function GET() {
     );
 
     const admin=userId===process.env.ADMIN_USER_ID;
-    if(!admin){
-      const profile=await supabase.from("profiles").select("is_publisher").eq("id",userId).maybeSingle();
-      if(profile.error || !profile.data?.is_publisher)return Response.json({success:false,error:"Yayıncı erişimi gerekli."},{status:403});
-    }
+    const profile=await supabase.from("profiles").select("is_publisher").eq("id",userId).maybeSingle();
+    const publisher=profile.data?.is_publisher===true;
+    if(!admin && !publisher)return Response.json({success:false,error:"Yayıncı erişimi gerekli."},{status:403});
     const { data, error } = await supabase
       .from("reports")
       .select("id,contribution_id,reply_id,reason,created_at,publisher_votes,admin_decision,admin_decided_at,contributions(content,status,user_id),discussion_replies(content)"+(admin?",appeals(id,reason,status,contribution_id,user_id)":""))
@@ -30,7 +29,7 @@ export async function GET() {
 
     return Response.json({
       success: true,
-      reports: data.map(row=>reportReview(row,userId,admin)),
+      reports: data.map(row=>reportReview(row,userId,admin,Date.now(),publisher && process.env.KEVSER_PUBLISHER_REVIEW==="enabled")),
     },{headers:{"Cache-Control":"private, no-store"}});
   } catch (err) {
     return Response.json(

@@ -1,6 +1,6 @@
 import {appealWindow} from "./appealWindow.mjs";
 
-export function reportReview(row,member,admin,now=Date.now()){
+export function reportReview(row,member,admin,now=Date.now(),publisher=false){
   const seen=new Set(), votes=[];
   let yes=0,no=0;
   for(const v of Array.isArray(row.publisher_votes)?row.publisher_votes:[]){
@@ -19,5 +19,7 @@ export function reportReview(row,member,admin,now=Date.now()){
     created_at:row.created_at,status,kind:row.reply_id?"Yanıt":"Katkı",
     text:row.reply_id?row.discussion_replies?.content:row.contributions?.content,
     publisher_votes:votes,yes,no,voted:seen.has(member),
+    canVote:publisher && !seen.has(member) && !row.reply_id && row.contributions?.status==="active"
+      && !row.admin_decision && !row.admin_decided_at && yes<2 && no<2,
     deadline:window?.end,appeal:appeal?{id:appeal.id,reason:appeal.reason,status:appeal.status}:null};
 }
