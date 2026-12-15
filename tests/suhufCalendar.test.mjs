@@ -62,6 +62,30 @@ test("Cilt araması kapalı yanıta gider, başlığı iki kez saymaz ve özel m
  assert.equal(find.value,"");assert.equal(hits.children.length,0);
  assert.equal(writes.some(row=>/insan|sûresi|giris/i.test(row)),false);
 });
+test("Ayet bölümü yorumdan ayrılır, yanıt açık gelir ve mühür yerel Arapça satırları gösterir",async()=>{
+ const {el,sequences}=open();
+ const key="76-1-4",label="İnsan sûresi · 1–4";
+ const rows=sequences[1].map(({day,page})=>'<h1>'+day+' Eylül 2026'+(page>1?' · '+page:'')+'</h1><article id="post"><details><summary>Özet</summary><p>Önce<span class="verse-sky"><span class="verse-bar">'+label+'<button data-verse="'+key+'">Mühür</button></span>Meal</span>Sonra</p></details></article>');
+ const input=el("bookfile");
+ async function load(title){
+   const data={[key]:[title,'<p class="verse-ar">أ</p><p class="verse-ar">ب</p>']};
+   const file=',pages='+JSON.stringify(["title",...rows])+';<script>const verseData='+JSON.stringify(data)+';document.addEventListener';
+   input.files=[{size:file.length,text:async()=>file}];
+   await input.onchange({target:input});
+   return el("bodytext").children.at(-1);
+ }
+ const reply=await load(label);
+ assert.equal(reply.open,true);
+ const [before,card,after]=reply.children[1].children;
+ assert.equal(before.textContent,"Önce");assert.equal(after.textContent,"Sonra");
+ assert.equal(card.className,"rose");assert.equal(card.children[1].textContent,"Meal");
+ const seal=card.children[0].children[0],arabic=card.children[2];
+ assert.equal(arabic.hidden,true);seal.onclick();
+ assert.equal(arabic.hidden,false);assert.equal(arabic.textContent,"أ\nب");assert.equal(arabic.dir,"rtl");
+ seal.onclick();assert.equal(arabic.hidden,true);
+ const bad=await load("Eşleşmiyor");
+ assert.equal(bad.children[1].children[1].children.length,2);
+});
 test("64 sayfa bağlantısı doğru cilt, gün ve sayfayı açar",()=>{
  const reader=open(),links=new Set();
  reader.sequences.forEach((list,i)=>{

@@ -19,6 +19,16 @@ nav,footer{display:flex;gap:10px;flex-wrap:wrap}button,a{font:inherit;color:inhe
 #reader details{margin:10px 0;padding:8px 14px;border-left:2px solid #b49c69}
 #reader summary{cursor:pointer;overflow-wrap:anywhere}
 #reader hr{border:0;border-top:1px solid #ded1b4;margin:22px 0}
+#reader .rose{display:block;margin:12px 0;padding:clamp(14px,3vw,24px);border-radius:10px;color:#fffaf3;border:3px double #d4aa72;text-shadow:0 1px 3px #25000d;background:
+ radial-gradient(circle at 8% 16%,#ffe5c777 0 .6px,transparent 1px) 0 0/57px 49px,
+ radial-gradient(circle at 78% 22%,#ffdfb455 0 .7px,transparent 1px) 0 0/83px 71px,
+ radial-gradient(ellipse at 88% 0%,#b20e3b,transparent 42%),
+ radial-gradient(ellipse at 16% 110%,#8e1032,transparent 48%),linear-gradient(125deg,#44071a,#250415 68%,#5a061b)}
+#reader .rose-title{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;color:#ffe6b2;font:600 14px/1.5 system-ui;margin-bottom:10px}
+#reader .seal{background:#47081e;color:#ffedc5;border:1px solid #e7bd82;border-radius:28px;padding:6px 14px;font:20px/1.6 "Traditional Arabic",serif}
+#reader .seal[aria-expanded=true]{background:#fff2d2;color:#541029}
+#reader .arabic{display:block;margin-top:12px;background:#fff9e9;border-radius:8px;color:#34151a;text-shadow:none;padding:14px;font:26px/2.1 "Traditional Arabic",serif;text-align:right}
+#reader .arabic[hidden]{display:none}
 #reader .steps{position:sticky;bottom:0;padding:10px 0;background:white}
 #openbook{border-top:1px solid #cdbf9d;padding-top:16px}
 #openbook input{max-width:100%}
@@ -98,6 +108,53 @@ function plain(text){
  const entities={amp:"&",lt:"<",gt:">",quot:'"',apos:"'", "#39":"'","#x27":"'","nbsp":" "};
  return text.replace(/<br\s*\/?>/gi,"\n").replace(/<[^>]*>/g,"").replace(/&(amp|lt|gt|quot|apos|#39|#x27|nbsp);/g,(_,k)=>entities[k]).trim();
 }
+function verseIndex(raw){
+ const prefix="\x3cscript>const verseData=";
+ const start=raw.indexOf(prefix);
+ if(start<0)return new Map();
+ const end=raw.indexOf(";document.addEventListener",start);
+ if(end<0)return new Map();
+ const out=new Map();
+ try{
+  const entries=JSON.parse(raw.slice(start+prefix.length,end));
+  for(const [key,row] of Object.entries(entries)){
+   if(!/^\d+-\d+-\d+$/.test(key)||!Array.isArray(row)||typeof row[0]!=="string"||typeof row[1]!=="string")continue;
+   const verses=Array.from(row[1].matchAll(/<p class="verse-ar"[^>]*>([^<]+)<\/p>/g),m=>plain(m[1]));
+   if(verses.length)out.set(key,{label:row[0],text:verses.join("\n")});
+  }
+ }catch{return new Map()}
+ return out;
+}
+function renderVerses(node,tag,entries){
+ let end=0;
+ const appendText=part=>{
+  const text=plain(part);
+  if(text){const span=document.createElement("span");span.textContent=text;node.append(span)}
+ };
+ for(const match of tag.matchAll(/<span class="verse-sky"><span class="verse-bar">([^<]*)<button[^>]*data-verse="(\d+-\d+-\d+)"[^>]*>[^<]*<\/button><\/span>([^<]*)<\/span>/g)){
+  appendText(tag.slice(end,match.index));end=match.index+match[0].length;
+  const card=document.createElement("span"),bar=document.createElement("span");
+  card.className="rose";bar.className="rose-title";
+  const label=plain(match[1]),entry=entries.get(match[2]);
+  bar.textContent=label;card.append(bar);appendVerseText(card,plain(match[3]));
+  if(entry&&entry.label===label){
+   const button=document.createElement("button"),arabic=document.createElement("span");
+   button.className="seal";button.setAttribute("lang","ar");button.setAttribute("dir","rtl");
+   button.textContent="صَدَقَ اللَّهُ الْعَظِيمُ";
+   button.setAttribute("aria-label",label+" · Arapça metin");button.setAttribute("aria-expanded","false");
+   arabic.className="arabic";arabic.hidden=true;arabic.setAttribute("lang","ar");arabic.setAttribute("dir","rtl");
+   arabic.textContent=entry.text;
+   button.onclick=()=>{arabic.hidden=!arabic.hidden;button.setAttribute("aria-expanded",String(!arabic.hidden))};
+   bar.append(button);card.append(arabic);
+  }
+  node.append(card);
+ }
+ if(end)appendText(tag.slice(end));
+ return end>0;
+}
+function appendVerseText(card,text){
+ const verse=document.createElement("span");verse.textContent=text;card.append(verse);
+}
 function normalizeText(s){
  return s.toLocaleLowerCase("tr").normalize("NFD").replace(/\p{M}/gu,"").replace(/ı/g,"i").replace(/['’‘ʼ]/g,"").replace(/\s+/g," ").trim();
 }
@@ -163,7 +220,14 @@ function showText(index,hit){
   if(tag.startsWith("<details")){parent=document.createElement("details");body.append(parent);continue}
   if(tag==="</details>"){parent=body;continue}
   const node=document.createElement(tag.startsWith("<summary")?"summary":tag.startsWith("<span")?"small":"p");
-  node.textContent=plain(tag)||"Devamını göster";node.setAttribute("dir","auto");parent.append(node);
+  if(tag.startsWith("<p")&&renderVerses(node,tag,loaded.verses)){
+   if(parent!==body){
+    parent.open=true;
+    const summary=parent.querySelector?.("summary");
+    if(summary)summary.hidden=true;
+   }
+  }else node.textContent=plain(tag)||"Devamını göster";
+  node.setAttribute("dir","auto");parent.append(node);
   if(tag.startsWith("<p")&&number++===hit){
    if(parent!==body)parent.open=true;
    node.className="match";node.tabIndex=-1;selected=node;
@@ -183,7 +247,8 @@ byId("bookfile").onchange=async event=>{
  input.disabled=true;byId("forget").disabled=true;
  try{
   if(file.size>32*1024*1024)throw Error();
-  const parsed=extractBook(await file.text());
+  const raw=await file.text(),parsed=extractBook(raw);
+  parsed.verses=verseIndex(raw);
   parsed.texts=parsed.rows.map(paragraphs);
   loaded=parsed;clearSearch();
   byId("find").placeholder=months[loaded.index]+" · Gönderiler ve yanıtlar";
