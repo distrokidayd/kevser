@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 const html=readFileSync(new URL("../design/suhuf.html",import.meta.url),"utf8");
-function open(storage={}){
+function open(storage={},window,navigator={}){
   class Element{
+    style={};
     children=[];
     append(child){this.children.push(child)}
     replaceChildren(){this.children=[]}
@@ -16,9 +17,41 @@ function open(storage={}){
   const document={getElementById:el,querySelector:el,querySelectorAll:()=>nav,
     createElement:()=>new Element(),addEventListener:(name,fn)=>{nodes[name]=fn}};
   const state=runInNewContext(html.split("<script>")[1].split("</script>")[0]+
-    ";({current:()=>[volume,day,page].join('-'),move,sequences,localBooks})",{document,localStorage:storage});
+    ";({current:()=>[volume,day,page].join('-'),move,sequences,localBooks,fragment,follow})",{document,localStorage:storage,window,navigator});
   return {...state,nav,el};
 }
+test("64 sayfa bağlantısı doğru cilt, gün ve sayfayı açar",()=>{
+ const reader=open(),links=new Set();
+ reader.sequences.forEach((list,i)=>{
+  reader.nav[i].onclick();
+  for(let j=0;j<list.length;j++)reader.move(-1);
+  for(const p of list){
+   const hash=reader.fragment();links.add(hash);
+   const next=open();
+   assert.equal(next.follow(hash),true);
+   assert.equal(next.current(),[i,p.day,p.page].join("-"));
+   reader.move(1);
+  }
+ });
+ assert.equal(links.size,64);
+ for(const bad of ["#2022-01-07-s1","#2022-01-29-s4","#2026-09-02-s0","#2023-01-01-s1","#2022-01-29-s2?x"])assert.equal(reader.follow(bad),false);
+});
+test("Bağlantı yer iminden önceliklidir ve kopyaya özel sorgu eklenmez",async()=>{
+ const pathname="/tr/books/tur/ibrahim-milleti-suhuflari";
+ const location={protocol:"https:",origin:"https://example.org",pathname,hash:"#2022-01-29-s2",search:"?demo=1"};
+ let copied;
+ const parent={location,history:{replaceState(s,t,url){location.hash=url.slice(url.indexOf("#"))}},
+   addEventListener(k,fn){this[k]=fn},removeEventListener(){}};
+ const w={parent,addEventListener(){}};
+ const reader=open({getItem:()=>JSON.stringify({volume:1,positions:[null,{day:2,page:3}]})},w,{clipboard:{writeText:url=>{copied=url}}});
+ assert.equal(reader.current(),"0-29-2");
+ reader.move(1);
+ assert.equal(location.hash,"#2022-01-29-s3");
+ await reader.el("copy").onclick();
+ assert.equal(copied,location.origin+pathname+"#2022-01-29-s3");
+ location.hash="#2026-09-02-s2";parent.hashchange();
+ assert.equal(reader.current(),"1-2-2");
+});
 test("29 Ocak'ta sayfa sırası ve dokunmatik geri dönüş",()=>{
   const {el,current}=open();
   for(const expected of ["0-29-2","0-29-3","0-30-1"]){
