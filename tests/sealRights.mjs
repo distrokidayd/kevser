@@ -1,5 +1,6 @@
 import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
+import {balance,cast,newDay} from "../app/lib/voteDemo.mjs";
 import {pathToFileURL} from "node:url";
 const {PGlite}=await import(process.argv[2]?pathToFileURL(process.argv[2]).href:"@electric-sql/pglite");
 const db=new PGlite();
@@ -11,6 +12,7 @@ create table user_books(id serial primary key,user_id text,book_id uuid,verified
 create table seal_codes(code text primary key,book_id uuid,used_by text,is_used boolean,language_code text,product_number text);
 create table contributions(id uuid primary key default gen_random_uuid(),book_id uuid,user_id text,content text,type text,status text default 'active',source_language text,created_at timestamp default now());
 create table contribution_votes(contribution_id uuid,user_id text,value int check(value<>0),primary key(contribution_id,user_id));
+create table book_selection_entries(contribution_id uuid primary key);
 create table discussion_threads(id uuid primary key default gen_random_uuid(),contribution_id uuid unique,started_by text);
 create table discussion_replies(id uuid primary key default gen_random_uuid(),thread_id uuid,user_id text,content text);
 insert into profiles values('a'),('b');
@@ -41,8 +43,35 @@ await db.exec("update seal_codes set is_used=true; update user_books set verifie
 await deny('devlet');
 await db.exec("update user_books set verified=true");
 assert.equal((await vote('devlet')).factor,4);
-assert.deepEqual(await one("select book_vote('a',id,70,book_vote('a',id)) v from contributions where content='devlet'"),{positive:30,negative:100,score:280});
+let state=newDay();
+async function compare(slug,value){
+ const factor=slug==='devlet'?4:1;
+ const result=await one("select book_vote('a',id,"+value+",book_vote('a',id)) v from contributions where content='"+slug+"'");
+ state=cast(state,slug,factor,value);
+ assert.deepEqual(result,{positive:state.positive,negative:state.negative,score:state.votes[slug].score});
+ const {day,...actual}=await vote(slug);
+ const {day:period,...expected}=balance(state,slug,factor);
+ assert.deepEqual(actual,expected);
+}
+await compare('devlet',70);
+await compare('rubailer',30);
+await assert.rejects(compare('rubailer',31),e=>e.code==='P1103');
+assert.throws(()=>cast(state,'rubailer',1,31));
+await compare('rubailer',-100);
+await compare('devlet',50);
+await db.exec("update vote_allowances set day=day-1;update contribution_votes set vote_day=vote_day-1");
+state=newDay(state);
+await compare('devlet',60);
+assert.equal(state.positive,90);
+await compare('devlet',40);
+assert.equal(state.positive,100);
+await compare('devlet',-70);
+await compare('devlet',20);
+assert.equal(state.negative,100);
 for(const action of actions('devlet'))assert.ok(await one(action));
+await assert.rejects(one("select book_vote('a',id) v from contributions where type='translation'"),e=>e.code==="P1101");
+await db.exec("insert into book_selection_entries select id from contributions where content='devlet'");
+await assert.rejects(vote("devlet"),e=>e.code==="P1101");
 assert.equal(await one("select has_table_privilege('authenticated','active_book_seals','select') v"),false);
 await db.close();
 console.log("Seal rights OK");

@@ -30,8 +30,9 @@ declare
  snapshot jsonb;
 begin
  perform pg_advisory_xact_lock(hashtextextended(p_member,102));
- select book_id into work from public.contributions where id=p_id and status='active' for share;
- if work is null then raise exception using errcode='P1101',message='inactive'; end if;
+ select book_id into work from public.contributions where id=p_id and status='active' and type<>'translation' for share;
+ if work is null or exists(select 1 from public.book_selection_entries where contribution_id=p_id)
+ then raise exception using errcode='P1101',message='inactive'; end if;
  if exists(select 1 from public.active_book_seals where user_id=p_member and book_id=work for share) then weight:=4; end if;
  select positive,negative into plus,minus from public.vote_allowances where member=p_member and day=today;
  if not found then plus:=100; minus:=100; end if;

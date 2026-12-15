@@ -6,6 +6,9 @@ import {useAuth,useClerk} from "@clerk/nextjs";
 export default function VoteDialog({id,onSaved}){
   const {isLoaded,isSignedIn}=useAuth();
   const {openSignIn}=useClerk();
+  return <VoteButtons id={id} onSaved={onSaved} isLoaded={isLoaded} isSignedIn={isSignedIn} openSignIn={openSignIn}/>;
+}
+export function VoteButtons({id,onSaved,isLoaded,isSignedIn,openSignIn,simulate}){
   const dialog=useRef(null);
   const [direction,setDirection]=useState(1);
   const [points,setPoints]=useState(1);
@@ -13,6 +16,7 @@ export default function VoteDialog({id,onSaved}){
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
   async function requestVote(change){
+    if(simulate)return simulate(change);
     const response=await fetch("/api/vote-contribution",{
       method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({contribution_id:id,...change})
@@ -22,7 +26,7 @@ export default function VoteDialog({id,onSaved}){
     return data;
   }
   async function open(sign){
-    if(!isSignedIn){openSignIn();return}
+    if(!simulate&&!isSignedIn){openSignIn();return}
     setDirection(sign);
     setMessage("");
     setBalance(null);
@@ -57,10 +61,10 @@ export default function VoteDialog({id,onSaved}){
   const label=direction>0?"Sonraki baskıda olsun":"Sonraki baskıda olmasın";
   const button={border:0,borderRadius:12,padding:"10px 14px",color:"white",cursor:"pointer"};
   return <>
-    <button disabled={!isLoaded||busy} style={{...button,background:"#155844"}} onClick={()=>open(1)}>Sonraki baskıda olsun</button>
-    <button disabled={!isLoaded||busy} style={{...button,background:"#892d3e"}} onClick={()=>open(-1)}>Sonraki baskıda olmasın</button>
+    <button disabled={(!simulate&&!isLoaded)||busy} style={{...button,background:"#155844"}} onClick={()=>open(1)}>Sonraki baskıda olsun</button>
+    <button disabled={(!simulate&&!isLoaded)||busy} style={{...button,background:"#892d3e"}} onClick={()=>open(-1)}>Sonraki baskıda olmasın</button>
     <dialog ref={dialog} aria-label={label} style={{border:0,borderRadius:18,padding:24,width:"min(390px,80vw)",color:"#193b37"}}>
-      <h3>{label}</h3>
+      <h3>{simulate?"Deneme · ":""}{label}</h3>
       {balance && <>
         <p>Kalan hak · {balance.positive} olumlu · {balance.negative} olumsuz</p>
         {balance.previous!==0 && <p>Mevcut oyunuz {balance.previous}</p>}

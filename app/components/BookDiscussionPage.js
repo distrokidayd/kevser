@@ -271,6 +271,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
           <a aria-current={showTranslations?"page":undefined} href="?sekme=ceviriler#kitap-bolumleri">Çeviriler</a>
         </nav>}
         {showTranslations && <BookTranslationDraft key={editionKey} edition={editionKey} storageKey={"kevser-ceviri-taslagi:"+editionKey} title={title} sealUrl={sealUrl}/>}
+        {showMedia && !isFullscreen && !showTranslations && <p><a href="/tr/oy-denemesi" target="_blank" rel="noopener noreferrer">Örnek oylarla günlük puan hesabını dene ↗</a></p>}
         {showMedia && !showTranslations && <MediaContribution key={editionKey} title={title} language={languageLabel} hidden={isFullscreen}/>}
         {!showTranslations && !isFullscreen && <>
           {commentState==="ready" && <SelectionProgress bookSlug={bookSlug} revision={allComments.length}/>}
