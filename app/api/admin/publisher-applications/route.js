@@ -10,9 +10,10 @@ export async function GET() {
       process.env.SUPABASE_SERVICE_ROLE_KEY
     );
 
+    const fields="id,user_id,full_name,email,phone,experience,reason,status,created_at";
     const { data, error } = await supabase
       .from("publisher_applications")
-      .select("id,user_id,full_name,email,phone,experience,reason,status,created_at")
+      .select(process.env.KEVSER_PUBLISHER_APPLY==="enabled"?fields+",website,social_links":fields)
       .order("created_at", { ascending: false });
 
     if (error) {

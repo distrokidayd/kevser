@@ -55,6 +55,13 @@ const ed=search({query:"Sokratesin Savunmasi",filter:"all"}).visible[0].current;
 assert.equal(ed.id,"1656-en");
 const one=async(sql,params=[])=>(await db.query(sql,params)).rows[0].v;
 assert.equal(await one("select add_classic_edition('reader',$1) v",[ed.id]),"owned");
+await db.exec(`
+ insert into classic_editions(id,work_id,language,is_original,price_kurus,source_kind,source_ref,book_id)
+ select '1497-tr','1497','tr',false,12000,'private','example.epub',book_id from classic_editions where id='1497-grc';
+`);
+for(let i=0;i<2;i++)assert.equal(await one("select add_classic_edition('reader','1497-tr') v"),"pending");
+assert.equal(await one("select count(*)::int v from classic_library where member_id='reader' and status='pending' and receipt is null"),1);
+assert.equal(await one("select count(*)::int v from active_book_seals where user_id='reader'"),0);
 await db.query("insert into seal_codes(code,book_id,product_number,language_code) values('test',$1,$2,$3)",[ed.book_id,ed.id,ed.language]);
 assert.equal(await one("select claim_target_seal('reader','test','platon-devlet') v"),"mismatch");
 const slug=await one("select slug v from books where id=$1",[ed.book_id]);

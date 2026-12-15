@@ -19,9 +19,9 @@ function Book({book, editions, initial, lang, library, detail}){
    {detail&&book.id==="246"&&<a href={"/"+lang+"/books/omerhayyam/rubailer"}>Rubailer · Kitap tahlili</a>}
  </article>
 }
-export default function ClassicShelf({editions,lang,localLanguage,workId,initial}){
+export default function ClassicShelf({editions,lang,localLanguage,workId,initial,initialFilter="original"}){
  const library=useClassicLibrary();
- const [filter,setFilter]=useState("original"),[query,setQuery]=useState(""),[sort,setSort]=useState("title");
+ const [filter,setFilter]=useState(initialFilter),[query,setQuery]=useState(""),[sort,setSort]=useState("title");
  const counts={};for(const e of editions) counts[e.language]=(counts[e.language]||0)+1;
  const languages=[...new Set([localLanguage,...Object.keys({...languageNames,...counts}).sort((a,b)=>(counts[b]||0)-(counts[a]||0)||a.localeCompare(b))].filter(Boolean))];
  const {visible,hidden,suggestions}=searchClassics(books,editions,{filter,query,sort,workId,initial});
