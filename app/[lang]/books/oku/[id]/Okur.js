@@ -2,7 +2,7 @@
 import {useEffect,useState,useRef} from "react";
 import {useRouter} from "next/navigation";
 import {workUrl} from "../../../../lib/classicLabels";
-import {makePassage,passageKey} from "../../../../lib/passageDraft.mjs";
+import {makePassage,passageKey,translationKey} from "../../../../lib/passageDraft.mjs";
 import Link from "next/link";
 import styles from "../../katalog.module.css";
 
@@ -65,12 +65,12 @@ export default function Okur({book,lang}){
     document.addEventListener("selectionchange",select);
     return ()=>document.removeEventListener("selectionchange",select);
   },[]);
-  function write(){
+  function write(translate=false){
     try{
-      const draft=makePassage(book,pages[pos],pos,quote);
-      sessionStorage.setItem(passageKey,JSON.stringify(draft));
-      router.push(workUrl(lang,book.id,book.language)+"?sekme=katkilar#katki-yaz");
-    }catch(e){setWarning(quote.length>4000?e.message:"Alıntı bu sekmeye kaydedilemedi. Tarayıcının depolama iznini kontrol edin.")}
+      const draft=makePassage(book,pages[pos],pos,quote,translate);
+      sessionStorage.setItem(translate?translationKey:passageKey,JSON.stringify(draft));
+      router.push(workUrl(lang,book.id,book.language)+(translate?"?sekme=ceviriler#ceviri-yaz":"?sekme=katkilar#katki-yaz"));
+    }catch(e){setWarning(e instanceof RangeError?e.message:"Alıntı bu sekmeye kaydedilemedi. Tarayıcının depolama iznini kontrol edin.")}
   }
   const [pages,setPages]=useState([]),[pos,setPos]=useState(0),[error,setError]=useState("");
   useEffect(()=>{const controller=new AbortController();let active=true;
@@ -91,7 +91,8 @@ export default function Okur({book,lang}){
       {quote?<><p dir="auto" style={{marginTop:0,overflowWrap:"anywhere"}}>“{quote.slice(0,120)}{quote.length>120?"…":""}” · {quote.length} karakter</p>
         <button onClick={()=>{setQuote("");setWarning("");window.getSelection()?.removeAllRanges()}}>Seçimi temizle</button>{" "}</>:
         <p>Bir bölüme katkı yazabilir veya metinden birkaç satır seçerek alıntı yapabilirsiniz.</p>}
-      <button onClick={write}>{quote?"Seçtiğim metne katkı yaz":"Bu bölüme katkı yaz"}</button>
+      <button onClick={()=>write()}>{quote?"Seçtiğim metne katkı yaz":"Bu bölüme katkı yaz"}</button>{" "}
+      {quote&&<button onClick={()=>write(true)}>Çeviri önerisi yaz</button>}
       {warning&&<p role="alert">{warning}</p>}
     </aside>
     <article ref={paper} className={styles.paper} lang={book.language}><pre>{pages[pos].text}</pre></article></>}

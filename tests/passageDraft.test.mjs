@@ -1,7 +1,27 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {makePassage,contributionText,takePassage,passageKey} from "../app/lib/passageDraft.mjs";
+import {translationKey,translationStart} from "../app/lib/passageDraft.mjs";
 const book={id:"1497",language:"en"},page={title:"Book VII"};
+test("Çeviri ve katkı aynı sekmede birbirlerinin seçimini tüketmez",()=>{
+  const passage=makePassage(book,page,6,"a".repeat(12000),true);
+  const entries=new Map([[translationKey,JSON.stringify(passage)]]);
+  const store={getItem:k=>entries.get(k)??null,removeItem:k=>entries.delete(k)};
+  assert.equal(takePassage(store,"1497-en"),null);
+  assert.equal(takePassage(store,"1497-grc",translationKey),null);
+  assert.deepEqual(takePassage(store,"1497-en",translationKey),passage);
+  assert.equal(entries.size,0);
+  for(const value of [" ","a".repeat(12001)])assert.throws(()=>makePassage(book,page,6,value,true),RangeError);
+});
+test("Kayıtlı çeviri korunur ve yeni kaynak onunla karışmaz",()=>{
+  const choice=makePassage(book,page,6,"First\nSecond",true);
+  const saved=Object.freeze({section:"Eski bölüm",source:"Eski kaynak",translation:"Önceki çeviri",language:"Français"});
+  const result=translationStart(saved,choice);
+  assert.equal(result.draft,saved);
+  assert.deepEqual(result.incoming,{source:choice.quote,section:choice.section,language:"Français",translation:""});
+  assert.equal(translationStart(result.incoming,choice).incoming,undefined);
+  assert.equal(translationStart({},choice).draft.source,choice.quote);
+});
 test("Seçilen satırlar yalnız ilgili baskıya bir kez taşınır",()=>{
   const item=makePassage(book,page,6,"  First\nSecond ");
   const state=new Map([[passageKey,JSON.stringify(item)]]);

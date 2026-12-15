@@ -1,5 +1,6 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useState,useRef} from "react";
+import {takePassage,translationKey,translationStart} from "../lib/passageDraft.mjs";
 import {SignInButton,useAuth} from "@clerk/nextjs";
 import styles from "../[lang]/books/katalog.module.css";
 
@@ -40,8 +41,13 @@ export default function BookTranslationDraft({storageKey,title,edition,sealUrl})
     finally{setBusy(false)}
   }
   const [draft,setDraft]=useState(null);
+  const [incoming,setIncoming]=useState(null);
+  const [replace,setReplace]=useState(false);
+  const initialized=useRef(null);
   const [message,setMessage]=useState("");
   useEffect(()=>{
+    if(initialized.current===storageKey)return;
+    initialized.current=storageKey;
     const fields={section:"",source:"",language:"Türkçe",translation:""};
     try{
       const saved=JSON.parse(localStorage.getItem(storageKey));
@@ -49,12 +55,23 @@ export default function BookTranslationDraft({storageKey,title,edition,sealUrl})
         if(typeof saved?.[key]==="string") fields[key]=saved[key];
       }
     }catch{}
-    setDraft(fields);
-  },[storageKey]);
+    let passage=null;
+    if(location.hash==="#ceviri-yaz"){
+      try{passage=takePassage(sessionStorage,edition,translationKey)}
+      catch{setMessage("Seçim okunamadı. Metni okuma sayfasından yeniden seçin.")}
+      requestAnimationFrame(()=>document.getElementById("ceviri-yaz")?.scrollIntoView({block:"start"}));
+    }
+    const start=translationStart(fields,passage);
+    setDraft(start.draft);
+    setIncoming(start.incoming||null);
+  },[storageKey,edition]);
   function save(event){
     event.preventDefault();
+    if(!draft||incoming||busy)return;
+    if(replace&&!window.confirm("Bu baskıda kayıtlı taslağınız yeni çeviriyle değiştirilsin mi?"))return;
     try{
       localStorage.setItem(storageKey,JSON.stringify(draft));
+      setReplace(false);
       setMessage("Taslak bu cihazda kaydedildi.");
     }catch{setMessage("Taslak kaydedilemedi. Metninizi sayfadan ayrılmadan kopyalayın.")}
   }
@@ -67,9 +84,19 @@ export default function BookTranslationDraft({storageKey,title,edition,sealUrl})
       <p dir="auto" style={{whiteSpace:"pre-wrap"}}>{item.translation}</p>
       <details><summary>Kaynak metin</summary><p dir="auto" style={{whiteSpace:"pre-wrap"}}>{item.source}</p></details>
     </article>)}
-    <h3>Çeviri öner</h3>
+    <h3 id="ceviri-yaz" style={{scrollMarginTop:120}}>Çeviri öner</h3>
+    {incoming&&<aside style={{background:"#f6f0dd",padding:18,borderRadius:12,overflowWrap:"anywhere"}}>
+      <strong>Bu baskı için kayıtlı bir taslağınız var.</strong>
+      <p>Kayıtlı taslak · {draft.section||"Bölüm belirtilmedi"}</p>
+      <blockquote dir="auto">{(draft.source||draft.translation).slice(0,180)}</blockquote>
+      <p>Yeni seçim · {incoming.section}</p>
+      <blockquote dir="auto">{incoming.source.slice(0,180)}</blockquote>
+      <p>Yeni seçimi açarsanız eski taslak, değişikliği kaydetmeyi onaylayana kadar cihazda kalır.</p>
+      <button onClick={()=>setIncoming(null)}>Kayıtlı taslağa devam et</button>{" "}
+      <button onClick={()=>{setDraft(incoming);setIncoming(null);setReplace(true);setMessage("Yeni seçim henüz kaydedilmedi.")}}>Yeni seçimle başla</button>
+    </aside>}
     <p>Taslak bu cihazda saklanır. Paylaştığınızda kaynak metin ve çeviri tüm okurlara görünür.</p>
-    <form onSubmit={save} className={styles.reader}>
+    <form hidden={!!incoming} style={incoming?{display:"none"}:undefined} onSubmit={save} className={styles.reader}>
       {[["section","Bölüm veya sayfa"],["language","Çeviri dili"],["source","Kaynak metin"],["translation","Çevirim"]].map(([key,label])=>{
         const props={value:draft?.[key]||"",disabled:!draft||busy,maxLength:key==="section"?200:key==="language"?60:12000,dir:"auto",onChange:e=>{setReview(false);setDraft({...draft,[key]:e.target.value});setMessage("Kaydedilmemiş değişiklik");}};
         return <label key={key}>{label}{key==="source"||key==="translation"?<textarea rows={5} {...props}/>:<input {...props}/>}</label>
