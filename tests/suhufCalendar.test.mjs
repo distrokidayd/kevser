@@ -87,6 +87,44 @@ test("Ayet bölümü yorumdan ayrılır, yanıt açık gelir ve mühür yerel Ar
  const bad=await load("Eşleşmiyor");
  assert.equal(bad.children[1].children[1].children.length,2);
 });
+test("Hadis yalnız işaretlenen alanda laciverttir, geç yanıt açık ve devamı gizlidir",async()=>{
+ const {el,sequences}=open();
+ const rows=sequences[1].map(({day,page})=>'<h1>'+day+' Eylül 2026'+(page>1?' · '+page:'')+'</h1><article id="post">'+
+   '<div class="main"><span class="label">10.00</span><p>Hadis hakkında yorum</p></div>'+
+   '<div class="reply late"><span class="label">12.00</span><details><summary>Özet</summary><p>Önce '+
+   '<span class="passage hadith" data-source="Örnek &amp; kaynak"><span>Deneme metni</span><img src="x"></span> Sonra</p></details></div>'+
+   '<div class="reply"><span class="label">12.01</span><details><summary>Özet</summary><p>Diğer yanıt</p></details></div></article>');
+ const input=el("bookfile");
+ input.files=[{size:100,text:async()=>',pages='+JSON.stringify(["title",...rows])}];
+ await input.onchange({target:input});
+ const [,first,late,next]=el("bodytext").children;
+ assert.equal(first.children[1].textContent,"Hadis hakkında yorum");
+ assert.doesNotMatch(late.className,/hidden-text/);
+ const detail=late.children[1];
+ assert.equal(detail.open,true);
+ const [before,card,after]=detail.children[1].children;
+ assert.equal(before.textContent,"Önce");assert.equal(after.textContent,"Sonra");
+ assert.equal(card.className,"night");
+ assert.equal(card.children[0].textContent,"Hadis · Örnek & kaynak");
+ assert.equal(card.children[1].textContent,"Deneme metni");
+ assert.equal(card.children[1].children.length,0);
+ assert.match(next.className,/hidden-text/);
+ assert.equal(next.children[1].children[0].textContent,"+");
+});
+test("Tam paragraf hadisi ve aynı gönderideki ayet ile hadis ayrı kartlar olur",async()=>{
+ const {el,sequences}=open();
+ const rows=sequences[0].map(({day,page})=>'<h1>'+day+' Ocak 2022'+(page>1?' · '+page:'')+'</h1><article id="post">'+
+  '<p class="hadith passage">Deneme metni</p><p><span class="passage verse">A</span>Yorum<mark class="passage hadith">B</mark></p></article>');
+ const input=el("bookfile");
+ input.files=[{size:100,text:async()=>',pages='+JSON.stringify(["title",...rows])}];
+ await input.onchange({target:input});
+ const [,whole,mixed]=el("bodytext").children;
+ assert.equal(whole.children[0].className,"night");
+ assert.equal(whole.children[0].children[0].textContent,"Hadis");
+ const [verse,comment,hadith]=mixed.children;
+ assert.equal(verse.className,"rose");assert.equal(comment.textContent,"Yorum");
+ assert.equal(hadith.className,"night");
+});
 test("Dizide kesintiden sonraki yanıtlar gizlenir, tekrar ve geçmiş ayrı açılır",async()=>{
  const {el,sequences}=open();
  const row=(style,text,closed=true)=>'<div class="'+style+'"><span class="label">12.30</span>'+

@@ -48,6 +48,12 @@ nav,footer{display:flex;gap:10px;flex-wrap:wrap}button,a{font:inherit;color:inhe
  radial-gradient(ellipse at 88% 0%,#b20e3b,transparent 42%),
  radial-gradient(ellipse at 16% 110%,#8e1032,transparent 48%),linear-gradient(125deg,#44071a,#250415 68%,#5a061b)}
 #reader .rose-title{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;color:#ffe6b2;font:600 14px/1.5 system-ui;margin-bottom:10px}
+#reader .night{display:block;margin:12px 0;padding:clamp(14px,3vw,24px);border-radius:10px;color:#fffaf3;border:3px double #d4aa72;text-shadow:0 1px 3px #070c27;background:
+ radial-gradient(circle at 19% 24%,#ffedce88 0 .6px,transparent 1px) 0 0/67px 53px,
+ radial-gradient(circle at 83% 66%,#d4eaff66 0 .7px,transparent 1.2px) 0 0/93px 79px,
+ radial-gradient(ellipse at 92% 0%,#364e9a,transparent 42%),
+ radial-gradient(ellipse at 11% 108%,#533d77,transparent 47%),linear-gradient(124deg,#0b183d,#111435 63%,#1e2e62)}
+#reader .night .rose-title::after{content:"✧";font-size:20px}
 #reader .seal{background:#47081e;color:#ffedc5;border:1px solid #e7bd82;border-radius:28px;padding:6px 14px;font:20px/1.6 "Traditional Arabic",serif}
 #reader .seal[aria-expanded=true]{background:#fff2d2;color:#541029}
 #reader .arabic{display:block;margin-top:12px;background:#fff9e9;border-radius:8px;color:#34151a;text-shadow:none;padding:14px;font:26px/2.1 "Traditional Arabic",serif;text-align:right}
@@ -152,13 +158,42 @@ function verseIndex(raw){
  }catch{return new Map()}
  return out;
 }
-function renderVerses(node,tag,entries){
+function passageKind(open){
+ const classes=open.match(/\sclass=(["'])([^"']*)\1/)?.[2].split(/\s+/)||[];
+ if(!classes.includes("passage"))return null;
+ return classes.includes("hadith")?"night":classes.includes("verse")?"rose":null;
+}
+function renderPassages(node,tag,entries){
  let end=0;
  const appendText=part=>{
   const text=plain(part);
   if(text){const span=document.createElement("span");span.textContent=text;node.append(span)}
  };
- for(const match of tag.matchAll(/<span class="verse-sky"><span class="verse-bar">([^<]*)<button[^>]*data-verse="(\d+-\d+-\d+)"[^>]*>[^<]*<\/button><\/span>([^<]*)<\/span>/g)){
+ const tokens=/<span class="verse-sky"><span class="verse-bar">([^<]*)<button[^>]*data-verse="(\d+-\d+-\d+)"[^>]*>[^<]*<\/button><\/span>([^<]*)<\/span>|<(span|mark|p)\b[^>]*>/g;
+ for(let match;(match=tokens.exec(tag));){
+  if(match[4]){
+   const kind=passageKind(match[0]);
+   if(!kind)continue;
+   const name=match[4],start=tokens.lastIndex;
+   const tags=new RegExp("</?"+name+"\\b[^>]*>","g");
+   tags.lastIndex=start;
+   let close,depth=1;
+   while((close=tags.exec(tag))){
+    depth+=close[0].startsWith("</")?-1:1;
+    if(!depth)break;
+   }
+   if(!close)break;
+   const text=plain(tag.slice(start,close.index));
+   if(!text)continue;
+   appendText(tag.slice(end,match.index));
+   end=tokens.lastIndex=tags.lastIndex;
+   const card=document.createElement("span"),bar=document.createElement("span");
+   card.className=kind;bar.className="rose-title";
+   const source=plain(match[0].match(/\sdata-source=(["'])(.*?)\1/)?.[2]||"");
+   bar.textContent=(kind==="night"?"Hadis":"Ayet")+(source?" · "+source:"");
+   card.append(bar);appendVerseText(card,text);node.append(card);
+   continue;
+  }
   appendText(tag.slice(end,match.index));end=match.index+match[0].length;
   const card=document.createElement("span"),bar=document.createElement("span");
   card.className="rose";bar.className="rose-title";
@@ -242,7 +277,8 @@ function threadRows(article){
   const has=flag=>flags[i].includes(flag);
   const past=center>=0&&i<center;
   if(center>=0&&i>center&&has("late"))interrupted=true;
-  const veiled=interrupted&&!has("expanded-rt")&&!html.includes('class="verse-sky"');
+  const marked=html.includes('class="verse-sky"')||Array.from(html.matchAll(/<(?:span|mark|p)\b[^>]*>/g)).some(m=>passageKind(m[0]));
+  const veiled=interrupted&&!has("expanded-rt")&&!marked;
   const style=has("green-rt")?"repeat":veiled?"hidden-text":has("late")?"later":has("atif")?"reference":"";
   return {html,past,veiled,style,indent:has("reply")};
  });
@@ -340,8 +376,8 @@ function showText(index,hit){
   }
   if(tag==="</details>"){parent=root;continue}
   const node=document.createElement(tag.startsWith("<summary")?"summary":tag.startsWith("<span")?"small":"p");
-  if(tag.startsWith("<p")&&renderVerses(node,tag,loaded.verses)){
-   if(parent!==root){
+  if(tag.startsWith("<p")&&renderPassages(node,tag,loaded.verses)){
+   if(parent!==root&&parent.className!=="note"){
     parent.open=true;
     const summary=parent.querySelector?.("summary");
     if(summary)summary.hidden=true;
