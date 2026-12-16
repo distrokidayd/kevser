@@ -1,6 +1,27 @@
 import {classicDb} from "../../lib/classicServer";
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 import {readerMedia} from "../../lib/readerMedia.mjs";
+import {auth} from "@clerk/nextjs/server";
+import {publishMedia} from "../../lib/publishMedia.mjs";
+
+export async function POST(req){
+  if(process.env.VERCEL_ENV!=="preview"||previewSealsOnly(process.env))
+    return Response.json({error:"Paylaşım yalnız ayrı test ortamında açık."},{status:409});
+  if(req.headers.get("x-kevser-media")!=="publish"||req.headers.get("origin")!==new URL(req.url).origin)
+    return Response.json({error:"İstek doğrulanamadı."},{status:400});
+  const {userId}=await auth();
+  if(!userId)return Response.json({error:"Oturum açın."},{status:401});
+  if(Number(req.headers.get("content-length"))>4*1024*1024)
+    return Response.json({error:"Dosya çok büyük."},{status:413});
+  const form=await req.formData().catch(()=>null);
+  if(!form)return Response.json({error:"Dosya okunamadı."},{status:400});
+  try{
+    const {status,...body}=await publishMedia(classicDb(),userId,form);
+    return Response.json(body,{status});
+  }catch{
+    return Response.json({error:"Gönderim doğrulanamadı. Katkılar listesini kontrol edin."},{status:503});
+  }
+}
 
 export async function GET(req){
   const headers={"Cache-Control":"private, no-store"};

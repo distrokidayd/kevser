@@ -5,6 +5,8 @@ import {packMedia,unpackMedia} from "../lib/mediaDraft.mjs";
 import {VoteButtons} from "./VoteDialog";
 import {newDay,balance,cast} from "../lib/voteDemo.mjs";
 import s from "./mediaContribution.module.css";
+import {useAuth,SignInButton} from "@clerk/nextjs";
+import SealReturn from "./SealReturn";
 
 function MediaVote(){
   const [state,set]=useState(()=>newDay());
@@ -37,7 +39,11 @@ function useLocalSource(file){
   return file && source?.file===file ? source.url : null;
 }
 
-export default function MediaContribution({edition,title,language,hidden}){
+export default function MediaContribution({edition,title,language,hidden,trial=true,slug,sealUrl,onSaved}){
+  const {userId,isLoaded}=useAuth();
+  const [posting,setPosting]=useState(false),[required,setRequired]=useState(false);
+  const [message,setMessage]=useState("");
+  useEffect(()=>{setRequired(false);setMessage("")},[userId]);
   const [file,setFile]=useState(null);
   const [caption,setCaption]=useState(null);
   const [section,setSection]=useState("");
@@ -66,6 +72,7 @@ export default function MediaContribution({edition,title,language,hidden}){
   const kind=mediaKind(file);
   useEffect(()=>{if(hidden)player.current?.pause()},[hidden]);
   function choose(next){
+    setMessage("");setRequired(false);
     tell("");setCaption(null);setCaptionError("");setDescription("");
     setError(next&&!mediaKind(next)?"Dosya boş veya biçimi desteklenmiyor. MP4, WebM, MP3, WAV, JPG, PNG veya WebP deneyin.":"");
     setFile(mediaKind(next)?next:null);
@@ -95,13 +102,30 @@ export default function MediaContribution({edition,title,language,hidden}){
     }catch(e){tell(e.message)}
     finally{wait(false)}
   }
+  async function publish(){
+    if(trial||posting||busy||!userId||!file||!note.trim()||error||captionError)return;
+    if(!confirm(title+" · "+language+"\n"+file.name+" ve açıklamalarınız test ortamındaki okurlara açılacak. Yeni katkı, günlük üç hakkınızdan birini kullanır."+
+      (caption?" Altyazı yalnız taslakta kalacak.":"")+" Paylaşmak istiyor musunuz?"))return;
+    const form=new FormData();
+    form.set("file",file,"media");
+    for(const [k,v] of Object.entries({edition,book:slug,section,note,description}))form.set(k,v);
+    setPosting(true);setMessage("");setRequired(false);
+    try{
+      const res=await fetch("/api/contribution-media",{method:"POST",headers:{"x-kevser-media":"publish"},body:form});
+      const result=await res.json();
+      if(!res.ok){setRequired(res.status===403);setMessage(result.error||"Katkı gönderilemedi.");return}
+      setMessage(result.duplicate?"Bu dosya bu esere daha önce gönderilmiş. Açıklama değiştirilmedi, yeni hak kullanılmadı.":"Katkınız kaydedildi.");
+      onSaved();
+    }catch{setMessage("Gönderim doğrulanamadı. Katkılar listesini kontrol edin.")}
+    finally{setPosting(false)}
+  }
   function failed(){setError("Tarayıcı bu dosyayı açamadı. Başka bir dosya seçin.")}
   return <details ref={box} id="medya-katkisi" hidden={hidden} className={s.box}
     onToggle={event=>{if(!event.currentTarget.open)player.current?.pause()}}>
-    <summary>Video, ses veya görsel katkısını önizle</summary>
+    <summary>{trial?"Video, ses veya görsel katkısını önizle":"Video, ses veya görsel katkısı ekle"}</summary>
     <p>Taslağı indirerek aynı baskıda yeniden açabilirsiniz. Dosya medyanızı ve metinlerinizi içerir. Sunucuya gönderilmez ve günlük katkı hakkınızı kullanmaz.</p>
     <div className={s.grid}>
-      <fieldset disabled={busy} style={{border:0,padding:0,margin:0,minWidth:0}}>
+      <fieldset disabled={busy||posting} style={{border:0,padding:0,margin:0,minWidth:0}}>
         <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:12}}>
           <button type="button" onClick={()=>importer.current.click()}>Taslağı aç</button>
           <input hidden ref={importer} type="file" accept=".kevsermedya" onChange={restore}/>
@@ -129,6 +153,16 @@ export default function MediaContribution({edition,title,language,hidden}){
           if((file||section||note||description)&&!confirm("Açık taslak temizlensin mi? İndirdiğiniz dosyalar korunur."))return;
           choose(null);setSection("");setNote("");picker.current.value="";
         }}>Taslağı temizle</button>
+        {!trial&&<section style={{marginTop:16,borderTop:"1px solid #dbd4c4"}}>
+          <p>Test paylaşımı için bu eserin mührü ve katkı açıklaması gerekir. Dosya sınırı 3 MiB. Altyazı yalnızca taslağa eklenir.</p>
+          {file?.size>3145728&&<p role="alert">Paylaşmak için daha küçük bir dosya seçin. Taslağı yine indirebilirsiniz.</p>}
+          {isLoaded&&!userId?<SignInButton mode="modal"><button type="button">Paylaşmak için giriş yap</button></SignInButton>:
+            <button type="button" disabled={!userId||!file||file.size>3145728||!note.trim()||!!error||!!captionError}
+              onClick={publish}>{posting?"Gönderiliyor…":"Katkıyı paylaş"}</button>}
+          <p role="status">{message}</p>
+          {required&&<SealReturn member={userId} slug={slug} url={sealUrl} required={required} busy={posting}
+            setRequired={setRequired} setMessage={setMessage}/>}
+        </section>}
       </fieldset>
       <article>
         <small>OKUR GÖRÜNÜMÜ</small>
@@ -142,7 +176,7 @@ export default function MediaContribution({edition,title,language,hidden}){
         </video>}
         <p dir="auto">{note}</p>
         {description&&kind!=="image"&&<details><summary>Yazılı döküm</summary><p dir="auto">{description}</p></details>}
-        {url&&!error&&!captionError&&<MediaVote key={url}/>}
+        {trial&&url&&!error&&!captionError&&<MediaVote key={url}/>}
       </article>
     </div>
   </details>;
