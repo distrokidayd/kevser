@@ -10,6 +10,8 @@ Gerçek oturum kontrolü ayrı ortam gerektirir. İki deneme hesabından ilkinde
 
 ## Okur akışı
 
+Beled taslağını ayrı bir yerel dosyada üretmek için `node scripts/beledPreview.mjs <kaynak-klasör> <yeni-html>` çalıştırın. Kaynak klasörde Ocak 2022 cildi, kitap-bulac.json ve Köhne Kandil arşivi bulunmalıdır. Oluşan özel dosyayı depoya eklemeyin. Chrome'da internet kapalıyken videoyu oynatın. Türkçe seçiliyken Beled Sûresi başlığına basarak 20 ayeti açıp kapatın. Bağlantı geri geldiğinde özgün YouTube ve X adreslerini kontrol edin. Tasarım onaylanana kadar asıl kitap değişmez.
+
 ### Suhuflar için tek dosyalık çevrimdışı kopya
 
 Yerel sûre videoları için komutun sonuna `--sureler` ekleyin. Bu sürümde çıktı kaynak klasöründe olmalıdır. “Köhne Kandil - sûre kayıtları.json” ve numaralı 114 MP4 dosyası oluşturma aşamasında kontrol edilir. İzleme için HTML dosyası ile “Köhne Kandil” klasörünü yan yana tutun. Videolar kopyalanmaz. YouTube adresleri özgün zaman parametreleriyle kalır. Kimlik eşleşmesi yoksa tek bir açık sûre başlığı ve tek kaynak aranır. Çelişki veya belirsizlik varsa yerel video bağlanmaz.

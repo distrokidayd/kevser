@@ -7,9 +7,26 @@ import {runInNewContext} from "node:vm";
 const template=readFileSync(new URL("../design/suhuf.html",import.meta.url),"utf8");
 const definitions=template.split("<script>")[1].split("restore();if(web)")[0];
 const stub=()=>({addEventListener(){}});
-const reader=runInNewContext(definitions+"\n;({extractBook,verseIndex,mediaIndex,surahTitle})",{
- document:{getElementById:stub,querySelector:stub,addEventListener(){}}
+const reader=runInNewContext(definitions+"\n;({extractBook,verseIndex,mediaIndex,surahTitle,sourceLink,threadRows,plain})",{
+ URL,document:{getElementById:stub,querySelector:stub,addEventListener(){},createElement:()=>({setAttribute(){}})}
 });
+
+export function beledPost(raw){
+ const {index,rows}=reader.extractBook(raw);
+ if(index!==0)throw Error("Ocak cildi gerekli.");
+ for(const article of rows[1].split(/<article [^>]*>/).slice(1)){
+  for(const {html} of reader.threadRows(article)){
+   const stamp=reader.plain(html.match(/<span class="label">([^<]+)/)?.[1]||"");
+   const text=reader.plain(html.match(/<p>([^<]+)<\/p>/)?.[1]||"");
+   if(stamp!=="1 Ocak 2022 · 07.48"||reader.surahTitle(text)!=="beled")continue;
+   const links=[...html.matchAll(/<a class="(?:label|kaynak)"[^>]*>[^<]*<\/a>/g)].map(m=>reader.sourceLink(m[0])).filter(Boolean);
+   const youtube=links.find(a=>a.textContent.startsWith("YouTube"))?.href;
+   const post=links.find(a=>a.textContent.startsWith("X’"))?.href;
+   if(youtube&&post)return {stamp,text,youtube,post};
+  }
+ }
+ throw Error("Beled gönderisi doğrulanamadı.");
+}
 
 export function surahCatalog(base){
  const folder=resolve(base,"Köhne Kandil");
