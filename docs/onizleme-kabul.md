@@ -10,6 +10,8 @@ Gerçek oturum kontrolü ayrı ortam gerektirir. İki deneme hesabından ilkinde
 
 ## Okur akışı
 
+Oturum kapalıyken Klasikler'de Devlet'in İngilizce baskısını seçip “Kitaplığıma ekle”ye basın. Girişin veya yeni üyeliğin ardından /tr/books/platon/devlet/en?islem=kitaplik#baski-secimi açılmalıdır. Okur yeniden onaylayana kadar kitaplığa kayıt yapılmaz. Önceden eklenmiş bir baskıda “Kitaplığımı aç” bağlantısı görünür. Aynı kontrolü Eski Yunanca için /grc ile tekrarlayın. Ücretli bir baskı seçildiğinde fiyat görünür ve onay yalnızca bekleyenlere ekler.
+
 Ortak veritabanına bağlı Vercel önizlemesinde Klasikler seçimi yalnızca açık sekmede ve oturuma göre saklanır. Devlet için Eski Yunanca ve İngilizce baskıları seçin. Kitaplıkta dil filtresiyle bir denemeyi çıkarın. Diğer baskı ve gerçek kayıtlar korunmalıdır. Önceden edinilmiş bir baskı tekrar deneme olarak eklenmez. Gerçek kayıt adımları ayrı test veritabanı içindir.
 
 1. /tr/books/tur/klasikler adresindeki Orijinal görünümünde “Sokratesin Savunmasi” yazın. Başlık önerilerde yer alır. Türkçe başlıkla arama yapılması Türkçe bir baskı bulunduğu anlamına gelmez.

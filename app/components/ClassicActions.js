@@ -1,18 +1,20 @@
 "use client";
 import Link from "next/link";
-import { useAuth, useClerk } from "@clerk/nextjs";
+import { useAuth, SignInButton } from "@clerk/nextjs";
+import {editionReturn,selectionMessage} from "../lib/editionReturn.mjs";
 import { useState } from "react";
 import { priceText,workUrl } from "../lib/classicLabels";
 import s from "./classicShelf.module.css";
 
-export default function ClassicActions({edition,lang,library,detail=false}){
+export default function ClassicActions({edition,lang,library,detail=false,resume=false}){
   const status=library.statuses[edition.id];
   const {isSignedIn,isLoaded}=useAuth();
-  const {openSignIn}=useClerk();
+  const path=workUrl(lang,edition.work_id,edition.language);
+  const back=editionReturn(path);
   const [busy,setBusy]=useState(false),[error,setError]=useState("");
   const paid=edition.price_kurus>0,owned=status==="owned",pending=status==="pending"&&paid;
   async function add(){
-    if(!isSignedIn){openSignIn();return}
+    if(!isSignedIn)return;
     if(library.trial){library.select(edition.id,true);return}
     setBusy(true);setError("");
     try{
@@ -23,12 +25,16 @@ export default function ClassicActions({edition,lang,library,detail=false}){
     }catch(err){setError(err.message||"Yeniden deneyin.")}finally{setBusy(false)}
   }
   const access="/api/classic-access/"+encodeURIComponent(edition.id)+"?lang="+lang;
-  return <div className={s.actions}>
-    <button className={s.add} onClick={add} disabled={!isLoaded||library.loading||library.error||busy||owned||pending}>{busy?"Ekleniyor…":owned?"Kitaplığımda":pending?"Satın alınmayı bekliyor":paid?"Satın alınmak üzere kitaplığa ekle":"Kitaplığıma ekle"}</button>
+  const label=paid?"Satın alınmak üzere kitaplığa ekle":"Kitaplığıma ekle";
+  return <div className={s.actions} id={detail?"baski-secimi":undefined} style={detail?{scrollMarginTop:"9rem"}:undefined}>
+    {resume&&isSignedIn&&<small role="status">{selectionMessage({owned,pending,paid,loading:library.loading,error:library.error})}</small>}
+    {isLoaded&&!isSignedIn?<SignInButton mode="modal" forceRedirectUrl={back} signUpForceRedirectUrl={back}>
+      <button type="button" className={s.add}>{label}</button>
+    </SignInButton>:<button type="button" className={s.add} onClick={add} disabled={!isLoaded||library.loading||library.error||busy||owned||pending}>{busy?"Ekleniyor…":owned?"Kitaplığımda":pending?"Satın alınmayı bekliyor":label}</button>}
     {library.trial&&<small>{library.storageError?"Bu sekmede seçim kaydedilemedi.":"Deneme seçimleri yalnızca bu sekmede saklanır."}</small>}
     {library.error&&<button onClick={library.reload}>Kitaplığı yeniden yükle</button>}
     {paid&&<small>{priceText(edition.price_kurus)}</small>}
-    {!detail&&<Link className={s.detail} href={workUrl(lang,edition.work_id,edition.language)}>Kitap sayfasına git</Link>}
+    {!detail&&<Link className={s.detail} href={path}>Kitap sayfasına git</Link>}
     {detail&&(!paid||owned)&&<a className={s.detail} href={access}>Baskıyı aç</a>}
     {(owned||pending)&&<Link href={"/"+lang+"/profile?sekme=kitaplik"}>Kitaplığımı aç</Link>}
     {error&&<small role="alert">{error}</small>}
