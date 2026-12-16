@@ -15,7 +15,7 @@ do $$ begin
  if exists(select from pg_class where relnamespace='public'::regnamespace and relkind in ('r','p','v','m','f'))
  then raise exception 'Preview requires an empty public schema'; end if;
 end $$;
-create table profiles(id text primary key, username text unique,email text,native_language text,site_language text,
+create table profiles(id text primary key, username text,email text,native_language text,site_language text,
  known_languages jsonb default '[]',is_publisher boolean default false,role text default 'user',publisher_status text,created_at timestamp default now());
 create table books(id uuid primary key default gen_random_uuid(),slug text unique,title text,author text,created_at timestamp default now());
 create table user_books(id uuid primary key default gen_random_uuid(),user_id text,book_id uuid references books,verified boolean default false,seal_code text,created_at timestamp default now());

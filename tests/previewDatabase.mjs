@@ -72,10 +72,12 @@ const one=async(sql,params=[])=>(await db.query(sql,params)).rows[0].v;
 assert.equal(await one("select has_table_privilege('authenticated','user_notifications','select') v"),false);
 await db.exec(`
  insert into profiles(id,email,username) values('reader','reader@example.invalid','okur');
+ insert into profiles(id,email,username) values('other','other@example.invalid','okur');
  update profiles set native_language='tr',site_language='tr',known_languages='["en"]' where id='reader';
  insert into user_notifications(user_id,title,message,type) values('reader','Kitaplık','Deneme','test');
 `);
 const notice=await one("select id v from user_notifications where user_id='reader' and not is_read order by created_at desc limit 1");
+assert.equal(await one("select known_languages v from profiles where id='other'").then(l=>l.length),0);
 assert.ok(notice);
 for(const member of ['other','reader']){
  const result=await db.query("update user_notifications set is_read=true where id=$1 and user_id=$2 returning id",[notice,member]);
