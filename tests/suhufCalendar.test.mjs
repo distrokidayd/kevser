@@ -22,7 +22,7 @@ function open(storage={},window,navigator={},pageHtml=html){
   const document={getElementById:el,querySelector:el,querySelectorAll:()=>nav,
     createElement:()=>new Element(),addEventListener:(name,fn)=>{nodes[name]=fn}};
   const state=runInNewContext(pageHtml.split("<script>")[1].split("</script>")[0]+
-    ";({current:()=>[volume,day,page].join('-'),move,sequences,localBooks,fragment,follow,sourceLink})",{document,localStorage:storage,window,navigator,URL,Blob,atob});
+    ";({current:()=>[volume,day,page].join('-'),move,sequences,localBooks,fragment,follow,sourceLink,localSurah})",{document,localStorage:storage,window,navigator,URL,Blob,atob});
   return {...state,nav,el};
 }
 test("Tek HTML iki cildi dosya seçmeden açar, yerel kitaptan kod çalıştırmaz",()=>{
@@ -44,6 +44,34 @@ test("Tek HTML iki cildi dosya seçmeden açar, yerel kitaptan kod çalıştırm
  assert.equal(view.current(),"1-2-2");
  assert.throws(()=>packSuhuf(books,()=>null),/Eksik/);
  assert.throws(()=>packSuhuf([books[0],books[0]],()=>Buffer.from("img")),/iki kez/);
+});
+test("Sûre adı, yazım farkı ve video kimliği karşılaştırılır, çelişki veya belirsizlikte öneri yapılmaz",()=>{
+ const {localSurah}=open();
+ const a={key:"ala",ids:["abcdefghijk"]},b={key:"beled",ids:["9876543210a"]};
+ const lookup=(title,id="00000000000",extra="",library=[a,b])=>localSurah(new URL("https://youtu.be/"+id),
+   '<p>'+title+'</p><a class="kaynak" href="https://youtu.be/'+id+'">Kaynak</a>'+extra,library);
+ assert.equal(lookup("A’lâ Süresi"),a);
+ assert.equal(lookup("Beled Suresi - Maher al Muaiqly @YouTube aracılığıyla"),b);
+ assert.equal(lookup("Kayıt","abcdefghijk"),a);
+ assert.equal(lookup("Beled Suresi","abcdefghijk"),null);
+ assert.equal(lookup("Beled Suresi hakkında bir konuşma"),null);
+ assert.equal(lookup("Ala Suresi","00000000000",'<a class="kaynak">Başka kaynak</a>'),null);
+ assert.equal(lookup("Ala Suresi","00000000000","",[a,a]),null);
+ assert.equal(lookup("Başka bir video"),null);
+});
+test("Yerel sûre videosu doğru yanıtta ve kaynak adresinin üzerindedir",()=>{
+ const books=open().sequences.map((list,i)=>",pages="+JSON.stringify(["title",...list.map(({day,page})=>
+   "<h1>"+day+(i?" Eylül 2026":" Ocak 2022")+(page===1?"":" · "+page)+'</h1><article id="post"><details><summary>Özet</summary>'+
+   '<p>Beled Sûresi</p><a class="kaynak" href="https://youtu.be/abcdefghijk?t=92">Kaynak</a></details></article>')]));
+ const copy=packSuhuf(books,()=>null,[{key:"beled",file:"090 - Beled.mp4",ids:["abcdefghijk"]}]);
+ const view=open({},undefined,{},copy);
+ const reply=view.el("bodytext").children[1];
+ const [video,source]=reply.children.slice(-2);
+ assert.equal(decodeURIComponent(video.src),"./Köhne Kandil/090 - Beled.mp4");
+ assert.equal(video.controls,true);
+ assert.equal(video.preload,"none");
+ assert.equal(source.href,"https://youtu.be/abcdefghijk?t=92");
+ assert.ok(!reply.open);
 });
 test("Kaynak adresi ve video süresi ilgili kapalı yanıtın içinde korunur",async()=>{
  const {el,sequences}=open();

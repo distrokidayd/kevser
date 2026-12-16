@@ -12,6 +12,8 @@ Gerçek oturum kontrolü ayrı ortam gerektirir. İki deneme hesabından ilkinde
 
 ### Suhuflar için tek dosyalık çevrimdışı kopya
 
+Yerel sûre videoları için komutun sonuna `--sureler` ekleyin. Bu sürümde çıktı kaynak klasöründe olmalıdır. “Köhne Kandil - sûre kayıtları.json” ve numaralı 114 MP4 dosyası oluşturma aşamasında kontrol edilir. İzleme için HTML dosyası ile “Köhne Kandil” klasörünü yan yana tutun. Videolar kopyalanmaz. YouTube adresleri özgün zaman parametreleriyle kalır. Kimlik eşleşmesi yoksa tek bir açık sûre başlığı ve tek kaynak aranır. Çelişki veya belirsizlik varsa yerel video bağlanmaz.
+
 `node scripts/offlineSuhuf.mjs <kaynak-klasörü> <yeni-dosya.html>` komutunu iki güvenilir yerel ciltle çalıştırın. Kaynak klasöründe “Ocak 2022 - Kitap.html”, “1-10 Eylül 2026 - Kitap.html”, media ve alintilar bulunmalıdır. Yeni dosyada iki cilt ve kullanılan yerel medya birlikte saklanır. İçeriği özel olan dosyayı yayın deposu dışında tutun. Çıktı yolu mevcutsa üzerine yazılmaz. Eksik dosya varsa paket oluşturulmaz.
 
 Çıktıyı bağlantı kapalıyken açın, iki cilt arasında geçin, arama ve ayet mühürlerini deneyin. Ciltler arasında geçişte dosya seçimi istenmemeli. Dış bağlantılar ve YouTube için internet gerekir.

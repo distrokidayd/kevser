@@ -429,6 +429,42 @@ function appendMedia(parent,tag){
  element.onerror=()=>{info.textContent="Dosya açılamadı · "+ref.name;element.replaceWith(info)};
  const url=URL.createObjectURL(file);objectUrls.add(url);element.src=url;parent.append(element);
 }
+function surahTitle(text){
+ const value=normalizeText(text).replace(/[-‐‑–—]/g," ").replace(/\s+/g," ").trim();
+ const found=value.match(/^([a-z ]{1,40}?)\s+suresi\b(.*)$/);
+ if(!found)return null;
+ const tail=found[2].replace(/[^a-z]/g,"");
+ if(tail&&!/^(maheralmuaiqly|maheralmuaiqili|maheralmuaykili)?(youtube(araciligiyla)?)?$/.test(tail))return null;
+ const name=found[1].replaceAll(" ","");
+ return name==="gaf"?"kaf":name;
+}
+function localSurah(url,row,library){
+ if(!library||!["youtu.be","www.youtube.com","youtube.com","m.youtube.com"].includes(url.hostname))return null;
+ const id=url.hostname==="youtu.be"?url.pathname.split("/")[1]:url.searchParams.get("v");
+ const exact=library.filter(item=>item.ids.includes(id));
+ if(exact.length>1)return null;
+ const texts=Array.from(row.matchAll(/<p(?: [^>]*)?>([\s\S]*?)<\/p>/g),m=>plain(m[1])).filter(Boolean);
+ const key=texts.length===1?surahTitle(texts[0]):null;
+ const named=key?library.filter(item=>item.key===key):[];
+ if(exact.length)return key&&exact[0].key!==key?null:exact[0];
+ if(named.length!==1||row.match(/<a class="kaynak"/g)?.length!==1)return null;
+ return named[0];
+}
+function appendSurah(parent,link,row){
+ if(!embedded?.surahs)return;
+ const item=localSurah(new URL(link.href),row,embedded.surahs);
+ if(!item||!/^\d{3} - [\p{L}’' -]+\.mp4$/u.test(item.file))return;
+ const video=document.createElement("video"),caption=document.createElement("small");
+ caption.textContent=item.file.slice(6,-4)+" sûresi · Yerel video";
+ video.className="local-media";video.controls=true;video.playsInline=true;video.preload="none";
+ video.setAttribute("aria-label",caption.textContent);
+ video.onerror=()=>{caption.textContent="Video açılamadı. Köhne Kandil klasörünü kitabın yanında tutun veya YouTube bağlantısını kullanın."};
+ video.src="./"+encodeURIComponent("Köhne Kandil")+"/"+encodeURIComponent(item.file);
+ for(let p=parent;p;p=p.parentElement){
+  if(p.tagName==="DETAILS")p.addEventListener("toggle",()=>{if(!p.open)video.pause()});
+ }
+ parent.append(caption);parent.append(video);
+}
 function sourceLink(tag){
  const match=/^<a class="(label|kaynak)"[^>]*?\shref="([^"]+)"/.exec(tag);
  if(!match)return null;
@@ -489,7 +525,10 @@ function showText(index,hit){
   if(tag.startsWith("<img ")||tag.startsWith("<video ")){appendMedia(mainReply||parent,tag);continue}
   if(tag.startsWith("<a ")){
    const link=sourceLink(tag);
-   if(link)(mainReply||parent).append(link);
+   if(link){
+    appendSurah(mainReply||parent,link,row.html);
+    (mainReply||parent).append(link);
+   }
    continue;
   }
   if(tag.startsWith("<details")){
