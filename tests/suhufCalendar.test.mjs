@@ -2,8 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
+import {renderSuhuf} from "../app/lib/suhufReader.mjs";
 const html=readFileSync(new URL("../design/suhuf.html",import.meta.url),"utf8");
-function open(storage={},window,navigator={}){
+function open(storage={},window,navigator={},pageHtml=html){
   class Element{
     style={};
     children=[];
@@ -17,7 +18,7 @@ function open(storage={},window,navigator={}){
   const el=id=>nodes[id]??=new Element();
   const document={getElementById:el,querySelector:el,querySelectorAll:()=>nav,
     createElement:()=>new Element(),addEventListener:(name,fn)=>{nodes[name]=fn}};
-  const state=runInNewContext(html.split("<script>")[1].split("</script>")[0]+
+  const state=runInNewContext(pageHtml.split("<script>")[1].split("</script>")[0]+
     ";({current:()=>[volume,day,page].join('-'),move,sequences,localBooks,fragment,follow})",{document,localStorage:storage,window,navigator});
   return {...state,nav,el};
 }
@@ -165,6 +166,47 @@ test("Bağlantı yer iminden önceliklidir ve kopyaya özel sorgu eklenmez",asyn
  assert.equal(copied,location.origin+pathname+"#2022-01-29-s3");
  location.hash="#2026-09-02-s2";parent.hashchange();
  assert.equal(reader.current(),"1-2-2");
+});
+test("Tek tarayıcıdaki hesap değişimi sayfa adresini yeni okura taşımaz",async()=>{
+ const legacy="kevser:suhuf:takvim:v1";
+ const saved=new Map([[legacy,JSON.stringify({volume:0,positions:[{day:29,page:3}]})]]);
+ const storage={getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)};
+ const pathname="/tr/books/tur/ibrahim-milleti-suhuflari";
+ const location={protocol:"https:",origin:"https://example.org",pathname,hash:"",search:""};
+ const history={state:{nextKey:123},replaceState(state,t,url){this.state=state;location.hash=url.slice(url.indexOf("#"))}};
+ const parent={location,history,addEventListener(){},removeEventListener(){}};
+ let copied;
+ function login(member){
+   const source=renderSuhuf(html,member);
+   if(member)assert.ok(!source.includes(member));
+   return open(storage,{parent,addEventListener(){}},{clipboard:{writeText:url=>{copied=url}}},source);
+ }
+ const a=login("first_member");
+ assert.equal(a.current(),"0-29-1");
+ a.move(1);a.nav[1].onclick();a.move(1);a.move(1);
+ await a.el("copy").onclick();
+ assert.equal(copied,"https://example.org"+pathname+"#2026-09-02-s3");
+ const b=login("second_member");
+ assert.equal(b.current(),"0-29-1");
+ b.move(1);b.move(1);
+ const guest=login(null);
+ assert.equal(guest.current(),"0-29-1");
+ guest.move(-1);
+ const back=login("first_member");
+ assert.equal(back.current(),"1-2-3");
+ back.nav[0].onclick();assert.equal(back.current(),"0-29-2");
+ assert.equal(login("second_member").current(),"0-29-3");
+ assert.equal(history.state.nextKey,123);
+ history.state=null;location.hash=new URL(copied).hash;
+ assert.equal(login("second_member").current(),"1-2-3");
+ assert.equal(saved.size,4);
+ assert.equal(JSON.parse(saved.get(legacy)).positions[0].page,3);
+});
+test("Konum saklanamazsa okuma ve sayfa geçişi açık kalır",()=>{
+ const a=open({},undefined,{},renderSuhuf(html,null));
+ a.move(1);
+ assert.equal(a.current(),"0-29-2");
+ assert.match(a.el("saveInfo").textContent,/kaydedilemedi/);
 });
 test("29 Ocak'ta sayfa sırası ve dokunmatik geri dönüş",()=>{
   const {el,current}=open();

@@ -7,8 +7,8 @@ export default function CatalogPreview({src, title, note}) {
   const observer = useRef(null);
   const {isLoaded,userId}=useAuth();
   const popular=src.endsWith("/populer-kitaplar/taslak");
-  const frameKey=popular?userId||"guest":src;
-  useEffect(() => () => observer.current?.disconnect(), [frameKey]);
+  const frameKey=JSON.stringify([src,userId]);
+  useEffect(() => () => observer.current?.disconnect(), [frameKey,isLoaded]);
 
   function fitPage(event) {
     observer.current?.disconnect();
@@ -29,7 +29,7 @@ export default function CatalogPreview({src, title, note}) {
     <p style={{margin:0, padding:"12px 5%", textAlign:"center", background:"#f6efdc", color:"#493914", fontSize:14}}>
       {note}
     </p>
-    {popular&&!isLoaded?<p role="status">Örnek raf yükleniyor…</p>:<iframe key={frameKey} src={src} title={title} onLoad={fitPage}
+    {!isLoaded?<p role="status">{popular?"Örnek raf yükleniyor…":"Okuma konumu yükleniyor…"}</p>:<iframe key={frameKey} src={src} title={title} onLoad={fitPage}
       style={{width:"100%", display:"block", height:"75vh", minHeight:420, border:0}} />}
   </main>;
 }

@@ -10,6 +10,8 @@ Gerçek oturum kontrolü ayrı ortam gerektirir. İki deneme hesabından ilkinde
 
 ## Okur akışı
 
+İbrahim Milleti Suhufları takviminde ilk üyeyle Ocak ve Eylül ciltlerinde farklı sayfalar seçin. Aynı sekmede başka bir üyeye geçin ve misafir görünümünü de deneyin. Önceki okurun sayfa adresi yeni okurun yer imini değiştirmemeli. İlk üyeye dönünce iki cildin konumları ayrı ayrı geri gelmeli. Kopyalanan sayfa bağlantısı yeni sekmede açıldığında bağlantıdaki tarih ve sayfa önceliklidir. Üye konumları bu tarayıcıya özgüdür. Daha önce ortak kaydedilen konum web hesaplarına aktarılmaz.
+
 Ayrı test veritabanında aynı üyenin iki çalışmasının yer aldığı bir baskı kaydedin. Üyenin sistem mesajlarında bu eser ve baskı için tek bildirim, mesajda ise iki katkı görünmeli. “Bu baskıdaki katkılarımı gör” bağlantısı yayımlanan katkıları baskıya ve oturumdaki üyeye göre süzer. Aynı profil adını kullanan üyelerin çalışmaları karışmamalı. Filtreleri temizleyerek tüm görünür katkılara dönün. Bildirim bir ödeme kaydı oluşturmaz.
 
 Ayrı test ortamında yöneticinin “Baskı seçimi ve silme baremi” panelinde seçilen bir video, ses kaydı ve görseli açın. Etkilenen katkılar ile seçimden çıkarılacak kayıtlar da aynı incelemeye izin verir. Özel dosya yolu seçim listesine eklenmez. İncelemeden sonra medya kaydı veya yazılı döküm değişirse eski listeyle baskı kaydedilememeli. Test ortamında önceki SQL sürümü varsa `20261215_record_round.sql` dosyasındaki `review_book_round` işlevini güncellemek gerekir.

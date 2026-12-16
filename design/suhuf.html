@@ -75,6 +75,7 @@ nav,footer{display:flex;gap:10px;flex-wrap:wrap}button,a{font:inherit;color:inhe
 <div id="pages" aria-label="Sayfa seçimi" role="group">
 <h3 id="date" aria-live="polite"></h3><footer></footer>
 <div class="steps"><button id="back" aria-label="Önceki sayfa">← Önceki</button><span id="position"></span><button id="next" aria-label="Sonraki sayfa">Sonraki →</button></div>
+<small id="saveInfo"></small>
 <div id="share" hidden style="display:none"><button id="copy">Sayfa bağlantısını kopyala</button><span id="feedback" role="status"></span>
 <input hidden id="address" readonly aria-label="Seçilen sayfanın bağlantısı"></div>
 <p id="preview"></p></div>
@@ -103,7 +104,8 @@ const months=["Ocak 2022","Eylül 2026"];
 let volume=0,day=29,page=1;
 const sequences=counts.map(days=>Object.entries(days).flatMap(([date,n])=>
  Array.from({length:n},(_,i)=>({day:Number(date),page:i+1}))));
-const marker="kevser:suhuf:takvim:v1";
+const scope=/*READER*/null;
+const marker=scope?"kevser:suhuf:takvim:v2:"+scope:"kevser:suhuf:takvim:v1";
 const previous=document.getElementById("back"),next=document.getElementById("next");
 const positions=[{day:29,page:1},{day:2,page:1}];
 const periods=["2022-01","2026-09"];
@@ -402,6 +404,12 @@ function follow(hash){
 }
 let web=false;
 try{web=!!host&&host.location.protocol==="https:"&&[route,route+"/taslak"].includes(host.location.pathname)}catch{}
+// Reopening a shared URL has no reader state. An account switch reuses the previous history entry.
+function followAddress(){
+ const previous=host.history.state?.kevserReading;
+ if(scope&&previous&&previous.scope!==scope&&previous.hash===host.location.hash)return false;
+ return follow(host.location.hash);
+}
 const share=document.getElementById("share"),address=document.getElementById("address"),feedback=document.getElementById("feedback");
 if(web){
  share.hidden=false;share.style.display="flex";
@@ -418,7 +426,7 @@ if(web){
  const onHash=()=>{if(follow(host.location.hash))draw()};
  host.addEventListener("hashchange",onHash);
  window.addEventListener("pagehide",()=>host.removeEventListener("hashchange",onHash));
- window.addEventListener("pageshow",()=>{host.addEventListener("hashchange",onHash);onHash()});
+ window.addEventListener("pageshow",()=>{host.addEventListener("hashchange",onHash);if(followAddress())draw()});
 }
 function restore(){
  try{
@@ -462,12 +470,20 @@ function draw(hit){
  if(web){
   address.value=host.location.origin+route+fragment();
   feedback.textContent="";address.hidden=true;
-  if(host.location.hash!==fragment()){
-   try{host.history.replaceState(host.history.state,"",host.location.pathname+host.location.search+fragment())}catch{}
+  if(host.location.hash!==fragment()||host.history.state?.kevserReading?.scope!==scope||host.history.state?.kevserReading?.hash!==fragment()){
+   try{
+    const state={...host.history.state,kevserReading:{scope,hash:fragment()}};
+    host.history.replaceState(state,"",host.location.pathname+host.location.search+fragment());
+   }catch{}
   }
  }
  positions[volume]={day,page};
- try{localStorage.setItem(marker,JSON.stringify({volume,positions}))}catch{}
+ const saveInfo=byId("saveInfo");
+ try{
+  localStorage.setItem(marker,JSON.stringify({volume,positions}));
+  saveInfo.textContent=scope==="guest"?"Misafir okuma konumu bu tarayıcıda saklanır.":
+    scope?"Her ciltte kaldığınız sayfa bu tarayıcıda hesabınıza göre saklanır.":"Okuma konumu bu tarayıcıda saklanır.";
+ }catch{saveInfo.textContent="Okuma konumu kaydedilemedi. Bu sayfada okumaya devam edebilirsiniz."}
  const list=sequences[volume],index=list.findIndex(p=>p.day===day&&p.page===page);
  previous.disabled=index===0;next.disabled=index===list.length-1;
  byId("openbook").hidden=!!localBooks;
@@ -501,5 +517,5 @@ function draw(hit){
  document.getElementById("preview").textContent="Sayfa alanında kaydırın veya yön tuşlarını kullanın.";
  showText(index,hit);
 }
-restore();if(web)follow(host.location.hash);draw();
+restore();if(web)followAddress();draw();
 </script></html>
