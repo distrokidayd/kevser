@@ -15,9 +15,10 @@ export async function POST(req){
       );
     }
 
-    const { contributionId, reason } = await req.json().catch(()=>null) || {};
+    const { contributionId,replyId,reason } = await req.json().catch(()=>null) || {};
+    const target=replyId||contributionId;
 
-    if (typeof contributionId!=="string" || !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(contributionId) ||
+    if (!!contributionId===!!replyId||typeof target!=="string" || !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(target) ||
         typeof reason!=="string" || !reason.trim()) {
       return Response.json(
         { success: false, error: "Eksik veri." },
@@ -31,12 +32,12 @@ export async function POST(req){
     );
 
     const fail=(status,error)=>Response.json({success:false,error},{status});
-    const own=await supabase.from("contributions").select("id").eq("id",contributionId)
+    const own=await supabase.from(replyId?"discussion_replies":"contributions").select("id").eq("id",target)
       .eq("user_id",userId).eq("status","suspended").maybeSingle();
     if(own.error)throw own.error;
-    if(!own.data)return fail(403,"Yalnızca kendi askıya alınmış katkınıza itiraz edebilirsiniz.");
+    if(!own.data)return fail(403,"Yalnızca kendi askıya alınmış içeriğinize itiraz edebilirsiniz.");
     const reports=await supabase.from("reports").select("id,publisher_votes,admin_decision,admin_decided_at")
-      .eq("contribution_id",contributionId).is("reply_id",null);
+      .eq(replyId?"reply_id":"contribution_id",target).is(replyId?"contribution_id":"reply_id",null);
     if(reports.error)throw reports.error;
     const windowInfo=appealWindow(reports.data);
     if(!windowInfo)return fail(409,"İtiraza açık bir askıya alma kararı bulunamadı.");
@@ -51,7 +52,9 @@ export async function POST(req){
         // One appeal per report, including simultaneous submissions.
         id:reportId,
         report_id: reportId,
-        contribution_id: contributionId,
+        contribution_id: contributionId||null,
+        reply_id:replyId||null,
+        status:"pending",
         user_id: userId,
         reason: reason.trim(),
       },

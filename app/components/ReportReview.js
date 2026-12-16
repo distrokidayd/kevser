@@ -51,7 +51,7 @@ export default function ReportReview(){
         <p><strong>Şikâyet gerekçesi</strong> · {r.reason||"Belirtilmemiş"}</p>
         {r.voted&&<p>Oyunuz kaydedildi.</p>}
         {r.canVote && (choice?.reportId===r.id ? <div>
-          <p>{choice.decision==="approve"?"Şikâyeti onaylıyorsunuz. İkinci onayda katkı askıya alınır.":"Şikâyeti reddediyorsunuz. İkinci ret oyunda dosya kapanır."}</p>
+          <p>{choice.decision==="approve"?"Şikâyeti onaylıyorsunuz. İkinci onayda "+(r.kind==="Yanıt"?"yalnızca yanıt":"katkı")+" askıya alınır.":"Şikâyeti reddediyorsunuz. İkinci ret oyunda dosya kapanır."}</p>
           <button type="button" disabled={busy} onClick={submit}>Kararı kaydet</button>{" "}
           <button type="button" disabled={busy} onClick={()=>choose(null)}>Vazgeç</button>
         </div>:<div>
@@ -59,9 +59,9 @@ export default function ReportReview(){
           <button type="button" disabled={busy} onClick={()=>choose({reportId:r.id,decision:"reject"})}>Şikâyeti reddet</button>
         </div>)}
         {r.deadline&&<p>İtiraz süresinin sonu · {new Date(r.deadline).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})} (Türkiye saati)</p>}
-        {r.appeal&&<p><strong>Katkı sahibinin itirazı</strong> · {r.appeal.reason}</p>}
+        {r.appeal&&<p><strong>{r.kind} sahibinin itirazı</strong> · {r.appeal.reason}</p>}
         {snapshot.canResolve && r.pendingAppeal && (choice?.appealId===r.appeal.id ? <div>
-          <p>{choice.action==="accept"?"İtirazı kabul ederseniz katkı yeniden görünür olacak.":"İtirazı reddederseniz katkı askıda kalacak."} Bu karar kesinleşecek.</p>
+          <p>{choice.action==="accept"?"İtirazı kabul ederseniz içerik yeniden görünür olacak.":"İtirazı reddederseniz içerik askıda kalacak."} Bu karar kesinleşecek.</p>
           <button type="button" disabled={busy} onClick={submit}>Kararı kesinleştir</button>{" "}
           <button type="button" disabled={busy} onClick={()=>choose(null)}>Vazgeç</button>
         </div>:<div>

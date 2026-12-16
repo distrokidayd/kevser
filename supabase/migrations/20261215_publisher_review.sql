@@ -1,3 +1,6 @@
+alter table public.discussion_replies add column status text not null default 'active' check(status in ('active','suspended'));
+revoke select on public.discussion_replies from public,anon,authenticated;
+grant select,update on public.discussion_replies to service_role;
 create function public.review_contribution_report(p_member text,p_report uuid,p_decision text)
 returns text language plpgsql security invoker set search_path='' as $$
 declare
@@ -14,11 +17,15 @@ begin
   perform 1 from public.profiles where id=p_member and is_publisher is true for share;
   if not found then raise exception using errcode='P1301',message='publisher'; end if;
   select * into r from public.reports where id=p_report for update;
-  if not found or r.contribution_id is null or r.reply_id is not null
+  if not found or num_nonnulls(r.contribution_id,r.reply_id)<>1
     or r.admin_decided_at is not null or r.admin_decision is not null then
     raise exception using errcode='P1302',message='closed';
   end if;
-  perform 1 from public.contributions where id=r.contribution_id and status='active' for update;
+  if r.reply_id is not null then
+    perform 1 from public.discussion_replies where id=r.reply_id and status='active' for update;
+  else
+    perform 1 from public.contributions where id=r.contribution_id and status='active' for update;
+  end if;
   if not found then raise exception using errcode='P1302',message='inactive'; end if;
   votes:=coalesce(r.publisher_votes,'[]'::jsonb);
   if exists(select 1 from jsonb_array_elements(votes) v where v->>'userId'=p_member) then
@@ -36,6 +43,18 @@ begin
   update public.reports set publisher_votes=votes||jsonb_build_array(jsonb_build_object(
     'userId',p_member,'decision',p_decision,'votedAt',voted_at)) where id=p_report;
   if p_decision='approve' and approvals=1 then
+    if r.reply_id is not null then
+      update public.discussion_replies set status='suspended' where id=r.reply_id;
+      insert into public.user_notifications(user_id,title,message,type,is_read)
+      select d.user_id,'Yanıtınız askıya alındı · '||coalesce(b.title,'Kevser'),
+        'İki yayıncı şikâyeti onayladı. Tartışma alanından itiraz edebilirsiniz. Son başvuru '||
+        to_char((voted_at+interval '24 hours') at time zone 'Europe/Istanbul','DD.MM.YYYY HH24:MI:SS')||
+        ' (Türkiye saati).','moderation',false
+      from public.discussion_replies d left join public.discussion_threads t on t.id=d.thread_id
+      left join public.contributions c on c.id=t.contribution_id left join public.books b on b.id=c.book_id
+      where d.id=r.reply_id and d.user_id is not null;
+      return 'suspended';
+    end if;
     update public.contributions set status='suspended' where id=r.contribution_id;
     insert into public.user_notifications(user_id,title,message,type,is_read)
     select c.user_id,'Katkınız askıya alındı · '||coalesce(b.title,'Kevser'),

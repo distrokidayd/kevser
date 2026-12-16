@@ -6,16 +6,17 @@ export const initial={
   row:{id:"sample",contribution_id:"note",contributions:{status:"active",user_id:"reader"},
     publisher_votes:[],appeals:[]}
 };
-export function view({row,now}){
+export function view({row,now,reply}){
   const reviewer="Yayıncı "+(row.publisher_votes.length+1);
-  const report=reportReview(row,reviewer,true,now,true);
+  const report=reportReview(reply?{...row,reply_id:"reply",contribution_id:null,discussion_replies:row.contributions,
+    appeals:row.appeals.map(a=>({...a,reply_id:"reply",contribution_id:null}))}:row,reviewer,true,now,true);
   const period=appealWindow([row],now);
   const step=report.canVote?"vote":report.pendingAppeal?"resolve":
     period&&!period.expired?"appeal": "finished";
   return {...report,step,reviewer,expired:!!period?.expired,visible:row.contributions.status==="active"};
 }
 export function act(state,{type,reason}){
-  if(type==="reset")return initial;
+  if(type==="reset")return state.reply?{...initial,reply:true}:initial;
   const current=view(state);
   const row={...state.row,contributions:{...state.row.contributions}};
   let now=state.now,entry;
@@ -37,5 +38,5 @@ export function act(state,{type,reason}){
     if(restore)row.contributions.status="active";
     entry=restore?"Yönetici katkıyı yeniden görünür yaptı.":"Yönetici katkıyı askıda bıraktı.";
   }else return state;
-  return {now,row,log:[...state.log,entry]};
+  return {now,row,reply:state.reply,log:[...state.log,state.reply?entry.replace("Katkı","Yanıt").replace("katkıyı","yanıtı"):entry]};
 }

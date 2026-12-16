@@ -10,6 +10,8 @@ await db.exec(`
 create role anon; create role authenticated; create role service_role;
 create table profiles(id text primary key,is_publisher boolean);
 create table books(id uuid primary key,title text);
+create table discussion_replies(id uuid primary key,user_id text,thread_id uuid);
+create table discussion_threads(id uuid primary key,contribution_id uuid);
 insert into books values ('${report}','Devlet');
 create table contributions(id uuid primary key,status text,user_id text default 'reader',book_id uuid default '${report}');
 create table user_notifications(user_id text,title text,message text,type text,is_read boolean);

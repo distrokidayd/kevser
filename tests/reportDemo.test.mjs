@@ -2,6 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {initial,act,view} from "../app/[lang]/inceleme-denemesi/scenario.mjs";
 const run=(...steps)=>steps.reduce((s,type)=>act(s,{type,reason:"Gerekçe"}),initial);
+test("Yanıt sahibi iki ayrı onaydan sonra itiraz edebilir",()=>{
+ let s={...initial,reply:true};
+ for(const type of ["approve","approve"])s=act(s,{type});
+ assert.equal(view(s).kind,"Yanıt");
+ assert.equal(view(s).step,"appeal");
+ assert.equal(view(s).visible,false);
+ s=act(s,{type:"appeal",reason:"Yanıt gerekçesi"});
+ assert.equal(view(s).step,"resolve");
+ assert.equal(view(act(s,{type:"accept"})).visible,true);
+ assert.equal(view(act(s,{type:"deny"})).visible,false);
+});
 test("Ayrı oylar üçüncü yayıncıya gider, iki ret dosyayı kapatır",()=>{
   assert.equal(view(run("reject","approve")).reviewer,"Yayıncı 3");
   const r=view(run("reject","approve","reject"));

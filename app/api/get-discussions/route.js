@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import {auth} from "@clerk/nextjs/server";
 
 export async function POST(req) {
   try {
@@ -33,12 +34,7 @@ export async function POST(req) {
           created_at,
           type
         ),
-        discussion_replies (
-          id,
-          user_id,
-          content,
-          created_at
-        )
+        discussion_replies (*)
       `)
       .eq("contributions.book_id", book.id)
       .eq("contributions.status", "active")
@@ -48,10 +44,16 @@ export async function POST(req) {
       return Response.json({ ok: false, error: error.message });
     }
 
+    const {userId}=await auth();
+    for(const thread of threads||[]){
+      thread.discussion_replies=(thread.discussion_replies||[])
+        .filter(row=>row.status===undefined||row.status==="active"||(userId&&row.user_id===userId&&row.status==="suspended"))
+        .map(({id,user_id,content,created_at,status})=>({id,user_id,content,created_at,status}));
+    }
     return Response.json({
       ok: true,
       data: threads || []
-    });
+    },{headers:{"Cache-Control":"private, no-store"}});
 
   } catch (err) {
     return Response.json({ ok: false, error: err.message });

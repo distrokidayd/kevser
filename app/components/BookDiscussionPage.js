@@ -158,7 +158,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
     finally{setReportBusy(false)}
   }
 
-  async function createAppeal(contributionId) {
+  async function createAppeal(contributionId,replyId) {
     try {
       setAppealMessage("");
 
@@ -175,6 +175,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
         },
         body: JSON.stringify({
           contributionId,
+          replyId,
           reason: reason.trim(),
         }),
       });
@@ -513,6 +514,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
             <div style={styles.panelHeaderGreen}>
               <div>
                 <h2>Tartışma Alanı</h2>
+                {appealMessage&&<p role="status">{appealMessage}</p>}
                 {selectedReport&&<p role="status">{selectedReport}</p>}
                 <p style={styles.muted}>
                   Tartışma başlatılan yorumlar burada başlığa dönüşür.
@@ -609,7 +611,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                     {isOpen && (
                       <div style={styles.threadBox}>
                         {!trialVotes&&isLoaded&&<DiscussionReply key={userId||"guest"} contributionId={thread.contribution_id} onSaved={showReply}/>}
-                        {thread.discussion_replies?.map((reply) => (
+                        {thread.discussion_replies?.filter(reply=>reply.status!=="suspended"||userId&&reply.user_id===userId).map((reply) => (
                           <div key={reply.id} style={styles.reply}>
                             <div style={styles.commentTop}>
                               <div style={styles.meta}>
@@ -625,7 +627,8 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                                 )}
                               </div>
 
-                              {trialVotes?<a href="/tr/inceleme-denemesi">Şikâyet denemesi</a>:<button disabled={reportBusy}
+                              {trialVotes?<a href="/tr/inceleme-denemesi?tur=yanit">Yanıt şikâyeti denemesi</a>:reply.status==="suspended"?
+                              <button onClick={()=>createAppeal(null,reply.id)}>Yanıtım askıda · İtiraz et</button>:<button disabled={reportBusy}
                                 onClick={() =>
                                   reportContent({
                                     reply_id: reply.id,

@@ -16,7 +16,7 @@ export async function POST(req){
 
     const { contribution_id, reply_id, reason } = await req.json();
 
-    if (!contribution_id && !reply_id) {
+    if (!!contribution_id===!!reply_id) {
       return Response.json(
         { ok: false, error: "Şikayet edilecek içerik bulunamadı" },
         { status: 400 }
