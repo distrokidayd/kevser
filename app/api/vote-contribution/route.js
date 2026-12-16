@@ -1,12 +1,14 @@
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../lib/classicServer";
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
+import {sameVoter} from "../../lib/voteReturn.mjs";
 
 export async function POST(request) {
   if(previewSealsOnly(process.env))return Response.json({error:"Bu önizlemede gerçek oylama kapalı. Örnek oyları deneyebilirsiniz."},{status:403});
   const {userId} = await auth();
   if (!userId) return Response.json({error:"Oy vermek için giriş yapın."},{status:401});
   const body = await request.json().catch(()=>null);
+  if(!sameVoter(userId,body))return Response.json({error:"Oturum değişti. Sayfayı yenileyip oy penceresini tekrar açın."},{status:409});
   const value = body?.value;
   if (typeof body?.contribution_id !== "string" ||
       (value !== undefined && (!Number.isInteger(value) || !value || Math.abs(value)>100))) {

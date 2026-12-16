@@ -10,6 +10,8 @@ Gerçek oturum kontrolü ayrı ortam gerektirir. İki deneme hesabından ilkinde
 
 ## Okur akışı
 
+Ayrı test ortamında giriş yapmadan Katkılar bölümünü büyütün. Üçüncü katkının oy düğmesine basıp giriş yapın. Aynı baskıda seçtiğiniz katkı görünmeli ve henüz puan harcanmamalı. Bu sırada oylama kapandıysa açıklama görünmeli. Mühürlü hesapla 70 olumlu puan verin. İlk oyda +280 ve kalan 30 olumlu, 100 olumsuz puan görünmeli. Başka bir sekmede hesap değişirse eski penceredeki onay yeni hesaptan harcama yapmamalı.
+
 Ayrı test ortamında yayıncı incelemesi açıkken medya katkısı hakkındaki şikâyeti Profil üzerinden açın. Karar vermemiş bir yayıncı görseli, sesi veya videoyu inceleyebilmeli. Şikâyeti veya üst paneli kapatınca oynatma durmalı. Oy veren yayıncı ve sıradan üye inceleme için yeni bağlantı alamamalı. İki onayla askıya alınan dosya, sahibi itiraz ettiğinde yalnız yöneticinin bekleyen kararında açılmalı. Karar kesinleşince yeni inceleme bağlantısı üretilmemeli. Önceden verilen bağlantı 120 saniyeye kadar çalışabilir.
 
 Ayrı önizlemede Devlet için 3 MiB veya daha küçük bir medya dosyası seçin. Açıklama girip onayı iptal edin. Dosya aktarılmamalı. Mühürsüz hesapla onaylayın ve mühür uyarısını izleyin. Mühür ekleyip ilk sekmeye dönün, onayla paylaşın. Katkılar listesinde dosya ve açıklamayı açın. Aynı dosyayı yeniden gönderince yeni satır ve hak tüketimi olmamalı. Günlük üç katkı dolduğunda başka dosya reddedilmeli. Altyazı dosyası yalnız yerel taslakta tutulur. Bağlantı kesilip kayıt sonucu belirsiz kalırsa dosya otomatik silinmez.

@@ -1,14 +1,15 @@
 "use client";
 import {useRef,useState} from "react";
 import {votePreview} from "../lib/votePreview.mjs";
+import {voteReturnPath} from "../lib/voteReturn.mjs";
 import {useAuth,useClerk} from "@clerk/nextjs";
 
 export default function VoteDialog({id,onSaved}){
-  const {isLoaded,isSignedIn}=useAuth();
+  const {isLoaded,isSignedIn,userId}=useAuth();
   const {openSignIn}=useClerk();
-  return <VoteButtons id={id} onSaved={onSaved} isLoaded={isLoaded} isSignedIn={isSignedIn} openSignIn={openSignIn}/>;
+  return <VoteButtons key={JSON.stringify([id,userId])} member={userId} id={id} onSaved={onSaved} isLoaded={isLoaded} isSignedIn={isSignedIn} openSignIn={openSignIn}/>;
 }
-export function VoteButtons({id,onSaved,isLoaded,isSignedIn,openSignIn,simulate}){
+export function VoteButtons({id,onSaved,isLoaded,isSignedIn,openSignIn,simulate,member}){
   const dialog=useRef(null);
   const [direction,setDirection]=useState(1);
   const [points,setPoints]=useState(1);
@@ -19,14 +20,18 @@ export function VoteButtons({id,onSaved,isLoaded,isSignedIn,openSignIn,simulate}
     if(simulate)return simulate(change);
     const response=await fetch("/api/vote-contribution",{
       method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({contribution_id:id,...change})
+      body:JSON.stringify({contribution_id:id,member,...change})
     });
     const data=await response.json();
     if(!response.ok)throw Object.assign(Error(data.error),{refresh:data.refresh});
     return data;
   }
   async function open(sign){
-    if(!simulate&&!isSignedIn){openSignIn();return}
+    if(!simulate&&!isSignedIn){
+      const back=voteReturnPath(window.location.pathname,id);
+      openSignIn(back?{forceRedirectUrl:back,signUpForceRedirectUrl:back}:{});
+      return;
+    }
     setDirection(sign);
     setMessage("");
     setBalance(null);
@@ -44,9 +49,10 @@ export function VoteButtons({id,onSaved,isLoaded,isSignedIn,openSignIn,simulate}
     setBusy(true);
     setMessage("");
     try{
-      await requestVote({value:direction*points,expected:balance});
+      const result=await requestVote({value:direction*points,expected:balance});
+      if(!dialog.current)return;
       dialog.current.close();
-      await onSaved();
+      await onSaved(result);
     }catch(error){
       if(error.refresh){
         setBalance(null);

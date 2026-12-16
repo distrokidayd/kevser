@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import {voteTarget} from "../lib/voteReturn.mjs";
 import {useParams} from "next/navigation";
 import {SignInButton,useAuth} from "@clerk/nextjs";
 import DiscussionReply from "./DiscussionReply";
@@ -21,6 +22,13 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
   const [expandedPanel, setExpandedPanel] = useState(null);
   const [comments, setComments] = useState([]);
   const [commentState,setCommentState]=useState("loading");
+  const commentSequence=useRef(0);
+  const [returnId,setReturnId]=useState(null);
+  const [receipt,setReceipt]=useState(null);
+  const receiptBox=useRef(null);
+  useEffect(()=>{
+    if(receipt&&commentState!=="loading")receiptBox.current?.scrollIntoView({block:"nearest"});
+  },[receipt,commentState]);
   const [threads, setThreads] = useState([]);
   const [commentText, setCommentText] = useState("");
   const [passage,setPassage]=useState(null);
@@ -29,6 +37,24 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
   const [owner,setOwner]=useState(null);
   const {isLoaded,isSignedIn,userId}=useAuth();
   const switched=owner&&owner!==userId;
+  useEffect(()=>{
+    setReceipt(null);
+    if(showTranslations||!isLoaded||!userId||trialVotes)return;
+    function resume(){
+      const id=voteTarget(location.hash);
+      setReturnId(id);
+      if(id)setExpandedPanel("commentary");
+    }
+    resume();
+    window.addEventListener("hashchange",resume);
+    return ()=>window.removeEventListener("hashchange",resume);
+  },[showTranslations,isLoaded,userId,trialVotes,editionKey]);
+  useEffect(()=>{
+    if(!returnId||expandedPanel!=="commentary"||commentState!=="ready")return;
+    const target=document.getElementById("oy-"+returnId)||document.getElementById("oy-kapali");
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:"center"});
+  },[returnId,expandedPanel,commentState]);
   useEffect(()=>{
     if(!isLoaded)return;
     if(switched){
@@ -74,6 +100,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
   }, [showTranslations,bookSlug,userId]);
 
   async function loadComments() {
+    const sequence=++commentSequence.current;
     setCommentState("loading");
     try {
     const res = await fetch("/api/get-contributions", {
@@ -88,11 +115,12 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
 
     const data = await res.json();
 
+    if(sequence!==commentSequence.current)return;
     if (data.ok) {
       setComments(data.data || []);
       setCommentState("ready");
     } else {throw Error();}
-    } catch {setCommentState("error");
+    } catch {if(sequence===commentSequence.current)setCommentState("error");
     }
   }
 
@@ -221,6 +249,10 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
   const suspended=comments.filter(item=>userId && item.user_id===userId && item.status==="suspended");
   const visibleComments =
     expandedPanel === "commentary" ? allComments : allComments.slice(0, 2);
+  const confirmation=receipt&&receipt.member===userId&&<p ref={receiptBox} role="status" style={styles.appealBox}>
+    Oyunuz kaydedildi. Katkıya yansıyan puan {receipt.score>0?"+":""}{receipt.score}.
+    İşlem sonrası kalan hakkınız {receipt.positive} olumlu ve {receipt.negative} olumsuz puan.
+  </p>;
 
   return (
     <main style={styles.page}>
@@ -394,9 +426,15 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
               }
             >
               {commentState==="error" && <p>Katkılar yüklenemedi. <button onClick={loadComments}>Tekrar dene</button></p>}
-              {commentState==="ready" && !allComments.length && <p>Şu anda seçim bekleyen yazılı katkı yok.</p>}
+              {!visibleComments.some(c=>c.id===receipt?.id)&&confirmation}
+              {returnId&&isSignedIn&&commentState==="ready"&&!allComments.some(c=>c.id===returnId)&&
+                <p id="oy-kapali" role="status" tabIndex={-1}>Seçtiğiniz katkı artık oylama listesinde bulunmuyor.</p>}
+              {commentState==="ready" && !allComments.length && <p>Şu anda seçim bekleyen katkı yok.</p>}
               {[...suspended,...visibleComments].map((item) => (
-                <article key={item.id} style={styles.commentCard}>
+                <article key={item.id} id={item.status==="active"?"oy-"+item.id:undefined} tabIndex={-1} style={styles.commentCard}>
+                  {item.status==="active"&&receipt?.id===item.id&&confirmation}
+                  {isSignedIn&&returnId===item.id&&item.status==="active"&&
+                    <p role="status">Seçtiğiniz katkı burada. Oy vermek için yönü ve puanı seçip onaylayın.</p>}
                   {item.status==="suspended" && <strong>Askıya alınan katkım · {item.edition?item.edition+". baskı":"Seçim dışında"}</strong>}
                   <div style={styles.commentTop}>
                     <div>
@@ -436,7 +474,11 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                   {!item.id?.startsWith("demo") &&
                     item.status !== "suspended" && (
                       <div style={styles.actions}>
-                        {trialVotes ? <a href="/tr/oy-denemesi" target="_blank" rel="noopener noreferrer">Örnek katkılarla oylamayı dene ↗</a> : <VoteDialog id={item.id} onSaved={loadComments} />}
+                        {trialVotes ? <a href="/tr/oy-denemesi" target="_blank" rel="noopener noreferrer">Örnek katkılarla oylamayı dene ↗</a> : <VoteDialog id={item.id} onSaved={result=>{
+                          setReturnId(null);
+                          setReceipt({...result,id:item.id,member:userId});
+                          return loadComments();
+                        }} />}
                         {!trialVotes&&isLoaded&&<DiscussionReply key={userId||"guest"} contributionId={item.id} onSaved={showReply}/>}
 
                         {trialVotes?<a href="/tr/inceleme-denemesi">Şikâyet sürecini dene →</a>:<button disabled={reportBusy}
