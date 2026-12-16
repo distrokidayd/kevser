@@ -42,7 +42,7 @@ footer button:disabled{opacity:.75;cursor:default}
 <p><a style="color:#14594a" target="_top" href="/tr/profile?sekme=kitaplik#populer-raf">Profilde örnek kitaplığımı aç →</a></p>
 <details id="shelf">
   <summary>Örnek kitaplığım</summary>
-  <small>Seçimler yalnızca bu sekmede saklanır. Gerçek sipariş oluşmaz. Kitap adına basarak tanıtımı açabilirsiniz.</small>
+  <small>Seçimler bu sekmede her üye ve misafir için ayrı saklanır. Gerçek sipariş oluşmaz. Kitap adına basarak tanıtımı açabilirsiniz.</small>
   <div class="columns">
     <div><h2>Kitaplığımdakiler</h2><div id="owned"></div></div>
     <div><h2>Satın alınmayı bekleyenler</h2><div id="pending"></div><strong id="total"></strong></div>
@@ -53,7 +53,7 @@ footer button:disabled{opacity:.75;cursor:default}
 <script>
 const titles=/*SAMPLES*/[];
 const grid=document.querySelector("section"), search=document.querySelector("input"), sort=document.querySelector("select"), modal=document.querySelector("dialog");
-const keyName="kevser:demo:popular:v1";
+const keyName=/*SHELF*/"kevser:demo:popular:v2:guest";
 const shelf=new Set();
 const panel=document.getElementById("shelf"),notice=document.getElementById("notice");
 try{

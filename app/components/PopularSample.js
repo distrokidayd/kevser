@@ -1,5 +1,6 @@
 "use client";
 import {useState,useEffect} from "react";
+import {useAuth} from "@clerk/nextjs";
 import styles from "./popularSample.module.css";
 
 import samples from "../lib/popularSamples.json";
@@ -8,6 +9,12 @@ import {bookmark,markPage} from "../lib/sampleBookmark.mjs";
 import {readPopular,changePopular} from "../lib/popularLibrary.mjs";
 
 export default function PopularSample({sample}){
+  const {isLoaded,userId}=useAuth();
+  if(!isLoaded)return <p role="status">Örnek kitap yükleniyor…</p>;
+  return <SampleReader key={JSON.stringify([userId,sample[8]])} member={userId} sample={sample}/>;
+}
+
+function SampleReader({sample,member}){
   const [title,author,type,price,color,sun,summary]=sample;
   const [added,setAdded]=useState(null);
   const work=sample[8],texts=pages[work];
@@ -17,7 +24,7 @@ export default function PopularSample({sample}){
   function openPage(number){
     turn(number);
     remember(number);
-    try{markPage(sessionStorage,work,texts.length,number);warn(false)}catch{warn(true)}
+    try{markPage(sessionStorage,work,texts.length,number,member);warn(false)}catch{warn(true)}
     requestAnimationFrame(()=>{
       const reader=document.getElementById("ornek-metin");
       reader?.focus({preventScroll:true});
@@ -26,21 +33,21 @@ export default function PopularSample({sample}){
   }
   useEffect(()=>{
     let n=0;
-    try{n=bookmark(sessionStorage,work,texts.length)}catch{warn(true)}
+    try{n=bookmark(sessionStorage,work,texts.length,member)}catch{warn(true)}
     remember(n);
     if(location.hash==="#ornek-metin")openPage(n||1);
-  },[work]);
+  },[work,member]);
   const [error,setError]=useState(false);
   useEffect(()=>{
     function sync(){
-      try{setAdded(readPopular(sessionStorage,samples).some(b=>b.title===title));setError(false)}catch{setError(true)}
+      try{setAdded(readPopular(sessionStorage,samples,member).some(b=>b.title===title));setError(false)}catch{setError(true)}
     }
     sync();window.addEventListener("pageshow",sync);
     return ()=>window.removeEventListener("pageshow",sync);
-  },[title]);
+  },[title,member]);
   function toggle(){
     try{
-      const current=changePopular(sessionStorage,samples,title,!added);
+      const current=changePopular(sessionStorage,samples,title,!added,member);
       setAdded(current.some(b=>b.title===title));
     }catch{setError(true)}
   }
@@ -62,7 +69,7 @@ export default function PopularSample({sample}){
           {added?"Bekleyenlerden çıkar":price?"Satın alınmak üzere kitaplığa ekle":"Kitaplığıma ekle"}
         </button>}
         <p><a href="/tr/profile?sekme=kitaplik#populer-raf">Profilde örnek kitaplığımı aç →</a></p>
-        <p><small>Eser ve fiyat örnektir. Seçiminiz bu sekmede kalır. Ödeme alınmaz.</small></p>
+        <p><small>Eser ve fiyat örnektir. Seçimleriniz ve okuma yeriniz bu sekmedeki {member?"üye":"misafir"} rafında kalır. Ödeme alınmaz.</small></p>
       </div>
     </section>
     {page>0&&<article tabIndex={-1} className={styles.reader} id="ornek-metin" aria-label={title+" örneği"}>

@@ -93,4 +93,6 @@ Kitaplıktan “Bu seçimle oy gücünü dene” bağlantısını açın. İki D
 Yönetici panelinde eşiğe ulaşmış bir kitap seçin. Ortalaması 800 ve bekleyen bir katkısı −800 olan 40 katkılık örnekte −800 ile −801 değerlerini karşılaştırın. İlkinde 19 katkı kalır ve 41 yeni katkı gerekir. İkincisinde 20 kalır ve 40 gerekir. Her iki durumda sonraki eşik 60 olur. Önizleme ortak veritabanındayken barem ve baskı kaydı kapalıdır. Seçim sorgusu güncellenmeden kayıtlı baremin engellediği adaylar alınamaz.
 
 ### Popüler Kitaplar örnek okuma
+
+Aynı sekmede misafir olarak bir eser ekleyin ve ikinci sayfaya geçin. Üye girişi yapınca örnek raf boş başlamalı. Aynı eseri üçüncü sayfada bırakıp başka bir üyeye geçin. Yeni üye ilk iki rafın seçimlerini veya okuma konumlarını görmemeli. İlk üyeye döndüğünüzde üçüncü, çıkış yaptığınızda misafir için ikinci sayfa hatırlanmalı. Bu ayrım sekme içindedir. Önceki sürümün sahibi belirsiz kayıtları otomatik aktarılmaz.
 /tr/books/ekin-tuna/kiyida-bir-ev/tr#ornek-metin üzerinden ikinci sayfaya geçin. Kapatıp ücretsiz örneği rafa ekleyin. Aynı sekmede profildeki “Örneğe devam et” bağlantısı ikinci sayfaya döner. Ücretli örneği eklemeden de okuyabilirsiniz. Dört eser için yazılan üçer sayfa temsili metindir. Konum bu sekmede eser başına ayrı tutulur.

@@ -1,34 +1,39 @@
 "use client";
 import {useEffect,useState} from "react";
+import {useAuth} from "@clerk/nextjs";
 import samples from "../lib/popularSamples.json";
 import pages from "../lib/popularPages.json";
 import {bookmark} from "../lib/sampleBookmark.mjs";
 import {readPopular,changePopular} from "../lib/popularLibrary.mjs";
 
 export function usePopularLibrary(enabled){
- const [books,setBooks]=useState([]),[error,tell]=useState(false);
+ const {isLoaded,userId}=useAuth();
+ const [snapshot,setSnapshot]=useState(null);
+ const ready=enabled&&isLoaded;
+ const current=ready&&snapshot?.member===userId?snapshot:null;
  useEffect(()=>{
-   if(!enabled)return;
+   if(!ready)return;
    function sync(){
-     try{setBooks(withBookmarks());tell(false)}
-     catch{tell(true)}
+     try{setSnapshot({member:userId,books:withBookmarks(userId)})}
+     catch{setSnapshot({member:userId,error:true})}
    }
    sync();
    if(location.hash==="#populer-raf")document.getElementById("populer-raf")?.scrollIntoView();
    window.addEventListener("pageshow",sync);
    return ()=>window.removeEventListener("pageshow",sync);
- },[enabled]);
+ },[ready,userId]);
  function remove(title){
-   try{changePopular(sessionStorage,samples,title,false);setBooks(withBookmarks());tell(false)}
-   catch{tell(true)}
+   if(!current)return;
+   try{changePopular(sessionStorage,samples,title,false,userId);setSnapshot({member:userId,books:withBookmarks(userId)})}
+   catch{setSnapshot({member:userId,error:true})}
  }
- return {books:enabled?books:[],error,remove};
+ return {books:current?.books||[],loading:!current,member:userId,error:current?.error,remove};
 }
 
-function withBookmarks(){
- return readPopular(sessionStorage,samples).map(book=>{
+function withBookmarks(member){
+ return readPopular(sessionStorage,samples,member).map(book=>{
    const work=book.href.split("/").at(-2);
-   return {...book,last:bookmark(sessionStorage,work,pages[work].length)};
+   return {...book,last:bookmark(sessionStorage,work,pages[work].length,member)};
  });
 }
 
@@ -37,8 +42,8 @@ export default function PopularLibrary({shelf,visible=shelf.books}){
  return <section id="populer-raf" style={{scrollMarginTop:130,background:"#fcfaf3",border:"1px solid #ded6bf",padding:22,borderRadius:16,color:"#183c35",marginBlock:20}}>
   <small>ÖNİZLEME · POPÜLER KİTAPLAR</small>
   <h2 style={{fontFamily:"Georgia,serif",marginBlock:10}}>Örnek kitaplığım</h2>
-  <p>Bu seçimler yalnızca bu sekmede tutulur. Hesabınıza kitap eklenmez ve ödeme alınmaz.</p>
-  {shelf.error?<p role="alert">Bu sekmedeki seçimler okunamadı veya kaydedilemedi.</p>:
+  <p>Bu sekmede misafir ve üye rafları ayrı tutulur. Hesabınıza kitap eklenmez ve ödeme alınmaz.</p>
+  {shelf.loading?<p role="status">Örnek raf yükleniyor…</p>:shelf.error?<p role="alert">Bu sekmedeki seçimler okunamadı veya kaydedilemedi.</p>:
    <div aria-live="polite">
    {!visible.length?<p>{shelf.books.length?"Aramanıza uygun örnek eser bulunamadı.":"Henüz örnek kitap seçmediniz."}</p>:
    [false,true].map(paid=>{

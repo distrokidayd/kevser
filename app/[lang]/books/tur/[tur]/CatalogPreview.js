@@ -1,10 +1,14 @@
 "use client";
 
 import {useEffect, useRef} from "react";
+import {useAuth} from "@clerk/nextjs";
 
 export default function CatalogPreview({src, title, note}) {
   const observer = useRef(null);
-  useEffect(() => () => observer.current?.disconnect(), []);
+  const {isLoaded,userId}=useAuth();
+  const popular=src.endsWith("/populer-kitaplar/taslak");
+  const frameKey=popular?userId||"guest":src;
+  useEffect(() => () => observer.current?.disconnect(), [frameKey]);
 
   function fitPage(event) {
     observer.current?.disconnect();
@@ -25,7 +29,7 @@ export default function CatalogPreview({src, title, note}) {
     <p style={{margin:0, padding:"12px 5%", textAlign:"center", background:"#f6efdc", color:"#493914", fontSize:14}}>
       {note}
     </p>
-    <iframe src={src} title={title} onLoad={fitPage}
-      style={{width:"100%", display:"block", height:"75vh", minHeight:420, border:0}} />
+    {popular&&!isLoaded?<p role="status">Örnek raf yükleniyor…</p>:<iframe key={frameKey} src={src} title={title} onLoad={fitPage}
+      style={{width:"100%", display:"block", height:"75vh", minHeight:420, border:0}} />}
   </main>;
 }

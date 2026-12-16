@@ -2,12 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
-import {readPopular,changePopular} from "../app/lib/popularLibrary.mjs";
+import {readPopular,changePopular,renderPopular} from "../app/lib/popularLibrary.mjs";
 import {librarySearch} from "../app/lib/librarySearch.mjs";
 
 const samples=JSON.parse(readFileSync(new URL("../app/lib/popularSamples.json",import.meta.url),"utf8"));
-const script=readFileSync(new URL("../design/popular.html",import.meta.url),"utf8").split("<script>")[1].split("</script>")[0].replace("/*SAMPLES*/[]",JSON.stringify(samples));
-function open(storage){
+const html=readFileSync(new URL("../design/popular.html",import.meta.url),"utf8");
+function open(storage,member){
+  const script=renderPopular(html,samples,member).split("<script>")[1].split("</script>")[0];
   class Element{
     style={setProperty(){}};
     value="";selectedIndex=0;children=[];nodes=new Map();
@@ -29,7 +30,7 @@ function open(storage){
 }
 test("Katalog, eser ve örnek profil rafı aynı sekmenin seçimlerini paylaşır",()=>{
  let value=null;
- const storage={getItem:key=>{assert.equal(key,"kevser:demo:popular:v1");return value},setItem:(key,v)=>{assert.equal(key,"kevser:demo:popular:v1");value=v}};
+ const storage={getItem:key=>{assert.equal(key,"kevser:demo:popular:v2:guest");return value},setItem:(key,v)=>{assert.equal(key,"kevser:demo:popular:v2:guest");value=v}};
  const get=open(storage);
  get("section").children[1].querySelectorAll("button")[0].onclick();
  changePopular(storage,samples,samples[0][0],true);
@@ -96,6 +97,29 @@ test("Depolama kapalıysa açık sayfa çalışır ve okuru bilgilendirir",()=>{
 });
 
 import {bookmark,markPage} from "../app/lib/sampleBookmark.mjs";
+test("Aynı sekmede iki üye ve misafir katalog, raf ve okuma konumunu ayrı tutar",()=>{
+ const work=samples[0][8];
+ const data=new Map([["kevser:demo:popular:v1",JSON.stringify([samples[2][0]])],["kevser:demo:reading:v1:"+work,"3"]]);
+ const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+ const users=[null,"guest","reader:2"];
+ for(const [i,user] of users.entries()){
+   const get=open(storage,user);
+   assert.equal(get("#owned").children.length+get("#pending").children.length,0);
+   assert.equal(bookmark(storage,work,3,user),0);
+   get("section").children[i].querySelectorAll("button")[0].onclick();
+   markPage(storage,work,3,i+1,user);
+ }
+ for(const [i,user] of users.entries()){
+   assert.deepEqual(readPopular(storage,samples,user).map(b=>b.title),[samples[i][0]]);
+   assert.equal(bookmark(storage,work,3,user),i+1);
+   const get=open(storage,user);
+   assert.equal(get("#total").textContent,samples[i][3]?"Örnek toplam · "+samples[i][3]+" ₺":"");
+ }
+ changePopular(storage,samples,samples[1][0],false,"guest");
+ assert.equal(readPopular(storage,samples,"guest").length,0);
+ assert.equal(readPopular(storage,samples,null).length,1);
+ assert.equal(data.get("kevser:demo:reading:v1:"+work),"3");
+});
 test("Popüler örnekler ayrı okuma konumları tutar, seçim ve ödeme durumunu değiştirmez",()=>{
  const pages=JSON.parse(readFileSync(new URL("../app/lib/popularPages.json",import.meta.url),"utf8"));
  const data=new Map();
