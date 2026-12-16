@@ -155,6 +155,12 @@ assert.notEqual(revised.version,round.version);
 await assert.rejects(one("select record_book_round($1,$2,'admin') v",[slug,round.version]),{code:"P1201"});
 await db.exec("rollback");
 assert.equal(await one("select record_book_round($1,$2,'admin') v",[slug,round.version]),2);
+const publications=(await db.query("select user_id,message from user_notifications where type=$1 and not is_read order by user_id",["publication:"+slug+":2"])).rows;
+assert.deepEqual(publications.map(p=>p.user_id),["reader","writer"]);
+for(const p of publications){
+ const count=await one("select count(*)::int v from book_selection_entries e join contributions c on c.id=e.contribution_id where e.book_id=$1 and c.user_id=$2",[ed.book_id,p.user_id]);
+ assert.ok(p.message.includes("2. baskısında "+count+" katkınız"));
+}
 assert.equal(await one("select edition v from book_comment_sections($1) where id=$2",[slug,peer]),2);
 assert.equal(await one("select count(*)::int v from book_comment_sections($1) where edition=2 and type in ('video','image','audio')",[slug]),3);
 assert.equal((await one("select book_selection_progress($1) v",[slug])).waiting,20);

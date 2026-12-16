@@ -10,6 +10,8 @@ Gerçek oturum kontrolü ayrı ortam gerektirir. İki deneme hesabından ilkinde
 
 ## Okur akışı
 
+Ayrı test veritabanında aynı üyenin iki çalışmasının yer aldığı bir baskı kaydedin. Üyenin sistem mesajlarında bu eser ve baskı için tek bildirim, mesajda ise iki katkı görünmeli. “Bu baskıdaki katkılarımı gör” bağlantısı yayımlanan katkıları baskıya ve oturumdaki üyeye göre süzer. Aynı profil adını kullanan üyelerin çalışmaları karışmamalı. Filtreleri temizleyerek tüm görünür katkılara dönün. Bildirim bir ödeme kaydı oluşturmaz.
+
 Ayrı test ortamında yöneticinin “Baskı seçimi ve silme baremi” panelinde seçilen bir video, ses kaydı ve görseli açın. Etkilenen katkılar ile seçimden çıkarılacak kayıtlar da aynı incelemeye izin verir. Özel dosya yolu seçim listesine eklenmez. İncelemeden sonra medya kaydı veya yazılı döküm değişirse eski listeyle baskı kaydedilememeli. Test ortamında önceki SQL sürümü varsa `20261215_record_round.sql` dosyasındaki `review_book_round` işlevini güncellemek gerekir.
 
 Ayrı test ortamında giriş yapmadan Katkılar bölümünü büyütün. Üçüncü katkının oy düğmesine basıp giriş yapın. Aynı baskıda seçtiğiniz katkı görünmeli ve henüz puan harcanmamalı. Bu sırada oylama kapandıysa açıklama görünmeli. Mühürlü hesapla 70 olumlu puan verin. İlk oyda +280 ve kalan 30 olumlu, 100 olumsuz puan görünmeli. Başka bir sekmede hesap değişirse eski penceredeki onay yeni hesaptan harcama yapmamalı.

@@ -45,6 +45,15 @@ begin
  values(work,issue,(snapshot->>'threshold')::int,(snapshot->>'nextThreshold')::int-40,p_admin,(snapshot->>'mean')::numeric,(snapshot->>'cutoff')::numeric);
  insert into public.book_selection_entries(book_id,edition,contribution_id,score)
  select work,issue,(item->>'id')::uuid,(item->>'score')::bigint from jsonb_array_elements(snapshot->'selected') item;
+ insert into public.user_notifications(user_id,title,message,type,is_read)
+ select c.user_id,'Katkılarınız yayımlandı',
+   coalesce(nullif(b.title,''),b.slug)||' adlı eserin '||issue||'. baskısında '||count(*)||' katkınız yer aldı.',
+   'publication:'||b.slug||':'||issue,false
+ from public.book_selection_entries e
+ join public.books b on b.id=e.book_id
+ join public.contributions c on c.id=e.contribution_id and c.book_id=e.book_id
+ where e.book_id=work and e.edition=issue and nullif(trim(c.user_id),'') is not null
+ group by c.user_id,b.title,b.slug;
  update public.contributions set status='excluded',excluded_at_edition=issue
  where book_id=work and id in (select (item->>'id')::uuid from jsonb_array_elements(snapshot->'excluded') item);
  return issue;

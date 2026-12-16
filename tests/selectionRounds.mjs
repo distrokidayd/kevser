@@ -7,7 +7,8 @@ const {PGlite}=await import(process.argv[2]?pathToFileURL(process.argv[2]).href:
 const db=new PGlite();
 await db.exec(`
 create role anon;create role authenticated;create role service_role;
-create table books(id uuid primary key default gen_random_uuid(),slug text);
+create table books(id uuid primary key default gen_random_uuid(),slug text,title text);
+create table user_notifications(user_id text,title text,message text,type text,is_read boolean);
 create table profiles(id text primary key,username text);
 create table contributions(id uuid primary key default gen_random_uuid(),user_id text,book_id uuid,
  type text default 'commentary',content text,created_at timestamp default now(),status text default 'active',source_language text);
@@ -115,5 +116,7 @@ for(const edition of [4,5]){
  await record(r);
  checkExample(r,await review());
 }
+assert.deepEqual((await db.query("select type from user_notifications where user_id='reader' and not is_read order by type")).rows.map(r=>r.type),
+  [2,3,4,5].map(n=>"publication:work:"+n));
 await db.close();
 console.log("Selection history, thresholds, exclusions and stale review passed");

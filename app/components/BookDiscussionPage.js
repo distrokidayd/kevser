@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import {voteTarget} from "../lib/voteReturn.mjs";
+import {publicationHash,publicationMatches} from "../lib/publication.mjs";
 import {useParams} from "next/navigation";
 import {SignInButton,useAuth} from "@clerk/nextjs";
 import DiscussionReply from "./DiscussionReply";
@@ -241,10 +242,27 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
 
   const [issue,setIssue]=useState("");
   const [phrase,setPhrase]=useState("");
+  const [onlyMine,setOnlyMine]=useState(false);
+  const publications=useRef(null);
+  useEffect(()=>{
+    if(!isLoaded||showTranslations)return;
+    function reveal(){
+      const number=location.hash.slice("#yayinda-".length);
+      if(!number||publicationHash(number)!==location.hash)return;
+      setExpandedPanel(null);
+      setIssue(number);setPhrase("");setOnlyMine(true);
+      if(publications.current){
+        publications.current.open=true;
+        publications.current.scrollIntoView({block:"start"});
+      }
+    }
+    reveal();
+    window.addEventListener("hashchange",reveal);
+    return ()=>window.removeEventListener("hashchange",reveal);
+  },[showTranslations,isLoaded,userId,editionKey]);
   const published = comments.filter(item=>item.edition!=null && item.status==="active").sort((a,b)=>b.edition-a.edition);
   const issues=[...new Set(published.map(item=>item.edition))];
-  const matches=published.filter(item=>(!issue||String(item.edition)===issue) &&
-    (item.content||"").toLocaleLowerCase("tr").includes(phrase.trim().toLocaleLowerCase("tr")));
+  const matches=published.filter(item=>publicationMatches(item,issue,phrase,onlyMine,userId));
   const allComments = comments.filter(item=>item.edition==null && item.status==="active");
   const suspended=comments.filter(item=>userId && item.user_id===userId && item.status==="suspended");
   const visibleComments =
@@ -337,26 +355,30 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
           trial={trialVotes} slug={bookSlug} sealUrl={sealUrl} onSaved={loadComments}/>}
         {!showTranslations && !isFullscreen && <>
           {commentState==="ready" && <SelectionProgress bookSlug={bookSlug} revision={allComments.length}/>}
-          <details style={{background:"#fffdf7",color:"#23443e",padding:18,borderRadius:14,marginBottom:18}}>
+          <details ref={publications} style={{background:"#fffdf7",color:"#23443e",padding:18,borderRadius:14,marginBottom:18,scrollMarginTop:120}}>
             <summary style={{cursor:"pointer",fontWeight:700}}>
               Yayımlanmış Katkılar {commentState==="ready" && "("+published.length+")"}
             </summary>
             {commentState==="loading" && <p>Baskılar yükleniyor…</p>}
             {commentState==="error" && <button onClick={loadComments}>Yeniden yükle</button>}
             {commentState==="ready" && !published.length && <p>Bu eserin baskılarına henüz okur katkısı eklenmedi.</p>}
-            {published.length>0 && <>
+            {onlyMine&&isLoaded&&!isSignedIn&&<SignInButton mode="modal"><button>Katkılarınızı görmek için giriş yapın</button></SignInButton>}
+            {(published.length>0||issue||onlyMine) && <>
               <div style={{display:"flex",gap:10,flexWrap:"wrap",marginBlock:16}}>
                 <select aria-label="Yayımlanan baskı" value={issue} onChange={e=>setIssue(e.target.value)}>
                   <option value="">Tüm baskılar</option>
+                  {issue&&!issues.includes(Number(issue))&&<option value={issue}>{issue}. baskı</option>}
                   {issues.map(n=><option key={n} value={n}>{n}. baskı</option>)}
                 </select>
-                <input type="search" aria-label="Yayımlanmış katkılarda ara" placeholder="Katkı metninde ara" value={phrase} onChange={e=>setPhrase(e.target.value)}/>
-                {(issue||phrase)&&<button onClick={()=>{setIssue("");setPhrase("")}}>Filtreleri temizle</button>}
+                <input type="search" aria-label="Yayımlanmış katkılarda ara" placeholder="Katkı sahibi veya metin" value={phrase} onChange={e=>setPhrase(e.target.value)}/>
+                {isSignedIn&&<label><input type="checkbox" checked={onlyMine} onChange={e=>setOnlyMine(e.target.checked)}/> Yalnızca benim katkılarım</label>}
+                {(issue||phrase||onlyMine)&&<button onClick={()=>{setIssue("");setPhrase("");setOnlyMine(false)}}>Filtreleri temizle</button>}
               </div>
-              <p role="status">{matches.length ? matches.length+" katkı gösteriliyor." : "Bu seçimle eşleşen katkı yok."}</p>
+              {commentState==="ready"&&<p role="status">{matches.length ? matches.length+" katkı gösteriliyor." : "Bu seçimle eşleşen görünür katkı yok."}</p>}
             </>}
             {matches.map((item,index)=><article key={item.id}>
               {matches[index-1]?.edition!==item.edition && <h3>{item.edition}. baskı</h3>}
+              <p><strong dir="auto">{item.author||"Kevser üyesi"}</strong>{userId&&userId===item.user_id&&" · Sizin katkınız"}</p>
               {Object.hasOwn(mediaLabels,item.type)&&<strong>{mediaLabels[item.type]}</strong>}
               {showMedia&&!trialVotes&&Object.hasOwn(mediaLabels,item.type)&&item.status==="active"&&<ReaderMedia entry={item} slug={bookSlug}/>}
               <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}} dir="auto">{item.content}</p>

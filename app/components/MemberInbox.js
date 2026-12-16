@@ -2,9 +2,13 @@
 import {useEffect,useState} from "react";
 import styles from "./memberInbox.module.css";
 import {useLanguage} from "../context/LanguageContext";
+import {useParams} from "next/navigation";
+import {workPaths} from "../lib/classicLabels";
+import {publicationLink} from "../lib/publication.mjs";
 
 export default function MemberInbox({onPublisher}){
   const {trial}=useLanguage();
+  const {lang="tr"}=useParams();
   const [items,setItems]=useState([]);
   const [unread,setUnread]=useState(false);
   const [pending,setPending]=useState("");
@@ -57,6 +61,7 @@ export default function MemberInbox({onPublisher}){
       <div className={styles.actions}>
         {!n.is_read&&<button disabled={!!pending} onClick={()=>mark(n.id)}>{pending===n.id?"Kaydediliyor…":"Okundu işaretle"}</button>}
         {n.type==="publisher"&&<button onClick={onPublisher}>Yayıncı / Stüdyo →</button>}
+        {publicationLink(n.type,workPaths,lang)&&<a href={publicationLink(n.type,workPaths,lang)}>Bu baskıdaki katkılarımı gör →</a>}
       </div>
     </article>)}
   </section>;
