@@ -10,6 +10,8 @@ Gerçek oturum kontrolü ayrı ortam gerektirir. İki deneme hesabından ilkinde
 
 ## Okur akışı
 
+Suhuflar’da yerel kitap dosyasını seçin. Gönderinin altındaki “X’te aç” kendi gönderisine, “Kaynak · X” alıntılanan gönderiye, “YouTube’da aç” özgün videoya gider. Varsa başlangıç süresi korunur. Kapalı yanıttaki kaynak yanıtın içinde kalır. Bağlantılar yeni sekmede açılır. Dosya içindeki uzak oynatıcılar, görseller ve komutlar kendiliğinden yüklenmez. Bu kontrol kaynak sayfanın hâlâ erişilebilir olduğunu doğrulamaz.
+
 Suhuflar’da yerel ciltte `passage hadith` sınıfıyla işaretlenen paragraf veya metin bölümü Gece Bulutsusu kartında görünür. Varsa `data-source` kaynak bilgisi başlıkta gösterilir. Aynı paragrafta ayet, yorum ve hadis varsa her biri kendi zemininde kalır. Geç yazılan hadis yanıtı baştan açık olmalı, ardından gelen sıradan yanıtın gizliliği korunmalıdır. Metinde “hadis” kelimesinin geçmesi otomatik işaretleme yapmaz.
 
 İbrahim Milleti Suhufları takviminde ilk üyeyle Ocak ve Eylül ciltlerinde farklı sayfalar seçin. Aynı sekmede başka bir üyeye geçin ve misafir görünümünü de deneyin. Önceki okurun sayfa adresi yeni okurun yer imini değiştirmemeli. İlk üyeye dönünce iki cildin konumları ayrı ayrı geri gelmeli. Kopyalanan sayfa bağlantısı yeni sekmede açıldığında bağlantıdaki tarih ve sayfa önceliklidir. Üye konumları bu tarayıcıya özgüdür. Daha önce ortak kaydedilen konum web hesaplarına aktarılmaz.

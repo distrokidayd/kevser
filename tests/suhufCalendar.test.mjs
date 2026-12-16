@@ -19,9 +19,41 @@ function open(storage={},window,navigator={},pageHtml=html){
   const document={getElementById:el,querySelector:el,querySelectorAll:()=>nav,
     createElement:()=>new Element(),addEventListener:(name,fn)=>{nodes[name]=fn}};
   const state=runInNewContext(pageHtml.split("<script>")[1].split("</script>")[0]+
-    ";({current:()=>[volume,day,page].join('-'),move,sequences,localBooks,fragment,follow})",{document,localStorage:storage,window,navigator});
+    ";({current:()=>[volume,day,page].join('-'),move,sequences,localBooks,fragment,follow,sourceLink})",{document,localStorage:storage,window,navigator,URL});
   return {...state,nav,el};
 }
+test("Kaynak adresi ve video süresi ilgili kapalı yanıtın içinde korunur",async()=>{
+ const {el,sequences}=open();
+ const rows=sequences[0].map(({day,page})=>'<h1>'+day+' Ocak 2022'+(page>1?' · '+page:'')+'</h1><article id="post">'+
+   '<div class="main"><span class="label">10.00</span><p>Ana metin</p><a class="label" href="https://x.com/test/status/123">X</a></div>'+
+   '<div class="reply late"><span class="label">11.00</span><details><summary>Özet</summary><p>Yanıt</p>'+
+   '<figure><iframe src="https://example.org"></iframe><a class="kaynak" target="_top" rel="opener" href="https://www.youtube.com/watch?v=abcdefghijk&amp;t=252s">Kaynak</a></figure>'+
+   '<a class="kaynak" href="https://x.com/test/status/789">Kaynak</a>'+
+   '<a class="label" href="https://x.com/test/status/456">X</a></details></div></article>');
+ const input=el("bookfile");
+ input.files=[{size:100,text:async()=>',pages='+JSON.stringify(["title",...rows])}];
+ await input.onchange({target:input});
+ const [,main,reply]=el("bodytext").children;
+ assert.equal(main.children.at(-1).href,"https://x.com/test/status/123");
+ assert.equal(reply.children.length,2);
+ const details=reply.children[1];
+ assert.ok(!details.open);
+ const [video,quoted,own]=details.children.slice(2);
+ assert.equal(video.href,"https://www.youtube.com/watch?v=abcdefghijk&t=252s");
+ assert.equal(video.target,"_blank");
+ assert.equal(video.rel,"noopener noreferrer");
+ assert.equal(quoted.textContent,"Kaynak · X ↗");
+ assert.equal(own.href,"https://x.com/test/status/456");
+});
+test("Yalnız doğrudan X gönderisi ve YouTube video adresleri geçerlidir",()=>{
+ const {sourceLink}=open();
+ const tag=url=>'<a class="kaynak" href="'+url+'">Yanıltıcı başlık</a>';
+ for(const url of ["javascript:void(0)","http://x.com/test/status/1","https://x.com.example.org/user/status/1",
+   "https://user@x.com/test/status/1","https://x.com/test","https://youtube.com/redirect",
+   "https://youtu.be/short","https://www.youtube.com/watch?v=abcdefghijk&v=abcdefghijk"])
+   assert.equal(sourceLink(tag(url)),null);
+ assert.equal(sourceLink(tag("https://youtu.be/abcdefghijk?si=abc")).textContent,"YouTube’da aç ↗");
+});
 test("Yerel cilt okunur, dosya işaretlemesi çalıştırılmaz ve hatalı dosya mevcut sayfayı korur",async()=>{
  const {el,sequences,current}=open();
  const rows=sequences[0].map(({day,page})=>'<h1>'+day+' Ocak 2022'+(page>1?' · '+page:'')+'</h1><article id="post"><p>'+day+' &amp; '+page+'<img src="x"></p></article>');

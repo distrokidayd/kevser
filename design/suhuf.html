@@ -22,6 +22,8 @@ nav,footer{display:flex;gap:10px;flex-wrap:wrap}button,a{font:inherit;color:inhe
 #reader .entry{padding:8px 12px;margin:5px 0;min-width:0;overflow-wrap:anywhere}
 #reader .entry small{margin:0 0 5px}
 #reader .entry p{margin:6px 0}
+#reader .source-link{display:inline-block;padding:7px 0;margin-right:18px;color:#10534e;font:600 14px/1.5 system-ui;text-decoration:underline;text-underline-offset:3px}
+#reader .source-link:focus-visible{outline:2px solid #10534e;outline-offset:3px}
 #reader .entry details{border:0;margin:0;padding:0}
 #reader .entry summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #reader .indented{margin-left:4%;border-left:2px solid #cad8ca}
@@ -332,6 +334,31 @@ function listNotes(){
  }
 }
 byId("toNotes").onclick=()=>{byId("notes").focus();byId("notes").scrollIntoView({block:"start"})};
+function sourceLink(tag){
+ const match=/^<a class="(label|kaynak)"[^>]*?\shref="([^"]+)"/.exec(tag);
+ if(!match)return null;
+ const address=match[2].replaceAll("&amp;","&");
+ if(!address.startsWith("https://")||/[\s\\<>]/.test(address))return null;
+ let url;
+ try{url=new URL(address)}catch{return null}
+ if(url.username||url.password||url.port)return null;
+ const host=url.hostname;
+ const post=["x.com","www.x.com","twitter.com","www.twitter.com"].includes(host)&&
+   /^\/(?:[A-Za-z0-9_]{1,15}|i\/web)\/status\/\d{1,20}\/?$/.test(url.pathname);
+ const video=match[1]==="kaynak"&&(
+   (host==="youtu.be"&&/^\/[\w-]{11}\/?$/.test(url.pathname))||
+   (["youtube.com","www.youtube.com","m.youtube.com"].includes(host)&&url.pathname==="/watch"&&
+     url.searchParams.getAll("v").length===1&&/^[\w-]{11}$/.test(url.searchParams.get("v"))));
+ if(!post&&!video)return null;
+ const link=document.createElement("a");
+ link.className="source-link";
+ link.href=url.href;link.target="_blank";link.rel="noopener noreferrer";
+ link.referrerPolicy="no-referrer";
+ const label=video?"YouTube’da aç":match[1]==="kaynak"?"Kaynak · X":"X’te aç";
+ link.textContent=label+" ↗";
+ link.setAttribute("aria-label",label+" (yeni sekmede)");
+ return link;
+}
 function showText(index,hit){
  const active=loaded?.index===volume,body=byId("bodytext");
  const total=active?loaded.notes.list.length:0;
@@ -362,8 +389,13 @@ function showText(index,hit){
   container.append(root);
  }
  let parent=root,concealed=false,mainReply=null,replyDetail=null;
- // Create only text nodes and fixed elements. Never insert file markup or attributes.
- for(const [tag] of row.html.matchAll(/<details[^>]*>|<\/details>|<summary[^>]*>[\s\S]*?<\/summary>|<span class="label">[\s\S]*?<\/span>|<p(?: [^>]*)?>[\s\S]*?<\/p>/g)){
+ // Rebuild approved source links; never inject markup from a local book.
+ for(const [tag] of row.html.matchAll(/<details[^>]*>|<\/details>|<summary[^>]*>[\s\S]*?<\/summary>|<span class="label">[\s\S]*?<\/span>|<p(?: [^>]*)?>[\s\S]*?<\/p>|<a class="(?:label|kaynak)"[^>]*>[^<]*<\/a>/g)){
+  if(tag.startsWith("<a ")){
+   const link=sourceLink(tag);
+   if(link)(mainReply||parent).append(link);
+   continue;
+  }
   if(tag.startsWith("<details")){
    parent=document.createElement("details");
    const note=tag.includes("inline-note");
