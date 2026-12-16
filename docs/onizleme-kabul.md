@@ -10,6 +10,8 @@ Gerçek oturum kontrolü ayrı ortam gerektirir. İki deneme hesabından ilkinde
 
 ## Okur akışı
 
+Medya okuması yalnız ayrı test projesine bağlı önizlemede açılır. Yeni kurulumda özel depolama alanının adı `kevser-contributions`, dosya yolu kaydın `object_id` değeridir. Medya tablosu önceden kurulmuş ayrı test ortamında bu alanın özel olarak oluşturulduğunu kontrol edin. Kayıtlı görsel, video ve sesi hem bekleyen hem yayımlanan katkılarda sınayın. Katkı ekrana geldiğinde 120 saniyelik bağlantı oluşturulur. Süresi dolan bağlantıda yeniden yükleme yeni yetki kontrolü yapar. Askıya alma yeni bağlantı verilmesini durdurur. Taslak indirme sunucuya yükleme yapmaz.
+
 Ayrı test ortamında mühürsüz üyeyle Devlet için katkı ve çeviri paylaşmayı ayrı ayrı deneyin. Mühür uyarısından yeni sekme açın. Mühür eklemeden dönünce taslak korunmalı ve eksik mühür uyarısı görünmeli. Devlet mührü eklendiğinde ilk sekmeye dönün. Kontrol başarıyla tamamlandıktan sonra gönderim onayını okur vermeli. Bağlantı kesilirse “Mührü yeniden kontrol et” düğmesini deneyin. Ortak önizlemedeki örnek mühürler gerçek yetki sağlamaz.
 
 Oturum kapalıyken Klasikler'de Devlet'in İngilizce baskısını seçip “Kitaplığıma ekle”ye basın. Girişin veya yeni üyeliğin ardından /tr/books/platon/devlet/en?islem=kitaplik#baski-secimi açılmalıdır. Okur yeniden onaylayana kadar kitaplığa kayıt yapılmaz. Önceden eklenmiş bir baskıda “Kitaplığımı aç” bağlantısı görünür. Aynı kontrolü Eski Yunanca için /grc ile tekrarlayın. Ücretli bir baskı seçildiğinde fiyat görünür ve onay yalnızca bekleyenlere ekler.

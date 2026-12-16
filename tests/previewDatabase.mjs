@@ -124,6 +124,9 @@ const media=(member,kind,digest,edition=ed.id)=>one(
 await assert.rejects(media("reader","video","a","1497-grc"),{code:"P1001"});
 await assert.rejects(media("writer","audio","b"),{code:"P1001"});
 const video=await media("reader","video","a");
+await db.exec("reset role");
+assert.equal(await one("select public v from storage.buckets where id='kevser-contributions'"),false);
+await db.exec("set role service_role");
 assert.equal(await media("reader","video","a"),video);
 await assert.rejects(media("reader","audio","b"),{code:"P1002"});
 await db.query("insert into seal_codes(code,book_id) values('test2',$1)",[ed.book_id]);

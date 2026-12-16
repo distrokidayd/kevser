@@ -9,6 +9,7 @@ import SelectionProgress from "./SelectionProgress";
 import BookTranslationDraft from "./BookTranslationDraft";
 import SealReturn from "./SealReturn";
 import MediaContribution from "./MediaContribution";
+import ReaderMedia from "./ReaderMedia";
 import TranslatedContent from "./TranslatedContent";
 import {contributionText,takePassage} from "../lib/passageDraft.mjs";
 import CommentDrafts from "./CommentDrafts";
@@ -324,6 +325,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
             {matches.map((item,index)=><article key={item.id}>
               {matches[index-1]?.edition!==item.edition && <h3>{item.edition}. baskı</h3>}
               {Object.hasOwn(mediaLabels,item.type)&&<strong>{mediaLabels[item.type]}</strong>}
+              {showMedia&&!trialVotes&&Object.hasOwn(mediaLabels,item.type)&&item.status==="active"&&<ReaderMedia entry={item} slug={bookSlug}/>}
               <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}} dir="auto">{item.content}</p>
               <small>Seçim puanı · {item.score}</small>
             </article>)}
@@ -404,6 +406,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
 
                       <div style={styles.commentText}>
                         {Object.hasOwn(mediaLabels,item.type)&&<strong>{mediaLabels[item.type]}</strong>}
+                        {showMedia&&!trialVotes&&Object.hasOwn(mediaLabels,item.type)&&item.status==="active"&&<ReaderMedia entry={item} slug={bookSlug}/>}
                         {item.status==="suspended"?<p dir="auto">{item.content}</p>:<TranslatedContent contribution={item} />}
                       </div>
                     </div>

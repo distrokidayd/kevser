@@ -1,3 +1,5 @@
+insert into storage.buckets(id,name,public) values ('kevser-contributions','kevser-contributions',false);
+
 -- Called only by a trusted server after checking a private object and computing its SHA-256.
 create table public.contribution_media(
  contribution_id uuid primary key references public.contributions(id),
