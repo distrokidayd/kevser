@@ -10,6 +10,8 @@ Gerçek oturum kontrolü ayrı ortam gerektirir. İki deneme hesabından ilkinde
 
 ## Okur akışı
 
+Ayrı test ortamında yöneticinin “Baskı seçimi ve silme baremi” panelinde seçilen bir video, ses kaydı ve görseli açın. Etkilenen katkılar ile seçimden çıkarılacak kayıtlar da aynı incelemeye izin verir. Özel dosya yolu seçim listesine eklenmez. İncelemeden sonra medya kaydı veya yazılı döküm değişirse eski listeyle baskı kaydedilememeli. Test ortamında önceki SQL sürümü varsa `20261215_record_round.sql` dosyasındaki `review_book_round` işlevini güncellemek gerekir.
+
 Ayrı test ortamında giriş yapmadan Katkılar bölümünü büyütün. Üçüncü katkının oy düğmesine basıp giriş yapın. Aynı baskıda seçtiğiniz katkı görünmeli ve henüz puan harcanmamalı. Bu sırada oylama kapandıysa açıklama görünmeli. Mühürlü hesapla 70 olumlu puan verin. İlk oyda +280 ve kalan 30 olumlu, 100 olumsuz puan görünmeli. Başka bir sekmede hesap değişirse eski penceredeki onay yeni hesaptan harcama yapmamalı.
 
 Ayrı test ortamında yayıncı incelemesi açıkken medya katkısı hakkındaki şikâyeti Profil üzerinden açın. Karar vermemiş bir yayıncı görseli, sesi veya videoyu inceleyebilmeli. Şikâyeti veya üst paneli kapatınca oynatma durmalı. Oy veren yayıncı ve sıradan üye inceleme için yeni bağlantı alamamalı. İki onayla askıya alınan dosya, sahibi itiraz ettiğinde yalnız yöneticinin bekleyen kararında açılmalı. Karar kesinleşince yeni inceleme bağlantısı üretilmemeli. Önceden verilen bağlantı 120 saniyeye kadar çalışabilir.

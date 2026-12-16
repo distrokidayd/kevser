@@ -9,12 +9,18 @@ with preview as materialized (select public.preview_book_round(p_slug) as info, 
 details as materialized (
  select info || jsonb_build_object(
    'policyVersion',policy_version,
-   'selected',coalesce((select jsonb_agg(item || jsonb_build_object('content',c.content,'author',p.username) order by n)
+   'selected',coalesce((select jsonb_agg(item || jsonb_build_object('content',c.content,'author',p.username,
+      'type',c.type,'mediaVersion',md5(to_jsonb(m)::text)) order by n)
       from jsonb_array_elements(info->'selected') with ordinality as picked(item,n)
       join public.contributions c on c.id=(item->>'id')::uuid
+      left join public.contribution_media m on m.contribution_id=c.id
       left join public.profiles p on p.id=c.user_id),'[]'::jsonb),
-   'potential',coalesce((select jsonb_agg(jsonb_build_object('id',c.id,'score',c.score,'content',c.content) order by c.id)
+   'potential',coalesce((select jsonb_agg(jsonb_build_object('id',c.id,'score',c.score,'content',c.content,
+      'type',entry.type,'author',p.username,'mediaVersion',md5(to_jsonb(m)::text)) order by c.id)
       from public.waiting_book_entries(p_slug) c
+      join public.contributions entry on entry.id=c.id
+      left join public.profiles p on p.id=entry.user_id
+      left join public.contribution_media m on m.contribution_id=c.id
       where (info->>'mean')::numeric>=1 and c.score<=-(info->>'mean')::numeric
       and not exists(select 1 from jsonb_array_elements(info->'selected') s where (s->>'id')::uuid=c.id)),'[]'::jsonb)
  ) as report from preview

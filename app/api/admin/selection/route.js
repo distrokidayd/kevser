@@ -25,7 +25,9 @@ export async function GET(request){
   const history=book?await db.from("book_selection_rounds")
     .select("edition,threshold,carried,published_at,selection_mean,cutoff,book_selection_entries(count)")
     .eq("book_id",book.id).order("edition",{ascending:false}):{data:[]};
-  return Response.json({readOnly:previewSealsOnly(process.env),policy,books:books.data,selected,round:round.data,history:history.error?null:history.data},
+  const readOnly=previewSealsOnly(process.env);
+  const mediaEnabled=process.env.VERCEL_ENV==="preview"&&!readOnly;
+  return Response.json({readOnly,mediaEnabled,policy,books:books.data,selected,round:round.data,history:history.error?null:history.data},
     {headers:{"Cache-Control":"private, no-store"}});
 }
 export async function POST(request){

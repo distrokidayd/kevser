@@ -141,7 +141,19 @@ await db.query("insert into contributions(user_id,book_id,type,content) select '
 const round=await one("select review_book_round($1) v",[slug]);
 assert.equal(round.waiting,40);
 assert.equal(round.selected[0].id,peer);
-for(const target of [video,audio,image])assert.ok(round.selected.some(r=>r.id===target));
+for(const [target,type] of [[video,"video"],[audio,"audio"],[image,"image"]]){
+ const candidate=round.selected.find(r=>r.id===target);
+ assert.equal(candidate.type,type);
+ assert.match(candidate.mediaVersion,/^[a-f0-9]{32}$/);
+ assert.equal("object_id" in candidate,false);
+}
+await db.exec("begin;reset role");
+await db.query("update contribution_media set description='Yeni döküm' where contribution_id=$1",[video]);
+await db.exec("set role service_role");
+const revised=await one("select review_book_round($1) v",[slug]);
+assert.notEqual(revised.version,round.version);
+await assert.rejects(one("select record_book_round($1,$2,'admin') v",[slug,round.version]),{code:"P1201"});
+await db.exec("rollback");
 assert.equal(await one("select record_book_round($1,$2,'admin') v",[slug,round.version]),2);
 assert.equal(await one("select edition v from book_comment_sections($1) where id=$2",[slug,peer]),2);
 assert.equal(await one("select count(*)::int v from book_comment_sections($1) where edition=2 and type in ('video','image','audio')",[slug]),3);

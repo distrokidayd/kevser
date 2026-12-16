@@ -1,6 +1,20 @@
 "use client";
 import {useState,useEffect} from "react";
 import {roundImpact} from "../lib/roundImpact.mjs";
+import ReaderMedia from "./ReaderMedia";
+
+const mediaNames={video:"Video",audio:"Ses kaydı",image:"Görsel"};
+function Candidate({entry,slug,mediaEnabled}){
+  const media=Object.hasOwn(mediaNames,entry.type);
+  return <details style={{marginBlock:10,overflowWrap:"anywhere"}}>
+    <summary style={{cursor:"pointer"}}>
+      {media&&<strong>{mediaNames[entry.type]} · </strong>}
+      {entry.author||"Katkı sahibi"} · {entry.score} puan · {entry.excerpt??entry.content.slice(0,120)}
+    </summary>
+    <p dir="auto" style={{whiteSpace:"pre-wrap"}}>{entry.content}</p>
+    {media&&(mediaEnabled?<ReaderMedia entry={entry} slug={slug}/>:<p>Medya yalnız ayrı test ortamında açılabilir.</p>)}
+  </details>;
+}
 
 export default function SelectionAdmin(){
   const [slug,setSlug]=useState("");
@@ -71,7 +85,7 @@ export default function SelectionAdmin(){
         <strong>{data.books.find(book=>book.slug===data.selected)?.title} · Kaydedilmemiş barem denemesi</strong>
         <p>{impact.cutoff===null?"Otomatik silme uygulanmaz.":"Silme sınırı "+impact.cutoff.toLocaleString("tr-TR")+" puan."} Silinecek katkı sayısı kayıtlı baremle {r.flagged}, denemede {impact.excluded.length}.</p>
         <p>{impact.carried} katkı kalır. Sonraki eşik {r.nextThreshold} olarak korunur. {impact.needed} yeni katkı gerekir.</p>
-        {impact.excluded.length>0&&<details><summary>Etkilenen katkılar</summary>{impact.excluded.map(item=><p key={item.id} dir="auto">{item.score} · {item.content}</p>)}</details>}
+        {impact.excluded.length>0&&<details><summary>Etkilenen katkılar</summary>{impact.excluded.map(item=><Candidate key={item.id} entry={item} slug={data.selected} mediaEnabled={data.mediaEnabled}/>)}</details>}
       </aside>}
       {!data.readOnly&&<button disabled={busy||!changed}>Baremi kaydet</button>}
     </form>
@@ -97,9 +111,9 @@ export default function SelectionAdmin(){
       {r.remaining>0?<p>İlk {r.places} çalışmanın seçimi için {r.remaining} katkı daha gerekiyor.</p>:<>
         <p>Yayımlanmış katkılar ve adayların puan ortalaması {r.mean.toLocaleString("tr-TR")}. Sonraki eşik {r.nextThreshold}.</p>
         <p>{r.cutoff===null?"Bu turda otomatik silme uygulanmaz.":"Silme sınırı "+r.cutoff+" puan. Sınırda veya altında kalan "+r.flagged+" bekleyen katkı var."}</p>
-        <ol>{r.selected.map(row=><li key={row.id}><details><summary>{row.author||"Katkı sahibi"} · {row.score} puan · {row.excerpt}</summary><p style={{whiteSpace:"pre-wrap"}}>{row.content}</p></details></li>)}</ol>
+        <ol>{r.selected.map(row=><li key={row.id}><Candidate entry={row} slug={data.selected} mediaEnabled={data.mediaEnabled}/></li>)}</ol>
         {r.excluded.length>0 && <details><summary>Seçimden çıkarılacak kayıtlar ({r.excluded.length})</summary>
-          {r.excluded.map(row=><p key={row.id}>{row.score} · {row.content}</p>)}
+          {r.excluded.map(row=><Candidate key={row.id} entry={row} slug={data.selected} mediaEnabled={data.mediaEnabled}/>)}
         </details>}
         {!data.readOnly&&!changed&&<><p>Bu işlem yayımlanmış baskıyı Kevser’e kaydeder. Seçilen katkılar oylamadan çıkar ve sınırdaki kayıtlar arşivlenir.</p>
         <label><input type="checkbox" checked={confirmed} onChange={event=>setConfirmed(event.target.checked)}/> Bu listedeki katkılarla {r.edition}. baskının yayımlandığını doğruluyorum.</label>
