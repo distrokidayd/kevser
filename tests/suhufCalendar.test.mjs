@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 import {renderSuhuf} from "../app/lib/suhufReader.mjs";
+import {packSuhuf} from "../scripts/offlineSuhuf.mjs";
 const html=readFileSync(new URL("../design/suhuf.html",import.meta.url),"utf8");
 function open(storage={},window,navigator={},pageHtml=html){
   class Element{
@@ -16,12 +17,34 @@ function open(storage={},window,navigator={},pageHtml=html){
   }
   const nodes={},nav=[new Element(),new Element()];
   const el=id=>nodes[id]??=new Element();
+  const bundle=pageHtml.match(/<script type="application\/json" id="localBundle">([\s\S]*?)<\/script>/);
+  if(bundle)el("localBundle").textContent=bundle[1];
   const document={getElementById:el,querySelector:el,querySelectorAll:()=>nav,
     createElement:()=>new Element(),addEventListener:(name,fn)=>{nodes[name]=fn}};
   const state=runInNewContext(pageHtml.split("<script>")[1].split("</script>")[0]+
-    ";({current:()=>[volume,day,page].join('-'),move,sequences,localBooks,fragment,follow,sourceLink})",{document,localStorage:storage,window,navigator,URL});
+    ";({current:()=>[volume,day,page].join('-'),move,sequences,localBooks,fragment,follow,sourceLink})",{document,localStorage:storage,window,navigator,URL,Blob,atob});
   return {...state,nav,el};
 }
+test("Tek HTML iki cildi dosya seçmeden açar, yerel kitaptan kod çalıştırmaz",()=>{
+ const books=open().sequences.map((list,i)=>",pages="+JSON.stringify(["title",...list.map(({day,page})=>
+   "<h1>"+day+(i?" Eylül 2026":" Ocak 2022")+(page===1?"":" · "+page)+'</h1><article id="post"><p>Metin '+i+
+   '</p><img src="media/a.jpg"></article></script><script>throw Error()</script>')])+";untrustedCode()");
+ const copy=packSuhuf([...books].reverse(),()=>Buffer.from("image"));
+ assert.equal(copy.includes("untrustedCode()"),false);
+ assert.equal(copy.split("<script>").length,2);
+ const view=open({},undefined,{},copy);
+ assert.equal(view.el("chooseBook").hidden,true);
+ assert.equal(view.el("forget").hidden,true);
+ const body=view.el("bodytext");
+ assert.equal(body.children[1].textContent,"Metin 0");
+ assert.match(body.children[2].src,/^blob:/);
+ view.nav[1].onclick();
+ assert.equal(body.children[1].textContent,"Metin 1");
+ view.move(1);view.nav[0].onclick();view.nav[1].onclick();
+ assert.equal(view.current(),"1-2-2");
+ assert.throws(()=>packSuhuf(books,()=>null),/Eksik/);
+ assert.throws(()=>packSuhuf([books[0],books[0]],()=>Buffer.from("img")),/iki kez/);
+});
 test("Kaynak adresi ve video süresi ilgili kapalı yanıtın içinde korunur",async()=>{
  const {el,sequences}=open();
  const rows=sequences[0].map(({day,page})=>'<h1>'+day+' Ocak 2022'+(page>1?' · '+page:'')+'</h1><article id="post">'+

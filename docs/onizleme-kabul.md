@@ -10,6 +10,12 @@ Gerçek oturum kontrolü ayrı ortam gerektirir. İki deneme hesabından ilkinde
 
 ## Okur akışı
 
+### Suhuflar için tek dosyalık çevrimdışı kopya
+
+`node scripts/offlineSuhuf.mjs <kaynak-klasörü> <yeni-dosya.html>` komutunu iki güvenilir yerel ciltle çalıştırın. Kaynak klasöründe “Ocak 2022 - Kitap.html”, “1-10 Eylül 2026 - Kitap.html”, media ve alintilar bulunmalıdır. Yeni dosyada iki cilt ve kullanılan yerel medya birlikte saklanır. İçeriği özel olan dosyayı yayın deposu dışında tutun. Çıktı yolu mevcutsa üzerine yazılmaz. Eksik dosya varsa paket oluşturulmaz.
+
+Çıktıyı bağlantı kapalıyken açın, iki cilt arasında geçin, arama ve ayet mühürlerini deneyin. Ciltler arasında geçişte dosya seçimi istenmemeli. Dış bağlantılar ve YouTube için internet gerekir.
+
 Suhuflar’da önce yerel Kitap.html dosyasını, ardından “Görsel ve video ekle” ile media ve alintilar klasörlerindeki ilgili dosyaları seçin. İki seçim birbirine eklenir. Eksik dosya listesi yalnız açık cilde aittir. Aynı isimle birden çok yol varsa okuyucu tahmin yapmaz. Kapalı yanıtta video da gizli kalmalı. Sayfa değişince eski medya adresleri bırakılmalı. “Medyayı kapat” metni korur. Cildi yeniden açınca dosyaların tekrar seçilmesi gerekir.
 
 Suhuflar’da yerel kitap dosyasını seçin. Gönderinin altındaki “X’te aç” kendi gönderisine, “Kaynak · X” alıntılanan gönderiye, “YouTube’da aç” özgün videoya gider. Varsa başlangıç süresi korunur. Kapalı yanıttaki kaynak yanıtın içinde kalır. Bağlantılar yeni sekmede açılır. Dosya içindeki uzak oynatıcılar, görseller ve komutlar kendiliğinden yüklenmez. Bu kontrol kaynak sayfanın hâlâ erişilebilir olduğunu doğrulamaz.

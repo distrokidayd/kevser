@@ -25,7 +25,7 @@ nav,footer{display:flex;gap:10px;flex-wrap:wrap}button,a{font:inherit;color:inhe
 #reader .local-media{display:block;max-width:100%;max-height:65vh;object-fit:contain;margin:12px auto;border-radius:8px}
 #mediaBox{padding:12px;background:#f0ead9;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}
 #mediaBox input{display:block;margin:10px 0}
-#reader .source-link{display:inline-block;padding:7px 0;margin-right:18px;color:#10534e;font:600 14px/1.5 system-ui;text-decoration:underline;text-underline-offset:3px}
+#reader .source-link{display:inline-block;padding:7px 0;margin-right:18px;color:#10534e;background:none;border:none;font:600 14px/1.5 system-ui;text-decoration:underline;text-underline-offset:3px}
 #reader .source-link:focus-visible{outline:2px solid #10534e;outline-offset:3px}
 #reader .entry details{border:0;margin:0;padding:0}
 #reader .entry summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -91,6 +91,7 @@ nav,footer{display:flex;gap:10px;flex-wrap:wrap}button,a{font:inherit;color:inhe
 <input hidden id="address" readonly aria-label="Seçilen sayfanın bağlantısı"></div>
 <p id="preview"></p></div>
 <div id="openbook">
+<div id="chooseBook">
 <label><b>Bilgisayarımdaki kitabı aç</b><br><input type="file" id="bookfile" accept=".html,text/html"></label>
 <p><small>Ocak 2022 veya 1–10 Eylül 2026 için hazırlanan Kitap.html dosyasını seçin. Dosyalar cihazınızda kalır ve sayfa yenilenince kapanır.</small></p>
 <div id="mediaBox" hidden>
@@ -99,6 +100,7 @@ nav,footer{display:flex;gap:10px;flex-wrap:wrap}button,a{font:inherit;color:inhe
  <p id="mediaStatus" role="status"></p>
  <details id="missing" hidden><summary>Eksik dosyaları göster</summary><ul id="missingList"></ul></details>
  <button id="removeMedia" type="button" hidden>Medyayı kapat</button>
+</div>
 </div>
 <p id="result" role="status"></p><button hidden id="read">Seçili sayfayı oku ↓</button>
 <button hidden id="forget">Dosyayı kapat</button>
@@ -114,7 +116,9 @@ nav,footer{display:flex;gap:10px;flex-wrap:wrap}button,a{font:inherit;color:inhe
 <button hidden id="returnHits">↑ Arama sonuçlarına dön</button><div id="bodytext"></div>
 <div class="steps"><button id="prevText">← Önceki</button><button id="toplink">Takvim</button><button id="nextText">Sonraki →</button></div>
 <div id="notes" hidden tabindex="-1"><h2>Notlar</h2><ol id="noteList"></ol></div></div></main>
+<!--LOCAL_BUNDLE-->
 <script>
+const embedded=JSON.parse(document.getElementById("localBundle")?.textContent||"null");
 const counts=[{"1":6,"2":3,"3":3,"4":2,"5":1,"6":6,"8":1,"9":2,"16":1,"18":1,"19":2,"20":1,"21":2,"22":1,"23":4,"24":1,"25":1,"26":2,"29":3,"30":1,"31":1},{"1":2,"2":3,"3":1,"4":1,"5":1,"6":3,"7":2,"8":3,"9":1,"10":2}];
 const localBooks=null;
 const calendar=document.querySelector(".calendar"),footer=document.querySelector("footer");
@@ -123,7 +127,7 @@ let volume=0,day=29,page=1;
 const sequences=counts.map(days=>Object.entries(days).flatMap(([date,n])=>
  Array.from({length:n},(_,i)=>({day:Number(date),page:i+1}))));
 const scope=/*READER*/null;
-const marker=scope?"kevser:suhuf:takvim:v2:"+scope:"kevser:suhuf:takvim:v1";
+const marker=embedded?"kevser:suhuf:offline:v1":scope?"kevser:suhuf:takvim:v2:"+scope:"kevser:suhuf:takvim:v1";
 const previous=document.getElementById("back"),next=document.getElementById("next");
 const positions=[{day:29,page:1},{day:2,page:1}];
 const periods=["2022-01","2026-09"];
@@ -144,7 +148,7 @@ function extractBook(raw){
    const index=sequences.findIndex((seq,v)=>seq.length===rows.length&&seq.every(({day,page},j)=>
     typeof rows[j]==="string"&&rows[j].includes("<h1>"+day+" "+months[v]+(page>1?" · "+page:"")+"</h1>")&&rows[j].includes("<article ")));
    if(index<0)throw Error();
-   return {index,rows,notes:collectNotes(rows,appendix,index)};
+   return {index,rows,appendix,notes:collectNotes(rows,appendix,index)};
   }
  }
  throw Error();
@@ -403,7 +407,14 @@ byId("removeMedia").onclick=()=>{
 function appendMedia(parent,tag){
  const ref=localRef(tag);
  if(!ref)return;
- const file=loaded.media.files.get(ref.path);
+ let file=loaded.media.files.get(ref.path);
+ if(!file&&embedded&&Object.hasOwn(embedded.media,ref.path)){
+  const bytes=atob(embedded.media[ref.path]);
+  const array=new Uint8Array(bytes.length);
+  for(let i=0;i<bytes.length;i++)array[i]=bytes.charCodeAt(i);
+  file=new Blob([array],{type:ref.type});
+  loaded.media.files.set(ref.path,file);
+ }
  const info=document.createElement("small");
  if(!file){info.textContent="Yerel dosya bekleniyor · "+ref.path;parent.append(info);return}
  const video=ref.type.startsWith("video/");
@@ -450,7 +461,7 @@ function showText(index,hit){
  byId("toNotes").textContent="Notlar ("+total+") ↓";
  byId("searchbox").hidden=!loaded;
  byId("returnHits").hidden=!lastHit;
- byId("reader").hidden=!active;byId("read").hidden=!active;byId("forget").hidden=!loaded;
+ byId("reader").hidden=!active;byId("read").hidden=!active;byId("forget").hidden=!!embedded||!loaded;
  releaseMedia();body.replaceChildren();
  if(!active)return;
  byId("heading").textContent=byId("date").textContent;
@@ -619,7 +630,18 @@ pages.addEventListener("touchend",e=>{
  origin=null;
  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)move(dx<0?1:-1);
 },{passive:true});
+function openEmbedded(){
+ const source=embedded.volumes[volume];
+ const rows=source.rows;
+ loaded={index:volume,rows,notes:collectNotes(rows,source.appendix,volume),
+  texts:rows.map(paragraphs),media:mediaIndex(rows),verses:new Map(source.verses)};
+ clearSearch();listNotes();
+ byId("chooseBook").hidden=true;
+ byId("find").placeholder=months[volume]+" · Gönderiler ve yanıtlar";
+ byId("result").textContent=months[volume]+" · "+rows.length+" sayfa · Çevrimdışı okuma";
+}
 function draw(hit){
+ if(embedded&&loaded?.index!==volume)openEmbedded();
  const days=counts[volume];
  if(web){
   address.value=host.location.origin+route+fragment();
