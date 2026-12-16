@@ -37,10 +37,10 @@ export async function POST(req) {
 
     return Response.json({
       ok: true,
-      hasBook: seals.size>0
-    });
+      hasBook: seals.size>0,member:user.id,book_slug
+    },{headers:{"Cache-Control":"private, no-store"}});
 
   } catch (err) {
-    return Response.json({ ok: false, error: err.message });
+    return Response.json({ ok: false, error: "Mühür kontrol edilemedi." },{status:503});
   }
 }

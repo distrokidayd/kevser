@@ -6,8 +6,9 @@ import {SignInButton,useAuth} from "@clerk/nextjs";
 import styles from "../[lang]/books/katalog.module.css";
 
 import {translationGroups} from "../lib/translationGroups.mjs";
+import SealReturn from "./SealReturn";
 
-export default function BookTranslationDraft({storageKey,title,edition,sealUrl,trial=false}){
+export default function BookTranslationDraft({storageKey,title,edition,sealUrl,bookSlug,trial=false}){
   const [compare,setCompare]=useState(false);
   const [filter,setFilter]=useState("");
   const {isLoaded,isSignedIn,userId}=useAuth();
@@ -200,7 +201,8 @@ export default function BookTranslationDraft({storageKey,title,edition,sealUrl,t
           </div>
           {trial?<p>Önizlemede herkese açık paylaşım kapalı. Taslağı kaydedip yukarıdaki karşılaştırmaya ekleyebilirsiniz.</p>:<>
           <p>Bu öneri kitabın Çeviriler sekmesinde tüm okurlara görünür. Paylaşmak için kitabın mührü gerekir.</p>
-          {needsSeal && <p><a href={sealUrl} target="_blank" rel="noopener noreferrer">Yeni sekmede mühür ekle ↗</a> Ardından bu sekmeye dönüp paylaşımı tekrar deneyin.</p>}
+          {needsSeal && <SealReturn member={userId} slug={bookSlug} url={sealUrl} required={needsSeal}
+            busy={busy} setRequired={setNeedsSeal} setMessage={setMessage}/>}
           {isLoaded && !isSignedIn ? <SignInButton mode="modal"><button type="button">Paylaşmak için giriş yap</button></SignInButton> :
             <button type="button" onClick={share} disabled={!isLoaded||busy}>{busy?"Paylaşılıyor…":"Öneriyi herkese açık paylaş"}</button>}
           </>}

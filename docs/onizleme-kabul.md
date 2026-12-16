@@ -10,6 +10,8 @@ Gerçek oturum kontrolü ayrı ortam gerektirir. İki deneme hesabından ilkinde
 
 ## Okur akışı
 
+Ayrı test ortamında mühürsüz üyeyle Devlet için katkı ve çeviri paylaşmayı ayrı ayrı deneyin. Mühür uyarısından yeni sekme açın. Mühür eklemeden dönünce taslak korunmalı ve eksik mühür uyarısı görünmeli. Devlet mührü eklendiğinde ilk sekmeye dönün. Kontrol başarıyla tamamlandıktan sonra gönderim onayını okur vermeli. Bağlantı kesilirse “Mührü yeniden kontrol et” düğmesini deneyin. Ortak önizlemedeki örnek mühürler gerçek yetki sağlamaz.
+
 Oturum kapalıyken Klasikler'de Devlet'in İngilizce baskısını seçip “Kitaplığıma ekle”ye basın. Girişin veya yeni üyeliğin ardından /tr/books/platon/devlet/en?islem=kitaplik#baski-secimi açılmalıdır. Okur yeniden onaylayana kadar kitaplığa kayıt yapılmaz. Önceden eklenmiş bir baskıda “Kitaplığımı aç” bağlantısı görünür. Aynı kontrolü Eski Yunanca için /grc ile tekrarlayın. Ücretli bir baskı seçildiğinde fiyat görünür ve onay yalnızca bekleyenlere ekler.
 
 Ortak veritabanına bağlı Vercel önizlemesinde Klasikler seçimi yalnızca açık sekmede ve oturuma göre saklanır. Devlet için Eski Yunanca ve İngilizce baskıları seçin. Kitaplıkta dil filtresiyle bir denemeyi çıkarın. Diğer baskı ve gerçek kayıtlar korunmalıdır. Önceden edinilmiş bir baskı tekrar deneme olarak eklenmez. Gerçek kayıt adımları ayrı test veritabanı içindir.
