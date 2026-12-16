@@ -1,5 +1,19 @@
 import {appealWindow} from "./appealWindow.mjs";
 
+export function reportFields(admin){
+  return "id,contribution_id,reply_id,reason,created_at,publisher_votes,admin_decision,admin_decided_at,"+
+    "contributions(id,book_id,type,content,status,user_id),discussion_replies(content,status,user_id)"+
+    (admin?",appeals(id,reason,status,contribution_id,reply_id,user_id,admin_decision,admin_decided_at)":"");
+}
+
+export function reviewMediaType(row,review,admin){
+  const entry=row.contributions;
+  if(row.reply_id||!row.contribution_id||entry?.id!==row.contribution_id||
+    !["image","audio","video"].includes(entry.type))return null;
+  if(review.canVote||(admin&&review.pendingAppeal&&review.yes===2))return entry.type;
+  return null;
+}
+
 export function reportReview(row,member,admin,now=Date.now(),publisher=false){
   const seen=new Set(), votes=[];
   let yes=0,no=0;
@@ -25,7 +39,7 @@ export function reportReview(row,member,admin,now=Date.now(),publisher=false){
     created_at:row.created_at,status,kind:row.reply_id?"Yanıt":"Katkı",
     text:row.reply_id?row.discussion_replies?.content:row.contributions?.content,
     publisher_votes:votes,yes,no,voted:seen.has(member),
-    pendingAppeal:!!(appeal?.status==="pending" && target?.status==="suspended"
+    pendingAppeal:!!(appeal?.status==="pending" && !appeal.admin_decision && !appeal.admin_decided_at && target?.status==="suspended"
       && !row.admin_decision && !row.admin_decided_at),
     canVote:publisher && !seen.has(member) && valid && target?.status==="active"
       && !row.admin_decision && !row.admin_decided_at && yes<2 && no<2,

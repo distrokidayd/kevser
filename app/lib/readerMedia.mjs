@@ -1,3 +1,4 @@
+import {reportFields,reportReview,reviewMediaType} from "./reportReview.mjs";
 export const mediaBucket="kevser-contributions";
 const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 
@@ -8,6 +9,27 @@ export async function readerMedia(db,slug,id){
     .eq("id",id).eq("status","active").maybeSingle();
   if(error)throw Error();
   if(!entry||entry.status!=="active"||entry.id!==id||!["image","video","audio"].includes(entry.type))return null;
+  return signEntry(db,entry);
+}
+
+// Recheck the decision and current role at playback time. No client-supplied object or contribution ID.
+export async function reportMedia(db,reportId,member,env){
+  if(!member||!uuid.test(reportId)||env.KEVSER_PUBLISHER_REVIEW!=="enabled")return null;
+  const admin=member===env.ADMIN_USER_ID;
+  const profile=await db.from("profiles").select("is_publisher").eq("id",member).maybeSingle();
+  if(profile.error)throw Error();
+  const publisher=profile.data?.is_publisher===true;
+  if(!admin&&!publisher)return null;
+  const {data:row,error}=await db.from("reports").select(reportFields(admin)).eq("id",reportId).maybeSingle();
+  if(error)throw Error();
+  if(!row||row.id!==reportId)return null;
+  const review=reportReview(row,member,admin,Date.now(),publisher);
+  if(!reviewMediaType(row,review,admin))return null;
+  return signEntry(db,row.contributions);
+}
+
+async function signEntry(db,entry){
+  const id=entry.id;
   const file=await db.from("contribution_media").select("object_id,description,edition_id")
     .eq("contribution_id",id).eq("member_id",entry.user_id).eq("book_id",entry.book_id)
     .eq("kind",entry.type).maybeSingle();

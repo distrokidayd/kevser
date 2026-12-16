@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from "react";
 import {languageNames} from "../lib/classicLabels";
 
-export default function ReaderMedia({entry,slug}){
+export default function ReaderMedia({entry,slug,reportId}){
   const root=useRef(null);
   const [file,setFile]=useState(null);
   const [attempt,retry]=useState(0);
@@ -12,7 +12,7 @@ export default function ReaderMedia({entry,slug}){
     setFile(null);
     async function load(){
       try{
-        const query=new URLSearchParams({id:entry.id,book:slug});
+        const query=new URLSearchParams(reportId?{report:reportId}:{id:entry.id,book:slug});
         const response=await fetch("/api/contribution-media?"+query,{signal:control.signal,cache:"no-store"});
         if(!response.ok)throw Error();
         const value=await response.json();
@@ -24,11 +24,12 @@ export default function ReaderMedia({entry,slug}){
       if(entries.some(e=>e.isIntersecting)){observer.disconnect();load()}
     });
     observer.observe(box);
-    const panel=box.closest("details");
-    function pause(){if(!panel.open)box.querySelector("audio,video")?.pause()}
-    panel?.addEventListener("toggle",pause);
-    return ()=>{control.abort();observer.disconnect();panel?.removeEventListener("toggle",pause)};
-  },[attempt,slug,entry.id,entry.type]);
+    const panels=[];
+    for(let p=box.closest("details");p;p=p.parentElement?.closest("details"))panels.push(p);
+    function pause(event){if(!event.currentTarget.open)box.querySelector("audio,video")?.pause()}
+    panels.forEach(p=>p.addEventListener("toggle",pause));
+    return ()=>{control.abort();observer.disconnect();panels.forEach(p=>p.removeEventListener("toggle",pause))};
+  },[attempt,slug,entry.id,entry.type,reportId]);
   const props={src:file?.url,onError:()=>setFile(false),style:{maxWidth:"100%",width:"100%",maxHeight:"60vh"}};
   return <div ref={root} style={{marginBlock:12,minHeight:32}}>
     {file===null?<small>Medya yükleniyor…</small>:file===false?

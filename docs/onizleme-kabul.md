@@ -10,6 +10,8 @@ Gerçek oturum kontrolü ayrı ortam gerektirir. İki deneme hesabından ilkinde
 
 ## Okur akışı
 
+Ayrı test ortamında yayıncı incelemesi açıkken medya katkısı hakkındaki şikâyeti Profil üzerinden açın. Karar vermemiş bir yayıncı görseli, sesi veya videoyu inceleyebilmeli. Şikâyeti veya üst paneli kapatınca oynatma durmalı. Oy veren yayıncı ve sıradan üye inceleme için yeni bağlantı alamamalı. İki onayla askıya alınan dosya, sahibi itiraz ettiğinde yalnız yöneticinin bekleyen kararında açılmalı. Karar kesinleşince yeni inceleme bağlantısı üretilmemeli. Önceden verilen bağlantı 120 saniyeye kadar çalışabilir.
+
 Ayrı önizlemede Devlet için 3 MiB veya daha küçük bir medya dosyası seçin. Açıklama girip onayı iptal edin. Dosya aktarılmamalı. Mühürsüz hesapla onaylayın ve mühür uyarısını izleyin. Mühür ekleyip ilk sekmeye dönün, onayla paylaşın. Katkılar listesinde dosya ve açıklamayı açın. Aynı dosyayı yeniden gönderince yeni satır ve hak tüketimi olmamalı. Günlük üç katkı dolduğunda başka dosya reddedilmeli. Altyazı dosyası yalnız yerel taslakta tutulur. Bağlantı kesilip kayıt sonucu belirsiz kalırsa dosya otomatik silinmez.
 
 Medya okuması yalnız ayrı test projesine bağlı önizlemede açılır. Yeni kurulumda özel depolama alanının adı `kevser-contributions`, dosya yolu kaydın `object_id` değeridir. Medya tablosu önceden kurulmuş ayrı test ortamında bu alanın özel olarak oluşturulduğunu kontrol edin. Kayıtlı görsel, video ve sesi hem bekleyen hem yayımlanan katkılarda sınayın. Katkı ekrana geldiğinde 120 saniyelik bağlantı oluşturulur. Süresi dolan bağlantıda yeniden yükleme yeni yetki kontrolü yapar. Askıya alma yeni bağlantı verilmesini durdurur. Taslak indirme sunucuya yükleme yapmaz.

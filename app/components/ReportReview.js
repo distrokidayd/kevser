@@ -1,6 +1,7 @@
 "use client";
 import {useAuth} from "@clerk/nextjs";
 import {useEffect,useState} from "react";
+import ReaderMedia from "./ReaderMedia";
 
 export default function ReportReview(){
   const {userId}=useAuth();
@@ -48,6 +49,10 @@ export default function ReportReview(){
       snapshot.reports.map(r=><details key={r.id} style={{marginBlock:14}}>
         <summary style={{cursor:"pointer"}}>{r.kind} · {r.status} · {r.yes} onay, {r.no} ret</summary>
         <blockquote dir="auto" style={{whiteSpace:"pre-wrap"}}>{r.text||"İçeriğe ulaşılamadı."}</blockquote>
+        {r.mediaType&&<div>
+          <strong>{{video:"Şikâyete konu video",audio:"Şikâyete konu ses kaydı",image:"Şikâyete konu görsel"}[r.mediaType]}</strong>
+          <ReaderMedia reportId={r.id} entry={{id:r.content_id,type:r.mediaType}}/>
+        </div>}
         <p><strong>Şikâyet gerekçesi</strong> · {r.reason||"Belirtilmemiş"}</p>
         {r.voted&&<p>Oyunuz kaydedildi.</p>}
         {r.canVote && (choice?.reportId===r.id ? <div>
