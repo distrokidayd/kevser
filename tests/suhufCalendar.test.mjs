@@ -54,6 +54,53 @@ test("Yalnız doğrudan X gönderisi ve YouTube video adresleri geçerlidir",()=
    assert.equal(sourceLink(tag(url)),null);
  assert.equal(sourceLink(tag("https://youtu.be/abcdefghijk?si=abc")).textContent,"YouTube’da aç ↗");
 });
+test("Yerel medya yalnız seçilen ciltte görünür ve sayfa değişince eski adresler bırakılır",async()=>{
+ const {el,sequences,move}=open();
+ const rows=sequences[0].map(({day,page})=>'<h1>'+day+' Ocak 2022'+(page>1?' · '+page:'')+'</h1><article id="post">'+
+  '<div class="main"><span class="label">10.00</span><p>Başlık</p><img src="media/ornek%201.jpg" onerror="run()"></div>'+
+  '<div class="reply late"><span class="label">11.00</span><details><summary>Özet</summary><p>Yanıt</p>'+
+  '<video controls poster="https://example.org/poster" src="alintilar/a.mp4"></video></details></div></article>');
+ const input=el("bookfile");
+ input.files=[{size:100,text:async()=>',pages='+JSON.stringify(["title",...rows])}];
+ await input.onchange({target:input});
+ const choose=files=>el("mediaFiles").onchange({target:{files}});
+ const image=new File(["img"],"ornek 1.jpg",{type:"image/jpeg"});
+ const video=new File(["vid"],"a.mp4",{type:"video/mp4"});
+ choose([image,image,new File(["bad"],"a.mp4",{type:"text/html"})]);
+ assert.equal(el("missingList").children.length,2);
+ choose([image]);choose([video]);
+ assert.equal(el("missing").hidden,true);
+ const [,main,reply]=el("bodytext").children;
+ const photo=main.children.at(-1),clip=reply.children[1].children.at(-1);
+ assert.match(photo.src,/^blob:/);assert.match(clip.src,/^blob:/);
+ assert.equal(clip.controls,true);assert.equal(clip.poster,undefined);
+ assert.ok(!reply.children[1].open);
+ move(1);
+ await assert.rejects(fetch(photo.src));await assert.rejects(fetch(clip.src));
+ const newer=el("bodytext").children[1].children.at(-1);
+ assert.notEqual(newer.src,photo.src);
+ await input.onchange({target:input});
+ await assert.rejects(fetch(newer.src));
+ assert.equal(el("missingList").children.length,2);
+ choose([image]);el("removeMedia").onclick();
+ assert.equal(el("missingList").children.length,2);
+ choose([video]);el("forget").onclick();
+ assert.equal(el("mediaBox").hidden,true);
+ assert.equal(el("missingList").children.length,0);
+});
+test("Uzak, belirsiz ve klasör dışı medya yolları yüklenmez",async()=>{
+ const {el,sequences}=open();
+ const rows=sequences[0].map(({day,page})=>'<h1>'+day+' Ocak 2022'+(page>1?' · '+page:'')+'</h1><article id="post">'+
+  '<img src="media/a.jpg"><img src="alintilar/a.jpg"><img src="https://example.org/a.jpg">'+
+  '<img src="media/%2e%2e%2fa.jpg"><img src="file:///a.jpg"><img src="media/b.svg"></article>');
+ const input=el("bookfile");
+ input.files=[{size:100,text:async()=>',pages='+JSON.stringify(["title",...rows])}];
+ await input.onchange({target:input});
+ el("mediaFiles").onchange({target:{files:[new File(["x"],"a.jpg",{type:"image/jpeg"})]}});
+ assert.equal(el("missingList").children.length,2);
+ assert.equal(el("bodytext").children.length,3);
+ assert.equal(el("removeMedia").hidden,true);
+});
 test("Yerel cilt okunur, dosya işaretlemesi çalıştırılmaz ve hatalı dosya mevcut sayfayı korur",async()=>{
  const {el,sequences,current}=open();
  const rows=sequences[0].map(({day,page})=>'<h1>'+day+' Ocak 2022'+(page>1?' · '+page:'')+'</h1><article id="post"><p>'+day+' &amp; '+page+'<img src="x"></p></article>');

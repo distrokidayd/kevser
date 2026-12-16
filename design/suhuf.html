@@ -22,6 +22,9 @@ nav,footer{display:flex;gap:10px;flex-wrap:wrap}button,a{font:inherit;color:inhe
 #reader .entry{padding:8px 12px;margin:5px 0;min-width:0;overflow-wrap:anywhere}
 #reader .entry small{margin:0 0 5px}
 #reader .entry p{margin:6px 0}
+#reader .local-media{display:block;max-width:100%;max-height:65vh;object-fit:contain;margin:12px auto;border-radius:8px}
+#mediaBox{padding:12px;background:#f0ead9;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}
+#mediaBox input{display:block;margin:10px 0}
 #reader .source-link{display:inline-block;padding:7px 0;margin-right:18px;color:#10534e;font:600 14px/1.5 system-ui;text-decoration:underline;text-underline-offset:3px}
 #reader .source-link:focus-visible{outline:2px solid #10534e;outline-offset:3px}
 #reader .entry details{border:0;margin:0;padding:0}
@@ -89,7 +92,14 @@ nav,footer{display:flex;gap:10px;flex-wrap:wrap}button,a{font:inherit;color:inhe
 <p id="preview"></p></div>
 <div id="openbook">
 <label><b>Bilgisayarımdaki kitabı aç</b><br><input type="file" id="bookfile" accept=".html,text/html"></label>
-<p><small>Ocak 2022 veya 1–10 Eylül 2026 için hazırlanan Kitap.html dosyasını seçin. Yalnız metin okunur. Dosya yüklenmez ve sayfa yenilenince kapanır.</small></p>
+<p><small>Ocak 2022 veya 1–10 Eylül 2026 için hazırlanan Kitap.html dosyasını seçin. Dosyalar cihazınızda kalır ve sayfa yenilenince kapanır.</small></p>
+<div id="mediaBox" hidden>
+ <label><b>Görsel ve video ekle</b><br>Bu cildin media ve alintilar klasörlerindeki dosyaları sırayla seçebilirsiniz.
+ <input type="file" multiple id="mediaFiles" accept=".png,.jpg,.jpeg,.webp,.mp4,.webm"></label>
+ <p id="mediaStatus" role="status"></p>
+ <details id="missing" hidden><summary>Eksik dosyaları göster</summary><ul id="missingList"></ul></details>
+ <button id="removeMedia" type="button" hidden>Medyayı kapat</button>
+</div>
 <p id="result" role="status"></p><button hidden id="read">Seçili sayfayı oku ↓</button>
 <button hidden id="forget">Dosyayı kapat</button>
 <div hidden id="searchbox">
@@ -334,6 +344,80 @@ function listNotes(){
  }
 }
 byId("toNotes").onclick=()=>{byId("notes").focus();byId("notes").scrollIntoView({block:"start"})};
+const mediaTypes={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",mp4:"video/mp4",webm:"video/webm"};
+const objectUrls=new Set();
+function releaseMedia(){
+ for(const url of objectUrls)URL.revokeObjectURL(url);
+ objectUrls.clear();
+}
+function localRef(tag){
+ const raw=tag.match(/\ssrc="([^"]+)"/)?.[1];
+ if(!raw)return null;
+ let path;
+ try{path=decodeURIComponent(raw)}catch{return null}
+ const match=/^(media|alintilar)\/([\w -]+\.(jpg|jpeg|png|webp|mp4|webm))$/i.exec(path);
+ if(!match)return null;
+ const type=mediaTypes[match[3].toLowerCase()];
+ if(tag.startsWith("<video")!==type.startsWith("video/"))return null;
+ return {path,name:match[2],type};
+}
+function mediaIndex(rows){
+ const refs=new Map();
+ for(const page of rows)for(const [tag] of page.matchAll(/<(?:img|video)\s[^>]*>/g)){
+  const ref=localRef(tag);
+  if(ref)refs.set(ref.path,ref);
+ }
+ return {refs,files:new Map()};
+}
+function mediaStatus(skipped=0){
+ const media=loaded?.media;
+ byId("mediaBox").hidden=!media?.refs.size;
+ const list=byId("missingList");list.replaceChildren();
+ byId("mediaStatus").textContent="";
+ if(!media)return;
+ for(const {path} of media.refs.values())if(!media.files.has(path)){
+  const item=document.createElement("li");item.textContent=path;list.append(item);
+ }
+ byId("mediaStatus").textContent=media.files.size+" / "+media.refs.size+" dosya eşleşti."+
+  (skipped?" Eşleşmeyen veya yinelenen "+skipped+" dosya eklenmedi.":"");
+ byId("missing").hidden=media.files.size===media.refs.size;
+ byId("removeMedia").hidden=!media.files.size;
+}
+byId("mediaFiles").onchange=event=>{
+ const files=Array.from(event.target.files||[]);event.target.value="";
+ if(!loaded||!files.length)return;
+ const media=loaded.media,byName=new Map(),counts=new Map();
+ for(const ref of media.refs.values())byName.set(ref.name,byName.has(ref.name)?null:ref);
+ for(const file of files)counts.set(file.name,(counts.get(file.name)||0)+1);
+ let skipped=0;
+ for(const file of files){
+  const ref=byName.get(file.name);
+  if(!ref||counts.get(file.name)!==1||media.files.has(ref.path)||!file.size||file.type!==ref.type){skipped++;continue}
+  media.files.set(ref.path,file);
+ }
+ mediaStatus(skipped);draw();
+};
+byId("removeMedia").onclick=()=>{
+ if(loaded){loaded.media.files.clear();mediaStatus();draw()}
+};
+function appendMedia(parent,tag){
+ const ref=localRef(tag);
+ if(!ref)return;
+ const file=loaded.media.files.get(ref.path);
+ const info=document.createElement("small");
+ if(!file){info.textContent="Yerel dosya bekleniyor · "+ref.path;parent.append(info);return}
+ const video=ref.type.startsWith("video/");
+ const element=document.createElement(video?"video":"img");
+ element.className="local-media";
+ if(video){
+  element.controls=true;element.playsInline=true;element.preload="metadata";
+  for(let p=parent;p;p=p.parentElement){
+   if(p.tagName==="DETAILS")p.addEventListener("toggle",()=>{if(!p.open)element.pause()});
+  }
+ }else{element.loading="lazy";element.alt=plain(tag.match(/\salt="([^"]*)"/)?.[1]||"Gönderi görseli")}
+ element.onerror=()=>{info.textContent="Dosya açılamadı · "+ref.name;element.replaceWith(info)};
+ const url=URL.createObjectURL(file);objectUrls.add(url);element.src=url;parent.append(element);
+}
 function sourceLink(tag){
  const match=/^<a class="(label|kaynak)"[^>]*?\shref="([^"]+)"/.exec(tag);
  if(!match)return null;
@@ -367,7 +451,7 @@ function showText(index,hit){
  byId("searchbox").hidden=!loaded;
  byId("returnHits").hidden=!lastHit;
  byId("reader").hidden=!active;byId("read").hidden=!active;byId("forget").hidden=!loaded;
- body.replaceChildren();
+ releaseMedia();body.replaceChildren();
  if(!active)return;
  byId("heading").textContent=byId("date").textContent;
  byId("prevText").disabled=previous.disabled;byId("nextText").disabled=next.disabled;
@@ -390,7 +474,8 @@ function showText(index,hit){
  }
  let parent=root,concealed=false,mainReply=null,replyDetail=null;
  // Rebuild approved source links; never inject markup from a local book.
- for(const [tag] of row.html.matchAll(/<details[^>]*>|<\/details>|<summary[^>]*>[\s\S]*?<\/summary>|<span class="label">[\s\S]*?<\/span>|<p(?: [^>]*)?>[\s\S]*?<\/p>|<a class="(?:label|kaynak)"[^>]*>[^<]*<\/a>/g)){
+ for(const [tag] of row.html.matchAll(/<details[^>]*>|<\/details>|<summary[^>]*>[\s\S]*?<\/summary>|<span class="label">[\s\S]*?<\/span>|<p(?: [^>]*)?>[\s\S]*?<\/p>|<a class="(?:label|kaynak)"[^>]*>[^<]*<\/a>|<(?:img|video)\s[^>]*>/g)){
+  if(tag.startsWith("<img ")||tag.startsWith("<video ")){appendMedia(mainReply||parent,tag);continue}
   if(tag.startsWith("<a ")){
    const link=sourceLink(tag);
    if(link)(mainReply||parent).append(link);
@@ -438,7 +523,7 @@ byId("read").onclick=focusReader;
 byId("toplink").onclick=()=>byId("pages").scrollIntoView();
 byId("prevText").onclick=()=>{move(-1);focusReader()};
 byId("nextText").onclick=()=>{move(1);focusReader()};
-byId("forget").onclick=()=>{loaded=null;clearSearch();listNotes();byId("result").textContent="Dosya kapatıldı.";draw()};
+byId("forget").onclick=()=>{loaded=null;mediaStatus();clearSearch();listNotes();byId("result").textContent="Dosya kapatıldı.";draw()};
 byId("bookfile").onchange=async event=>{
  const input=event.target,file=input.files[0];input.value="";
  if(!file)return;
@@ -448,7 +533,8 @@ byId("bookfile").onchange=async event=>{
   const raw=await file.text(),parsed=extractBook(raw);
   parsed.verses=verseIndex(raw);
   parsed.texts=parsed.rows.map(paragraphs);
-  loaded=parsed;clearSearch();listNotes();
+  parsed.media=mediaIndex(parsed.rows);
+  loaded=parsed;mediaStatus();clearSearch();listNotes();
   byId("find").placeholder=months[loaded.index]+" · Gönderiler ve yanıtlar";
   volume=loaded.index;({day,page}=positions[volume]);draw();
   byId("result").textContent=months[volume]+" · "+loaded.rows.length+" sayfa açıldı.";

@@ -10,6 +10,8 @@ Gerçek oturum kontrolü ayrı ortam gerektirir. İki deneme hesabından ilkinde
 
 ## Okur akışı
 
+Suhuflar’da önce yerel Kitap.html dosyasını, ardından “Görsel ve video ekle” ile media ve alintilar klasörlerindeki ilgili dosyaları seçin. İki seçim birbirine eklenir. Eksik dosya listesi yalnız açık cilde aittir. Aynı isimle birden çok yol varsa okuyucu tahmin yapmaz. Kapalı yanıtta video da gizli kalmalı. Sayfa değişince eski medya adresleri bırakılmalı. “Medyayı kapat” metni korur. Cildi yeniden açınca dosyaların tekrar seçilmesi gerekir.
+
 Suhuflar’da yerel kitap dosyasını seçin. Gönderinin altındaki “X’te aç” kendi gönderisine, “Kaynak · X” alıntılanan gönderiye, “YouTube’da aç” özgün videoya gider. Varsa başlangıç süresi korunur. Kapalı yanıttaki kaynak yanıtın içinde kalır. Bağlantılar yeni sekmede açılır. Dosya içindeki uzak oynatıcılar, görseller ve komutlar kendiliğinden yüklenmez. Bu kontrol kaynak sayfanın hâlâ erişilebilir olduğunu doğrulamaz.
 
 Suhuflar’da yerel ciltte `passage hadith` sınıfıyla işaretlenen paragraf veya metin bölümü Gece Bulutsusu kartında görünür. Varsa `data-source` kaynak bilgisi başlıkta gösterilir. Aynı paragrafta ayet, yorum ve hadis varsa her biri kendi zemininde kalır. Geç yazılan hadis yanıtı baştan açık olmalı, ardından gelen sıradan yanıtın gizliliği korunmalıdır. Metinde “hadis” kelimesinin geçmesi otomatik işaretleme yapmaz.
