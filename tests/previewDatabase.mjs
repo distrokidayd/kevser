@@ -9,35 +9,21 @@ const modulePath=process.argv.slice(2).find(arg=>!arg.startsWith("--"));
 const {PGlite}=await import(modulePath?pathToFileURL(modulePath).href:"@electric-sql/pglite");
 const db=new PGlite();
 const dir=new URL("../supabase/migrations/",import.meta.url);
-const order=["20261204_classic_library",...[
- "classic_book_ids","claim_book_seal","target_seal","active_book_seals","media_entry",
- "rank_book_comments","book_selection_progress","book_comment_sections","preview_round","record_round",
- "book_vote","guard_selection_vote","submit_book_comment","suggest_translation","discussion_reply",
- "publisher_review","appeal_resolution","submit_publisher","review_application"
-].map(n=>"20261215_"+n)].map(n=>n+".sql");
+import {baseline,order,freshPreview} from "../scripts/previewFresh.mjs";
 assert.deepEqual([...order].sort(),readdirSync(dir).filter(n=>n.endsWith(".sql")).sort());
 await db.exec(`
 create role anon;create role authenticated;create role service_role bypassrls;
 create schema storage;
 create table storage.buckets(id text primary key,name text,public boolean);
-create table profiles(id text primary key,username text,is_publisher boolean,role text,publisher_status text);
-create table books(id uuid primary key default gen_random_uuid(),slug text unique,title text,author text);
-create table user_books(id serial primary key,user_id text,book_id uuid,verified boolean,seal_code text,created_at timestamp default now());
-create table seal_codes(id serial primary key,code text unique,book_id uuid,used_by text,is_used boolean,language_code text,product_number text,used_at timestamp);
-create table contributions(id uuid primary key default gen_random_uuid(),book_id uuid,user_id text,content text,type text,status text default 'active',source_language text,created_at timestamp default now());
-create table contribution_votes(contribution_id uuid,user_id text,value int check(value<>0),primary key(contribution_id,user_id));
-create table discussion_threads(id uuid primary key default gen_random_uuid(),contribution_id uuid unique,started_by text);
-create table discussion_replies(id uuid primary key default gen_random_uuid(),thread_id uuid,user_id text,content text);
-create table reports(id uuid primary key,contribution_id uuid,reply_id uuid,admin_decision text,admin_decided_at timestamptz,admin_decided_by text,publisher_votes jsonb);
-create table appeals(id uuid primary key,report_id uuid,contribution_id uuid,user_id text,status text,admin_decision text,admin_decided_at timestamptz,admin_decided_by text);
-create table publisher_applications(id uuid primary key default gen_random_uuid(),user_id text,status text,full_name text,email text,phone text,experience text,reason text,admin_decision text,admin_decided_by text,admin_decided_at timestamptz,created_at timestamptz default now());
-create table user_notifications(user_id text,title text,message text,type text,is_read boolean);
-create table platform_settings(key text primary key,value text);
-grant select,insert,update on all tables in schema public to service_role;
-grant usage on all sequences in schema public to service_role;
 `);
 const upgrade=process.argv.includes("--upgrade");
-for(const file of order){
+if(!upgrade){
+ const plan=freshPreview();
+ try{await db.exec(plan)}catch(e){console.error(e.message,e.position);process.exit(1)}
+ await assert.rejects(db.exec(plan),/empty public schema/);
+ await db.exec("rollback");
+}else await db.exec("begin;"+baseline+"commit;");
+if(upgrade)for(const file of order){
  let sql=readFileSync(new URL(file,dir),"utf8");
  if(upgrade){
    if(/_(target_seal|active_book_seals|media_entry|publisher_review|appeal_resolution|submit_publisher|review_application)\.sql$/.test(file))continue;
@@ -83,6 +69,18 @@ assert.ok(found.suggestions.includes("Sokrates’in Savunması"));
 const ed=search({query:"Sokratesin Savunmasi",filter:"all"}).visible[0].current;
 assert.equal(ed.id,"1656-en");
 const one=async(sql,params=[])=>(await db.query(sql,params)).rows[0].v;
+assert.equal(await one("select has_table_privilege('authenticated','user_notifications','select') v"),false);
+await db.exec(`
+ insert into profiles(id,email,username) values('reader','reader@example.invalid','okur');
+ update profiles set native_language='tr',site_language='tr',known_languages='["en"]' where id='reader';
+ insert into user_notifications(user_id,title,message,type) values('reader','Kitaplık','Deneme','test');
+`);
+const notice=await one("select id v from user_notifications where user_id='reader' and not is_read order by created_at desc limit 1");
+assert.ok(notice);
+for(const member of ['other','reader']){
+ const result=await db.query("update user_notifications set is_read=true where id=$1 and user_id=$2 returning id",[notice,member]);
+ assert.equal(result.rows.length,member==='reader'?1:0);
+}
 if(upgrade){
  assert.equal(await one("select removal_floor v from selection_policy"),-300);
  assert.equal((await one("select book_selection_progress('platon-devlet') v")).threshold,60);
@@ -92,6 +90,7 @@ if(upgrade){
  assert.equal((await one("select book_vote('existing',$1) v",[testId])).factor,4);
 }
 assert.equal(await one("select add_classic_edition('reader',$1) v",[ed.id]),"owned");
+assert.equal(await one("select known_languages->>0 v from profiles where id='reader' and username='okur' and native_language='tr'"),'en');
 await db.exec(`
  insert into classic_editions(id,work_id,language,is_original,price_kurus,source_kind,source_ref,book_id)
  select '1497-tr','1497','tr',false,12000,'private','example.epub',book_id from classic_editions where id='1497-grc';

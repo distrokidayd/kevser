@@ -1,5 +1,13 @@
 # Kevser önizlemesini doğrulama
 
+## Ayrı test veritabanı
+
+`node scripts/previewFresh.mjs` yalnızca SQL metni üretir. Supabase rollerinin ve storage şemasının hazır olduğu, public şeması boş, ayrı bir test projesi içindir. Mevcut tablo veya görünüm bulursa işlem durur. Ortak projede çalıştırmayın. Önceden kurulmuş bir test ortamını güncellemek için önce `scripts/previewUpgrade.mjs` içindeki başlangıç koşullarını kontrol edin.
+
+`node tests/previewDatabase.mjs` bellek içi PostgreSQL üzerinde yeni kurulumun tamamını ve ikinci kurulumun reddini sınar. Aynı komutu `--upgrade` ile de çalıştırın. Test için @electric-sql/pglite gerekir. İlk argüman olarak yerel modül dosyasının yolu da verilebilir.
+
+Gerçek oturum kontrolü ayrı ortam gerektirir. İki deneme hesabından ilkinde dil tercihlerini kaydedin, kitap ekleyip yeniden giriş yapın. Dil tercihleri ve baskı korunmalı. İlk hesabın bildirimini ikinci hesaptan okundu işaretleme girişimi kaydı değiştirmemeli. Yerel SQL testi Clerk oturumu ve PostgREST üzerinden bu kontrolün yerini tutmaz.
+
 ## Okur akışı
 
 Ortak veritabanına bağlı Vercel önizlemesinde Klasikler seçimi yalnızca açık sekmede ve oturuma göre saklanır. Devlet için Eski Yunanca ve İngilizce baskıları seçin. Kitaplıkta dil filtresiyle bir denemeyi çıkarın. Diğer baskı ve gerçek kayıtlar korunmalıdır. Önceden edinilmiş bir baskı tekrar deneme olarak eklenmez. Gerçek kayıt adımları ayrı test veritabanı içindir.
