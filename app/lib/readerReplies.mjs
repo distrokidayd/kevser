@@ -1,7 +1,12 @@
 // Never expose request IDs or moderation data to the browser.
-export function publicReply({id,user_id,content,created_at,status,score}){
+export function publicReply({id,user_id,content,created_at,status,score,author_answer,author_revision,author_nomination}){
   const row={id,user_id,content,created_at,status};
   if(Number.isSafeInteger(score))row.score=score;
+  if(status==="active"&&Number.isSafeInteger(author_revision)){
+    row.author_revision=author_revision;
+    row.author_answer=author_answer||"";
+    row.author_nomination=author_nomination===true;
+  }
   return row;
 }
 export function rankedReplies(threads,contribution){

@@ -13,7 +13,7 @@ export function Cover({title,author,number,tone}){
   </span>
 }
 
-export default function ReaderBook({title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,round,showTranslations,people,replyForm,retryReplies}){
+export default function ReaderBook({title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,round,showTranslations,people,replyForm,authorForm,retryReplies}){
   const [offset,move]=useState(0),[view,setView]=useState(null);
   const dialog=useRef(null),start=useRef(null),anchor=useRef(null);
   const total=rows.length,from=offset>=total?0:offset;
@@ -40,6 +40,7 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
     </article>
   }
   const row=view?.row;
+  const answer=view?.answer&&replies(view.parent.row).find(r=>r.id===view.answer.id);
   return <div className={s.root}>
     <div className={s.hero}>
       <div><small>OKUR ALANI　 /　 KEVSER</small><h1>{title}</h1><em>{author}</em><p>{languageLabel}</p></div>
@@ -79,10 +80,14 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
           open(view.parent);
           if(view.answer)requestAnimationFrame(()=>anchor.current?.scrollIntoView());
         }}>Sayfayı küçült　×</button></div>
-      {view?.answer&&<article className={s.read} style={{overflowWrap:"anywhere"}}>
+      {view?.answer&&!answer&&<p>Yanıt artık görüntülenemiyor.</p>}
+      {answer&&<article className={s.read} style={{overflowWrap:"anywhere"}}>
         <h2>{info(view.parent.row).heading}</h2>
-        <small>{new Date(view.answer.created_at).toLocaleString("tr-TR")}{view.answer.score!=null&&" · "+view.answer.score+" puan"}</small>
-        <p>{view.answer.content}</p>
+        <small>{new Date(answer.created_at).toLocaleString("tr-TR")}{answer.score!=null&&" · "+answer.score+" puan"}</small>
+        <p>{answer.content}</p>
+        {answer.author_answer&&<><h3>Katkı sahibinin karşılığı</h3><p>{answer.author_answer}</p></>}
+        {answer.author_nomination&&<p>Katkı sahibi bu yanıtı sonraki baskıya önerdi.</p>}
+        {authorForm?.(view.parent.row,answer)}
       </article>}
       {view?.guide&&<><h2>{current}. baskı için seçim</h2>
         <p>Kitabını mühürle ekleyen üyeler günde üç özgün katkı sunabilir. Her 24 saatte 100 olumlu ve 100 olumsuz puan yenilenir. Kitabın mührüne sahip okurun oyu dört kat ağırlık taşır.</p>
@@ -101,6 +106,7 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
         {replies(row).map(r=><article key={r.id} style={{maxWidth:870,margin:"20px auto",borderTop:"1px solid #dac9ab",paddingTop:15,overflowWrap:"anywhere"}}>
           <small>{new Date(r.created_at).toLocaleString("tr-TR")}{r.score!=null&&" · "+r.score+" puan"}</small>
           <p>{r.content?.slice(0,180)}{r.content?.length>180?"…":""}</p>
+          {r.author_answer&&<small>Katkı sahibi yanıtladı　</small>}
           <button onClick={()=>open({answer:r,parent:view,title:"Yanıt"})}>Yanıtı büyüt</button>
         </article>)}
         {!sample&&!row.edition&&<button onClick={()=>{close();openVote(row.id)}}>Oylama ve yanıtlar →</button>}</>}

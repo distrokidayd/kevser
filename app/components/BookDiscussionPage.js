@@ -6,6 +6,7 @@ import {publicationHash,publicationMatches} from "../lib/publication.mjs";
 import {useParams} from "next/navigation";
 import {SignInButton,useAuth} from "@clerk/nextjs";
 import {canShowReplyForm} from "../lib/readerReplies.mjs";
+import ReplyAuthor from "./ReplyAuthor";
 import ReaderBook from "./ReaderBook";
 import ReaderPeople from "./ReaderPeople";
 import ContributionDesk from "./ContributionDesk";
@@ -31,6 +32,7 @@ export default function BookPage({sample, editions, relations=false, title="Ruba
   const [expandedPanel, setExpandedPanel] = useState(null);
   const [comments, setComments] = useState([]);
   const [commentState,setCommentState]=useState(sample?"ready":"loading");
+  const [authorReplies,allowAuthor]=useState(false);
   const threadSequence=useRef(0);
   const [threadError,setThreadError]=useState(false);
   const commentSequence=useRef(0);
@@ -155,6 +157,7 @@ export default function BookPage({sample, editions, relations=false, title="Ruba
 
     if(sequence!==threadSequence.current)return;
     if(!data.ok||!Array.isArray(data.data))throw Error("Yanıtlar yüklenemedi.");
+    allowAuthor(data.authorReplies===true);
     setThreads(data.data);
     } catch(error) {
       if(sequence===threadSequence.current)setThreadError(true);
@@ -301,6 +304,9 @@ export default function BookPage({sample, editions, relations=false, title="Ruba
         {!isFullscreen && (
           <>
             <ReaderBook key={JSON.stringify([bookSlug,editionKey,userId])} {...{title,author,bookSlug,languageLabel,editionPanel,sample,published,issues,threads,showTranslations,round}}
+              authorForm={(row,r)=>authorReplies&&userId===row.user_id&&Number.isSafeInteger(r.author_revision)&&
+                canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
+                <ReplyAuthor key={r.id} reply={r} onSaved={loadThreads}/>:null}
               retryReplies={threadError?()=>loadThreads().catch(()=>{}):null}
               replyForm={row=>canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
                 <DiscussionReply key={row.id} contributionId={row.id} onSaved={loadThreads}/>:null}
