@@ -1,6 +1,7 @@
 "use client";
 import PublisherReview from "../components/PublisherReview";
 import SealIssuer from "../components/SealIssuer";
+import CatalogAdmin from "../components/CatalogAdmin";
 import SelectionAdmin from "../components/SelectionAdmin";
 
 import { useEffect, useState } from "react";
@@ -407,9 +408,7 @@ export default function AdminPanel() {
       {activeTab === "books" && (
         <section style={styles.card}>
           <h2 style={styles.sectionTitle}>Kitap Yönetimi</h2>
-          <p style={styles.emptyText}>
-            Kitap ekleme, düzenleme ve erişim yönetimi burada geliştirilecek.
-          </p>
+          <CatalogAdmin/>
         </section>
       )}
 

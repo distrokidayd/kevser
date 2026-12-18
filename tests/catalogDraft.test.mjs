@@ -1,0 +1,33 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {catalogRows,amount,draftKey,checkDraft} from "../app/lib/catalogDraft.mjs";
+const data=name=>JSON.parse(readFileSync("app/lib/"+name+".json","utf8"));
+const books=data("klasikler"),samples=data("popularSamples");
+const original={id:"246-fa",work_id:"246",language:"fa",is_original:true,source_kind:"external",price_kurus:0};
+const translated={...original,id:"246-en",is_original:false,language:"en",source_kind:"private"};
+test("Books, translations, members and samples use distinct draft keys",()=>{
+ const rows=catalogRows([translated,original],books,samples);
+ assert.equal(rows.length,2+samples.length);
+ assert.equal(rows.find(r=>r.work_id==="246").language,"fa");
+ assert.equal(new Set(rows.map(r=>draftKey("a",r))).size,rows.length);
+ assert.notEqual(draftKey("a",original),draftKey("b",original));
+ assert.throws(()=>draftKey(null,original));
+ assert.equal(amount(rows.find(r=>r.sample),"12,05"),1205);
+});
+test("Free originals and non-private editions cannot be priced",()=>{
+ for(const row of [original,{...translated,source_kind:"catalog"},{...translated,source_kind:"external"}]){
+   assert.equal(amount(row,"1"),null);
+   assert.equal(amount(row,"0"),0);
+   assert.throws(()=>checkDraft(row,{price:1,file:null}));
+ }
+ assert.equal(amount(translated,"14,7"),1470);
+ assert.equal(amount(translated,"0.09"),9);
+ for(const bad of ["", "0.001","-1","1e5","21474836,48"])assert.equal(amount(translated,bad),null);
+});
+test("Only local image blobs can be selected as covers",()=>{
+ const file=new Blob(["example"],{type:"image/png"});
+ assert.equal(checkDraft(original,{file,price:0}).file,file);
+ for(const invalid of [new Blob(),new Blob(["svg"],{type:"image/svg+xml"}),"URL"])
+   assert.throws(()=>checkDraft(original,{file:invalid,price:0}));
+});

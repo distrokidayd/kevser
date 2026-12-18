@@ -11,7 +11,7 @@ import s from "./illustrated.module.css";
 
 const pictures=["deniz","okur","matbaa","studyo","terazi"];
 const colors=["#123e42","#6f2220","#13264b","#482038","#453327"];
-function Cover({title,author,index}){
+export function Cover({title,author,index}){
  const n=index%pictures.length;
  return <div className={s.cover} aria-hidden="true" style={{"--leather":colors[n],"--art":"url(/kevser/"+pictures[n]+".jpg)"}}>
    <small>{author}</small><span>{title}</span>
