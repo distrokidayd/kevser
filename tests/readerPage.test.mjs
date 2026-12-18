@@ -20,7 +20,7 @@ function fixture(){
    };
  }
  return {
-   from(table){return query(table==="profiles"?[{id:"person",email:"private@example.com",username:"private"}]:entries)},
+   from(table){if(table==="written_sections")return query([{contribution_id:id(5),origin:"246-en"}]);return query(table==="profiles"?[{id:"person",email:"private@example.com",username:"private"}]:entries)},
    rpc(name,{p_slug}){
      assert.equal(name,"book_comment_sections");
      return query(entries.filter(r=>r.books.slug===p_slug&&r.id!==id(2)));
@@ -44,4 +44,9 @@ test("Hidden, unselected or invalid anchors cannot reveal an author's other work
  for(const anchor of [id(2),id(3),id(4),id(90),"person",null])
    assert.equal(await readerPage(fixture(),anchor,1),null);
  for(const page of [0,-1,1.5,3])assert.equal(await readerPage(fixture(),id(0),page),null);
+});
+test("Only the displayed contribution receives its source edition",async()=>{
+ const {rows}=await readerPage(fixture(),id(0),1,true);
+ assert.equal(rows[1].origin,"246-en");
+ assert.equal(rows[0].origin,undefined);
 });

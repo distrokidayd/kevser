@@ -1,5 +1,6 @@
 "use client";
-import {useState,useRef} from "react";
+import {findContribution} from "../lib/readerLinks.mjs";
+import {useState,useRef,useEffect} from "react";
 import {sectionLabel} from "../lib/writtenDrafts.mjs";
 import {rankedReplies} from "../lib/readerReplies.mjs";
 import VoteHistory from "./VoteHistory";
@@ -23,6 +24,22 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
   function turn(dir){move(dir>0?(from+3>=total?0:from+3):from===0?Math.max(0,total-3):Math.max(0,from-3))}
   function open(state){setView(state);if(!dialog.current.open)dialog.current.showModal();dialog.current.scrollTop=0}
   function close(){dialog.current.close();setView(null)}
+  const restored=useRef("");
+  useEffect(()=>{
+    if(sample||showTranslations||loading!=="ready")return;
+    function reveal(){
+      const key=location.search+location.hash;
+      if(restored.current===key)return;
+      restored.current=key;
+      const target=findContribution(location.hash,location.search,rows,published);
+      if(!target)return;
+      if(target.offset!==undefined)move(target.offset);
+      open(target);
+    }
+    reveal();
+    window.addEventListener("hashchange",reveal);
+    return ()=>window.removeEventListener("hashchange",reveal);
+  },[sample,showTranslations,loading,rows,published]);
   function replies(row){return rankedReplies(threads,row.id)}
   function file(row){return media&&["video","audio","image"].includes(row.type)?<ReaderMedia entry={row} slug={bookSlug}/>:null}
   function info(row){
@@ -92,6 +109,7 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
         {retryReplies&&<p role="alert">Güncel puan yüklenemedi. <button onClick={retryReplies}>Tekrar dene</button></p>}
         {authorForm?.(view.parent.row,answer)}
       </article>}
+      {view?.missing&&<p>Bu katkı artık bu baskıda görüntülenemiyor.</p>}
       {view?.guide&&<><h2>{current}. baskı için seçim</h2>
         <p>Kitabını mühürle ekleyen üyeler günde üç özgün katkı sunabilir. Her 24 saatte 100 olumlu ve 100 olumsuz puan yenilenir. Kitabın mührüne sahip okurun oyu dört kat ağırlık taşır.</p>
         {round&&<p>{round.waiting} / {round.threshold} katkı toplandı. Seçim için {round.remaining} katkı gerekiyor.</p>}

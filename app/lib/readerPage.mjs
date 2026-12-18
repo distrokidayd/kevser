@@ -1,9 +1,8 @@
 import {publicName} from "./publication.mjs";
 
 export const readerPageSize=10;
-export function validAnchor(id){
- return typeof id==="string"&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id);
-}
+import {validAnchor} from "./readerLinks.mjs";
+export {validAnchor};
 function value(result){
  if(result.error)throw Error("Katkılar alınamadı.");
  return result.data;
@@ -30,7 +29,7 @@ async function visible(db,member,candidates){
  }
  return candidates.map(c=>entries.get(c.id)).filter(Boolean);
 }
-export async function readerPage(db,source,page){
+export async function readerPage(db,source,page,withOrigins=false){
  if(!validAnchor(source)||!Number.isSafeInteger(page)||page<1)return null;
  const anchor=value(await db.from("contributions").select("id,user_id,books!inner(slug)").eq("id",source).eq("status","active").maybeSingle());
  if(!anchor?.user_id||!(await visible(db,anchor.user_id,[anchor])).length)return null;
@@ -50,5 +49,12 @@ export async function readerPage(db,source,page){
    if(candidates.length<30||rows.length>readerPageSize)break;
  }
  if(page>1&&!rows.length)return null;
+ if(withOrigins&&rows.length){
+   const shown=rows.slice(0,readerPageSize);
+   const metadata=value(await db.from("written_sections").select("contribution_id,origin")
+     .in("contribution_id",shown.map(r=>r.id)));
+   const origins=new Map(metadata.map(m=>[m.contribution_id,m.origin]));
+   for(const r of shown)if(origins.has(r.id))r.origin=origins.get(r.id);
+ }
  return {name:publicName(profile)||"Kevser okuru",rows:rows.slice(0,readerPageSize),more:rows.length>readerPageSize};
 }

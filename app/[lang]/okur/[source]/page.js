@@ -1,3 +1,4 @@
+import {sourceLink} from "../../../lib/readerLinks.mjs";
 import {notFound} from "next/navigation";
 import {classicDb} from "../../../lib/classicServer";
 import {readerPage} from "../../../lib/readerPage.mjs";
@@ -13,7 +14,7 @@ export default async function ReaderPage({params,searchParams}){
  const {lang,source}=await params;
  const page=Number((await searchParams).sayfa??1);
  let profile;
- try{profile=await readerPage(classicDb(),source,page)}
+ try{profile=await readerPage(classicDb(),source,page,process.env.KEVSER_WRITTEN_V2==="enabled")}
  catch{return <main style={{padding:32,background:"#fff9ef",color:"#10374a"}}>Okur katkıları yüklenemedi. <a href={"?sayfa="+page}>Tekrar dene</a></main>}
  if(!profile)notFound();
  const media=process.env.VERCEL_ENV==="preview"&&!previewSealsOnly(process.env);
@@ -28,14 +29,14 @@ export default async function ReaderPage({params,searchParams}){
      </header>
      {profile.rows.map(row=>{
        const work=catalog.find(b=>workPaths[b.id]?.join("-")===row.slug);
-       const href=work&&"/"+encodeURIComponent(lang)+"/books/eser/"+work.id+(row.edition?"?yayin="+row.edition:"");
+       const href=work&&sourceLink(lang,work.id,row);
        return <article key={row.id} style={{background:"#fffaed",borderRadius:14,color:"#10374a",marginBlock:18,padding:"clamp(16px,4vw,30px)",overflowWrap:"anywhere"}}>
          <small>{row.created&&new Date(row.created).toLocaleDateString("tr-TR",{timeZone:"Europe/Istanbul"})}
            {row.edition&&" · "+row.edition+". baskı"}</small>
          <h2 style={{font:"1.6rem Georgia",marginBlock:12}}>{work?work.author+" — "+work.title:row.slug}</h2>
          {media&&["audio","video","image"].includes(row.type)&&<ReaderMedia entry={{id:row.id,type:row.type}} slug={row.slug}/>}
          <p dir="auto" style={{font:"1.15rem/1.7 Georgia",whiteSpace:"pre-wrap"}}>{row.content}</p>
-         {href&&<a href={href} style={link}>Kitap sayfasına git →</a>}
+         {href&&<a href={href} style={link}>Katkıyı kitapta aç →</a>}
        </article>
      })}
      <nav aria-label="Okur sayfaları" style={{display:"flex",justifyContent:"space-between",color:"#efc683"}}>
