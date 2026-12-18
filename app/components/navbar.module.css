@@ -26,6 +26,7 @@
   line-height: 1.35;
 }
 .sections a { padding-block: 3px; white-space: nowrap; }
+.sections a[aria-current="page"] {color:#ffda91!important;box-shadow:0 2px #edbf6b}
 .sections a:hover, .sections a:focus-visible { text-decoration: underline !important; text-underline-offset: 4px; }
 @media (max-width: 1010px) {
   .navbar { grid-template-columns: 1fr auto; grid-template-areas: "brand account" "documents documents" "sections sections"; row-gap: 10px; }

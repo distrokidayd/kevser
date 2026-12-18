@@ -22,12 +22,12 @@ export function usePopularLibrary(enabled){
    window.addEventListener("pageshow",sync);
    return ()=>window.removeEventListener("pageshow",sync);
  },[ready,userId]);
- function remove(title){
+ function update(title,add){
    if(!current)return;
-   try{changePopular(sessionStorage,samples,title,false,userId);setSnapshot({member:userId,books:withBookmarks(userId)})}
+   try{changePopular(sessionStorage,samples,title,add,userId);setSnapshot({member:userId,books:withBookmarks(userId)})}
    catch{setSnapshot({member:userId,error:true})}
  }
- return {books:current?.books||[],loading:!current,member:userId,error:current?.error,remove};
+ return {books:current?.books||[],loading:!current,member:userId,error:current?.error,remove:title=>update(title,false),add:title=>update(title,true)};
 }
 
 function withBookmarks(member){
@@ -37,7 +37,7 @@ function withBookmarks(member){
  });
 }
 
-export default function PopularLibrary({shelf,visible=shelf.books}){
+export default function PopularLibrary({shelf,visible=shelf.books,inCatalog=false}){
  const total=shelf.books.reduce((sum,b)=>sum+b.price,0);
  return <section id="populer-raf" style={{scrollMarginTop:130,background:"#fcfaf3",border:"1px solid #ded6bf",padding:22,borderRadius:16,color:"#183c35",marginBlock:20}}>
   <small>ÖNİZLEME · POPÜLER KİTAPLAR</small>
@@ -62,6 +62,6 @@ export default function PopularLibrary({shelf,visible=shelf.books}){
    })}
    {total>0&&<p><strong>Tüm bekleyenlerin örnek toplamı · {total} ₺</strong></p>}
    </div>}
-   <a style={{color:"#14594a"}} href="/tr/books/tur/populer-kitaplar">Popüler Kitaplar’a git →</a>
+  {!inCatalog&&<a style={{color:"#14594a"}} href="/tr/books/tur/populer-kitaplar">Popüler Kitaplar’a git →</a>}
  </section>;
 }

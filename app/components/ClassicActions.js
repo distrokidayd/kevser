@@ -6,7 +6,7 @@ import { useState } from "react";
 import { priceText,workUrl } from "../lib/classicLabels";
 import s from "./classicShelf.module.css";
 
-export default function ClassicActions({edition,lang,library,detail=false,resume=false}){
+export default function ClassicActions({edition,lang,library,detail=false,resume=false,priceShown=false}){
   const status=library.statuses[edition.id];
   const {isSignedIn,isLoaded}=useAuth();
   const path=workUrl(lang,edition.work_id,edition.language);
@@ -33,7 +33,7 @@ export default function ClassicActions({edition,lang,library,detail=false,resume
     </SignInButton>:<button type="button" className={s.add} onClick={add} disabled={!isLoaded||library.loading||library.error||busy||owned||pending}>{busy?"Ekleniyor…":owned?"Kitaplığımda":pending?"Satın alınmayı bekliyor":label}</button>}
     {library.trial&&<small>{library.storageError?"Bu sekmede seçim kaydedilemedi.":"Deneme seçimleri yalnızca bu sekmede saklanır."}</small>}
     {library.error&&<button onClick={library.reload}>Kitaplığı yeniden yükle</button>}
-    {paid&&<small>{priceText(edition.price_kurus)}</small>}
+    {paid&&!priceShown&&<small>{priceText(edition.price_kurus)}</small>}
     {!detail&&<Link className={s.detail} href={path}>Kitap sayfasına git</Link>}
     {detail&&(!paid||owned)&&<a className={s.detail} href={access}>Baskıyı aç</a>}
     {(owned||pending)&&<Link href={"/"+lang+"/profile?sekme=kitaplik"}>Kitaplığımı aç</Link>}
