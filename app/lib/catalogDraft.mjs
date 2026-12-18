@@ -34,7 +34,7 @@ export function checkDraft(row,draft){
    throw Error("Kapak için JPEG, PNG veya WebP seçin.");
  return {price:draft.price,file};
 }
-export async function catalogDraft(member,row,value){
+export async function catalogDraft(member,row,value,expected=null){
  const key=draftKey(member,row);
  const checked=value==null?value:checkDraft(row,value);
  const db=await new Promise((resolve,reject)=>{
@@ -47,10 +47,24 @@ export async function catalogDraft(member,row,value){
    const result=await new Promise((resolve,reject)=>{
      const tx=db.transaction("drafts",value===undefined?"readonly":"readwrite");
      const store=tx.objectStore("drafts");
-     const req=value===undefined?store.get(key):value===null?store.delete(key):store.put(checked,key);
-     tx.oncomplete=()=>resolve(req.result);
+     // Compare and update under the same IndexedDB write lock.
+     const req=store.get(key);
+     let next,conflict=false;
+     req.onsuccess=()=>{
+       const previous=req.result;
+       const version=previous?(previous.version??"legacy"):null;
+       if(value===undefined){
+         next=previous?{...previous,version}:undefined;
+         return;
+       }
+       if(version!==expected){conflict=true;return}
+       if(value===null){store.delete(key);return}
+       next={...checked,version:crypto.randomUUID()};
+       store.put(next,key);
+     };
+     tx.oncomplete=()=>conflict?reject(new Error("draft-conflict")):resolve(next);
      tx.onabort=()=>reject(tx.error||Error("storage"));
    });
-   return value===undefined&&result?checkDraft(row,result):checked;
+   return result?{...checkDraft(row,result),version:result.version}:undefined;
  }finally{db.close()}
 }

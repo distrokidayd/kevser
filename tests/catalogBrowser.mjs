@@ -1,0 +1,76 @@
+// No account, credentials, network services or real catalogue records required.
+import {createServer} from "node:http";
+import {readFileSync,mkdtempSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {execFile} from "node:child_process";
+import {promisify} from "node:util";
+import assert from "node:assert/strict";
+
+const moduleFile=readFileSync("app/lib/catalogDraft.mjs");
+const page=`<!doctype html><meta charset="utf-8"><body><output></output>
+<script async src="/hold"></script><script type="module">
+import {catalogDraft,draftKey} from "/draft";
+function check(value,message){if(!value)throw Error(message)}
+async function conflict(operation){
+ try{await operation}catch(err){if(err.message==="draft-conflict")return;throw err}
+ throw Error("Stale write was accepted")
+}
+const member="test-admin", row={id:"246-en",source_kind:"private",is_original:false};
+const read=()=>catalogDraft(member,row);
+const save=(price,file,version)=>catalogDraft(member,row,{price,file},version);
+try{
+ const canvas=document.createElement("canvas");
+ canvas.width=48;canvas.height=72;
+ const ctx=canvas.getContext("2d");ctx.fillStyle="#e6c371";ctx.fillRect(0,0,48,72);
+ const file=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+ const first=await save(950,file);
+ const copy=await read();
+ const bitmap=await createImageBitmap(copy.file);
+ check(bitmap.width===48&&bitmap.height===72&&copy.price===950&&copy.version===first.version,"restore");
+ bitmap.close();
+ check(!await catalogDraft("other",row),"member isolation");
+ check(!await catalogDraft(member,{...row,id:"246-fa"}),"edition isolation");
+ check(!await catalogDraft(member,{...row,sample:true}),"sample isolation");
+ await conflict(save(99,null));
+ const results=await Promise.allSettled([save(1200,file,first.version),save(1500,file,copy.version)]);
+ check(results.filter(r=>r.status==="fulfilled").length===1,"concurrent save");
+ check(results.some(r=>r.reason?.message==="draft-conflict"),"race not reported");
+ const latest=await read();
+ await conflict(catalogDraft(member,row,null,first.version));
+ check((await read()).version===latest.version,"stale deletion");
+ await catalogDraft(member,row,null,latest.version);
+ check(!await read(),"deletion");
+ await conflict(save(0,null,latest.version));
+ const db=await new Promise((resolve,reject)=>{
+   const open=indexedDB.open("kevser-catalog-preview",1);
+   open.onsuccess=()=>resolve(open.result);
+   open.onerror=()=>reject(open.error);
+ });
+ const tx=db.transaction("drafts","readwrite");
+ tx.objectStore("drafts").put({price:250,file},draftKey(member,row));
+ await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=reject});
+ db.close();
+ const legacy=await read();
+ check(legacy.version==="legacy"&&legacy.price===250,"legacy draft");
+ const upgraded=await save(500,file,legacy.version);
+ check(upgraded.version!=="legacy","upgrade");
+ document.querySelector("output").textContent="PASS"
+}catch(err){document.querySelector("output").textContent=err.message}
+finally{await fetch("/finish")}
+</script>`;
+let release;
+const server=createServer(({url},res)=>{
+ if(url==="/hold"){release=()=>res.end("");return}
+ if(url==="/finish")release?.();
+ res.setHeader("Content-Type",url==="/draft"?"text/javascript":"text/html;charset=utf-8");
+ res.end(url==="/"?page:url==="/draft"?moduleFile:"");
+});
+server.listen(0,"127.0.0.1");
+await new Promise(r=>server.once("listening",r));
+try{
+ const {stdout}=await promisify(execFile)(process.env.CHROME_PATH||"C:/Program Files/Google/Chrome/Application/chrome.exe",
+ ["--headless","--disable-background-networking","--no-first-run","--disable-extensions","--disable-gpu","--user-data-dir="+mkdtempSync(join(tmpdir(),"kevser-catalog-")),"--dump-dom","http://127.0.0.1:"+server.address().port],{timeout:24000,windowsHide:true});
+ assert.equal(stdout.match(/<output>(.*?)<\/output>/s)?.[1],"PASS");
+ console.log("PASS · cover, price, isolation, simultaneous saves, stale deletion and legacy draft");
+}finally{server.close();server.closeAllConnections()}
