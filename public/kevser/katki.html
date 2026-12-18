@@ -23,6 +23,10 @@
 <div class="tools6"><input hidden type="file" id="file6"><button type="button" id="load6">Dosya seç</button><button type="button" class="primary6" id="record6"></button><button type="button" id="stop6" hidden>Kapat</button><button type="button" id="remove6" hidden>Kaldır</button><a hidden id="download6" download>Kaydı indir</a></div>
 <div id="status6" role="status"></div></div>
 </div></div>
+<div id="draft8" hidden style="padding:18px 24px;background:#e7f1eb">
+<b>Yazı taslaklarım</b> · Yalnızca bu tarayıcıda ve bu baskıda
+<div class="tools6"><button type="button" id="store8">Yeni sürüm kaydet</button><select id="saved8" aria-label="Kayıtlı sürümler" hidden style="flex:1;min-width:min(100%,220px);max-width:100%"></select><button type="button" id="restore8" hidden>Sürümü aç</button></div>
+<div role="status" id="message8"></div></div>
 <div class="base6"><div><b id="target6"></b><br>Yerel taslak · Metni ve dosyaları kapatmadan önce ayrı ayrı indir.</div><button id="save6" type="button">Metni indir</button><button class="primary6">Önizle　→</button></div>
 </form></section>
 <dialog id="review6"><button id="dismiss6">Düzenlemeye dön　×</button><small id="rmeta"></small><h2 id="rtitle"></h2><i id="rdesc"></i><div id="rcontent"></div><div id="pages7"><button id="prev7">← Önceki</button><b id="pg7"></b><button id="next7">Sonraki →</button></div><div id="shared7"></div><hr>Önizleme · Bu taslak yayımlanmaz.</dialog>
@@ -76,9 +80,9 @@ $('.kicker').textContent=bookTitle
 elInit()
 function elInit(){
   const labels=params.getAll('edition')
-  for(const text of labels){
+  for(const [i,text] of labels.entries()){
     const label=document.createElement('label'),input=document.createElement('input')
-    input.type='checkbox';input.value=text;label.append(input,text);$('#links').append(label)
+    input.type='checkbox';input.dataset.edition=params.getAll('editionId')[i]||"";input.value=text;label.append(input,text);$('#links').append(label)
   }
   if(!labels.length)$('#ed7').removeAttribute('open')
 }
@@ -157,7 +161,7 @@ status6.textContent=c.name+' · '+(c.data.size/1048576).toFixed(2)+' MB'}}
 
 function select6(i){
 if(busy6)return
-release6();tab=i;document.querySelectorAll('.modes button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+release6();tab=i;el('draft8').hidden=!!tab||el('draft8').dataset.ready!=="yes";document.querySelectorAll('.modes button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
 el('write6').hidden=!!i;el('media6').hidden=!i;body6.required=!i
 el('toolhead').textContent=['KATKI METNİ','GÖRÜNTÜ AKTARIMI','SES KAYDI'][i]
 showClip();counters()}
@@ -204,4 +208,41 @@ el('save6').onclick=()=>{let a=document.createElement('a');a.href=URL.createObje
 
 select6(0);validate7()
 new ResizeObserver(()=>parent.postMessage({type:"kevser-height",height:document.body.offsetHeight},location.origin)).observe(document.body)
+const draft8=el("draft8"),saved8=el("saved8"),message8=el("message8")
+function snapshot8(){
+ return {kind:el("type6").value,otherKind:el("name6").value,title:el("title6").value,
+   summary:el("desc6").value,language:el("lang6").value,body:body6.value,
+   scope:scope7.value,section:other7.value,ranges:rows7().map(pair=>pair.map(i=>i.value)),links:linked7()}
+}
+function restore8(d){
+ for(const [key,id] of Object.entries({kind:"type6",otherKind:"name6",title:"title6",summary:"desc6",language:"lang6",body:"body6",section:"place6"}))el(id).value=d[key]
+ ranges7.replaceChildren();scope7.options[1].disabled=false;scope7.value=d.scope
+ el("custom7").hidden=d.scope!=="other";other7.required=d.scope==="other"
+ if(d.scope==="one")for(const pair of d.ranges)row7(...pair)
+ document.querySelectorAll("#links input").forEach(input=>input.checked=d.links.includes(input.dataset.edition))
+ counters();validate7()
+}
+function send8(action,data={}){
+ if(!tab&&parent!==window)parent.postMessage({type:"written-draft",action,...data},location.origin)
+}
+el("store8").onclick=()=>{const draft=snapshot8();draft.links=[...document.querySelectorAll("#links input:checked")].map(x=>x.dataset.edition);send8("save",{draft})}
+el("restore8").onclick=()=>{
+ if(!saved8.value)return
+ const d=snapshot8()
+ if((d.title||d.body||d.summary||d.section||d.ranges.length||d.links.length||d.otherKind)&&!confirm("Kayıtlı sürüm formdaki yazının yerini alacak. Devam edilsin mi?"))return
+ send8("read",{version:saved8.value})
+}
+window.addEventListener("message",e=>{
+ if(e.source!==parent||parent===window||e.origin!==location.origin||e.data?.type!=="written-result")return
+ const {list,message,draft,version}=e.data
+ if(list){
+   draft8.dataset.ready="yes";draft8.hidden=!!tab
+   saved8.replaceChildren(...list.map(r=>new Option(new Date(r.time).toLocaleString("tr-TR")+" · "+r.title,r.version)))
+   if(version)saved8.value=version
+   saved8.hidden=el("restore8").hidden=!list.length
+ }
+ if(draft&&!tab)restore8(draft)
+ message8.textContent=message||""
+})
+send8("list")
 </script></html>

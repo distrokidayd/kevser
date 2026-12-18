@@ -1,0 +1,38 @@
+// One immutable snapshot per save. The parent supplies the signed-in member
+// and the current edition. Neither identifier comes from an iframe message.
+function prefix(member,edition){
+  if(!member||!edition)throw Error("Giriş ve baskı bilgisi gerekli.");
+  return "kevser:written:v1:"+JSON.stringify([member,edition])+":";
+}
+function valid(d){
+  return d && ["kind","otherKind","title","summary","language","scope","section","body"].every(k=>typeof d[k]==="string")
+    && d.title.length<=60 && d.summary.length<=140 && d.section.length<=20 && d.otherKind.length<=40
+    && ["all","one","other"].includes(d.scope)
+    && Array.isArray(d.ranges) && d.ranges.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(v=>typeof v==="string"&&v.length<=32))
+    && Array.isArray(d.links)&&d.links.every(v=>typeof v==="string");
+}
+export function saveWritten(storage,member,edition,draft,allowed){
+  const start=prefix(member,edition);
+  if(!valid(draft)||(!draft.title.trim()&&!draft.body.trim()&&!draft.summary.trim()))throw Error("Önce başlık, açıklama veya metin yazın.");
+  const version=crypto.randomUUID();
+  storage.setItem(start+version,JSON.stringify({...draft,time:Date.now(),links:draft.links.filter(v=>allowed.includes(v))}));
+  return version;
+}
+export function writtenList(storage,member,edition){
+  const start=prefix(member,edition),list=[];
+  for(let i=0;i<storage.length;i++){
+    const key=storage.key(i);
+    if(!key?.startsWith(start))continue;
+    try{
+      const d=JSON.parse(storage.getItem(key));
+      if(valid(d)&&Number.isFinite(d.time))list.push({version:key.slice(start.length),title:d.title||d.body.slice(0,48)||d.summary.slice(0,48),time:d.time});
+    }catch{}
+  }
+  return list.sort((a,b)=>b.time-a.time);
+}
+export function readWritten(storage,member,edition,version,allowed){
+  if(typeof version!=="string"||!/^[-a-f0-9]{36}$/.test(version))return null;
+  const d=JSON.parse(storage.getItem(prefix(member,edition)+version));
+  if(!valid(d))return null;
+  return {...d,links:d.links.filter(v=>allowed.includes(v))};
+}
