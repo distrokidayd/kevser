@@ -1,3 +1,12 @@
+export function voteLimit({previous,positive,negative},direction){
+  const available=direction===1?positive:negative;
+  return Math.min(100,available+Math.max(0,previous*direction));
+}
+
+export function readPoints(raw){
+  return /^(?:[1-9]\d?|100)$/.test(String(raw))?Number(raw):null;
+}
+
 // Only the amount charged in the current period can be returned.
 export function votePreview(balance, direction, points) {
   const {previous, paid, positive, negative, factor} = balance;

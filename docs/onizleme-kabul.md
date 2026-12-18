@@ -10,6 +10,8 @@ Gerçek oturum kontrolü ayrı ortam gerektirir. İki deneme hesabından ilkinde
 
 ## Okur akışı
 
+`/tr/oy-denemesi` sayfasında ilk katkıya 70 olumlu puanı elle girip onaylayın. İkinci katkıda “En yüksek · 30” seçimi kaydırıcıyı ve hesabı güncellemeli. 31 yazıldığında onay kapanmalı. 20 verip ilk katkıya dönün. Aynı yönde en yüksek değer 80, ters yönde 100 olmalı. “En yüksek” tek başına oy göndermez.
+
 Beled taslağını ayrı bir yerel dosyada üretmek için `node scripts/beledPreview.mjs <kaynak-klasör> <yeni-html>` çalıştırın. Kaynak klasörde Ocak 2022 cildi, kitap-bulac.json ve Köhne Kandil arşivi bulunmalıdır. Oluşan özel dosyayı depoya eklemeyin. Chrome'da internet kapalıyken videoyu oynatın. Türkçe seçiliyken Beled Sûresi başlığına basarak 20 ayeti açıp kapatın. Bağlantı geri geldiğinde özgün YouTube ve X adreslerini kontrol edin. Tasarım onaylanana kadar asıl kitap değişmez.
 
 ### Suhuflar için tek dosyalık çevrimdışı kopya

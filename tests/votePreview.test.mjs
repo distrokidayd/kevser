@@ -1,8 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {votePreview} from "../app/lib/votePreview.mjs";
+import {votePreview,voteLimit,readPoints} from "../app/lib/votePreview.mjs";
 
 const initial={positive:100,negative:100,previous:0,paid:0,factor:4};
+test("Elle puan girişinde yalnız 1–100 arası tam değer kabul edilir",()=>{
+  for(let n=1;n<=100;n++)assert.equal(readPoints(String(n)),n);
+  for(const input of ["","0","-2","1.5","1e2","101","1000"," 3","8x"])assert.equal(readPoints(input),null);
+});
+test("En yüksek seçim mevcut oyu, yönü ve ortak bakiyeyi gözetir",()=>{
+  for(const direction of [1,-1])for(const previous of [-100,-70,0,70,100])
+    for(const positive of [0,15,30,100]){
+      const data={...initial,previous,positive,negative:100-positive,paid:0};
+      const limit=voteLimit(data,direction);
+      assert.equal(votePreview(data,direction,limit).allowed,limit>0);
+      assert.equal(votePreview(data,direction,limit+1).allowed,false);
+    }
+  assert.equal(voteLimit({...initial,previous:70,paid:70,positive:10},1),80);
+});
 test("Mühür katsayısı yalnızca katkı puanını değiştirir",()=>{
   const result=votePreview(initial,1,70);
   assert.equal(result.score,280);
