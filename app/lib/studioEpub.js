@@ -11,7 +11,13 @@ function resolve(base,href){
   if(u.origin!=="https://kitap.invalid")throw Error("Harici EPUB bileşeni desteklenmiyor.");
   return decodeURIComponent(u.pathname.slice(1));
 }
-function serialize(doc){return new XMLSerializer().serializeToString(doc)}
+function serialize(doc,label){
+  const xml=new XMLSerializer().serializeToString(doc);
+  if(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/u.test(xml))
+    throw Error(label+" içinde EPUB için geçersiz bir karakter var. Metni düzeltip tekrar deneyin.");
+  try{parse(xml)}catch{throw Error(label+" kaydedilemedi. XML yapısını kontrol edin.")}
+  return xml;
+}
 export async function openEpub(file){
   const zip=await JSZip.loadAsync(file);
   async function xml(path){
@@ -72,7 +78,7 @@ export async function openEpub(file){
       next.file("mimetype","application/epub+zip",{compression:"STORE"});
       for(const [name,entry] of Object.entries(zip.files)){
         if(entry.dir||name==="mimetype")continue;
-        const bytes=name===path?serialize(pkg):changed.has(name)?serialize(docs.get(name)):await entry.async("uint8array");
+        const bytes=name===path?serialize(pkg,"Kitap adı"):changed.has(name)?serialize(docs.get(name),chapters.find(c=>c.name===name).label):await entry.async("uint8array");
         next.file(name,bytes,{createFolders:false});
       }
       return next.generateAsync({type:"blob",mimeType:"application/epub+zip",compression:"DEFLATE"});
