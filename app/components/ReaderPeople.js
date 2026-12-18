@@ -1,5 +1,6 @@
 "use client";
 import {useState,useEffect} from "react";
+import {useParams} from "next/navigation";
 import {useAuth,SignInButton} from "@clerk/nextjs";
 
 import {trialKey} from "../lib/socialInbox.mjs";
@@ -45,14 +46,13 @@ function Controls({target,kind,trial,userId,enabled,name}){
    {member&&state.relation==="none"&&btn("request","Arkadaş ekle")}
  </>
 }
-export default function ReaderPeople({person,name,author,rows,trial,enabled}){
+export default function ReaderPeople({person,name,author,source,trial,enabled}){
  const {userId}=useAuth();
- const [profile,show]=useState(false);
+ const {lang}=useParams();
  const controls={userId,trial,enabled};
  return <section>
    {trial&&<small>Takip ve arkadaşlık denemesi · Yalnızca bu sekmede görünür, istek veya bildirim gönderilmez.</small>}
-   {person&&person!=="Siz"&&<p><strong>{name}</strong> · Katkı yazarı　<Controls {...controls} name={name} target={person} kind="member"/> <button onClick={()=>show(!profile)}>{profile?"Kapat":"Sayfasına git"}</button></p>}
-   {profile&&<div><b>{name} · Bu kitaptaki katkıları</b>{rows.filter(r=>r.user_id===person).map(r=><p key={r.id}>{r.content}</p>)}</div>}
+   {person&&person!=="Siz"&&<p><strong>{name}</strong> · Katkı yazarı　<Controls {...controls} name={name} target={person} kind="member"/> {source&&<a href={"/"+encodeURIComponent(lang)+"/okur/"+encodeURIComponent(source)} style={{color:"#115954",textDecoration:"underline"}}>Sayfasına git →</a>}</p>}
    {author&&<p><strong>{author}</strong> · Kitabın yazarı　<Controls {...controls} target={author} kind="author"/></p>}
  </section>
 }

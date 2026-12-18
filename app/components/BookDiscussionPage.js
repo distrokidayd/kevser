@@ -316,7 +316,7 @@ export default function BookPage({sample, editions, relations=false, title="Ruba
               replyForm={row=>canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
                 <DiscussionReply key={row.id} contributionId={row.id} onSaved={loadThreads}/>:null}
               rows={allComments} loading={commentState} media={showMedia&&!trialVotes}
-              people={(row,name)=><ReaderPeople enabled={relations} key={userId||"guest"} name={name} person={row.user_id} author={author} rows={[...allComments,...published]} trial={trialVotes}/>}
+              people={(row,name)=><ReaderPeople enabled={relations} key={userId||"guest"} name={name} person={row.user_id} author={author} source={!sample&&row.status!=="suspended"?row.id:null} trial={trialVotes}/>}
               openVote={id=>{setReturnId(id);setExpandedPanel("commentary")}}/>
           </>
         )}
