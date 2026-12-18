@@ -1,4 +1,5 @@
 "use client";
+import {editionShelf} from "../lib/editionShelf.mjs";
 import {findContribution} from "../lib/readerLinks.mjs";
 import {useState,useRef,useEffect} from "react";
 import {sectionLabel} from "../lib/writtenDrafts.mjs";
@@ -19,7 +20,7 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
   const [offset,move]=useState(0),[view,setView]=useState(null);
   const dialog=useRef(null),start=useRef(null),anchor=useRef(null);
   const total=rows.length,from=offset>=total?0:offset;
-  const current=round?.edition||Math.max(1,...issues)+1;
+  const {archive,current,progress}=editionShelf(round,published);
   const cover={title,author,tone:sample?.[4]};
   function turn(dir){move(dir>0?(from+3>=total?0:from+3):from===0?Math.max(0,total-3):Math.max(0,from-3))}
   function open(state){setView(state);if(!dialog.current.open)dialog.current.showModal();dialog.current.scrollTop=0}
@@ -82,12 +83,16 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
       </div>
       <h2>{title} · Baskılar</h2>
       <div className={s.editions}>
-        {[...issues].sort((a,b)=>a-b).map(no=>{
-          const list=published.filter(x=>x.edition===no);
-          return <button key={no} onClick={()=>open({list,title:no+". baskı"})}><Cover {...cover} number={no}/><span>Yayımlandı<br/>{list.length} katkı<br/>Tümünü gör →</span></button>})}
+        {archive.map(({number,date,list})=>
+          <button key={number} onClick={()=>open({list,title:number+". baskı"})}>
+            <Cover {...cover} number={number}/>
+            <span>Yayımlandı{date&&<> · {new Date(date).toLocaleDateString("tr-TR",{timeZone:"Europe/Istanbul"})}</>}<br/>
+              {list.length?<>{list.length} katkı<br/>Tümünü gör →</>:"Bu dilde katkı yok"}</span>
+          </button>)}
         <button className={s.next} onClick={()=>open({guide:true})}><Cover {...cover} number={current}/>
           <span><strong>{current}. baskı hazırlanıyor</strong>
-          {round&&<><progress value={round.waiting} max={round.threshold}/>{round.waiting} / {round.threshold} özgün katkı<br/></>}
+          {progress&&<><progress aria-label="Baskı için toplanan katkılar" value={progress.waiting} max={progress.threshold}/>{progress.waiting} / {progress.threshold} özgün katkı<br/>
+            {progress.remaining?progress.remaining+" katkı daha gerekiyor":"Seçim eşiğine ulaşıldı"}<br/></>}
           Bu baskı nasıl hazırlanır? →</span></button>
       </div>
     </>}
@@ -112,9 +117,9 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
       {view?.missing&&<p>Bu katkı artık bu baskıda görüntülenemiyor.</p>}
       {view?.guide&&<><h2>{current}. baskı için seçim</h2>
         <p>Kitabını mühürle ekleyen üyeler günde üç özgün katkı sunabilir. Her 24 saatte 100 olumlu ve 100 olumsuz puan yenilenir. Kitabın mührüne sahip okurun oyu dört kat ağırlık taşır.</p>
-        {round&&<p>{round.waiting} / {round.threshold} katkı toplandı. Seçim için {round.remaining} katkı gerekiyor.</p>}
+        {progress&&<p>Kitap genelinde {progress.waiting} / {progress.threshold} katkı toplandı. {progress.remaining?"Seçim için "+progress.remaining+" katkı daha gerekiyor.":"Seçim eşiğine ulaşıldı."} Puan sırasındaki ilk {progress.places} katkı değerlendirmeye alınacak.</p>}
         <p>Eşiğe ulaşıldığında net puan sırasındaki katkıların üst yarısı yayın değerlendirmesine alınır. Tek sayıda yukarı yuvarlanır. Baskı yayımlandığında buradan açılabilir.</p></>}
-      {view?.list&&<div className={s.gallery}>{view.list.map(card)}</div>}
+      {view?.list&&(view.list.length?<div className={s.gallery}>{view.list.map(card)}</div>:<p>Bu baskıda seçtiğiniz dilde görüntülenebilen katkı yok.</p>)}
       {row&&<><div className={s.line}><b>{row.score||0} puan</b><h2>{info(row).heading}</h2><button onClick={()=>open({details:row,parent:view})}>Yazar ve Ayrıntılar</button></div>
         <p>{info(row).name} · {info(row).kind}</p>
         {row.section&&<p>{sectionLabel(row.section)} · Kaynak baskı {row.origin}</p>}

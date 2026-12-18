@@ -1,3 +1,4 @@
+import {editionShelf} from "../app/lib/editionShelf.mjs";
 // Isolated PostgreSQL only. Pass a path to the PGlite module as the first argument.
 import assert from "node:assert/strict";
 import {roundImpact} from "../app/lib/roundImpact.mjs";
@@ -118,5 +119,18 @@ for(const edition of [4,5]){
 }
 assert.deepEqual((await db.query("select type from user_notifications where user_id='reader' and not is_read order by type")).rows.map(r=>r.type),
   [2,3,4,5].map(n=>"publication:work:"+n));
+const issues=(await db.query("select edition,published_at from book_selection_rounds order by edition desc")).rows;
+const shown=(await db.query("select id,edition,status,score from book_comment_sections('work') where edition is not null")).rows;
+const progress=(await db.query("select book_selection_progress('work') as data")).rows[0].data;
+const shelf=editionShelf({...progress,archive:issues},shown);
+assert.equal(shelf.current,6);
+assert.equal(shelf.progress.threshold,(await review()).threshold);
+assert.equal(shelf.progress.remaining,(await review()).remaining);
+assert.deepEqual(shelf.archive.map(item=>item.number),[2,3,4,5]);
+assert.deepEqual(shelf.archive.slice(0,2).map(item=>item.list.length),[20,30]);
+for(const issue of shelf.archive){
+ const expected=(await db.query("select e.contribution_id from book_selection_entries e join contributions c on c.id=e.contribution_id where e.edition=$1 order by e.score desc,c.created_at desc nulls last,c.id",[issue.number])).rows;
+ assert.deepEqual(issue.list.map(r=>r.id),expected.map(r=>r.contribution_id));
+}
 await db.close();
 console.log("Selection history, thresholds, exclusions and stale review passed");

@@ -1,0 +1,20 @@
+// Keep the score captured at publication. A filtered language edition may
+// have fewer public contributions than the full book selection round.
+export function editionShelf(round,published){
+ const groups=new Map();
+ function include(no,date=null){
+   if(!Number.isSafeInteger(no)||no<2)return;
+   if(!groups.has(no))groups.set(no,{number:no,date,list:[]});
+   return groups.get(no);
+ }
+ for(const issue of round?.archive||[])include(issue.edition,issue.published_at);
+ for(const row of published){
+   if(row.status==="active")include(row.edition)?.list.push(row);
+ }
+ const archive=[...groups.values()].sort((a,b)=>a.number-b.number);
+ // The RPC already breaks score ties by newest timestamp, then UUID.
+ for(const item of archive)item.list.sort((a,b)=>b.score-a.score);
+ const latest=archive.at(-1)?.number??1;
+ const progress=round&&round.edition>latest?round:null;
+ return {archive,current:progress?.edition??latest+1,progress};
+}
