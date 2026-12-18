@@ -1,3 +1,11 @@
+export function copySections(copy){
+  if(!copy.verified||!copy.editionId||!copy.workId||!copy.language)return [];
+  return [
+    {name:"Katkılar",suffix:"?sekme=katkilar#kitap-bolumleri"},
+    {name:"Çeviriler",suffix:"?sekme=ceviriler#kitap-bolumleri"}
+  ];
+}
+
 function fold(value) {
   return String(value ?? "").toLocaleLowerCase("tr").normalize("NFD")
     .replace(/\p{M}/gu, "").replaceAll("ı", "i").replace(/['’]/g, "");
@@ -9,7 +17,8 @@ export function librarySearch(items, copies, catalog, names, query, language, dr
     const ed = item.classic_editions;
     return {...item, ...works.get(ed?.work_id), language:ed?.language};
   });
-  const all = [...editions, ...copies,...drafts,...popular,...comments];
+  const sealed=copies.map(copy=>({...copy,original:works.get(copy.workId)?.original??copy.original}));
+  const all = [...editions, ...sealed,...drafts,...popular,...comments];
   const terms = fold(query).trim().split(/\s+/);
   function matches(book) {
     if (language && book.language !== language) return false;
@@ -18,10 +27,10 @@ export function librarySearch(items, copies, catalog, names, query, language, dr
     return terms.every(term => text.includes(term));
   }
   return {
-    suggestions: [...new Set(all.flatMap(b => [b.title,b.author]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"tr")),
+    suggestions: [...new Set(all.filter(b=>!language||b.language===language).flatMap(b => [b.title,b.author,b.original]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"tr")),
     languages: [...new Set(all.map(b => b.language).filter(Boolean))].sort(),
     items: editions.filter(matches),
-    copies: copies.filter(matches),
+    copies: sealed.filter(matches),
     drafts: drafts.filter(matches),
     popular:popular.filter(matches),
     comments:comments.filter(matches)

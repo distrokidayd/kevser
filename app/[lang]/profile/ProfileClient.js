@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { SignInButton, useUser, useClerk } from "@clerk/nextjs";
 import PublisherForm from "../../components/PublisherForm";
 import SealPreview from "../../components/SealPreview";
+import CopyLinks from "../../components/CopyLinks";
 import PopularLibrary,{usePopularLibrary} from "../../components/PopularLibrary";
 import MemberLanguages from "../../components/MemberLanguages";
 
@@ -260,11 +261,7 @@ function MemberProfile({activeTab,section,targetId,showDemo,trialSeals}) {
                         <h3>{book.title || book.book_slug || `Kitap · ${book.book_id}`}</h3>
                         <p style={styles.mutedSmall}>{[book.author,languageNames[book.language] || book.language].filter(Boolean).join(" · ")}</p>
                         <p style={styles.mutedSmall}>Mühür: {book.seal_code || "—"}</p>
-                        <div style={styles.actionRow}>
-                          {book.workId && book.language ? <a href={workUrl(lang,book.workId,book.language)} style={styles.linkButton}>
-                            Kitap sayfasına git
-                          </a> : <span style={styles.mutedSmall}>Baskı eşleşmesi doğrulanamadı.</span>}
-                        </div>
+                        <CopyLinks lang={lang} copy={book} styles={styles}/>
                       </div>
                     </div>
                   ))}

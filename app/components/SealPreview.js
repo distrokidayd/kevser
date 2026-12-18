@@ -1,7 +1,7 @@
 "use client";
 import {useState} from "react";
 import {samples,tryCopy,trialUrl} from "../lib/sealPreview.mjs";
-import {workUrl} from "../lib/classicLabels";
+import CopyLinks from "./CopyLinks";
 
 export default function SealPreview({lang,target,styles}) {
   const [state,setState]=useState({copies:[],message:""});
@@ -18,7 +18,10 @@ export default function SealPreview({lang,target,styles}) {
       const copies=state.copies.filter(copy=>copy.work===work);
       return <div key={work} style={styles.notice}>
         <strong>{copies[0].label.split(" · ")[0]} · {copies.length} nüsha · Oy gücü ×4</strong>
-        <ul>{copies.map(copy=><li key={copy.label}><a href={workUrl(lang,work,copy.lang)}>{copy.label} →</a></li>)}</ul>
+        <ul>{copies.map(copy=><li key={copy.label}>
+          <CopyLinks lang={lang} styles={styles} label={copy.label}
+            copy={{workId:work,language:copy.lang,editionId:work+"-"+copy.lang,verified:true}}/>
+        </li>)}</ul>
       </div>;
     })}
     <div style={styles.actionRow}>
