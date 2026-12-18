@@ -1,10 +1,25 @@
 "use client";
 import {useState,useEffect,useRef} from "react";
 import {useAuth} from "@clerk/nextjs";
-import {saveWritten,readWritten,writtenList} from "../lib/writtenDrafts.mjs";
+import {saveWritten,readWritten,writtenList,writtenSubmission,sectionLabel} from "../lib/writtenDrafts.mjs";
 import {languageNames} from "../lib/classicLabels";
-export default function ContributionDesk({editionKey,editions,title,languageLabel}){
+export default function ContributionDesk({editionKey,editions,title,languageLabel,trial,slug,onSaved}){
  const {userId,isLoaded}=useAuth();
+ const dialog=useRef(null),[review,setReview]=useState(null);
+ const [busy,setBusy]=useState(false),[message,notify]=useState("");
+ async function submit(){
+   if(!review||trial||busy||!userId||!isLoaded)return;
+   setBusy(true);notify("");
+   try{
+     const res=await fetch("/api/create-contribution",{method:"POST",headers:{"Content-Type":"application/json"},
+       body:JSON.stringify({type:"commentary",book_slug:slug,origin:editionKey,draft:review.draft})});
+     const result=await res.json();
+     if(!res.ok||!result.ok)throw Error(result.error||"Gönderim doğrulanamadı.");
+     setReview(null);notify("Katkınız kaydedildi.");
+     await onSaved();
+   }catch(err){notify(err.message||"Bağlantıyı kontrol edin.")}
+   finally{setBusy(false)}
+ }
  const frame=useRef(null),[height,resize]=useState(1030);
  const params=new URLSearchParams({book:title+" · "+(languageLabel||editionKey)});
  for(const item of editions||[])if(String(item.id)!==String(editionKey)){
@@ -20,7 +35,14 @@ export default function ContributionDesk({editionKey,editions,title,languageLabe
    function handle({action,draft,version}){
      if(!isLoaded||!userId)return;
      try{
-       if(action==="read"){
+       if(action==="review"){
+         try{
+           const fields=writtenSubmission(draft);
+           if(fields.p_linked.some(id=>!allowed.includes(id)))throw Error("Bağlı baskıları kontrol edin.");
+           setReview({draft,fields});notify("");
+           dialog.current.showModal();dialog.current.scrollTop=0;
+         }catch(e){respond({message:e.message})}
+       }else if(action==="read"){
          const row=readWritten(localStorage,userId,editionKey,version,allowed);
          respond({draft:row,message:row?"Kayıtlı sürüm açıldı.":"Taslak bulunamadı."});
        }else if(action==="list"||action==="save"){
@@ -40,5 +62,20 @@ export default function ContributionDesk({editionKey,editions,title,languageLabe
    handle({action:"list"});
    return ()=>window.removeEventListener("message",listen);
  },[isLoaded,userId,editionKey,query]);
- return <iframe title="Katkı taslağı" ref={frame} loading="lazy" allow="camera 'self'; microphone 'self'" src={"/kevser/katki.html?"+query} style={{border:0,width:"100%",height,marginBlock:24}}/>;
+ return <>
+ <dialog ref={dialog} style={{margin:"auto",background:"#fffaf0",color:"#123343",padding:"clamp(16px,4vw,38px)",width:"min(94vw,780px)",maxHeight:"88dvh",overflow:"auto",borderRadius:14,overflowWrap:"anywhere"}} onCancel={e=>{if(busy)e.preventDefault()}}>
+   <button disabled={busy} onClick={()=>dialog.current.close()}>Kapat ×</button>
+   {review&&<>
+    <p>{title} · {languageLabel} · {sectionLabel(review.fields.p_section)}</p>
+    <h2>{review.fields.p_title}</h2>
+    <p>{review.fields.p_category} · {review.fields.p_language}</p>
+    <i>{review.fields.p_summary}</i>
+    <p style={{whiteSpace:"pre-wrap",font:"20px/1.6 Georgia",overflow:"auto",maxHeight:"35vh"}}>{review.fields.p_content}</p>
+    <p>{review.fields.p_linked.length?"Bağlı baskılar · "+review.fields.p_linked.join(", "):"Yalnız bu baskı"}</p>
+    {trial?<p>Önizlemede yayımlama kapalı. Taslağınızı bu cihazda saklayabilirsiniz.</p>:
+      <button disabled={busy} onClick={submit}>{busy?"Kaydediliyor…":"Onayla ve gönder"}</button>}
+   </>}
+   <p role="status">{message}</p>
+ </dialog>
+ <iframe title="Katkı taslağı" ref={frame} loading="lazy" allow="camera 'self'; microphone 'self'" src={"/kevser/katki.html?"+query} style={{border:0,width:"100%",height,marginBlock:24}}/></>;
 }

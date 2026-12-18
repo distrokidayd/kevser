@@ -1,5 +1,6 @@
 "use client";
 import {useState,useRef} from "react";
+import {sectionLabel} from "../lib/writtenDrafts.mjs";
 import ReaderMedia from "./ReaderMedia";
 import TranslatedContent from "./TranslatedContent";
 import s from "./readerBook.module.css";
@@ -25,7 +26,7 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
   function info(row){
     const lines=(row.content||"").trim().split("\n");
     const heading=row.title||lines[0].slice(0,60);
-    return {name:row.author||(sample?"Siz":"Kevser okuru"),heading,kind:({video:"Görüntü aktarımı",audio:"Ses",image:"Görsel",commentary:"Yazı"})[row.type]||row.type||"Yazı"}
+    return {name:row.author||(sample?"Siz":"Kevser okuru"),heading,kind:row.category||({video:"Görüntü aktarımı",audio:"Ses",image:"Görsel",commentary:"Yazı"})[row.type]||row.type||"Yazı"}
   }
   function card(row,i){
     const {name,heading,kind}=info(row);
@@ -33,7 +34,7 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
       <div className={s.line}><span>{i+1}　·　{kind}</span><b>{row.score>0?"+":""}{row.score||0} puan</b></div>
       <div className={s.by}><strong>{name}</strong>　{row.created_at&&new Date(row.created_at).toLocaleDateString("tr-TR",{timeZone:"Europe/Istanbul"})}</div>
       <h3>{heading}</h3>
-      {file(row)||<p>{row.title?row.content:row.content?.slice(heading.length)}</p>}
+      {file(row)||<p>{row.title?row.summary||row.content:row.content?.slice(heading.length)}</p>}
       <div className={s.foot}><span>{replies(row).length} yanıt</span><button onClick={()=>open({row,parent:view?.list?view:null})}>⛶　Sayfayı büyüt</button></div>
     </article>
   }
@@ -80,6 +81,8 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
       {view?.list&&<div className={s.gallery}>{view.list.map(card)}</div>}
       {row&&<><div className={s.line}><b>{row.score||0} puan</b><h2>{info(row).heading}</h2><button onClick={()=>open({details:row,parent:view})}>Yazar ve Ayrıntılar</button></div>
         <p>{info(row).name} · {info(row).kind}</p>
+        {row.section&&<p>{sectionLabel(row.section)} · Kaynak baskı {row.origin}</p>}
+        {row.summary&&<p><i>{row.summary}</i></p>}
         <button onClick={()=>anchor.current.scrollIntoView()}>Yanıtlara git ↓</button>
         <div className={s.read}>{file(row)}{sample?<p>{row.content}</p>:<TranslatedContent contribution={row}/>}</div>
         <h2 ref={anchor}>Yanıtlar ({replies(row).length})</h2>

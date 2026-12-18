@@ -25,7 +25,7 @@
 </div></div>
 <div id="draft8" hidden style="padding:18px 24px;background:#e7f1eb">
 <b>Yazı taslaklarım</b> · Yalnızca bu tarayıcıda ve bu baskıda
-<div class="tools6"><button type="button" id="store8">Yeni sürüm kaydet</button><select id="saved8" aria-label="Kayıtlı sürümler" hidden style="flex:1;min-width:min(100%,220px);max-width:100%"></select><button type="button" id="restore8" hidden>Sürümü aç</button></div>
+<div class="tools6"><button type="button" class="primary6" id="submit9">Gönderimi incele →</button><button type="button" id="store8">Yeni sürüm kaydet</button><select id="saved8" aria-label="Kayıtlı sürümler" hidden style="flex:1;min-width:min(100%,220px);max-width:100%"></select><button type="button" id="restore8" hidden>Sürümü aç</button></div>
 <div role="status" id="message8"></div></div>
 <div class="base6"><div><b id="target6"></b><br>Yerel taslak · Metni ve dosyaları kapatmadan önce ayrı ayrı indir.</div><button id="save6" type="button">Metni indir</button><button class="primary6">Önizle　→</button></div>
 </form></section>
@@ -224,6 +224,12 @@ function restore8(d){
 }
 function send8(action,data={}){
  if(!tab&&parent!==window)parent.postMessage({type:"written-draft",action,...data},location.origin)
+}
+el("submit9").onclick=()=>{
+ if(!form6.reportValidity())return
+ const draft=snapshot8()
+ draft.links=[...document.querySelectorAll("#links input:checked")].map(x=>x.dataset.edition)
+ send8("review",{draft})
 }
 el("store8").onclick=()=>{const draft=snapshot8();draft.links=[...document.querySelectorAll("#links input:checked")].map(x=>x.dataset.edition);send8("save",{draft})}
 el("restore8").onclick=()=>{

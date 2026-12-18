@@ -117,7 +117,7 @@ export default function BookPage({sample, editions, relations=false, title="Ruba
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        book_slug: bookSlug,
+        book_slug: bookSlug,edition:editionKey,
       }),
     });
 
@@ -139,7 +139,7 @@ export default function BookPage({sample, editions, relations=false, title="Ruba
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        book_slug: bookSlug,
+        book_slug: bookSlug,edition:editionKey,
       }),
     });
 
@@ -295,7 +295,7 @@ export default function BookPage({sample, editions, relations=false, title="Ruba
           </>
         )}
 
-        <div hidden={isFullscreen||showTranslations}><ContributionDesk key={JSON.stringify([editionKey,userId])} {...{editionKey,editions,title,languageLabel}}/></div>
+        <div hidden={isFullscreen||showTranslations}><ContributionDesk trial={trialVotes||!!sample} slug={bookSlug} onSaved={loadComments} key={JSON.stringify([editionKey,userId])} {...{editionKey,editions,title,languageLabel}}/></div>
         {!isFullscreen && <BookSections showTranslations={showTranslations}/>}
         {showTranslations && (localEditor || <BookTranslationDraft key={editionKey} trial={trialVotes} edition={editionKey} storageKey={"kevser-ceviri-taslagi:"+editionKey} title={title} sealUrl={sealUrl} bookSlug={bookSlug}/>)}
         {showMedia && !isFullscreen && !showTranslations && <p><a href="/tr/oy-denemesi" target="_blank" rel="noopener noreferrer">Örnek oylarla günlük puan hesabını dene ↗</a></p>}
@@ -450,7 +450,7 @@ export default function BookPage({sample, editions, relations=false, title="Ruba
                           setReceipt({...result,id:item.id,member:userId});
                           return loadComments();
                         }} />}
-                        {!trialVotes&&isLoaded&&<DiscussionReply key={userId||"guest"} contributionId={item.id} onSaved={showReply}/>}
+                        {!trialVotes&&isLoaded&&(!item.origin||item.origin===editionKey)&&<DiscussionReply key={userId||"guest"} contributionId={item.id} onSaved={showReply}/>}
 
                         {trialVotes?<a href="/tr/inceleme-denemesi">Şikâyet sürecini dene →</a>:<button disabled={reportBusy}
                           onClick={() =>

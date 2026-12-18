@@ -36,3 +36,34 @@ export function readWritten(storage,member,edition,version,allowed){
   if(!valid(d))return null;
   return {...d,links:d.links.filter(v=>allowed.includes(v))};
 }
+
+// This module is shared by the local review and the server endpoint.
+// Edition membership and active seals must also be checked inside the transaction.
+export function writtenSubmission(d) {
+  if(!valid(d)||!d.body.trim()||!d.title.trim())throw Error("Başlık ve katkı metni gereklidir.");
+  if(!["Şerh","Yorum","Tahlil","İnceleme","Eleştiri","Deneme","Karşılaştırma","Okuma notu","Diğer"].includes(d.kind)||
+    !["Türkçe","English","فارسی","العربية","Français","Deutsch"].includes(d.language))throw Error("Tür veya dil geçersiz.");
+  const category=(d.kind==="Diğer"?d.otherKind:d.kind).trim();
+  if(!category)throw Error("Katkı türünü belirtin.");
+  const section={scope:d.scope};
+  if(d.scope==="other"){
+    if(!d.section.trim())throw Error("Bölüm adını yazın.");
+    section.label=d.section.trim();
+  }else if(d.scope==="one"){
+    if(!d.ranges.length)throw Error("Sayfa aralığı ekleyin.");
+    section.ranges=d.ranges.map(pair=>{
+      const [a,b]=pair.map(Number);
+      if(!pair.every(s=>/^\d+$/.test(s))||!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||a<1||b<a)
+        throw Error("Sayfa aralıklarını kontrol edin.");
+      return [a,b];
+    });
+  }
+  return {p_content:d.body,p_title:d.title.trim(),p_summary:d.summary.trim(),p_language:d.language,p_section:section,p_category:category,p_linked:[...new Set(d.links)].sort()};
+}
+export function sectionLabel(s){
+  return s?.scope==="one"?"Sayfa "+s.ranges.map(r=>r.join("–")).join(", "):s?.scope==="other"?s.label:"Bütün kitap";
+}
+export function sectionForEdition(meta,edition){
+  if(!meta)return true;
+  return !edition||meta.origin===edition||meta.linked.includes(edition);
+}

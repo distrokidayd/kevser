@@ -3,7 +3,7 @@ import {auth} from "@clerk/nextjs/server";
 
 export async function POST(req) {
   try {
-    const { book_slug } = await req.json();
+    const { book_slug, edition } = await req.json();
 
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -44,6 +44,15 @@ export async function POST(req) {
       return Response.json({ ok: false, error: error.message });
     }
 
+    const hidden=new Set();
+    if(edition&&process.env.KEVSER_WRITTEN_V2==="enabled"){
+      for(let i=0;i<threads.length;i+=75){
+        const ids=threads.slice(i,i+75).map(t=>t.contribution_id);
+        const result=await supabase.from("written_sections").select("contribution_id,origin").in("contribution_id",ids);
+        if(result.error)return Response.json({ok:false,error:"Baskı doğrulanamadı."},{status:503});
+        for(const r of result.data)if(r.origin!==edition)hidden.add(r.contribution_id);
+      }
+    }
     const {userId}=await auth();
     for(const thread of threads||[]){
       thread.discussion_replies=(thread.discussion_replies||[])
@@ -52,7 +61,7 @@ export async function POST(req) {
     }
     return Response.json({
       ok: true,
-      data: threads || []
+      data: (threads||[]).filter(t=>!hidden.has(t.contribution_id))
     },{headers:{"Cache-Control":"private, no-store"}});
 
   } catch (err) {

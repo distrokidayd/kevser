@@ -1,3 +1,4 @@
+import {sectionForEdition} from "../../lib/writtenDrafts.mjs";
 import {classicDb} from "../../lib/classicServer";
 import {publicName} from "../../lib/publication.mjs";
 import {auth} from "@clerk/nextjs/server";
@@ -9,10 +10,10 @@ export async function GET(request) {
 
 export async function POST(request) {
   const body = await request.json().catch(() => null);
-  return listComments(body?.book_slug);
+  return listComments(body?.book_slug,body?.edition);
 }
 
-async function listComments(slug) {
+async function listComments(slug,edition) {
   if (typeof slug !== "string" || !slug.trim()) {
     return Response.json({ok:false,error:"Kitap belirtilmedi."},{status:400});
   }
@@ -28,7 +29,19 @@ async function listComments(slug) {
     if(data.length<pageSize)break;
   }
   const {userId}=await auth();
-  const visible=visibleContributions(rows,userId);
+  let visible=visibleContributions(rows,userId);
+  if(process.env.KEVSER_WRITTEN_V2==="enabled"){
+    const metadata=new Map();
+    for(let i=0;i<visible.length;i+=75){
+      const {data,error}=await db.from("written_sections").select("contribution_id,origin,linked,title,summary,category,section").in("contribution_id",visible.slice(i,i+75).map(row=>row.id));
+      if(error)return Response.json({ok:false,error:"Baskı bilgileri alınamadı."},{status:503});
+      for(const entry of data)metadata.set(entry.contribution_id,entry);
+    }
+    visible=visible.filter(r=>sectionForEdition(metadata.get(r.id),edition)).map(r=>{
+      const meta=metadata.get(r.id);
+      return meta?{...r,title:meta.title,summary:meta.summary,category:meta.category,section:meta.section,origin:meta.origin}:r;
+    });
+  }
   const authors=[...new Set(visible.filter(r=>r.status==="active").map(r=>r.user_id).filter(Boolean))];
   const names=new Map();
   for(let i=0;i<authors.length;i+=75){
