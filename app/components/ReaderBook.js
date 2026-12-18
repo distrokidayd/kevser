@@ -1,4 +1,5 @@
 "use client";
+import {cardWindow,currentWindow,shiftCards,swipeDirection} from "../lib/readerCarousel.mjs";
 import {editionShelf} from "../lib/editionShelf.mjs";
 import {findContribution} from "../lib/readerLinks.mjs";
 import {useState,useRef,useEffect} from "react";
@@ -17,12 +18,13 @@ export function Cover({title,author,number,tone}){
 }
 
 export default function ReaderBook({title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,round,showTranslations,people,replyForm,authorForm,replyVote,retryReplies}){
-  const [offset,move]=useState(0),[view,setView]=useState(null);
+  const [windowState,move]=useState(null),[view,setView]=useState(null);
   const dialog=useRef(null),start=useRef(null),anchor=useRef(null);
-  const total=rows.length,from=offset>=total?0:offset;
+  const total=rows.length;
   const {archive,current,progress}=editionShelf(round,published);
+  const {from,end}=currentWindow(windowState,total,current);
   const cover={title,author,tone:sample?.[4]};
-  function turn(dir){move(dir>0?(from+3>=total?0:from+3):from===0?Math.max(0,total-3):Math.max(0,from-3))}
+  function turn(dir){move(previous=>shiftCards(currentWindow(previous,total,current),dir))}
   function open(state){setView(state);if(!dialog.current.open)dialog.current.showModal();dialog.current.scrollTop=0}
   function close(){dialog.current.close();setView(null)}
   const restored=useRef("");
@@ -34,13 +36,13 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
       restored.current=key;
       const target=findContribution(location.hash,location.search,rows,published);
       if(!target)return;
-      if(target.offset!==undefined)move(target.offset);
+      if(target.offset!==undefined)move(cardWindow(total,current,target.offset));
       open(target);
     }
     reveal();
     window.addEventListener("hashchange",reveal);
     return ()=>window.removeEventListener("hashchange",reveal);
-  },[sample,showTranslations,loading,rows,published]);
+  },[sample,showTranslations,loading,rows,published,current,total]);
   function replies(row){return rankedReplies(threads,row.id)}
   function file(row){return media&&["video","audio","image"].includes(row.type)?<ReaderMedia entry={row} slug={bookSlug}/>:null}
   function info(row){
@@ -68,15 +70,30 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
     {!showTranslations&&<>
       <div className={s.bar}><h2>{current}. baskı için katkılar</h2>
         {!!total&&<div><button aria-label="Önceki katkılar" disabled={total<=3} onClick={()=>turn(-1)}>←</button>
-          <span aria-live="polite">{total}/{from?from+"–":""}{Math.min(total,from+3)}</span>
+          <span aria-live="polite" aria-atomic="true" aria-label={total+" katkıdan "+(from+1)+"–"+end+" arası"}>{total}/{from?from+"–":""}{end}</span>
           <button aria-label="Sonraki katkılar" disabled={total<=3} onClick={()=>turn(1)}>→</button>
           <button onClick={()=>open({list:rows,title:"Tüm katkılar"})}>Tümünü gör</button></div>}
       </div>
-      <div className={s.cards} onTouchStart={e=>start.current=e.touches.length===1?e.touches[0]:null}
-        onTouchEnd={e=>{const a=start.current,b=e.changedTouches[0];start.current=null;if(!a||!b)return;
-          const dx=b.clientX-a.clientX;if(Math.abs(dx)>Math.max(45,1.4*Math.abs(b.clientY-a.clientY)))turn(dx<0?1:-1)}}>
+      <div className={s.cards} role="region" aria-label="Katkı kartları"
+        tabIndex={total>3?0:undefined}
+        onKeyDown={e=>{
+          if(e.target!==e.currentTarget||e.altKey||e.metaKey||e.ctrlKey)return;
+          if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+            e.preventDefault();turn(e.key==="ArrowRight"?1:-1);
+          }
+        }}
+        onTouchStart={e=>{
+          const control=e.target.closest("video,audio,button,a,input,textarea,select,[role=slider]");
+          start.current=!control&&e.touches.length===1?e.touches[0]:null;
+        }}
+        onTouchCancel={()=>{start.current=null}}
+        onTouchEnd={e=>{
+          const direction=swipeDirection(start.current,e.changedTouches[0]);
+          start.current=null;
+          if(!e.touches.length&&direction)turn(direction);
+        }}>
         <Cover {...cover} number={current-1}/>
-        {rows.slice(from,from+3).map((r,i)=>card(r,from+i))}
+        {rows.slice(from,end).map((r,i)=>card(r,from+i))}
         {!total&&<div className={s.empty}><h2>{loading==="loading"?"Katkılar yükleniyor":loading==="error"?"Katkılar yüklenemedi":"İlk katkını paylaş"}</h2>
           <p>Bir bölümü yorumla, bir şerh yaz veya kendi incelemeni hazırla.</p>
           <a href="#katki-yaz">Katkı yaz →</a></div>}
