@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from "react";
 import books from "../lib/klasikler.json";
 import ReportReview from "../components/ReportReview";
+import {useAuth} from "@clerk/nextjs";
 import EpubDesk from "./EpubDesk";
 import s from "./studio.module.css";
 
@@ -10,10 +11,12 @@ function dateText(ms){return new Date(ms).toLocaleDateString("tr-TR")}
 export default function Studio({lang="tr",account,ownerLink=null,demo=false}){
  const [tab,tabTo]=useState("desk"),[query,setQuery]=useState(""),[request,setRequest]=useState(null),[job,setJob]=useState(null),[stored,setStored]=useState(false),[notice,say]=useState("");
  const desk=useRef(null),dirty=useRef(false);
+ const {userId}=useAuth();
+ const member=userId&&(demo||account===userId)?JSON.stringify([demo?"preview":"publisher",userId]):null;
  const key="kevser-studio-work:"+account;
  useEffect(()=>{try{const j=JSON.parse(localStorage.getItem(key));if(j&&books.some(b=>b.id===j.id)&&Number.isFinite(j.start))setJob(j)}catch{}setStored(true)},[key]);
  function remember(j){try{if(j)localStorage.setItem(key,JSON.stringify(j));else localStorage.removeItem(key);setJob(j)}catch{say("Tarayıcı çalışma kaydını saklayamadı.")}}
- function choose(item){if(dirty.current&&!confirm("İndirilmemiş düzenlemeler var. Başka bir kitap açılsın mı?"))return;setRequest({...item});tabTo("desk");requestAnimationFrame(()=>desk.current?.scrollIntoView({behavior:"smooth",block:"start"}))}
+ function choose(item){if(dirty.current&&!confirm("Kaydedilmemiş düzenlemeler var. Başka bir kitap açılsın mı?"))return;setRequest({...item,member});tabTo("desk");requestAnimationFrame(()=>desk.current?.scrollIntoView({behavior:"smooth",block:"start"}))}
  const normalize=t=>t.toLocaleLowerCase("tr").normalize("NFD").replace(/\p{M}/gu,"").replaceAll("ı","i");
  const filtered=books.filter(b=>normalize(b.title+" "+b.author+" "+b.original).includes(normalize(query)));
  const current=books.find(b=>b.id===job?.id),days=job?.extended?20:15;
@@ -28,7 +31,7 @@ export default function Studio({lang="tr",account,ownerLink=null,demo=false}){
  <div className={s.buttons}><button className={s.gold} onClick={()=>choose({record:current||books[0]})}>Çalışma masasında aç →</button>{current&&!job.extended&&<button onClick={()=>remember({...job,extended:true})}>5 gün uzat</button>}{current&&<button onClick={()=>{if(confirm("Çalışma planı tamamlansın mı?"))remember(null)}}>Planı tamamla</button>}</div></div><img src={"/eserler/"+(current||books[0]).cover} alt={(current?.title||"Rubailer")+" kitap kapağı"}/></section>
  <section className={s.panel}><div className={s.row}><h2>Eser seçimi</h2><input type="search" aria-label="Eser veya yazar ara" value={query} placeholder="Eser veya yazar ara" onChange={e=>setQuery(e.target.value)}/></div>
  <div className={s.shelf}>{filtered.map(b=><div key={b.id} className={s.book}><img src={"/eserler/"+b.cover} alt="" loading="lazy"/><div><strong>{b.title}</strong><small>{b.author}</small><div className={s.links}><button onClick={()=>choose({record:b})}>Aç</button><button disabled={!stored} onClick={()=>start(b)}>Plana al</button></div></div></div>)}</div>{!filtered.length&&<p>Eşleşen eser bulunamadı.</p>}</section>
- <div ref={desk}><EpubDesk request={request} dirtyRef={dirty} choose={choose}/></div></div>
+ <div ref={desk}><EpubDesk key={member||"guest"} member={member} request={request?.member===member?request:null} dirtyRef={dirty} choose={choose}/></div></div>
  {tab==="pool"&&(demo?<section className={s.panel}><h2>Şikâyet havuzu</h2><a href="/tr/inceleme-denemesi">Örnek şikâyeti incele →</a></section>:<ReportReview/>)}
  {tab==="earn"&&<section className={s.panel}><h2>Gelirler</h2><p>Hakediş hesabı henüz bağlı değil. Yorumlu baskılardan ayrılacak katkı paylarının burada izlenmesi planlanıyor.</p></section>}
  {tab==="profile"&&<section className={s.panel}><h2>Profil ve kalıcı dosyalar</h2><p>Başvuru durumunu profilinden takip edebilirsin.</p><a href={`/${lang}/profile?sekme=yayinci`}>Yayıncı profilini aç →</a></section>}
