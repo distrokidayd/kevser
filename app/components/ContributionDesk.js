@@ -2,7 +2,7 @@
 import {useState,useEffect,useRef} from "react";
 import {useAuth} from "@clerk/nextjs";
 import {exportWritten,importWritten,saveWritten,readWritten,writtenList,writtenSubmission,sectionLabel,writtenTarget} from "../lib/writtenDrafts.mjs";
-import {mediaSlot} from "../lib/mediaSlot.mjs";
+import {mediaSlot,mediaTarget} from "../lib/mediaSlot.mjs";
 import {languageNames} from "../lib/classicLabels";
 export default function ContributionDesk({editionKey,editions,title,languageLabel,trial,slug,onSaved}){
  const {userId,isLoaded}=useAuth();
@@ -62,7 +62,7 @@ export default function ContributionDesk({editionKey,editions,title,languageLabe
          const list=writtenList(localStorage,userId,editionKey);
          const target=!saved&&writtenTarget(location.hash);
          const found=target&&list.some(row=>row.version===target);
-         respond({list,version:saved||(found?target:null),fromProfile:!!target,
+         respond({list,mediaTarget:!saved&&mediaTarget(location.hash),version:saved||(found?target:null),fromProfile:!!target,
            message:saved?"Yeni sürüm bu tarayıcıya kaydedildi.":!target?"":found?
              "Profildeki sürüm seçildi. Yazıya devam etmek için Sürümü aç düğmesine basın.":
              "Bu sürüm, oturumunuz ve bu baskı için bu tarayıcıda bulunamadı."});
@@ -87,12 +87,12 @@ export default function ContributionDesk({editionKey,editions,title,languageLabe
    }
    window.addEventListener("message",listen);
    function navigate(){
-     if(!writtenTarget(location.hash))return;
+     if(!writtenTarget(location.hash)&&!mediaTarget(location.hash))return;
      frame.current?.scrollIntoView({block:"center"});
      handle({action:"list"});
    }
    window.addEventListener("hashchange",navigate);
-   if(writtenTarget(location.hash))navigate();else handle({action:"list"});
+   if(writtenTarget(location.hash)||mediaTarget(location.hash))navigate();else handle({action:"list"});
    return ()=>{
      active=false;
      window.removeEventListener("hashchange",navigate);

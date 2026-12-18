@@ -9,14 +9,14 @@ import assert from "node:assert/strict";
 const files={"/form":readFileSync("public/kevser/katki.html"),"/slot":readFileSync("app/lib/mediaSlot.mjs")};
 const page=`<!doctype html><meta charset="utf-8"><body><output></output>
 <script async src="/hold"></script><script type="module">
-import {mediaSlot} from "/slot"
+import {mediaSlot,mediaIndex} from "/slot"
 const frame=document.createElement("iframe")
 const member="test",edition="246-fa"
-let failed
+let failed,mediaTarget
 window.onmessage=async e=>{
  if(e.source!==frame.contentWindow||e.origin!==location.origin)return
  let d=e.data
- if(d.type==="written-draft")e.source.postMessage({type:"written-result",list:[]},location.origin)
+ if(d.type==="written-draft")e.source.postMessage({type:"written-result",list:[],mediaTarget},location.origin)
  if(d.type==="media-draft"){
    try{
      let result=await mediaSlot(member,edition,d)
@@ -33,12 +33,13 @@ async function wait(check,label){
  }
  throw Error(label+" "+field("msg11")?.textContent)
 }
-async function open(tab){
+async function open(tab,target){
+ mediaTarget=target
  frame.src="/form?book=Rubailer&n="+Math.random()
  await new Promise(resolve=>frame.onload=resolve)
  frame.contentWindow.confirm=()=>true
  await wait(()=>field("draft8")?.dataset.ready==="yes","init")
- frame.contentDocument.querySelectorAll(".modes button")[tab].click()
+ if(!target)frame.contentDocument.querySelectorAll(".modes button")[tab].click()
  await wait(()=>!field("media11").hidden&&field("msg11").textContent!=="İşleniyor…","check")
 }
 function expect(x,msg){if(!x)throw Error(msg)}
@@ -56,7 +57,13 @@ try{
    await wait(()=>field("info11").textContent.includes(name),"save")
    const read={action:"read",tab}
    for(const [u,b] of [["other",edition],[member,"246-en"]])expect(!(await mediaSlot(u,b,read)).exists,"scope")
-   await open(tab)
+   const catalog=[{id:"246",title:"Rubailer"}]
+   const index=await mediaIndex(member,catalog)
+   expect(index.length===1&&index[0].mediaTab===tab&&!index[0].blob,"profile")
+   expect(!(await mediaIndex("another",catalog)).length,"member isolation")
+   const target={tab,version:index[0].version}
+   await open(tab,target)
+   expect(field("msg11").textContent.includes("Profildeki"),"linked tab")
    field("body6").value="Korunmalı"
    field("read11").click()
    await wait(()=>field("title6").value==="Başlık","restore")
@@ -70,6 +77,9 @@ try{
    field("remove11").click()
    await wait(()=>field("read11").hidden,"remove")
    expect(!(await mediaSlot(member,edition,read)).exists,"remove persisted")
+   expect(!(await mediaIndex(member,catalog)).length,"removed from index")
+   await open(tab,target)
+   expect(field("msg11").textContent.includes("silinmiş"),"deleted link")
  }
  document.querySelector("output").textContent="PASS"
 }catch(e){document.querySelector("output").textContent=e.message}

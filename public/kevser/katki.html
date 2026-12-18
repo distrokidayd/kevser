@@ -276,7 +276,13 @@ window.addEventListener("message",e=>{
    setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  }
  if(list){
-   draft8.dataset.ready="yes";draft8.hidden=!!tab;refresh11()
+   draft8.dataset.ready="yes";draft8.hidden=!!tab
+   const media=e.data.mediaTarget
+   if(media&&[1,2].includes(media.tab)&&!busy6){
+     select6(media.tab)
+     if(pending11)pending11.target=media.version
+     requestAnimationFrame(()=>el("media11").scrollIntoView({block:"center"}))
+   }else refresh11()
    saved8.replaceChildren(...list.map(r=>new Option(new Date(r.time).toLocaleString("tr-TR")+" · "+r.title,r.version)))
    if(version)saved8.value=version
    if(e.data.fromProfile&&!busy6){
@@ -321,7 +327,7 @@ for(const a of ["save","read","remove"])el(a+"11").onclick=()=>request11(a)
 window.addEventListener("message",e=>{
  const r=e.data
  if(e.source!==parent||e.origin!==location.origin||r?.type!=="media-result"||r.tab!==tab||!pending11||pending11.id!==r.id)return
- const {action}=pending11
+ const {action,target}=pending11
  pending11=null
  const msg=el("msg11")
  if(r.error){msg.textContent=r.error;return}
@@ -329,6 +335,10 @@ window.addEventListener("message",e=>{
  const info=r.info
  el("info11").textContent=info?[info.name,Math.ceil(info.size/1024).toLocaleString("tr-TR")+" KB",info.savedAt?new Date(info.savedAt).toLocaleString("tr-TR"):""].filter(Boolean).join(" · "):""
  el("read11").hidden=el("remove11").hidden=!r.exists
+ if(target){
+   msg.textContent=!r.exists?"Bu medya taslağı silinmiş veya bu cihazda bulunamadı.":target!==version11?"Taslak değişmiş. Açmadan önce güncel dosya adını kontrol edin.":"Profildeki medya taslağı seçildi. Devam etmek için Taslağı aç düğmesine basın."
+   return
+ }
  if(r.conflict){msg.textContent="Taslak başka bir sekmede değişti. İşlem yapılmadı. Güncel kaydı kontrol edin.";return}
  msg.textContent=action==="remove"?"Kayıtlı taslak silindi.":action==="save"?"Medya ve katkı bilgileri kaydedildi.":r.exists?"Kayıtlı bir taslağınız var.":""
  if(r.row){

@@ -17,6 +17,7 @@ import {languageNames,workUrl,workPaths} from "../../lib/classicLabels";
 import catalog from "../../lib/klasikler.json";
 import {librarySearch} from "../../lib/librarySearch.mjs";
 import {draftIndex} from "../../lib/translationShelf.mjs";
+import {mediaIndex} from "../../lib/mediaSlot.mjs";
 import {writtenIndex} from "../../lib/writtenDrafts.mjs";
 import sampleCatalog from "../../lib/popularSamples.json";
 import {commentIndex} from "../../lib/commentDrafts.mjs";
@@ -45,6 +46,22 @@ function MemberProfile({activeTab,section,targetId,showDemo,trialSeals,social}) 
   const [language,setLanguage]=useState("");
   const filtered=!!(query.trim() || language);
   const [drafts,setDrafts]=useState([]);
+  const [media,setMedia]=useState([]);
+  useEffect(()=>{
+    if(activeTab!=="books"||!user?.id)return;
+    let sequence=0;
+    async function refreshMedia(){
+      const current=++sequence;
+      try{
+        const rows=await mediaIndex(user.id,catalog,showDemo&&lang==="tr"?sampleCatalog:[]);
+        if(current===sequence)setMedia(rows);
+      }catch{if(current===sequence)setMedia(null)}
+    }
+    refreshMedia();
+    window.addEventListener("focus",refreshMedia);
+    window.addEventListener("pageshow",refreshMedia);
+    return ()=>{sequence++;window.removeEventListener("focus",refreshMedia);window.removeEventListener("pageshow",refreshMedia)};
+  },[activeTab,user?.id,lang,showDemo]);
   const [comments,setComments]=useState([]);
   useEffect(()=>{
     if(activeTab!=="books"||!user?.id)return;
@@ -62,7 +79,7 @@ function MemberProfile({activeTab,section,targetId,showDemo,trialSeals,social}) 
   },[activeTab,user?.id,lang,showDemo]);
   const showPopular=showDemo&&lang==="tr"&&activeTab==="books"&&!target;
   const popular=usePopularLibrary(showPopular);
-  const results=librarySearch(library.items,books,catalog,languageNames,query,language,drafts||[],popular.books,comments||[]);
+  const results=librarySearch(library.items,books,catalog,languageNames,query,language,drafts||[],popular.books,[...(comments||[]),...(media||[])].sort((a,b)=>b.time-a.time));
   function clearFilters(){setQuery("");setLanguage("");}
   const [booksLoading, setBooksLoading] = useState(true);
   const [booksError, setBooksError] = useState(false);
@@ -228,13 +245,15 @@ function MemberProfile({activeTab,section,targetId,showDemo,trialSeals,social}) 
               {showPopular&&<PopularLibrary shelf={popular} visible={results.popular}/>}
               <section id="katki-taslaklari" style={styles.card}>
                 <h2 style={styles.cardTitle}>Katkı taslaklarım ({results.comments.length})</h2>
-                <p style={styles.muted}>Bu tarayıcıda kaydettiğiniz sürümler. Yazı taslağına tıkladığınızda ilgili baskıda kayıtlı sürüm seçilir. “Sürümü aç” ile düzenlemeye devam edebilirsiniz.</p>
-                {!comments?<p role="alert">Taslaklar okunamadı.</p>:!results.comments.length?
+                <p style={styles.muted}>Bu tarayıcıda kaydettiğiniz sürümler. Yazı taslağına tıkladığınızda ilgili baskıda kayıtlı sürüm seçilir. Yazıda “Sürümü aç”, ses ve görüntüde “Taslağı aç” ile devam edebilirsiniz.</p>
+                {!comments&&<p role="alert">Yazı taslakları okunamadı.</p>}
+                {!media&&<p role="alert">Medya taslakları okunamadı.</p>}
+                {!results.comments.length?(!comments||!media)?null:
                   <p>{filtered?"Bu seçimle eşleşen katkı yok.":"Henüz katkı taslağı kaydetmediniz."}</p>:
-                  <ul>{results.comments.map(d=><li key={d.edition+":"+d.version}>
-                    <a href={(d.popularPath||workUrl(lang,d.id,d.language))+"?sekme=katkilar"+(d.written?"#yazi-surumu-":"#katki-taslak-")+d.version}>
+                  <ul>{results.comments.map(d=><li key={d.edition+":"+(d.mediaTab||0)+":"+d.version}>
+                    <a href={(d.popularPath||workUrl(lang,d.id,d.language))+"?sekme=katkilar"+(d.mediaTab?"#medya-taslagi-"+d.mediaTab+"-":d.written?"#yazi-surumu-":"#katki-taslak-")+d.version}>
                       {d.title} · {languageNames[d.language]||d.language} · {d.kind} · {d.draftTitle&&<strong>{d.draftTitle} · </strong>}{d.section}
-                    </a>{" "}<small>{new Date(d.time).toLocaleString("tr-TR")}</small>
+                    </a>{" "}<small>{d.time?new Date(d.time).toLocaleString("tr-TR"):""}</small>
                   </li>)}</ul>}
               </section>
               <section id="ceviri-taslaklari" style={styles.card}>

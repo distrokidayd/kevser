@@ -19,12 +19,7 @@ export async function mediaSlot(member,edition,request){
  const {action,tab}=request,key=slotKey(member,edition,tab);
  if(!["check","read","save","remove"].includes(action))throw Error("action");
  const row=action==="save"?mediaRow(tab,request):null;
- const db=await new Promise((resolve,reject)=>{
-   const open=indexedDB.open("kevser-media-drafts",1);
-   open.onupgradeneeded=()=>open.result.createObjectStore("clips");
-   open.onerror=()=>reject(open.error);
-   open.onsuccess=()=>resolve(open.result);
- });
+ const db=await openClips();
  try{
    const value=await new Promise((resolve,reject)=>{
      const tx=db.transaction("clips",row||action==="remove"?"readwrite":"readonly");
@@ -54,5 +49,61 @@ export async function mediaSlot(member,edition,request){
    const {current,conflict}=value;
    const info=current?{name:current.name,size:current.blob.size,savedAt:current.savedAt,version:current.version??"legacy"}:null;
    return {exists:!!current,info,conflict,row:action==="read"&&current?mediaRow(tab,current):null};
+ }finally{db.close()}
+}
+function openClips(){
+ return new Promise((resolve,reject)=>{
+   const open=indexedDB.open("kevser-media-drafts",1);
+   open.onupgradeneeded=()=>open.result.createObjectStore("clips");
+   open.onerror=()=>reject(open.error);
+   open.onsuccess=()=>resolve(open.result);
+ });
+}
+
+export function mediaTarget(hash){
+ const m=/^#medya-taslagi-([12])-(legacy|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$/i.exec(hash);
+ return m?{tab:Number(m[1]),version:m[2]}:null;
+}
+
+export function mediaEntry(key,value,member,catalog,samples=[]){
+ try{
+   const [owner,edition,tab]=JSON.parse(key);
+   if(owner!==member||key!==slotKey(member,edition,tab)||typeof edition!=="string")return null;
+   const match=/^(\d+)-([a-z]{2,3})$/.exec(edition);
+   let book=match&&catalog.find(b=>b.id===match[1]);
+   if(!book){
+     const sample=samples.find(item=>"popular-"+item[8]+"-tr"===edition);
+     if(!sample)return null;
+     book={title:sample[0],author:sample[1],popularPath:"/tr/books/"+sample[7]+"/"+sample[8]+"/tr"};
+   }
+   const version=value.version??"legacy";
+   if(!mediaTarget("#medya-taslagi-"+tab+"-"+version))return null;
+   const {fields,name}=mediaRow(tab,value);
+   return {...book,edition,language:match?.[2]||"tr",version,mediaTab:tab,
+     time:Number.isFinite(value.savedAt)?value.savedAt:0,
+     kind:tab===1?"Görüntü aktarımı":"Ses",draftTitle:fields.title.trim()||name,
+     section:fields.scope==="one"?fields.ranges.map(r=>r.join("–")).join(", "):fields.scope==="other"?fields.section:"Bütün kitap"};
+ }catch{return null}
+}
+
+export async function mediaIndex(member,catalog,samples=[]){
+ if(!member)return [];
+ const db=await openClips();
+ try{
+   return await new Promise((resolve,reject)=>{
+     const prefix="["+JSON.stringify(member)+",";
+     const tx=db.transaction("clips","readonly");
+     const cursor=tx.objectStore("clips").openCursor(IDBKeyRange.bound(prefix,prefix+"\uffff"));
+     const entries=[];
+     cursor.onsuccess=()=>{
+       const c=cursor.result;
+       if(!c)return;
+       const item=mediaEntry(c.key,c.value,member,catalog,samples);
+       if(item)entries.push(item);
+       c.continue();
+     };
+     tx.oncomplete=()=>resolve(entries.sort((a,b)=>b.time-a.time));
+     tx.onabort=()=>reject(tx.error||Error("abort"));
+   });
  }finally{db.close()}
 }
