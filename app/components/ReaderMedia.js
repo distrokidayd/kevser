@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from "react";
 import {languageNames} from "../lib/classicLabels";
 
-export default function ReaderMedia({entry,slug,reportId}){
+export default function ReaderMedia({entry,slug,reportId,compact=false}){
   const root=useRef(null);
   const [file,setFile]=useState(null);
   const [attempt,retry]=useState(0);
@@ -31,13 +31,13 @@ export default function ReaderMedia({entry,slug,reportId}){
     return ()=>{control.abort();observer.disconnect();panels.forEach(p=>p.removeEventListener("toggle",pause))};
   },[attempt,slug,entry.id,entry.type,reportId]);
   const props={src:file?.url,onError:()=>setFile(false),style:{maxWidth:"100%",width:"100%",maxHeight:"60vh"}};
-  return <div ref={root} style={{marginBlock:12,minHeight:32}}>
+  return <div ref={root} style={{marginBlock:12,minHeight:32,minWidth:0,maxWidth:"100%"}}>
     {file===null?<small>Medya yükleniyor…</small>:file===false?
       <div role="status">Medya açılamadı. <button type="button" onClick={()=>retry(n=>n+1)}>Yeniden yükle</button></div>:<>
       <small>İlgili baskı · {languageNames[file.language]||file.language}</small>
       {file.kind==="image"?<img {...props} style={{...props.style,objectFit:"contain"}} alt={file.description||"Katkı görseli"}/>:
         file.kind==="video"?<video {...props} controls playsInline preload="metadata"/>:<audio {...props} controls preload="metadata"/>}
-      {file.kind!=="image"&&file.description&&<details><summary>Yazılı döküm</summary>
+      {!compact&&file.kind!=="image"&&file.description&&<details><summary>Yazılı döküm</summary>
         <p dir="auto" style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{file.description}</p></details>}
     </>}
   </div>;

@@ -1,5 +1,6 @@
 "use client";
 import {cardWindow,currentWindow,shiftCards,swipeDirection} from "../lib/readerCarousel.mjs";
+import {cardPreview} from "../lib/cardPreview.mjs";
 import {editionShelf} from "../lib/editionShelf.mjs";
 import {findContribution} from "../lib/readerLinks.mjs";
 import {useState,useRef,useEffect} from "react";
@@ -25,7 +26,9 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
   const {from,end}=currentWindow(windowState,total,current);
   const cover={title,author,tone:sample?.[4]};
   function turn(dir){move(previous=>shiftCards(currentWindow(previous,total,current),dir))}
-  function open(state){setView(state);if(!dialog.current.open)dialog.current.showModal();dialog.current.scrollTop=0}
+  function open(state){
+    dialog.current.parentElement.querySelectorAll("audio,video").forEach(player=>player.pause());
+    setView(state);if(!dialog.current.open)dialog.current.showModal();dialog.current.scrollTop=0}
   function close(){dialog.current.close();setView(null)}
   const restored=useRef("");
   useEffect(()=>{
@@ -44,19 +47,20 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
     return ()=>window.removeEventListener("hashchange",reveal);
   },[sample,showTranslations,loading,rows,published,current,total]);
   function replies(row){return rankedReplies(threads,row.id)}
-  function file(row){return media&&["video","audio","image"].includes(row.type)?<ReaderMedia entry={row} slug={bookSlug}/>:null}
+  function file(row,compact=false){return media&&["video","audio","image"].includes(row.type)?<ReaderMedia compact={compact} entry={row} slug={bookSlug}/>:null}
   function info(row){
-    const lines=(row.content||"").trim().split("\n");
-    const heading=row.title||lines[0].slice(0,60);
-    return {name:row.author||(sample?"Siz":"Kevser okuru"),heading,kind:row.category||({video:"Görüntü aktarımı",audio:"Ses",image:"Görsel",commentary:"Yazı"})[row.type]||row.type||"Yazı"}
+    const {heading,copy}=cardPreview(row);
+    return {name:row.author||(sample?"Siz":"Kevser okuru"),heading,copy,kind:row.category||({video:"Görüntü aktarımı",audio:"Ses",image:"Görsel",commentary:"Yazı"})[row.type]||row.type||"Yazı"}
   }
   function card(row,i){
-    const {name,heading,kind}=info(row);
+    const {name,heading,kind,copy}=info(row);
+    const player=file(row,true);
     return <article className={s.card} key={row.id}>
       <div className={s.line}><span>{i+1}　·　{kind}</span><b>{row.score>0?"+":""}{row.score||0} puan</b></div>
       <div className={s.by}><strong>{name}</strong>　{row.created_at&&new Date(row.created_at).toLocaleDateString("tr-TR",{timeZone:"Europe/Istanbul"})}</div>
-      <h3>{heading}</h3>
-      {file(row)||<p>{row.title?row.summary||row.content:row.content?.slice(heading.length)}</p>}
+      <h3 dir="auto">{heading}</h3>
+      {player}
+      {copy&&<p dir="auto" className={player?s.caption:s.excerpt}>{copy}</p>}
       <div className={s.foot}><span>{replies(row).length} yanıt</span><button onClick={()=>open({row,parent:view?.list?view:null})}>⛶　Sayfayı büyüt</button></div>
     </article>
   }
