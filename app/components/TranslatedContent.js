@@ -30,6 +30,7 @@ export default function TranslatedContent({contribution}){
   },[id,source,siteLanguage,trial,loadingLanguage]);
   const translation=!loadingLanguage&&source!==siteLanguage&&readingTranslation(row,id,siteLanguage);
   return <div>
+    {translation&&!original&&source&&<small>Çevrildi · Kaynak dil · {source}</small>}
     <p dir="auto" style={{whiteSpace:"pre-wrap"}}>{original||!translation?content:translation}</p>
     {translation&&<button type="button" onClick={()=>setOriginal(value=>!value)}
       style={{color:"#155849",border:0,background:"transparent",textDecoration:"underline",cursor:"pointer",padding:4}}>

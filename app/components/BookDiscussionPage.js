@@ -25,7 +25,7 @@ import CommentFile from "./CommentFile";
 import {kinds} from "../lib/commentDrafts.mjs";
 const mediaLabels={video:"Video anlatısı",audio:"Sesli açıklama",image:"Görsel katkı"};
 
-export default function BookPage({sample, editions, title="Rubailer", author="Ömer Hayyam", bookSlug="omerhayyam-rubailer", editionPanel, languageLabel, showTranslations=false, showMedia=false, trialVotes=false, editionKey="246-fa"}) {
+export default function BookPage({sample, editions, relations=false, title="Rubailer", author="Ömer Hayyam", bookSlug="omerhayyam-rubailer", editionPanel, languageLabel, showTranslations=false, showMedia=false, trialVotes=false, editionKey="246-fa"}) {
   const [round,setRound]=useState(null);
   const [expandedPanel, setExpandedPanel] = useState(null);
   const [comments, setComments] = useState([]);
@@ -290,7 +290,7 @@ export default function BookPage({sample, editions, title="Rubailer", author="Ö
           <>
             <ReaderBook {...{title,author,bookSlug,languageLabel,editionPanel,sample,published,issues,threads,showTranslations,round}}
               rows={allComments} loading={commentState} media={showMedia&&!trialVotes}
-              people={(row,name)=><ReaderPeople key={userId||"guest"} name={name} person={row.user_id} author={author} rows={[...allComments,...published]} trial={trialVotes}/>}
+              people={(row,name)=><ReaderPeople enabled={relations} key={userId||"guest"} name={name} person={row.user_id} author={author} rows={[...allComments,...published]} trial={trialVotes}/>}
               openVote={id=>{setReturnId(id);setExpandedPanel("commentary")}}/>
           </>
         )}
@@ -344,7 +344,7 @@ export default function BookPage({sample, editions, title="Rubailer", author="Ö
           >
             <div style={styles.panelHeaderDark}>
               <div>
-                <h2>Şerh / Tahlil / Yorum Alanı</h2>
+                <h2>Katkılar ve oylama</h2>
                 <p style={styles.muted}>
                   Bu alana yalnızca kitabı hesabına eklemiş üyeler yazabilir.
                 </p>
@@ -613,7 +613,7 @@ export default function BookPage({sample, editions, title="Rubailer", author="Ö
 
                     {selectedUser && (
                       <div style={styles.friendBox}>
-                        <ReaderPeople key={selectedUser} name={allComments.find(r=>r.user_id===selectedUser)?.author||"Kevser okuru"} person={selectedUser} rows={allComments} trial={trialVotes}/>
+                        <ReaderPeople enabled={relations} key={selectedUser} name={allComments.find(r=>r.user_id===selectedUser)?.author||"Kevser okuru"} person={selectedUser} rows={allComments} trial={trialVotes}/>
                         <button onClick={()=>setSelectedUser(null)} style={styles.closeButton}>Kapat</button>
                       </div>
                     )}

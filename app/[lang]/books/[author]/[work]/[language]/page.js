@@ -26,5 +26,5 @@ export default async function EditionPage({params,searchParams}){
  const edition=editions.find(e=>e.language===language);
  if(!edition)notFound();
  const query=await searchParams;
- return <BookDiscussionPage trialVotes={previewSealsOnly(process.env)} showMedia={process.env.VERCEL_ENV==="preview"} editions={editions} key={edition.id} editionKey={edition.id} showTranslations={query.sekme==="ceviriler"} author={book.author} title={book.title} bookSlug={author+"-"+work} languageLabel={(languageNames[language]||language)+(edition.is_original?" · Özgün baskı":" · Çeviri")} editionPanel={<EditionPanel resume={query.islem==="kitaplik"} lang={lang} edition={edition} editions={editions}/>}/>;
+ return <BookDiscussionPage trialVotes={previewSealsOnly(process.env)} showMedia={process.env.VERCEL_ENV==="preview"} relations={process.env.KEVSER_READER_RELATIONS==="enabled"} editions={editions} key={edition.id} editionKey={edition.id} showTranslations={query.sekme==="ceviriler"} author={book.author} title={book.title} bookSlug={author+"-"+work} languageLabel={(languageNames[language]||language)+(edition.is_original?" · Özgün baskı":" · Çeviri")} editionPanel={<EditionPanel resume={query.islem==="kitaplik"} lang={lang} edition={edition} editions={editions}/>}/>;
 }
