@@ -32,6 +32,7 @@ export default function BookPage({sample, editions, relations=false, title="Ruba
   const [expandedPanel, setExpandedPanel] = useState(null);
   const [comments, setComments] = useState([]);
   const [commentState,setCommentState]=useState(sample?"ready":"loading");
+  const [replyVotes,allowReplyVotes]=useState(false);
   const [authorReplies,allowAuthor]=useState(false);
   const threadSequence=useRef(0);
   const [threadError,setThreadError]=useState(false);
@@ -157,6 +158,7 @@ export default function BookPage({sample, editions, relations=false, title="Ruba
 
     if(sequence!==threadSequence.current)return;
     if(!data.ok||!Array.isArray(data.data))throw Error("Yanıtlar yüklenemedi.");
+    allowReplyVotes(data.replyVotes===true);
     allowAuthor(data.authorReplies===true);
     setThreads(data.data);
     } catch(error) {
@@ -304,6 +306,9 @@ export default function BookPage({sample, editions, relations=false, title="Ruba
         {!isFullscreen && (
           <>
             <ReaderBook key={JSON.stringify([bookSlug,editionKey,userId])} {...{title,author,bookSlug,languageLabel,editionPanel,sample,published,issues,threads,showTranslations,round}}
+              replyVote={(row,r)=>replyVotes&&Number.isSafeInteger(r.score)&&
+                canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
+                <VoteDialog reply id={r.id} onSaved={()=>loadThreads().catch(()=>{})}/>:null}
               authorForm={(row,r)=>authorReplies&&userId===row.user_id&&Number.isSafeInteger(r.author_revision)&&
                 canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
                 <ReplyAuthor key={r.id} reply={r} onSaved={loadThreads}/>:null}

@@ -1,0 +1,56 @@
+import {readFileSync} from "node:fs";
+import {pathToFileURL} from "node:url";
+import assert from "node:assert/strict";
+const {PGlite}=await import(process.argv[2]?pathToFileURL(process.argv[2]).href:"@electric-sql/pglite");
+const db=new PGlite();
+try{
+ await db.exec(`
+ create role anon; create role authenticated; create role service_role;
+ create table profiles(id text primary key);
+ insert into profiles values ('a'),('b');
+ create table contributions(id uuid primary key default gen_random_uuid(),book_id uuid default gen_random_uuid(),type text,status text default 'active');
+ create table contribution_votes(contribution_id uuid,user_id text,value int check(value<>0),primary key(contribution_id,user_id));
+ create table book_selection_entries(contribution_id uuid primary key);
+ create table discussion_threads(id uuid primary key default gen_random_uuid(),contribution_id uuid);
+ create table discussion_replies(id uuid primary key default gen_random_uuid(),thread_id uuid,status text default 'active');
+ create table user_books(id serial primary key,user_id text,book_id uuid,verified boolean,seal_code text);
+ create table seal_codes(code text primary key,book_id uuid,used_by text,is_used boolean,language_code text,product_number text);
+ insert into contributions(type) values('commentary');
+ insert into discussion_threads(contribution_id) select id from contributions;
+ insert into discussion_replies(thread_id) select id from discussion_threads;
+ insert into user_books(user_id,book_id,verified,seal_code) select 'a',book_id,true,'seal' from contributions;
+ insert into seal_codes(code,book_id,used_by,is_used) select seal_code,book_id,user_id,true from user_books;
+ `);
+ for(const file of ["20261215_active_book_seals","20261215_book_vote","20261218_reply_vote"])
+   await db.exec(readFileSync("supabase/migrations/"+file+".sql","utf8"));
+ const one=async(sql,args=[])=>(await db.query(sql,args)).rows[0].v;
+ const get=()=>one("select reply_vote('a',id) v from discussion_replies");
+ const cast=(n,u="a")=>one("select reply_vote($1,id,$2,reply_vote($1,id)) v from discussion_replies",[u,n]);
+ const total=async()=>Number(await one("select score v from discussion_replies"));
+ const before=await get();
+ assert.equal(before.factor,4);
+ await one("select book_vote('a',id,30,book_vote('a',id)) v from contributions");
+ await assert.rejects(one("select reply_vote('a',id,70,$1) v from discussion_replies",[JSON.stringify(before)]),{code:"P1102"});
+ await assert.rejects(cast(71),{code:"P1103"});
+ assert.deepEqual(await cast(70),{score:280,positive:0,negative:100});
+ assert.equal(await total(),280);
+ assert.equal((await one("select book_vote('a',id) v from contributions")).positive,0);
+ assert.equal((await cast(-20,"b")).score,-20);
+ assert.equal(await total(),260);
+ await cast(50);
+ assert.equal(await total(),180);
+ assert.equal(await one("select value v from contribution_votes"),120);
+ await db.exec("update vote_allowances set day=day-1;update reply_votes set vote_day=vote_day-1;update contribution_votes set vote_day=vote_day-1");
+ assert.equal((await cast(60)).positive,90);
+ assert.equal((await cast(40)).positive,100);
+ assert.deepEqual(await cast(-70),{score:-280,positive:100,negative:30});
+ assert.equal(await total(),-300);
+ await db.exec("delete from profiles where id='b'");
+ assert.equal(await total(),-280);
+ await db.exec("update discussion_replies set status='suspended'");
+ await assert.rejects(cast(1),{code:"P1101"});
+ await db.exec("update discussion_replies set status='active';insert into book_selection_entries select id from contributions");
+ await assert.rejects(cast(1),{code:"P1101"});
+ assert.equal(await one("select has_function_privilege('authenticated','reply_vote(text,uuid,integer,jsonb)','execute') v"),false);
+ console.log("PASS · reply score, shared budget, x4, stale state, day rollover, moderation and publication");
+}finally{await db.close()}

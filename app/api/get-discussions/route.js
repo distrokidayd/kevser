@@ -63,6 +63,7 @@ export async function POST(req) {
     }
     return Response.json({
       ok: true,
+      replyVotes:!!userId&&process.env.KEVSER_REPLY_VOTES==="enabled"&&!previewSealsOnly(process.env),
       authorReplies:!!userId&&process.env.KEVSER_REPLY_AUTHOR==="enabled"&&!previewSealsOnly(process.env),
       data: (threads||[]).filter(t=>!hidden.has(t.contribution_id))
     },{headers:{"Cache-Control":"private, no-store"}});

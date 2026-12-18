@@ -13,7 +13,7 @@ export function Cover({title,author,number,tone}){
   </span>
 }
 
-export default function ReaderBook({title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,round,showTranslations,people,replyForm,authorForm,retryReplies}){
+export default function ReaderBook({title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,round,showTranslations,people,replyForm,authorForm,replyVote,retryReplies}){
   const [offset,move]=useState(0),[view,setView]=useState(null);
   const dialog=useRef(null),start=useRef(null),anchor=useRef(null);
   const total=rows.length,from=offset>=total?0:offset;
@@ -87,6 +87,8 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
         <p>{answer.content}</p>
         {answer.author_answer&&<><h3>Katkı sahibinin karşılığı</h3><p>{answer.author_answer}</p></>}
         {answer.author_nomination&&<p>Katkı sahibi bu yanıtı sonraki baskıya önerdi.</p>}
+        {replyVote?.(view.parent.row,answer)}
+        {retryReplies&&<p role="alert">Güncel puan yüklenemedi. <button onClick={retryReplies}>Tekrar dene</button></p>}
         {authorForm?.(view.parent.row,answer)}
       </article>}
       {view?.guide&&<><h2>{current}. baskı için seçim</h2>
@@ -106,6 +108,7 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
         {replies(row).map(r=><article key={r.id} style={{maxWidth:870,margin:"20px auto",borderTop:"1px solid #dac9ab",paddingTop:15,overflowWrap:"anywhere"}}>
           <small>{new Date(r.created_at).toLocaleString("tr-TR")}{r.score!=null&&" · "+r.score+" puan"}</small>
           <p>{r.content?.slice(0,180)}{r.content?.length>180?"…":""}</p>
+          {replyVote?.(row,r)}
           {r.author_answer&&<small>Katkı sahibi yanıtladı　</small>}
           <button onClick={()=>open({answer:r,parent:view,title:"Yanıt"})}>Yanıtı büyüt</button>
         </article>)}

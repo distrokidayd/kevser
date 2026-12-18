@@ -4,12 +4,12 @@ import {votePreview,voteLimit,readPoints} from "../lib/votePreview.mjs";
 import {voteReturnPath} from "../lib/voteReturn.mjs";
 import {useAuth,useClerk} from "@clerk/nextjs";
 
-export default function VoteDialog({id,onSaved}){
+export default function VoteDialog({id,onSaved,reply=false}){
   const {isLoaded,isSignedIn,userId}=useAuth();
   const {openSignIn}=useClerk();
-  return <VoteButtons key={JSON.stringify([id,userId])} member={userId} id={id} onSaved={onSaved} isLoaded={isLoaded} isSignedIn={isSignedIn} openSignIn={openSignIn}/>;
+  return <VoteButtons reply={reply} key={JSON.stringify([id,userId])} member={userId} id={id} onSaved={onSaved} isLoaded={isLoaded} isSignedIn={isSignedIn} openSignIn={openSignIn}/>;
 }
-export function VoteButtons({id,onSaved,isLoaded,isSignedIn,openSignIn,simulate,member}){
+export function VoteButtons({id,onSaved,isLoaded,isSignedIn,openSignIn,simulate,member,reply=false}){
   const dialog=useRef(null);
   const [direction,setDirection]=useState(1);
   const [input,setPoints]=useState("1");
@@ -19,9 +19,9 @@ export function VoteButtons({id,onSaved,isLoaded,isSignedIn,openSignIn,simulate,
   const [message,setMessage]=useState("");
   async function requestVote(change){
     if(simulate)return simulate(change);
-    const response=await fetch("/api/vote-contribution",{
+    const response=await fetch(reply?"/api/vote-reply":"/api/vote-contribution",{
       method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({contribution_id:id,member,...change})
+      body:JSON.stringify({[reply?"reply_id":"contribution_id"]:id,member,...change})
     });
     const data=await response.json();
     if(!response.ok)throw Object.assign(Error(data.error),{refresh:data.refresh});
@@ -66,13 +66,16 @@ export function VoteButtons({id,onSaved,isLoaded,isSignedIn,openSignIn,simulate,
   }
   const limit=balance && voteLimit(balance,direction);
   const preview=balance && points!==null && votePreview(balance,direction,points);
-  const label=direction>0?"Sonraki baskıda olsun":"Sonraki baskıda olmasın";
+  const yes=reply?"Yanıta olumlu puan ver":"Sonraki baskıda olsun";
+  const no=reply?"Yanıta olumsuz puan ver":"Sonraki baskıda olmasın";
+  const label=direction>0?yes:no;
   const button={border:0,borderRadius:12,padding:"10px 14px",color:"white",cursor:"pointer"};
   return <>
-    <button disabled={(!simulate&&!isLoaded)||busy} style={{...button,background:"#155844"}} onClick={()=>open(1)}>Sonraki baskıda olsun</button>
-    <button disabled={(!simulate&&!isLoaded)||busy} style={{...button,background:"#892d3e"}} onClick={()=>open(-1)}>Sonraki baskıda olmasın</button>
+    <button disabled={(!simulate&&!isLoaded)||busy} style={{...button,background:"#155844"}} onClick={()=>open(1)}>{yes}</button>
+    <button disabled={(!simulate&&!isLoaded)||busy} style={{...button,background:"#892d3e"}} onClick={()=>open(-1)}>{no}</button>
     <dialog ref={dialog} aria-label={label} style={{border:0,borderRadius:18,padding:24,width:"min(390px,94vw)",boxSizing:"border-box",color:"#193b37"}}>
       <h3>{simulate?"Deneme · ":""}{label}</h3>
+      {reply&&<p>Bu oy yanıtın sırasını etkiler. Puanlar günlük ortak bakiyenizden düşer.</p>}
       {balance && <>
         <p>Kalan hak · {balance.positive} olumlu · {balance.negative} olumsuz</p>
         {balance.previous!==0 && <p>Mevcut oyunuz {balance.previous}</p>}
