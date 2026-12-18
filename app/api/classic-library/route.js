@@ -22,6 +22,7 @@ export async function POST(request) {
   const {userId}=await auth();
   if (!userId) return Response.json({error:"Kitaplığına eklemek için giriş yap."},{status:401});
   const body=await request.json().catch(()=>null);
+  if(body?.member!==userId)return Response.json({error:"Oturum değişti. Kitaplığınızı yeniden yükleyin."},{status:409});
   if(typeof body?.edition!=="string" || body.edition.length>100)
     return Response.json({error:"Geçersiz baskı."},{status:400});
   if(previewSealsOnly(process.env))return Response.json({error:"Önizlemede seçimler yalnızca sekmede saklanır."},{status:409});

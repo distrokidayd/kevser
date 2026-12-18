@@ -11,13 +11,32 @@ export function changeTrial(storage,id,edition,add){
  storage.setItem(key(id),JSON.stringify(ids));
 }
 export function mergeTrial(items,catalog,ids){
- const saved=new Set(items.map(row=>row.edition_id));
+ const saved=new Map(items.map(row=>[row.edition_id,row]));
  const available=new Map(catalog.map(ed=>[ed.id,ed]));
  const trial=[];
  for(const edition_id of new Set(ids)){
   const ed=available.get(edition_id);
-  if(!ed||saved.has(edition_id))continue;
+  if(!ed)continue;
+  const real=saved.get(edition_id);
+  if(real){
+    // A preview can demonstrate a pending edition becoming free without
+    // changing the persisted shelf. Removing the trial restores the row.
+    if(real.status!=="pending"||ed.price_kurus!==0)continue;
+    saved.delete(edition_id);
+  }
   trial.push({edition_id,classic_editions:ed,trial:true,status:ed.price_kurus>0?"pending":"owned"});
  }
- return [...trial,...items];
+ return [...trial,...saved.values()];
+}
+
+export function classicState(edition,status){
+ const price=edition?.price_kurus;
+ const known=Number.isSafeInteger(price)&&price>=0;
+ const paid=known&&price>0;
+ const owned=status==="owned";
+ const pending=status==="pending"&&paid;
+ const newlyFree=status==="pending"&&price===0;
+ return {owned,pending,paid,newlyFree,known,
+   readable:known&&(owned||price===0),
+   group:!known?"unknown":owned?"owned":pending?"pending":newlyFree?"free":null};
 }
