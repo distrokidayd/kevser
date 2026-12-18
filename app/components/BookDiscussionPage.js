@@ -27,7 +27,7 @@ import CommentFile from "./CommentFile";
 import {kinds} from "../lib/commentDrafts.mjs";
 const mediaLabels={video:"Video anlatısı",audio:"Sesli açıklama",image:"Görsel katkı"};
 
-export default function BookPage({sample, editions, relations=false, title="Rubailer", author="Ömer Hayyam", bookSlug="omerhayyam-rubailer", editionPanel, languageLabel, showTranslations=false, showMedia=false, trialVotes=false, editionKey="246-fa"}) {
+export default function BookPage({sample, credits, editions, relations=false, title="Rubailer", author="Ömer Hayyam", bookSlug="omerhayyam-rubailer", editionPanel, languageLabel, showTranslations=false, showMedia=false, trialVotes=false, editionKey="246-fa"}) {
   const [round,setRound]=useState(null);
   const [expandedPanel, setExpandedPanel] = useState(null);
   const [comments, setComments] = useState([]);
@@ -316,7 +316,7 @@ export default function BookPage({sample, editions, relations=false, title="Ruba
               replyForm={row=>canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
                 <DiscussionReply key={row.id} contributionId={row.id} onSaved={loadThreads}/>:null}
               rows={allComments} loading={commentState} media={showMedia&&!trialVotes}
-              people={(row,name)=><ReaderPeople enabled={relations} key={userId||"guest"} name={name} person={row.user_id} author={author} edition={editions?.find(e=>e.id===editionKey)} source={!sample&&row.status!=="suspended"?row.id:null} trial={trialVotes}/>}
+              people={(row,name)=><ReaderPeople enabled={relations} key={userId||"guest"} name={name} person={row.user_id} author={author} credits={credits} edition={editions?.find(e=>e.id===editionKey)} source={!sample&&row.status!=="suspended"?row.id:null} trial={trialVotes}/>}
               openVote={id=>{setReturnId(id);setExpandedPanel("commentary")}}/>
           </>
         )}

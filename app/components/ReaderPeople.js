@@ -47,15 +47,22 @@ function Controls({target,kind,trial,userId,enabled,name}){
    {member&&state.relation==="none"&&btn("request","Arkadaş ekle")}
  </>
 }
-export default function ReaderPeople({person,name,author,source,trial,enabled,edition}){
+export default function ReaderPeople({person,name,author,source,trial,enabled,edition,credits}){
  const translator=editionTranslator(edition);
  const {userId}=useAuth();
  const {lang}=useParams();
  const controls={userId,trial,enabled};
+ function memberActions(credit,label){
+   if(!credit?.member)return null;
+   return <>
+     <Controls {...controls} key={credit.member} target={credit.member} name={label} kind="member"/>
+     {credit.source&&<a href={"/"+encodeURIComponent(lang)+"/okur/"+encodeURIComponent(credit.source)} style={{color:"#115954",textDecoration:"underline"}}> Sayfasına git →</a>}
+   </>;
+ }
  return <section>
    {trial&&<small>Takip ve arkadaşlık denemesi · Yalnızca bu sekmede görünür, istek veya bildirim gönderilmez.</small>}
    {person&&person!=="Siz"&&<p><strong>{name}</strong> · Katkı yazarı　<Controls {...controls} name={name} target={person} kind="member"/> {source&&<a href={"/"+encodeURIComponent(lang)+"/okur/"+encodeURIComponent(source)} style={{color:"#115954",textDecoration:"underline"}}>Sayfasına git →</a>}</p>}
-   {author&&<p><strong>{author}</strong> · Kitabın yazarı　<Controls {...controls} target={author} kind="author"/></p>}
-   {translator&&<p><strong>{translator}</strong> · İngilizce baskının çevirmeni</p>}
+   {author&&<p><strong>{author}</strong> · Kitabın yazarı　{memberActions(credits?.author,author)}{credits?.author&&<span> · Yeni kitaplar </span>}<Controls {...controls} target={author} kind="author"/></p>}
+   {translator&&<p><strong>{translator}</strong> · İngilizce baskının çevirmeni　{memberActions(credits?.translator,translator)}</p>}
  </section>
 }

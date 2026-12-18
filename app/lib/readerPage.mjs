@@ -9,7 +9,7 @@ function value(result){
 }
 // Match the book page's public selection rules, including entries removed by
 // the selection procedure. No profile data or private appeal state is returned.
-async function visible(db,member,candidates){
+export async function visible(db,member,candidates){
  const groups=new Map();
  for(const row of candidates){
    const slug=row.books?.slug;
