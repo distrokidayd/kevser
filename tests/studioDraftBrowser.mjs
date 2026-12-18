@@ -12,7 +12,7 @@ const jszip=readFileSync(process.argv[2]||"node_modules/jszip/dist/jszip.min.js"
 const epub=readFileSync("app/lib/studioEpub.js","utf8").replace('import JSZip from "jszip";','const JSZip=window.JSZip;');
 const page=`<!doctype html><meta charset="utf-8"><body><output></output>
 <script src="/zip"></script><script async src="/hold"></script><script type="module">
-import {latestStudioDraft,studioIndex,saveStudioDraft,readStudioDraft,deleteStudioDraft} from "/draft";
+import {exportStudioDraft,latestStudioDraft,studioIndex,saveStudioDraft,readStudioDraft,deleteStudioDraft} from "/draft";
 import {openEpub} from "/epub";
 function check(value,message){if(!value)throw Error(message)}
 const owner="publisher",edition="246-en";
@@ -65,6 +65,25 @@ try{
  const title="Gül & Bülbül",edited="gül & <bülbül> 🌹";
  part.set(edited);
  const row=await saveStudioDraft(owner,{edition,title,filename:original.name,chapter:0,page:1},await book.output(title));
+ const click=HTMLAnchorElement.prototype.click;
+ const links=[];
+ HTMLAnchorElement.prototype.click=function(){links.push({url:this.href,name:this.download})};
+ try{
+   for(const [who,item] of [["other",row],[owner,first],[owner,{...row,edition:"246-fa"}]]){
+     let denied=false;
+     try{await exportStudioDraft(who,item,()=>true)}catch(error){denied=error.message.includes("silinmiş")}
+     check(denied,"missing or inaccessible version");
+   }
+   check(!await exportStudioDraft(owner,row,()=>false),"abandoned download");
+   check(links.length===0,"no unintended downloads");
+   await exportStudioDraft(owner,{...row,filename:"wrong.epub"},()=>true);
+   check(links.length===1&&links[0].name===original.name,"stored name");
+   const exported=await (await fetch(links[0].url)).blob();
+   const saved=await readStudioDraft(owner,row);
+   const bytes=new Uint8Array(await saved.file.arrayBuffer());
+   const received=new Uint8Array(await exported.arrayBuffer());
+   check(saved.meta.edition===edition&&bytes.length===received.length&&bytes.every((v,i)=>v===received[i]),"exact edition bytes");
+ }finally{HTMLAnchorElement.prototype.click=click}
  const copy=await openEpub((await readStudioDraft(owner,row)).file);
  check(copy.title===title&&(await copy.chapter(0))[0].parts[1].value===edited,"draft reopen");
  const url=URL.createObjectURL(await copy.output(title));

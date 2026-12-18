@@ -59,3 +59,18 @@ export async function latestStudioDraft(member,record){
  const edition=record.id+"-"+record.language;
  return (await studioIndex(member)).find(row=>row.edition===edition)||null;
 }
+export function downloadStudioFile(blob,filename){
+ const link=document.createElement("a");
+ const url=URL.createObjectURL(blob);
+ try{
+   link.href=url;
+   link.download=filename;
+   link.click();
+ }finally{setTimeout(()=>URL.revokeObjectURL(url),30000)}
+}
+export async function exportStudioDraft(member,row,stillActive){
+ const {file,meta}=await readStudioDraft(member,row);
+ if(!stillActive())return false;
+ downloadStudioFile(file,meta.filename);
+ return true;
+}

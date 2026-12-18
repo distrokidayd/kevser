@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {latestStudioDraft,saveStudioDraft,readStudioDraft,deleteStudioDraft,studioIndex} from "../lib/studioDrafts.mjs";
+import {downloadStudioFile,exportStudioDraft,latestStudioDraft,saveStudioDraft,readStudioDraft,deleteStudioDraft,studioIndex} from "../lib/studioDrafts.mjs";
 import {paragraphChanged,discardParagraph} from "../lib/studioEdit.mjs";
 import s from "./studio.module.css";
 
@@ -28,6 +28,19 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
      opened.current=saved.version;dirtyRef.current=applied.current=false;reload(n=>n+1);setMessage("Yeni sürüm bu tarayıcıda saklandı. Özgün dosya korunuyor.");
    }catch(error){if(serial===loader.current)setMessage(error.name==="Error"&&error.message||"Taslak kaydedilemedi. Kitap adını ve depolama alanını kontrol edin veya EPUB kopyasını indirin.")}
    finally{if(serial===loader.current)setBusy(false)}
+ }
+ async function downloadVersion(row){
+   const serial=loader.current;
+   setBusy(true);
+   try{
+     if(await exportStudioDraft(member,row,()=>serial===loader.current))
+       setMessage("Sürümün indirilmesi başlatıldı. "+row.filename+" · "+new Date(row.time).toLocaleString("tr-TR"));
+   }catch{
+     if(serial===loader.current){
+       reload(n=>n+1);
+       setMessage("Bu sürüm silinmiş veya okunamıyor. Taslak listesi yenileniyor.");
+     }
+   }finally{if(serial===loader.current)setBusy(false)}
  }
  async function remove(row){
    if(!confirm("Yalnızca seçilen yerel EPUB sürümü silinsin mi?"))return;
@@ -71,7 +84,7 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
  function select(i){setSelected(i);setValues(blocks[i].parts.map(p=>p.value))}
  function cancel(){if(discardParagraph(blocks[selected].parts,values,applied.current,dirtyRef,question=>window.confirm(question)))setSelected(null)}
  function apply(){if(!paragraphChanged(blocks[selected].parts,values)){setSelected(null);return}blocks[selected].parts.forEach((p,i)=>p.set(values[i]));dirtyRef.current=applied.current=true;setSelected(null);update(revision+1);setMessage("Düzeltme baskı kopyasına işlendi.")}
- async function download(){const serial=loader.current;try{setBusy(true);const blob=await book.output(title);if(serial!==loader.current)return;const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=book.filename.replace(/\.epub$/i,"")+"-duzenlenmis.epub";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);setMessage("İndirme başlatıldı. Çalışma masasından ayrılmadan önce dosyayı kontrol edin.")}catch(e){if(serial===loader.current)setMessage(e.message)}finally{if(serial===loader.current)setBusy(false)}}
+ async function download(){const serial=loader.current;try{setBusy(true);const blob=await book.output(title);if(serial!==loader.current)return;downloadStudioFile(blob,book.filename.replace(/\.epub$/i,"")+"-duzenlenmis.epub");setMessage("İndirme başlatıldı. Çalışma masasından ayrılmadan önce dosyayı kontrol edin.")}catch(e){if(serial===loader.current)setMessage(e.message)}finally{if(serial===loader.current)setBusy(false)}}
  return <section className={s.panel}><div className={s.row}><h2>EPUB çalışma masası</h2><label className={s.secondary}>Dosya aç<input type="file" accept=".epub,application/epub+zip" className={s.file} disabled={busy||selected!==null} onChange={e=>{const file=e.target.files[0];e.target.value="";if(file)choose({file})}}/></label></div>
  {choice&&<div role="group" aria-label="Kitap sürümünü seç">
    <h3>{choice.record.title} · {choice.record.language}</h3>
@@ -87,6 +100,7 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
    {list.map(row=><div className={s.row} key={row.version}>
      <span style={{overflowWrap:"anywhere"}}><b>{row.title}</b> · {row.edition.startsWith("file-")?row.filename:row.edition} · Bölüm {row.chapter+1} · {new Date(row.time).toLocaleString("tr-TR")}</span>
      <button disabled={busy||selected!==null} onClick={()=>choose({draft:row})}>Sürümü aç</button>
+     <button disabled={busy} onClick={()=>downloadVersion(row)}>Sürümü indir</button>
      <button disabled={busy} onClick={()=>remove(row)}>Sürümü sil</button>
    </div>)}
  </details>}
