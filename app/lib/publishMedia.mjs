@@ -22,6 +22,13 @@ function matches(bytes,type){
 const fail=(status,error)=>({status,error});
 const sealError=fail(403,"Önce bu eserin mührünü kitaplığınıza ekleyin.");
 const unknown=fail(503,"Kayıt doğrulanamadı. Katkılar listesini kontrol edin.");
+const exhausted=fail(429,"Bugünkü üç katkı hakkınızı kullandınız. Tüm kitaplar için ortak hakkınız Türkiye saatiyle gece yarısı yenilenir.");
+// contributions.created_at is a UTC timestamp. The locked database write
+// remains authoritative if a concurrent contribution takes the last slot.
+export function contributionDayStart(now=new Date()){
+  const date=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
+  return new Date(date+"T00:00:00+03:00").toISOString();
+}
 export async function publishMedia(db,member,form){
   const file=form.get("file"),kind=mediaKind(file);
   const [edition,slug,section,note,description]=["edition","book","section","note","description"].map(k=>form.get(k)??"");
@@ -51,6 +58,10 @@ export async function publishMedia(db,member,form){
   const before=await existing();
   if(before.error)return unknown;
   if(before.data)return {status:200,duplicate:true};
+  const usage=await db.from("contributions").select("id").eq("user_id",member)
+    .gte("created_at",contributionDayStart()).limit(3);
+  if(usage.error)return fail(503,"Katkı hakkınız kontrol edilemedi. Dosya yüklenmedi.");
+  if(usage.data.length>=3)return exhausted;
   const bucket=db.storage.from(mediaBucket),object=randomUUID();
   const upload=await bucket.upload(object,bytes,{contentType:file.type,upsert:false});
   if(upload.error)return fail(503,"Dosya yüklenemedi.");
@@ -58,7 +69,7 @@ export async function publishMedia(db,member,form){
     p_digest:digest,p_kind:kind,p_content:content,p_description:description.trim()});
   // Never remove a possibly committed object after an uncertain network response.
   if(result.error){
-    const rejection=new Map([["P1001",sealError],["P1002",fail(429,"Günlük üç katkı hakkınızı kullandınız.")],
+    const rejection=new Map([["P1001",sealError],["P1002",exhausted],
       ["22023",fail(400,"Katkı bilgilerini kontrol edin.")] ]).get(result.error.code);
     if(!rejection)return unknown;
     await bucket.remove([object]);

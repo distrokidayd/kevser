@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {publishMedia} from "../app/lib/publishMedia.mjs";
+import {publishMedia,contributionDayStart} from "../app/lib/publishMedia.mjs";
 
 function draft(type="audio/wav",bytes="RIFF1234WAVEdata"){
   const form=new FormData();
@@ -9,12 +9,18 @@ function draft(type="audio/wav",bytes="RIFF1234WAVEdata"){
   form.set("section","Kitap I");form.set("note","Açıklama");
   return form;
 }
-function setup({sealed=true,reject,race=false}={}){
+function setup({sealed=true,reject,race=false,usage={data:[]}}={}){
   const uploads=[],removed=[],calls=[];
   const rows={books:{slug:"platon-devlet",id:"work"},classic_editions:{book_id:"work",id:"1497-en"},
     active_book_seals:sealed?{user_id:"member",book_id:"work",copy_id:"copy"}:null};
   const db={
     from(name){
+      if(name==="contributions")return {
+        select(k){assert.equal(k,"id");return this},
+        eq(k,v){assert.equal(k,"user_id");assert.equal(v,"member");return this},
+        gte(k,v){assert.equal(k,"created_at");assert.ok(Date.parse(v));return this},
+        limit(n){assert.equal(n,3);return usage}
+      };
       let row=rows[name];
       return {select(){return this},limit(){return this},eq(k,v){if(row?.[k]!==v)row=null;return this},
         maybeSingle(){return {data:row}}};
@@ -63,4 +69,23 @@ test("Kesin ret ve eşzamanlı tekrarda yalnız yeni nesne temizlenir, belirsiz 
     if(status===200)assert.equal(result.duplicate,true);
     assert.deepEqual(removed,status===503?[]:uploads);
   }
+});
+test("İstanbul gece yarısında ortak katkı günü değişir",()=>{
+ assert.equal(contributionDayStart(new Date("2026-12-31T20:59:59Z")),"2026-12-30T21:00:00.000Z");
+ assert.equal(contributionDayStart(new Date("2026-12-31T21:00:00Z")),"2026-12-31T21:00:00.000Z");
+});
+test("Kota doluysa ya da sorgu başarısızsa depolamaya yazılmaz",async()=>{
+ for(const [usage,status] of [[{data:[{},{},{}]},429],[{error:true},503]]){
+   const {db,uploads,calls}=setup({usage});
+   assert.equal((await publishMedia(db,"member",draft())).status,status);
+   assert.equal(uploads.length+calls.length,0);
+ }
+});
+test("Aynı medya tekrarı son hak kullanılmış olsa da başarılı sayılır",async()=>{
+ const usage={data:[{},{}]};
+ const {db,uploads}=setup({usage});
+ await publishMedia(db,"member",draft());
+ usage.data.push({});
+ assert.equal((await publishMedia(db,"member",draft())).duplicate,true);
+ assert.equal(uploads.length,1);
 });
