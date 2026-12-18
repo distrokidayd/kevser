@@ -1,3 +1,6 @@
+import works from "../../lib/klasikler.json";
+import {workPaths} from "../../lib/classicLabels";
+import {authorUpdates} from "../../lib/authorUpdates.mjs";
 import {socialPage} from "../../lib/socialInbox.mjs";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../lib/classicServer";
@@ -10,7 +13,12 @@ export async function POST(request){
   if(input?.member!==userId)return Response.json({error:"Oturum değişti."},{status:409});
   if(input.operation==="list"){
     try{
-      const page=await socialPage(classicDb(),userId,input.tab,input.page);
+      const db=classicDb();
+      const page=await socialPage(db,userId,input.tab,input.page);
+      if(input.tab==="following"){
+        try{page.rows=await authorUpdates(db,page.rows,works,workPaths)}
+        catch{page.updatesUnavailable=true}
+      }
       return Response.json(page,{headers:{"Cache-Control":"private, no-store"}});
     }catch{return Response.json({error:"Liste alınamadı."},{status:409})}
   }

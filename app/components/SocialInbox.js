@@ -1,8 +1,11 @@
 "use client";
+import {useParams} from "next/navigation";
+import {workUrl} from "../lib/classicLabels";
 import {useEffect,useState} from "react";
 import {socialTabs,trialRows,trialKey,pageSize} from "../lib/socialInbox.mjs";
 
 export default function SocialInbox({member,trial}){
+ const {lang}=useParams();
  const [tab,choose]=useState(trial?"following":"received"),[page,go]=useState(0);
  const [list,setList]=useState(null),[version,reload]=useState(0);
  const [busy,lock]=useState(false),[message,tell]=useState("");
@@ -54,12 +57,20 @@ export default function SocialInbox({member,trial}){
      <span key={key}>{button(label,()=>{setList(null);choose(key);go(0);tell("");reload(n=>n+1)},key===tab)}</span>)}
    <div role="status">{message}</div>
    {!list?<p>Yükleniyor…</p>:list.error?<p>Liste alınamadı. {button("Yeniden dene",()=>reload(n=>n+1))}</p>:<>
+     {list.updatesUnavailable&&<p>Yeni kitaplar şu anda kontrol edilemiyor. {button("Tekrar dene",()=>reload(n=>n+1))}</p>}
      {!list.rows.length&&<p>Bu listede henüz kimse yok.</p>}
      {list.rows.map(row=><div key={JSON.stringify([row.kind,row.target])}
        style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:6,borderTop:"1px solid #dfd0af",paddingBlock:10,marginTop:8}}>
        <span style={{flex:"1 1 160px",overflowWrap:"anywhere"}}><b>{row.name}</b> · {row.kind==="author"?"Eser yazarı":"Üye"}</span>
        {tab==="received"?<>{button("Kabul et",()=>change(row,"accept"))}{button("Reddet",()=>change(row,"decline"))}</>:
          tab==="sent"?button("İsteği geri al",()=>change(row,"cancel")):button("Takipten çık",()=>change(row,"unfollow"))}
+       {!!row.updates?.length&&<div style={{flexBasis:"100%"}}>
+         <strong>Takipten sonra kataloğa eklendi</strong>
+         <ul>{row.updates.map(book=><li key={book.id}>
+           <a style={{color:"#125653",textDecoration:"underline"}} href={workUrl(lang||"tr",book.id,book.language)}>{book.title} · {book.language.toUpperCase()}</a>
+           {" · "}{new Date(book.date).toLocaleDateString("tr-TR")}
+         </li>)}</ul>
+       </div>}
      </div>)}
      {page>0&&button("← Önceki",()=>{setList(null);go(page-1)})}
      {list.more&&button("Sonraki →",()=>{setList(null);go(page+1)})}
