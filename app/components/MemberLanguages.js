@@ -58,7 +58,7 @@ export default function MemberLanguages(){
   return <form className={styles.panel} onSubmit={save}>
     <h2>Dil tercihleri</h2>
     {trial&&<p>Deneme · Bu seçim yalnızca bu hesapla açık sekmede geçerlidir. Profil kaydınız değişmez.</p>}
-    <p>Ana dilinizden farklı bir menü dili seçebilirsiniz. Bu tercih kitapların baskı dilini değiştirmez.</p>
+    <p>Okur katkıları, çevirisi varsa ana dilinizde gösterilir. Menü dilini ayrıca seçebilirsiniz. Kitabın baskı dili değişmez.</p>
     <fieldset disabled={busy} style={{border:0,padding:0,minWidth:0}}>
       <div className={styles.actions}>
         <label>Ana dilim <select required value={form.nativeLanguage} onChange={e=>edit({nativeLanguage:e.target.value,knownLanguages:form.knownLanguages.filter(n=>n!==e.target.value)})}>

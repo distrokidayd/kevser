@@ -1,40 +1,54 @@
 "use client";
 import {useEffect,useState} from "react";
 import {useLanguage} from "../context/LanguageContext";
-import {readingTranslation} from "../lib/languagePreferences.mjs";
+import {readingPlan,verifiedReading,sourceLabel} from "../lib/readingLanguage.mjs";
+import {languageNames} from "../lib/classicLabels";
 
 export default function TranslatedContent({contribution}){
-  const {siteLanguage,trial,loadingLanguage}=useLanguage();
-  const {id,content,source_language:source}=contribution;
-  const [row,setRow]=useState(null);
+  const {readingLanguage:target,trial,loadingLanguage}=useLanguage();
+  const {id,content}=contribution;
+  const {source,to,lookup}=readingPlan(contribution,target,languageNames);
+  const [result,setResult]=useState(null);
   const [original,setOriginal]=useState(false);
+  const [attempt,retry]=useState(0);
+  const active=lookup&&!loadingLanguage;
   useEffect(()=>{
-    setRow(null);setOriginal(false);
-    if(loadingLanguage||!siteLanguage||source===siteLanguage)return;
+    setResult(null);setOriginal(false);
+    if(!active)return;
     const controller=new AbortController();
+    function finish(text,error=false){
+      if(!controller.signal.aborted)setResult({id,target,content,text,error});
+    }
     async function load(){
-      const routes=trial?["get"]:["get","create"];
-      for(const action of routes){
+      for(const action of trial?["get"]:["get","create"]){
         const response=await fetch("/api/"+action+"-contribution-translation",{
           method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({contributionId:id,targetLanguage:siteLanguage})
+          body:JSON.stringify({contributionId:id,targetLanguage:target})
         });
-        if(!response.ok)return;
+        if(!response.ok)return finish(null,true);
         const data=await response.json();
-        if(controller.signal.aborted||!data.success)return;
-        if(data.translation){setRow(data.translation);return}
+        if(controller.signal.aborted)return;
+        if(!data.success)return finish(null,true);
+        if(data.translation)return finish(verifiedReading(data.translation,{id,content},target));
       }
+      finish(null);
     }
-    load().catch(()=>{if(!controller.signal.aborted)setRow(null)});
+    load().catch(()=>finish(null,true));
     return ()=>controller.abort();
-  },[id,source,siteLanguage,trial,loadingLanguage]);
-  const translation=!loadingLanguage&&source!==siteLanguage&&readingTranslation(row,id,siteLanguage);
+  },[id,content,active,target,trial,attempt]);
+  const current=active&&result?.id===id&&result.target===target&&result.content===content?result:null;
+  const translated=current?.text&&!original;
+  const style={color:"#155849",border:0,background:"transparent",textDecoration:"underline",cursor:"pointer",padding:4};
   return <div>
-    {translation&&!original&&source&&<small>Çevrildi · Kaynak dil · {source}</small>}
-    <p dir="auto" style={{whiteSpace:"pre-wrap"}}>{original||!translation?content:translation}</p>
-    {translation&&<button type="button" onClick={()=>setOriginal(value=>!value)}
-      style={{color:"#155849",border:0,background:"transparent",textDecoration:"underline",cursor:"pointer",padding:4}}>
-      {original?siteLanguage+" çevirisini göster":"Özgün metni göster"}
-    </button>}
+    {active&&<div role="status" style={{color:"#173855",fontSize:14}}>
+      {!current?"Çeviri aranıyor. Özgün metni okuyabilirsiniz.":current.error?
+        <>Çeviri yüklenemedi. Özgün metin gösteriliyor. <button type="button" style={style} onClick={()=>retry(n=>n+1)}>Tekrar dene</button></>:
+        !current.text?"Bu dilde çeviri bulunamadı. Özgün metin gösteriliyor.":original?
+        "Özgün metin":sourceLabel(source)+" · "+target}
+      {current?.text&&<>　<button type="button" onClick={()=>setOriginal(value=>!value)} style={style}>
+        {original?target+" çevirisini göster":"Özgün metni göster"}
+      </button></>}
+    </div>}
+    <p dir="auto" lang={(translated?to:source)||undefined} style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{translated?current.text:content}</p>
   </div>;
 }
