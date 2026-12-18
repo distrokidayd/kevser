@@ -2,6 +2,7 @@
 import {useState,useRef} from "react";
 import {sectionLabel} from "../lib/writtenDrafts.mjs";
 import {rankedReplies} from "../lib/readerReplies.mjs";
+import VoteHistory from "./VoteHistory";
 import ReaderMedia from "./ReaderMedia";
 import TranslatedContent from "./TranslatedContent";
 import s from "./readerBook.module.css";
@@ -116,7 +117,8 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
       {view?.details&&<><h2>Yazar ve Ayrıntılar</h2><p>Tür · {info(view.details).kind}</p>
         {people(view.details,info(view.details).name)}
         <p>{new Date(view.details.created_at).toLocaleString("tr-TR")} · {replies(view.details).length} yanıt</p>
-        <p>Olumlu +{view.details.positive||0}　Olumsuz −{view.details.negative||0}</p></>}
+        <p>Olumlu +{view.details.positive||0}　Olumsuz −{view.details.negative||0}</p>
+        {!sample&&view.details.id&&<VoteHistory key={view.details.id} id={view.details.id}/>}</>}
     </dialog>
   </div>
 }

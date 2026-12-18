@@ -1,0 +1,45 @@
+import {readFileSync} from "node:fs";
+import {pathToFileURL} from "node:url";
+import assert from "node:assert/strict";
+const {PGlite}=await import(process.argv[2]?pathToFileURL(process.argv[2]).href:"@electric-sql/pglite");
+const db=new PGlite();
+try{
+ await db.exec(`
+ create role anon; create role authenticated; create role service_role;
+ create table profiles(id text primary key);
+ insert into profiles values ('a'),('b');
+ create table contributions(id uuid primary key default gen_random_uuid(),book_id uuid default gen_random_uuid(),type text,status text default 'active');
+ create table contribution_votes(contribution_id uuid references contributions(id) on delete cascade,user_id text,value int check(value<>0),primary key(contribution_id,user_id));
+ create table book_selection_entries(contribution_id uuid primary key);
+ create table active_book_seals(user_id text,book_id uuid);
+ insert into contributions(type) values('commentary');
+ insert into active_book_seals select 'a',book_id from contributions;
+ `);
+ const run=name=>db.exec(readFileSync("supabase/migrations/"+name+".sql","utf8"));
+ await run("20261215_book_vote");
+ const vote=(u,n)=>db.query("select book_vote($1,id,$2,book_vote($1,id)) from contributions",[u,n]);
+ await vote("a",10);
+ await run("20261218_vote_candles");
+ const rows=async()=>(await db.query("select opening,high,low,closing from contribution_score_days order by day")).rows.map(r=>Object.values(r).map(Number));
+ assert.deepEqual(await rows(),[]);
+ await vote("b",20);
+ await vote("a",-10);
+ await vote("b",-30);
+ await vote("a",15);
+ assert.deepEqual(await rows(),[[40,60,-70,30]]);
+ await db.exec("update contribution_score_days set day=day-1");
+ await vote("a",15);
+ assert.equal((await rows()).length,1);
+ await vote("a",16);
+ await db.exec("delete from contribution_votes where user_id='b'");
+ assert.deepEqual(await rows(),[[40,60,-70,30],[30,64,30,64]]);
+ await db.exec("begin");
+ await vote("a",-20);
+ await db.exec("rollback");
+ assert.deepEqual(await rows(),[[40,60,-70,30],[30,64,30,64]]);
+ const rights=await db.query("select has_table_privilege('authenticated','contribution_score_days','select') as allowed");
+ assert.equal(rights.rows[0].allowed,false);
+ await db.exec("delete from contributions");
+ assert.deepEqual(await rows(),[]);
+ console.log("PASS · baseline, x4 votes, direction, day rollover, deletion, rollback, grants");
+}finally{await db.close()}
