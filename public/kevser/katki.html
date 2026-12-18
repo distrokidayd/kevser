@@ -245,6 +245,11 @@ window.addEventListener("message",e=>{
    draft8.dataset.ready="yes";draft8.hidden=!!tab
    saved8.replaceChildren(...list.map(r=>new Option(new Date(r.time).toLocaleString("tr-TR")+" · "+r.title,r.version)))
    if(version)saved8.value=version
+   if(e.data.fromProfile&&!busy6){
+     if(tab)select6(0)
+     if(!version)saved8.selectedIndex=-1
+     requestAnimationFrame(()=>draft8.scrollIntoView({block:"center"}))
+   }
    saved8.hidden=el("restore8").hidden=!list.length
  }
  if(draft&&!tab)restore8(draft)

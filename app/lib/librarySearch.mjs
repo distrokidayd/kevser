@@ -23,7 +23,7 @@ export function librarySearch(items, copies, catalog, names, query, language, dr
   function matches(book) {
     if (language && book.language !== language) return false;
     const text = fold([book.title,book.author,book.original,book.book_slug,
-      book.language,names[book.language]].join(" "));
+      book.draftTitle,book.language,names[book.language]].join(" "));
     return terms.every(term => text.includes(term));
   }
   return {

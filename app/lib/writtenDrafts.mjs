@@ -67,3 +67,40 @@ export function sectionForEdition(meta,edition){
   if(!meta)return true;
   return !edition||meta.origin===edition||meta.linked.includes(edition);
 }
+
+const versionPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+export function writtenTarget(hash){
+  const v=hash?.startsWith("#yazi-surumu-")?hash.slice("#yazi-surumu-".length):"";
+  return versionPattern.test(v)?v:null;
+}
+
+// Use only catalogue paths, never addresses supplied by browser storage.
+export function writtenIndex(storage,member,catalog,samples=[]){
+  if(!member)return [];
+  const lead="kevser:written:v1:["+JSON.stringify(member)+",";
+  const classics=new Map(catalog.map(b=>[b.id,b]));
+  const popular=new Map(samples.map(([title,author,,,,,,writer,work])=>[
+    "popular-"+work+"-tr",{title,author,popularPath:"/tr/books/"+writer+"/"+work+"/tr"}
+  ]));
+  const rows=[];
+  for(let i=0;i<storage.length;i++){
+    const key=storage.key(i);
+    if(!key?.startsWith(lead))continue;
+    const end=key.lastIndexOf(":"),version=key.slice(end+1);
+    if(!versionPattern.test(version))continue;
+    let edition;
+    try{[,edition]=JSON.parse(key.slice("kevser:written:v1:".length,end))}catch{continue}
+    if(typeof edition!=="string"||!edition||prefix(member,edition)+version!==key)continue;
+    const match=/^(\d+)-([a-z]{2,3})$/.exec(edition);
+    const book=match?classics.get(match[1]):popular.get(edition);
+    if(!book)continue;
+    let d;
+    try{d=JSON.parse(storage.getItem(key))}catch{continue}
+    if(!valid(d)||!Number.isFinite(d.time))continue;
+    rows.push({...book,edition,language:match?.[2]||"tr",version,time:d.time,written:true,
+      kind:d.kind==="Diğer"?d.otherKind||"Diğer":d.kind,
+      draftTitle:d.title.trim()||d.body.trim().slice(0,55)||d.summary.slice(0,55),
+      section:d.scope==="one"?d.ranges.map(r=>r.join("–")).join(", "):d.scope==="other"?d.section:"Bütün kitap"});
+  }
+  return rows.sort((a,b)=>b.time-a.time);
+}

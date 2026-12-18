@@ -1,7 +1,7 @@
 "use client";
 import {useState,useEffect,useRef} from "react";
 import {useAuth} from "@clerk/nextjs";
-import {saveWritten,readWritten,writtenList,writtenSubmission,sectionLabel} from "../lib/writtenDrafts.mjs";
+import {saveWritten,readWritten,writtenList,writtenSubmission,sectionLabel,writtenTarget} from "../lib/writtenDrafts.mjs";
 import {languageNames} from "../lib/classicLabels";
 export default function ContributionDesk({editionKey,editions,title,languageLabel,trial,slug,onSaved}){
  const {userId,isLoaded}=useAuth();
@@ -47,7 +47,13 @@ export default function ContributionDesk({editionKey,editions,title,languageLabe
          respond({draft:row,message:row?"Kayıtlı sürüm açıldı.":"Taslak bulunamadı."});
        }else if(action==="list"||action==="save"){
          const saved=action==="save"?saveWritten(localStorage,userId,editionKey,draft,allowed):null;
-         respond({list:writtenList(localStorage,userId,editionKey),version:saved,message:saved?"Yeni sürüm bu tarayıcıya kaydedildi.":""});
+         const list=writtenList(localStorage,userId,editionKey);
+         const target=!saved&&writtenTarget(location.hash);
+         const found=target&&list.some(row=>row.version===target);
+         respond({list,version:saved||(found?target:null),fromProfile:!!target,
+           message:saved?"Yeni sürüm bu tarayıcıya kaydedildi.":!target?"":found?
+             "Profildeki sürüm seçildi. Yazıya devam etmek için Sürümü aç düğmesine basın.":
+             "Bu sürüm, oturumunuz ve bu baskı için bu tarayıcıda bulunamadı."});
        }
      }catch{
        respond({message:"Taslağa erişilemedi. Yazını kaybetmemek için Metni indir seçeneğini kullan."});
@@ -59,8 +65,17 @@ export default function ContributionDesk({editionKey,editions,title,languageLabe
      if(e.origin===location.origin&&e.source===frame.current?.contentWindow&&e.data?.type==="kevser-height"&&Number.isFinite(e.data.height))resize(Math.max(520,Math.min(4000,e.data.height+12)));
    }
    window.addEventListener("message",listen);
-   handle({action:"list"});
-   return ()=>window.removeEventListener("message",listen);
+   function navigate(){
+     if(!writtenTarget(location.hash))return;
+     frame.current?.scrollIntoView({block:"center"});
+     handle({action:"list"});
+   }
+   window.addEventListener("hashchange",navigate);
+   if(writtenTarget(location.hash))navigate();else handle({action:"list"});
+   return ()=>{
+     window.removeEventListener("hashchange",navigate);
+     window.removeEventListener("message",listen);
+   };
  },[isLoaded,userId,editionKey,query]);
  return <>
  <dialog ref={dialog} style={{margin:"auto",background:"#fffaf0",color:"#123343",padding:"clamp(16px,4vw,38px)",width:"min(94vw,780px)",maxHeight:"88dvh",overflow:"auto",borderRadius:14,overflowWrap:"anywhere"}} onCancel={e=>{if(busy)e.preventDefault()}}>

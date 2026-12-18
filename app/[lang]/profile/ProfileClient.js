@@ -16,6 +16,8 @@ import {languageNames,workUrl,workPaths} from "../../lib/classicLabels";
 import catalog from "../../lib/klasikler.json";
 import {librarySearch} from "../../lib/librarySearch.mjs";
 import {draftIndex} from "../../lib/translationShelf.mjs";
+import {writtenIndex} from "../../lib/writtenDrafts.mjs";
+import sampleCatalog from "../../lib/popularSamples.json";
 import {commentIndex} from "../../lib/commentDrafts.mjs";
 import useClassicLibrary from "../../components/useClassicLibrary";
 
@@ -47,13 +49,16 @@ function MemberProfile({activeTab,section,targetId,showDemo,trialSeals}) {
     if(activeTab!=="books"||!user?.id)return;
     function reload(){
       try{setDrafts(draftIndex(localStorage,user.id,catalog))}catch{setDrafts(null)}
-      try{setComments(commentIndex(localStorage,user.id,catalog))}catch{setComments(null)}
+      try{setComments([
+        ...commentIndex(localStorage,user.id,catalog),
+        ...writtenIndex(localStorage,user.id,catalog,showDemo&&lang==="tr"?sampleCatalog:[])
+      ].sort((a,b)=>b.time-a.time))}catch{setComments(null)}
     }
     reload();
     window.addEventListener("storage",reload);
     window.addEventListener("pageshow",reload);
     return ()=>{window.removeEventListener("storage",reload);window.removeEventListener("pageshow",reload)};
-  },[activeTab,user?.id]);
+  },[activeTab,user?.id,lang,showDemo]);
   const showPopular=showDemo&&lang==="tr"&&activeTab==="books"&&!target;
   const popular=usePopularLibrary(showPopular);
   const results=librarySearch(library.items,books,catalog,languageNames,query,language,drafts||[],popular.books,comments||[]);
@@ -221,12 +226,12 @@ function MemberProfile({activeTab,section,targetId,showDemo,trialSeals}) {
               {showPopular&&<PopularLibrary shelf={popular} visible={results.popular}/>}
               <section id="katki-taslaklari" style={styles.card}>
                 <h2 style={styles.cardTitle}>Katkı taslaklarım ({results.comments.length})</h2>
-                <p style={styles.muted}>Bu tarayıcıda kaydettiğiniz sürümler. Bir sürümü seçip kitap sayfasında “Düzenleyicide aç” düğmesine basın.</p>
+                <p style={styles.muted}>Bu tarayıcıda kaydettiğiniz sürümler. Yazı taslağına tıkladığınızda ilgili baskıda kayıtlı sürüm seçilir. “Sürümü aç” ile düzenlemeye devam edebilirsiniz.</p>
                 {!comments?<p role="alert">Taslaklar okunamadı.</p>:!results.comments.length?
                   <p>{filtered?"Bu seçimle eşleşen katkı yok.":"Henüz katkı taslağı kaydetmediniz."}</p>:
-                  <ul>{results.comments.map(d=><li key={d.version}>
-                    <a href={workUrl(lang,d.id,d.language)+"?sekme=katkilar#katki-taslak-"+d.version}>
-                      {d.title} · {languageNames[d.language]||d.language} · {d.kind} · {d.section}
+                  <ul>{results.comments.map(d=><li key={d.edition+":"+d.version}>
+                    <a href={(d.popularPath||workUrl(lang,d.id,d.language))+"?sekme=katkilar"+(d.written?"#yazi-surumu-":"#katki-taslak-")+d.version}>
+                      {d.title} · {languageNames[d.language]||d.language} · {d.kind} · {d.draftTitle&&<strong>{d.draftTitle} · </strong>}{d.section}
                     </a>{" "}<small>{new Date(d.time).toLocaleString("tr-TR")}</small>
                   </li>)}</ul>}
               </section>
