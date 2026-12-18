@@ -27,7 +27,7 @@ export default function Navbar() {
         </Link>
 
         <div className={layout.documents}>
-          <SecimParsomeni label="Kevser Yayın Evi İrade Beyanı" title="İrade Beyanı" linkStyle={styles.documentLink} />
+          <SecimParsomeni label="İrade Beyanı" title="İrade Beyanı" linkStyle={styles.documentLink} />
           <SecimParsomeni label="Kevser Yayın Evi Ahdi" title="Ahdi" linkStyle={styles.documentLink} />
           <SecimParsomeni label="Kevser Yayın Evi Sandığı" title="Sandığı" linkStyle={styles.documentLink} />
           <SecimParsomeni label="Seçim Usulümüz" linkStyle={styles.documentLink}><SecimMetni /></SecimParsomeni>
@@ -38,10 +38,10 @@ export default function Navbar() {
         <Link href={`/${lang}/store`} style={styles.link}>{t.store}</Link>
         <Link href={`/${lang}/publishers`} style={styles.link}>{t.publishers}</Link>
         <Link href={`/${lang}/audiobooks`} style={styles.link}>{t.audiobooks}</Link>
-        <Link href={`/${lang}/articles`} style={styles.link}>{t.articles}</Link>
       </div>
 
       <div className={layout.account}>
+        <Link href={`/${lang}/profile`} style={styles.link}>{t.profile}</Link>
         {isSignedIn ? (
           <UserButton afterSignOutUrl="/" />
         ) : (
@@ -55,7 +55,6 @@ export default function Navbar() {
             </SignUpButton>
           </>
         )}
-        <Link href={`/${lang}/profile`} style={styles.link}>{t.profile}</Link>
       </div>
     </nav>
   );
@@ -63,36 +62,35 @@ export default function Navbar() {
 
 const styles = {
   brand: {
-    color: "#f5b400",
+    color: "#f6bd55",
     textDecoration: "none",
-    fontSize: "24px",
-    fontWeight: "900",
+    fontSize: "clamp(25px, 3vw, 44px)",
+    fontWeight: "500",
   },
   documentLink: {
     color: "#fff",
     textDecoration: "none",
-    fontSize: "14px",
-    borderLeft: "1px solid #333",
-    paddingLeft: "14px",
+    fontSize: "clamp(14px, 1.24vw, 19px)",
   },
   link: {
-    color: "#e5e5e5",
+    color: "#fff9ed",
     textDecoration: "none",
-    fontWeight: "700",
+    fontWeight: "500",
   },
   loginButton: {
-    border: "1px solid #333",
+    border: "none",
     background: "transparent",
     color: "#fff",
-    borderRadius: "10px",
+    font: "inherit",
     padding: "9px 12px",
     cursor: "pointer",
   },
   signupButton: {
-    background: "#f5b400",
+    background: "#f3c267",
     color: "#000",
     border: "none",
-    borderRadius: "10px",
+    font: "inherit",
+    borderRadius: "4px",
     padding: "9px 12px",
     cursor: "pointer",
   },
