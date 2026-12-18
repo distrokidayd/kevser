@@ -1,3 +1,4 @@
+import {socialPage} from "../../lib/socialInbox.mjs";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../lib/classicServer";
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
@@ -6,6 +7,13 @@ export async function POST(request){
   const {userId}=await auth();
   if(!userId)return Response.json({error:"Giriş gerekli"},{status:401});
   const input=await request.json().catch(()=>null);
+  if(input?.member!==userId)return Response.json({error:"Oturum değişti."},{status:409});
+  if(input.operation==="list"){
+    try{
+      const page=await socialPage(classicDb(),userId,input.tab,input.page);
+      return Response.json(page,{headers:{"Cache-Control":"private, no-store"}});
+    }catch{return Response.json({error:"Liste alınamadı."},{status:409})}
+  }
   if(!["member","author"].includes(input?.kind)||typeof input.target!=="string"||!input.target.trim()||input.target.length>256||
     !["read","request","accept","decline","cancel","follow","unfollow"].includes(input.operation))
     return Response.json({error:"Geçersiz işlem"},{status:400});

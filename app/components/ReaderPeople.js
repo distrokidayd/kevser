@@ -2,8 +2,10 @@
 import {useState,useEffect} from "react";
 import {useAuth,SignInButton} from "@clerk/nextjs";
 
-function Controls({target,kind,trial,userId,enabled}){
- const key=JSON.stringify(["kevser-social-preview",userId,kind,target]);
+import {trialKey} from "../lib/socialInbox.mjs";
+
+function Controls({target,kind,trial,userId,enabled,name}){
+ const key=trialKey(userId,kind,target);
  const [state,set]=useState(null),[busy,lock]=useState(false),[error,warn]=useState(false);
  const member=kind==="member";
  const allowed=!!userId&&!!target&&(!member||target!==userId)&&(enabled||trial);
@@ -15,9 +17,9 @@ function Controls({target,kind,trial,userId,enabled}){
        result=JSON.parse(sessionStorage.getItem(key)||'{"following":false,"relation":"none"}');
        if(operation==="follow"||operation==="unfollow")result.following=operation==="follow";
        if(operation==="request"||operation==="cancel")result.relation=operation==="request"?"sent":"none";
-       if(operation!=="read")sessionStorage.setItem(key,JSON.stringify(result));
+       if(operation!=="read")sessionStorage.setItem(key,JSON.stringify({...result,name}));
      }else{
-       const res=await fetch("/api/reader-relations",{method:"POST",headers:{"Content-Type":"application/json"},signal,body:JSON.stringify({operation,kind,target})});
+       const res=await fetch("/api/reader-relations",{method:"POST",headers:{"Content-Type":"application/json"},signal,body:JSON.stringify({operation,kind,target,member:userId})});
        if(!res.ok)throw Error();
        result=await res.json();
      }
@@ -49,7 +51,7 @@ export default function ReaderPeople({person,name,author,rows,trial,enabled}){
  const controls={userId,trial,enabled};
  return <section>
    {trial&&<small>Takip ve arkadaşlık denemesi · Yalnızca bu sekmede görünür, istek veya bildirim gönderilmez.</small>}
-   {person&&person!=="Siz"&&<p><strong>{name}</strong> · Katkı yazarı　<Controls {...controls} target={person} kind="member"/> <button onClick={()=>show(!profile)}>{profile?"Kapat":"Sayfasına git"}</button></p>}
+   {person&&person!=="Siz"&&<p><strong>{name}</strong> · Katkı yazarı　<Controls {...controls} name={name} target={person} kind="member"/> <button onClick={()=>show(!profile)}>{profile?"Kapat":"Sayfasına git"}</button></p>}
    {profile&&<div><b>{name} · Bu kitaptaki katkıları</b>{rows.filter(r=>r.user_id===person).map(r=><p key={r.id}>{r.content}</p>)}</div>}
    {author&&<p><strong>{author}</strong> · Kitabın yazarı　<Controls {...controls} target={author} kind="author"/></p>}
  </section>

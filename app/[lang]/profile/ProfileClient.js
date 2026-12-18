@@ -11,6 +11,7 @@ import MemberLanguages from "../../components/MemberLanguages";
 import {useParams,useRouter} from "next/navigation";
 import {ClassicLibrary} from "../../components/ClassicShelf";
 import ReportReview from "../../components/ReportReview";
+import SocialInbox from "../../components/SocialInbox";
 import MemberInbox from "../../components/MemberInbox";
 import {languageNames,workUrl,workPaths} from "../../lib/classicLabels";
 import catalog from "../../lib/klasikler.json";
@@ -26,7 +27,7 @@ export default function ProfilePage(props) {
   return <MemberProfile key={JSON.stringify([user?.id,props.targetId])} {...props}/>;
 }
 
-function MemberProfile({activeTab,section,targetId,showDemo,trialSeals}) {
+function MemberProfile({activeTab,section,targetId,showDemo,trialSeals,social}) {
   const lang = useParams()?.lang || "tr";
   const { user, isSignedIn } = useUser();
   const router = useRouter();
@@ -207,6 +208,7 @@ function MemberProfile({activeTab,section,targetId,showDemo,trialSeals}) {
         </aside>
 
         <section style={styles.content}>
+          {activeTab==="messages"&&user?.id&&(trialSeals||social)&&<SocialInbox key={user.id} member={user.id} trial={trialSeals}/>}
           {activeTab === "messages" && <MemberInbox onPublisher={()=>setActiveTab("publisher")}/>}
 
           {activeTab === "books" && (
