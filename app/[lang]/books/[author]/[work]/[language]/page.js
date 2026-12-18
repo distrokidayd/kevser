@@ -16,7 +16,7 @@ export default async function EditionPage({params,searchParams}){
    const sample=process.env.VERCEL_ENV==="preview" && lang==="tr" && language==="tr" &&
      samples.find(item=>item[7]===author && item[8]===work);
    if(!sample)notFound();
-   return <PopularSample key={work} sample={sample}/>;
+   return <PopularSample key={work} sample={sample} showTranslations={(await searchParams).sekme==="ceviriler"}/>;
  }
  const editions=await classicEditions(book.id);
  const edition=editions.find(e=>e.language===language);

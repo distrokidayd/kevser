@@ -6,6 +6,7 @@ import {publicationHash,publicationMatches} from "../lib/publication.mjs";
 import {useParams} from "next/navigation";
 import {SignInButton,useAuth} from "@clerk/nextjs";
 import DiscussionReply from "./DiscussionReply";
+import BookSections from "./BookSections";
 import VoteDialog from "./VoteDialog";
 import SelectionProgress from "./SelectionProgress";
 import BookTranslationDraft from "./BookTranslationDraft";
@@ -345,10 +346,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
           </>
         )}
 
-        {!isFullscreen && <nav aria-label="Kitap bölümleri" id="kitap-bolumleri" style={{display:"flex",gap:20,margin:"18px 0"}}>
-          <a aria-current={!showTranslations?"page":undefined} href="?sekme=katkilar#kitap-bolumleri">Katkılar</a>
-          <a aria-current={showTranslations?"page":undefined} href="?sekme=ceviriler#kitap-bolumleri">Çeviriler</a>
-        </nav>}
+        {!isFullscreen && <BookSections showTranslations={showTranslations}/>}
         {showTranslations && <BookTranslationDraft key={editionKey} trial={trialVotes} edition={editionKey} storageKey={"kevser-ceviri-taslagi:"+editionKey} title={title} sealUrl={sealUrl} bookSlug={bookSlug}/>}
         {showMedia && !isFullscreen && !showTranslations && <p><a href="/tr/oy-denemesi" target="_blank" rel="noopener noreferrer">Örnek oylarla günlük puan hesabını dene ↗</a></p>}
         {showMedia && !showTranslations && <MediaContribution key={editionKey} edition={editionKey} title={title} language={languageLabel} hidden={isFullscreen}

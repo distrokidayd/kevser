@@ -15,3 +15,24 @@
 .cover:before,.cover:after{content:"";position:absolute;width:110%;aspect-ratio:1;bottom:-46%;left:-20%;border-radius:50%;border:1px solid #fff8;box-shadow:0 0 0 14px #fff1,0 0 0 28px #fff1}
 .cover:after{width:30%;left:46%;bottom:18%;background:var(--sun);box-shadow:none}
 @media(max-width:680px){.page section{grid-template-columns:1fr;gap:26px}.cover{width:170px;padding:24px 16px;margin:auto}}
+.page{padding-top:28px}
+.page section{margin-top:20px;gap:5%;grid-template-columns:minmax(130px,225px) minmax(0,1fr)}
+.page h1{font-size:clamp(32px,4vw,50px)}
+.page h2{font-size:24px}
+.page section p{margin:10px 0}
+.cover{font-size:clamp(22px,2.4vw,30px)}
+.shortcuts{display:flex;align-items:center;flex-wrap:wrap;gap:18px}
+.shortcuts a{font-weight:600}
+.tabs{border-bottom:1px solid #c7bd9e;scroll-margin-top:15px}
+.tabs a{padding:10px 6px;text-decoration:none;font-weight:600}
+.tabs a[aria-current=page]{border-bottom:3px solid #185243}
+.contributions{background:#fffef9;border:1px solid #ddd3bd;border-radius:16px;padding:clamp(16px,3vw,32px);overflow-wrap:anywhere}
+.contributions h2{margin-top:0;color:#153e39}
+.contributions form{margin-top:20px}
+.fields{display:grid;grid-template-columns:1fr 2fr;gap:15px}
+.contributions label{display:block;min-width:0;font-size:15px;font-weight:600}
+.contributions input,.contributions textarea,.contributions select{display:block;width:100%;padding:10px 12px;font:normal 16px/1.5 system-ui;color:#173631;background:white;box-sizing:border-box;border:1px solid #b5bdb4;border-radius:7px;margin:5px 0 15px;resize:vertical;scroll-margin-top:145px}
+.page button:disabled{cursor:default;opacity:.6}
+.contributions article{border-top:1px solid #ddd3bd;padding-top:16px}
+.contributions article p{white-space:pre-wrap}
+@media(max-width:680px){.page section{grid-template-columns:1fr;gap:12px}.fields{grid-template-columns:1fr}.cover{width:140px;font-size:20px}}
