@@ -2,6 +2,7 @@
 import {useState,useEffect,useRef} from "react";
 import {useAuth} from "@clerk/nextjs";
 import {exportWritten,importWritten,saveWritten,readWritten,writtenList,writtenSubmission,sectionLabel,writtenTarget} from "../lib/writtenDrafts.mjs";
+import {mediaSlot} from "../lib/mediaSlot.mjs";
 import {languageNames} from "../lib/classicLabels";
 export default function ContributionDesk({editionKey,editions,title,languageLabel,trial,slug,onSaved}){
  const {userId,isLoaded}=useAuth();
@@ -70,8 +71,17 @@ export default function ContributionDesk({editionKey,editions,title,languageLabe
        respond({message:"Taslağa erişilemedi. Yazını kaybetmemek için Metni indir seçeneğini kullan."});
      }
    }
+   let active=true;
+   async function media(request){
+     if(!isLoaded||!userId)return;
+     let result;
+     try{result=await mediaSlot(userId,editionKey,request)}
+     catch(err){result={error:err.name==="QuotaExceededError"?"Tarayıcı alanı doldu. Dosyayı indirin.":"Medya taslağına erişilemedi. Dosyanızı saklayın."}}
+     if(active)frame.current?.contentWindow?.postMessage({type:"media-result",tab:request.tab,id:request.id,...result},location.origin);
+   }
    function listen(e){
      if(e.origin!==location.origin||e.source!==frame.current?.contentWindow)return;
+     if(e.data?.type==="media-draft")media(e.data);
      if(e.data?.type==="written-draft")handle(e.data);
      if(e.origin===location.origin&&e.source===frame.current?.contentWindow&&e.data?.type==="kevser-height"&&Number.isFinite(e.data.height))resize(Math.max(520,Math.min(4000,e.data.height+12)));
    }
@@ -84,6 +94,7 @@ export default function ContributionDesk({editionKey,editions,title,languageLabe
    window.addEventListener("hashchange",navigate);
    if(writtenTarget(location.hash))navigate();else handle({action:"list"});
    return ()=>{
+     active=false;
      window.removeEventListener("hashchange",navigate);
      window.removeEventListener("message",listen);
    };

@@ -23,6 +23,11 @@
 <div class="tools6"><input hidden type="file" id="file6"><button type="button" id="load6">Dosya seç</button><button type="button" class="primary6" id="record6"></button><button type="button" id="stop6" hidden>Kapat</button><button type="button" id="remove6" hidden>Kaldır</button><a hidden id="download6" download>Kaydı indir</a></div>
 <div id="status6" role="status"></div></div>
 </div></div>
+<div id="media11" hidden style="padding:18px 24px;background:#e7f1eb">
+<b id="label11"></b> · Bu baskı için yalnızca bu tarayıcıda saklanır. Paylaşılmaz.
+<div class="tools6"><button type="button" class="primary6" id="save11">Taslağı kaydet</button><button type="button" id="read11" hidden>Taslağı aç</button><button type="button" id="remove11" hidden>Kayıtlı taslağı sil</button></div>
+<div role="status" id="msg11"></div>
+</div>
 <div id="draft8" hidden style="padding:18px 24px;background:#e7f1eb">
 <b>Yazı taslaklarım</b> · Yalnızca bu tarayıcıda ve bu baskıda
 <div class="tools6"><button type="button" class="primary6" id="submit9">Gönderimi incele →</button><button type="button" id="store8">Yeni sürüm kaydet</button><select id="saved8" aria-label="Kayıtlı sürümler" hidden style="flex:1;min-width:min(100%,220px);max-width:100%"></select><button type="button" id="restore8" hidden>Sürümü aç</button></div>
@@ -167,7 +172,7 @@ status6.textContent=c.name+' · '+(c.data.size/1048576).toFixed(2)+' MB'}}
 
 function select6(i){
 if(busy6)return
-release6();tab=i;el('draft8').hidden=!!tab||el('draft8').dataset.ready!=="yes";document.querySelectorAll('.modes button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+release6();tab=i;refresh11();el('draft8').hidden=!!tab||el('draft8').dataset.ready!=="yes";document.querySelectorAll('.modes button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
 el('write6').hidden=!!i;el('media6').hidden=!i;body6.required=!i
 el('toolhead').textContent=['KATKI METNİ','GÖRÜNTÜ AKTARIMI','SES KAYDI'][i]
 showClip();counters()}
@@ -175,7 +180,7 @@ function setClip(data,name){if(clips[tab])URL.revokeObjectURL(clips[tab].url);cl
 el('load6').onclick=()=>file6.click()
 file6.onchange=()=>{let f=file6.files[0];if(!f)return;if(!formats7[tab].includes(f.name.split('.').pop().toLowerCase())||!f.size){status6.textContent='Lütfen bu sekmeye uygun bir dosya seç.';return}setClip(f,f.name)}
 el('remove6').onclick=()=>setClip(null)
-function lock6(on){busy6=on;document.querySelectorAll('.modes button,.sub7 button,.base6 button,#load6,#remove6').forEach(x=>x.disabled=on);el('stop6').hidden=!on}
+function lock6(on){busy6=on;el("media11").hidden=on||!tab||el("draft8").dataset.ready!=="yes";document.querySelectorAll('.modes button,.sub7 button,.base6 button,#load6,#remove6').forEach(x=>x.disabled=on);el('stop6').hidden=!on}
 function finish6(){release6();rec=null;lock6(false);record.disabled=false;record.classList.remove('recording');el('live6').hidden=true;showClip()}
 el('stop6').onclick=()=>{if(!rec)finish6()}
 record.onclick=async()=>{
@@ -271,7 +276,7 @@ window.addEventListener("message",e=>{
    setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  }
  if(list){
-   draft8.dataset.ready="yes";draft8.hidden=!!tab
+   draft8.dataset.ready="yes";draft8.hidden=!!tab;refresh11()
    saved8.replaceChildren(...list.map(r=>new Option(new Date(r.time).toLocaleString("tr-TR")+" · "+r.title,r.version)))
    if(version)saved8.value=version
    if(e.data.fromProfile&&!busy6){
@@ -283,6 +288,49 @@ window.addEventListener("message",e=>{
  }
  if(draft&&!tab)restore8(draft)
  message8.textContent=message||""
+})
+var pending11
+function refresh11(){
+ const panel=el("media11")
+ panel.hidden=!tab||busy6||el("draft8").dataset.ready!=="yes"
+ pending11=null
+ if(panel.hidden)return
+ el("label11").textContent=tab===1?"Görüntü taslağım":"Ses taslağım"
+ el("read11").hidden=el("remove11").hidden=true
+ request11("check")
+}
+function request11(action){
+ if(!tab||busy6||pending11)return
+ let payload={}
+ if(action==="save"){
+   const clip=clips[tab]
+   if(!clip){el("msg11").textContent="Önce dosya seçin veya kayıt yapın.";return}
+   if(!confirm("Bu baskıdaki aynı türden önceki taslağınızın yerine kaydedilsin mi?"))return
+   const {body,links,...fields}=snapshot8()
+   payload={blob:clip.data,name:clip.name,fields}
+ }
+ if(action==="remove"&&!confirm("Bu cihazdaki kayıtlı medya taslağı silinsin mi?"))return
+ const id=crypto.randomUUID()
+ pending11={id,action}
+ el("msg11").textContent="İşleniyor…"
+ parent.postMessage({type:"media-draft",tab,action,id,...payload},location.origin)
+}
+for(const a of ["save","read","remove"])el(a+"11").onclick=()=>request11(a)
+window.addEventListener("message",e=>{
+ const r=e.data
+ if(e.source!==parent||e.origin!==location.origin||r?.type!=="media-result"||r.tab!==tab||!pending11||pending11.id!==r.id)return
+ const {action}=pending11
+ pending11=null
+ const msg=el("msg11")
+ if(r.error){msg.textContent=r.error;return}
+ el("read11").hidden=el("remove11").hidden=!r.exists
+ msg.textContent=action==="remove"?"Kayıtlı taslak silindi.":action==="save"?"Medya ve katkı bilgileri kaydedildi.":r.exists?"Kayıtlı bir taslağınız var.":""
+ if(r.row){
+   if(busy6||!confirm("Medya ve ortak form alanları kayıtlı taslakla değiştirilsin mi? Yazı metni ve kitap bağlantıları korunur."))return
+   restore8({...r.row.fields,body:body6.value,links:snapshot8().links})
+   setClip(r.row.blob,r.row.name)
+   msg.textContent="Açıldı · "+r.row.name
+ }
 })
 send8("list")
 </script></html>
