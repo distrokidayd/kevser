@@ -29,13 +29,13 @@ async function listComments(slug) {
   }
   const {userId}=await auth();
   const visible=visibleContributions(rows,userId);
-  const authors=[...new Set(visible.filter(r=>r.edition!=null&&r.status==="active").map(r=>r.user_id).filter(Boolean))];
+  const authors=[...new Set(visible.filter(r=>r.status==="active").map(r=>r.user_id).filter(Boolean))];
   const names=new Map();
   for(let i=0;i<authors.length;i+=75){
     const {data,error}=await db.from("profiles").select("id,username,email").in("id",authors.slice(i,i+75));
     if(!error)for(const profile of data||[])names.set(profile.id,publicName(profile));
   }
-  for(const row of visible)if(row.edition!=null)row.author=names.get(row.user_id)||null;
+  for(const row of visible)if(row.status==="active")row.author=names.get(row.user_id)||null;
   const own=visible.filter(row=>row.status==="suspended");
   for(let i=0;i<own.length;i+=50){
     const batch=own.slice(i,i+50);

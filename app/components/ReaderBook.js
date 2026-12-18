@@ -1,0 +1,94 @@
+"use client";
+import {useState,useRef} from "react";
+import ReaderMedia from "./ReaderMedia";
+import TranslatedContent from "./TranslatedContent";
+import s from "./readerBook.module.css";
+
+export function Cover({title,author,number,tone}){
+  return <span className={s.cover} style={{"--tone":tone||"#782317"}}>
+    <strong>{title}</strong><span aria-hidden="true">✥</span><i>{author}</i>
+    <small>{number}. BASKI</small>
+  </span>
+}
+
+export default function ReaderBook({title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,round,showTranslations,people}){
+  const [offset,move]=useState(0),[view,setView]=useState(null);
+  const dialog=useRef(null),start=useRef(null),anchor=useRef(null);
+  const total=rows.length,from=offset>=total?0:offset;
+  const current=round?.edition||Math.max(1,...issues)+1;
+  const cover={title,author,tone:sample?.[4]};
+  function turn(dir){move(dir>0?(from+3>=total?0:from+3):from===0?Math.max(0,total-3):Math.max(0,from-3))}
+  function open(state){setView(state);if(!dialog.current.open)dialog.current.showModal();dialog.current.scrollTop=0}
+  function close(){dialog.current.close();setView(null)}
+  function replies(row){return threads.filter(t=>t.contribution_id===row.id).flatMap(t=>t.discussion_replies||[]).filter(r=>r.status!=="suspended").sort((a,b)=>(b.score||0)-(a.score||0))}
+  function file(row){return media&&["video","audio","image"].includes(row.type)?<ReaderMedia entry={row} slug={bookSlug}/>:null}
+  function info(row){
+    const lines=(row.content||"").trim().split("\n");
+    const heading=row.title||lines[0].slice(0,60);
+    return {name:row.author||(sample?"Siz":"Kevser okuru"),heading,kind:({video:"Görüntü aktarımı",audio:"Ses",image:"Görsel",commentary:"Yazı"})[row.type]||row.type||"Yazı"}
+  }
+  function card(row,i){
+    const {name,heading,kind}=info(row);
+    return <article className={s.card} key={row.id}>
+      <div className={s.line}><span>{i+1}　·　{kind}</span><b>{row.score>0?"+":""}{row.score||0} puan</b></div>
+      <div className={s.by}><strong>{name}</strong>　{row.created_at&&new Date(row.created_at).toLocaleDateString("tr-TR",{timeZone:"Europe/Istanbul"})}</div>
+      <h3>{heading}</h3>
+      {file(row)||<p>{row.title?row.content:row.content?.slice(heading.length)}</p>}
+      <div className={s.foot}><span>{replies(row).length} yanıt</span><button onClick={()=>open({row,parent:view?.list?view:null})}>⛶　Sayfayı büyüt</button></div>
+    </article>
+  }
+  const row=view?.row;
+  return <div className={s.root}>
+    <div className={s.hero}>
+      <div><small>OKUR ALANI　 /　 KEVSER</small><h1>{title}</h1><em>{author}</em><p>{languageLabel}</p></div>
+      {editionPanel&&<div className={s.actions}>{editionPanel}</div>}
+    </div>
+    {!showTranslations&&<>
+      <div className={s.bar}><h2>{current}. baskı için katkılar</h2>
+        {!!total&&<div><button aria-label="Önceki katkılar" disabled={total<=3} onClick={()=>turn(-1)}>←</button>
+          <span aria-live="polite">{total}/{from?from+"–":""}{Math.min(total,from+3)}</span>
+          <button aria-label="Sonraki katkılar" disabled={total<=3} onClick={()=>turn(1)}>→</button>
+          <button onClick={()=>open({list:rows,title:"Tüm katkılar"})}>Tümünü gör</button></div>}
+      </div>
+      <div className={s.cards} onTouchStart={e=>start.current=e.touches.length===1?e.touches[0]:null}
+        onTouchEnd={e=>{const a=start.current,b=e.changedTouches[0];start.current=null;if(!a||!b)return;
+          const dx=b.clientX-a.clientX;if(Math.abs(dx)>Math.max(45,1.4*Math.abs(b.clientY-a.clientY)))turn(dx<0?1:-1)}}>
+        <Cover {...cover} number={current-1}/>
+        {rows.slice(from,from+3).map((r,i)=>card(r,from+i))}
+        {!total&&<div className={s.empty}><h2>{loading==="loading"?"Katkılar yükleniyor":loading==="error"?"Katkılar yüklenemedi":"İlk katkını paylaş"}</h2>
+          <p>Bir bölümü yorumla, bir şerh yaz veya kendi incelemeni hazırla.</p>
+          <a href="#katki-yaz">Katkı yaz →</a></div>}
+      </div>
+      <h2>{title} · Baskılar</h2>
+      <div className={s.editions}>
+        {[...issues].sort((a,b)=>a-b).map(no=>{
+          const list=published.filter(x=>x.edition===no);
+          return <button key={no} onClick={()=>open({list,title:no+". baskı"})}><Cover {...cover} number={no}/><span>Yayımlandı<br/>{list.length} katkı<br/>Tümünü gör →</span></button>})}
+        <button className={s.next} onClick={()=>open({guide:true})}><Cover {...cover} number={current}/>
+          <span><strong>{current}. baskı hazırlanıyor</strong>
+          {round&&<><progress value={round.waiting} max={round.threshold}/>{round.waiting} / {round.threshold} özgün katkı<br/></>}
+          Bu baskı nasıl hazırlanır? →</span></button>
+      </div>
+    </>}
+    <dialog className={s.popup} ref={dialog} onClose={()=>setView(null)}>
+      <div className={s.line}><b>{title} · {view?.title||author}</b>
+        <button onClick={()=>view?.parent?open(view.parent):close()}>Sayfayı küçült　×</button></div>
+      {view?.guide&&<><h2>{current}. baskı için seçim</h2>
+        <p>Kitabını mühürle ekleyen üyeler günde üç özgün katkı sunabilir. Her 24 saatte 100 olumlu ve 100 olumsuz puan yenilenir. Kitabın mührüne sahip okurun oyu dört kat ağırlık taşır.</p>
+        {round&&<p>{round.waiting} / {round.threshold} katkı toplandı. Seçim için {round.remaining} katkı gerekiyor.</p>}
+        <p>Eşiğe ulaşıldığında net puan sırasındaki katkıların üst yarısı yayın değerlendirmesine alınır. Tek sayıda yukarı yuvarlanır. Baskı yayımlandığında buradan açılabilir.</p></>}
+      {view?.list&&<div className={s.gallery}>{view.list.map(card)}</div>}
+      {row&&<><div className={s.line}><b>{row.score||0} puan</b><h2>{info(row).heading}</h2><button onClick={()=>open({details:row,parent:view})}>Yazar ve Ayrıntılar</button></div>
+        <p>{info(row).name} · {info(row).kind}</p>
+        <button onClick={()=>anchor.current.scrollIntoView()}>Yanıtlara git ↓</button>
+        <div className={s.read}>{file(row)}{sample?<p>{row.content}</p>:<TranslatedContent contribution={row}/>}</div>
+        <h2 ref={anchor}>Yanıtlar ({replies(row).length})</h2>
+        {replies(row).map(r=><details key={r.id}><summary>{r.content?.slice(0,100)}　{r.score??""}</summary><p>{r.content}</p></details>)}
+        {!sample&&!row.edition&&<button onClick={()=>{close();openVote(row.id)}}>Oylama ve yanıtlar →</button>}</>}
+      {view?.details&&<><h2>Yazar ve Ayrıntılar</h2><p>Tür · {info(view.details).kind}</p>
+        {people(view.details,info(view.details).name)}
+        <p>{new Date(view.details.created_at).toLocaleString("tr-TR")} · {replies(view.details).length} yanıt</p>
+        <p>Olumlu +{view.details.positive||0}　Olumsuz −{view.details.negative||0}</p></>}
+    </dialog>
+  </div>
+}

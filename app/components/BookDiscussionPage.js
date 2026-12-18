@@ -5,6 +5,9 @@ import {voteTarget} from "../lib/voteReturn.mjs";
 import {publicationHash,publicationMatches} from "../lib/publication.mjs";
 import {useParams} from "next/navigation";
 import {SignInButton,useAuth} from "@clerk/nextjs";
+import ReaderBook from "./ReaderBook";
+import ReaderPeople from "./ReaderPeople";
+import ContributionDesk from "./ContributionDesk";
 import DiscussionReply from "./DiscussionReply";
 import BookSections from "./BookSections";
 import SampleContributions from "./SampleContributions";
@@ -22,7 +25,8 @@ import CommentFile from "./CommentFile";
 import {kinds} from "../lib/commentDrafts.mjs";
 const mediaLabels={video:"Video anlatısı",audio:"Sesli açıklama",image:"Görsel katkı"};
 
-export default function BookPage({sample, title="Rubailer", author="Ömer Hayyam", bookSlug="omerhayyam-rubailer", editionPanel, languageLabel, showTranslations=false, showMedia=false, trialVotes=false, editionKey="246-fa"}) {
+export default function BookPage({sample, editions, title="Rubailer", author="Ömer Hayyam", bookSlug="omerhayyam-rubailer", editionPanel, languageLabel, showTranslations=false, showMedia=false, trialVotes=false, editionKey="246-fa"}) {
+  const [round,setRound]=useState(null);
   const [expandedPanel, setExpandedPanel] = useState(null);
   const [comments, setComments] = useState([]);
   const [commentState,setCommentState]=useState(sample?"ready":"loading");
@@ -284,82 +288,21 @@ export default function BookPage({sample, title="Rubailer", author="Ömer Hayyam
       <section style={styles.container}>
         {!isFullscreen && (
           <>
-            <header style={styles.header}>
-              <div style={styles.eyebrow}>Kevser Books</div>
-              <h1 style={styles.title}>{author} — {title}</h1>
-              {languageLabel && <p style={styles.muted}>{languageLabel}</p>}
-              <p style={styles.muted}>
-                Bu sayfa kitabın şerh, tahlil, yorum ve tartışma alanıdır.
-              </p>
-            </header>
-
-            <section className={layout.grid} style={styles.bookGrid}>
-              <PaperPage title="Okuma Notu">
-                <p>
-                  Bu alana kitabı hesabına eklemiş üyeler yorum, tahlil ve şerh
-                  gönderebilir.
-                </p>
-                <p>Katkılar güçlü, anlamlı ve kitapla ilişkili olmalıdır.</p>
-                <p>
-                  Yorumlar puan sırasına göre yükselir; eşit puanda yeni olan
-                  üstte görünür.
-                </p>
-              </PaperPage>
-
-              <PaperPage title="Yayıncı Alanı">
-                {sample?<p>{sample[6]}</p>:<>
-                <p>
-                  Bu alan yayıncı tarafından hazırlanacak örnek kitap sayfasıdır.
-                </p>
-                <p>
-                  Kitaptan seçilmiş bir sayfa, önsöz parçası veya açıklama metni
-                  burada gösterilebilir.
-                </p></>}
-              </PaperPage>
-
-              <div style={styles.coverWrap}>
-                <div style={styles.cover}>
-                  <div style={styles.coverInner}>
-                    <div style={styles.coverSmall}>Kevser Publishing House</div>
-                    <div style={styles.coverLine}></div>
-                    <div>
-                      <div className={layout.title} style={styles.coverTitle}>{title}</div>
-                      <div style={styles.coverAuthor}>{author}</div>
-                    </div>
-                    <div style={styles.coverSmall}>Şerh • Yorum • Tartışma</div>
-                  </div>
-                </div>
-              </div>
-
-              <PaperPage title="Kitap Sayfası">
-                {editionPanel || <>
-                <p>Yayıncının seçtiği ikinci kitap sayfası burada yer alır.</p>
-                <p>
-                  Kitaptan örnek bölüm, çeviri notu veya kısa açıklama olabilir.
-                </p></>}
-              </PaperPage>
-
-              <PaperPage title="Tartışma Notu">
-                <p>
-                  Bu alanda şerh ve yorumlardan tartışmaya taşınan başlıklar
-                  konuşulur.
-                </p>
-                <p>
-                  Kişisel saldırı, spam ve kitap dışı içerikler yayıncı havuzuna
-                  iletilebilir.
-                </p>
-              </PaperPage>
-            </section>
+            <ReaderBook {...{title,author,bookSlug,languageLabel,editionPanel,sample,published,issues,threads,showTranslations,round}}
+              rows={allComments} loading={commentState} media={showMedia&&!trialVotes}
+              people={(row,name)=><ReaderPeople key={userId||"guest"} name={name} person={row.user_id} author={author} rows={[...allComments,...published]} trial={trialVotes}/>}
+              openVote={id=>{setReturnId(id);setExpandedPanel("commentary")}}/>
           </>
         )}
 
+        <div hidden={isFullscreen||showTranslations}><ContributionDesk key={JSON.stringify([editionKey,userId])} {...{editionKey,editions,title,languageLabel}}/></div>
         {!isFullscreen && <BookSections showTranslations={showTranslations}/>}
         {showTranslations && (localEditor || <BookTranslationDraft key={editionKey} trial={trialVotes} edition={editionKey} storageKey={"kevser-ceviri-taslagi:"+editionKey} title={title} sealUrl={sealUrl} bookSlug={bookSlug}/>)}
         {showMedia && !isFullscreen && !showTranslations && <p><a href="/tr/oy-denemesi" target="_blank" rel="noopener noreferrer">Örnek oylarla günlük puan hesabını dene ↗</a></p>}
         {showMedia && !showTranslations && <MediaContribution key={editionKey} edition={editionKey} title={title} language={languageLabel} hidden={isFullscreen}
           trial={trialVotes} slug={bookSlug} sealUrl={sealUrl} onSaved={loadComments}/>}
         {!showTranslations && !isFullscreen && <>
-          {!sample&&commentState==="ready" && <SelectionProgress bookSlug={bookSlug} revision={allComments.length}/>}
+          {!sample&&commentState==="ready" && <SelectionProgress onRound={setRound} bookSlug={bookSlug} revision={allComments.length}/>}
           <details ref={publications} style={{background:"#fffdf7",color:"#23443e",padding:18,borderRadius:14,marginBottom:18,scrollMarginTop:120}}>
             <summary style={{cursor:"pointer",fontWeight:700}}>
               Yayımlanmış Katkılar {commentState==="ready" && "("+published.length+")"}
@@ -670,16 +613,8 @@ export default function BookPage({sample, title="Rubailer", author="Ömer Hayyam
 
                     {selectedUser && (
                       <div style={styles.friendBox}>
-                        {selectedUser} için{" "}
-                        <button style={styles.inlineAction}>
-                          Arkadaşlık İsteği Gönder
-                        </button>
-                        <button
-                          onClick={() => setSelectedUser(null)}
-                          style={styles.closeButton}
-                        >
-                          kapat
-                        </button>
+                        <ReaderPeople key={selectedUser} name={allComments.find(r=>r.user_id===selectedUser)?.author||"Kevser okuru"} person={selectedUser} rows={allComments} trial={trialVotes}/>
+                        <button onClick={()=>setSelectedUser(null)} style={styles.closeButton}>Kapat</button>
                       </div>
                     )}
 
@@ -780,12 +715,12 @@ function FloatingScrollButtons({ onTop, onBottom }) {
 const styles = {
   page: {
     minHeight: "100vh",
-    background: "black",
+    background: "#091722",
     color: "white",
-    padding: "40px",
+    padding: "clamp(12px,4vw,46px)",
   },
   container: {
-    maxWidth: "1300px",
+    maxWidth: "1480px",
     margin: "0 auto",
   },
   header: {

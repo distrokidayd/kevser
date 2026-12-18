@@ -1,6 +1,6 @@
 export const translations = {
   Türkçe: {
-    books: "Şerh Alanı",
+    books: "Okur Alanı",
     store: "Mağaza",
     publishers: "Yayınevleri",
     audiobooks: "Sesli Kitaplar",
@@ -8,7 +8,7 @@ export const translations = {
     profile: "Profil",
   },
   English: {
-    books: "Commentary",
+    books: "Reader Area",
     store: "Store",
     publishers: "Publishers",
     audiobooks: "Audiobooks",
@@ -16,7 +16,7 @@ export const translations = {
     profile: "Profile",
   },
   العربية: {
-    books: "قسم الشروح",
+    books: "مساحة القراء",
     store: "المتجر",
     publishers: "دور النشر",
     audiobooks: "كتب صوتية",
@@ -24,7 +24,7 @@ export const translations = {
     profile: "الملف الشخصي",
   },
   Deutsch: {
-    books: "Kommentarbereich",
+    books: "Leserbereich",
     store: "Shop",
     publishers: "Verlage",
     audiobooks: "Hörbücher",
@@ -32,7 +32,7 @@ export const translations = {
     profile: "Profil",
   },
   Français: {
-    books: "Commentaires",
+    books: "Espace lecteurs",
     store: "Boutique",
     publishers: "Maisons d’édition",
     audiobooks: "Livres audio",
@@ -40,7 +40,7 @@ export const translations = {
     profile: "Profil",
   },
   Español: {
-    books: "Comentarios",
+    books: "Espacio del lector",
     store: "Tienda",
     publishers: "Editoriales",
     audiobooks: "Audiolibros",
@@ -48,7 +48,7 @@ export const translations = {
     profile: "Perfil",
   },
   Русский: {
-    books: "Комментарии",
+    books: "Раздел читателей",
     store: "Магазин",
     publishers: "Издательства",
     audiobooks: "Аудиокниги",
@@ -56,7 +56,7 @@ export const translations = {
     profile: "Профиль",
   },
   فارسی: {
-    books: "بخش شرح",
+    books: "فضای خوانندگان",
     store: "فروشگاه",
     publishers: "ناشران",
     audiobooks: "کتاب‌های صوتی",
@@ -64,7 +64,7 @@ export const translations = {
     profile: "پروفایل",
   },
   اردو: {
-    books: "تشریح",
+    books: "قارئین کا گوشہ",
     store: "اسٹور",
     publishers: "ناشرین",
     audiobooks: "آڈیو بکس",
@@ -72,7 +72,7 @@ export const translations = {
     profile: "پروفائل",
   },
   中文: {
-    books: "评注区",
+    books: "读者专区",
     store: "商店",
     publishers: "出版社",
     audiobooks: "有声书",
@@ -80,7 +80,7 @@ export const translations = {
     profile: "个人资料",
   },
   "Bahasa Indonesia": {
-    books: "Ruang Ulasan",
+    books: "Ruang Pembaca",
     store: "Toko",
     publishers: "Penerbit",
     audiobooks: "Buku Audio",
@@ -88,7 +88,7 @@ export const translations = {
     profile: "Profil",
   },
   Malay: {
-    books: "Ruang Ulasan",
+    books: "Ruang Pembaca",
     store: "Kedai",
     publishers: "Penerbit",
     audiobooks: "Buku Audio",

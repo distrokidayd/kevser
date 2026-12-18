@@ -35,7 +35,6 @@ export default function Navbar() {
       <div className={layout.sections}>
         {turYollari.map((yol, i) => <Link key={yol} aria-current={params?.tur===yol?"page":undefined} href={`/${lang}/books/tur/${yol}`} style={styles.link}>{turler[i]}</Link>)}
         <Link href={`/${lang}/books`} style={styles.link}>{t.books}</Link>
-        <Link href={`/${lang}/store`} style={styles.link}>{t.store}</Link>
         <Link href={`/${lang}/publishers`} style={styles.link}>{t.publishers}</Link>
         <Link href={`/${lang}/audiobooks`} style={styles.link}>{t.audiobooks}</Link>
       </div>

@@ -1,0 +1,11 @@
+# Kevser Okur Alanı
+2026-12-18 · Çalışma dalı codex/secim-usulu-parsomen. GitHub bu dal için güncel kaynaktır. Yerel git HEAD eski, klasörde çok sayıda önceki değişiklik var. Sadece doğrulanan dosyaları önizlemeye aktar. Üretime geçme.
+## Onaylanan tasarım
+Üstte Okur Alanı yazacak. Mağaza bağlantısı kaldırılır, mağaza rotası korunur. Tüm klasik ve popüler kitaplar kendi yazar/eser/dil adresinde aynı şablonu kullanır. İbrahim Milleti Suhufları kapsam dışında.
+Referanslar kitap/Rubailer-Taslak/Rubailer-v4.html, v5 ve v7. Sırasıyla kartlar, baskılar, katkı formu. Örnek kişiler, mühürler, 68 katkı, 40 yayımlanmış kart ve grafik rakamları gerçek kayıtlara eklenmez.
+## Tamamlanacak işler ve doğrulama
+- Kapak, fiyat, kitaplık, üçlü net puan kartları, ters yönde son üç, mobil kaydırma, tümünü gör, büyüt ve küçült. Kitapta kayıt yoksa boş durum. Yayımlanmış her baskı için arşiv ve bekleyen için seçim eşiği.
+- Yazı, Görüntü aktarımı, Ses. Yazıda karakter sınırı yok, 180 kelime deneme sayfası, başlık 60, açıklama 140. Bütün kitap, birden çok aralık, diğer 20 karakter. Kitap bağla sadece ilk yazılı katkıda diğer çeviriler. Kaynak dili, tercih edilen dile çeviri ve özgün metin. Yanıtlar aktarılmaz. Video, sunum, animasyon ve ses yükleme veya kamera/mikrofonla kayıt. Yalnızca kullanıcı işleminde izin iste.
+- Üye kimliği doğrulanan kişilerde takip et/bırak, arkadaşlık isteği, kabul, arkadaş durumu ve katkı geçmişine git. Üye olmayan yazarda sadece yeni kitap bildirim takibi. Kendine istek yok. Yayıncı/çevirmen kimliğini isimden tahmin etme. Üretim verisine dokunmadan güvenli önizleme şeması, erişim denetimleri ve testleri kur.
+- Ayrıntılarda yazar, çevirmen, tarih, tür, yanıt sayısı ve gerçek günlük net puan mumları. Yanıtlar net puanlı, büyütülebilir. Yalnız ilk katkının sahibi alt yanıta cevap verip birlikte baskıya önerebilir.
+- Mühür, günlük üç, 100 olumlu ve 100 olumsuz, mühürlü oy x4, itiraz ve seçim kurallarını koru. API ile SQL sınırlarını birlikte güncelle. Test ve Vercel önizlemesini doğrula. Bir sonraki adımı burada güncelle.
