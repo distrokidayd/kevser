@@ -29,10 +29,30 @@ export async function mediaSlot(member,edition,request){
    const value=await new Promise((resolve,reject)=>{
      const tx=db.transaction("clips",row||action==="remove"?"readwrite":"readonly");
      const s=tx.objectStore("clips");
-     const r=row?s.put(row,key):action==="remove"?s.delete(key):action==="check"?s.count(key):s.get(key);
-     tx.oncomplete=()=>resolve(r.result);
+     // Compare and write in one transaction. A stale tab must never
+     // silently replace or delete another tab's newer recording.
+     const r=s.get(key);
+     let current,conflict=false;
+     r.onsuccess=()=>{
+       current=r.result;
+       if(!row&&action!=="remove")return;
+       if((current?.version??(current?"legacy":null))!==request.version){
+         conflict=true;
+         return;
+       }
+       if(row){
+         current={...row,version:crypto.randomUUID(),savedAt:Date.now()};
+         s.put(current,key);
+       }else{
+         s.delete(key);
+         current=undefined;
+       }
+     };
+     tx.oncomplete=()=>resolve({current,conflict});
      tx.onabort=()=>reject(tx.error||Error("abort"));
    });
-   return {exists:!!value,row:action==="read"&&value?mediaRow(tab,value):null};
+   const {current,conflict}=value;
+   const info=current?{name:current.name,size:current.blob.size,savedAt:current.savedAt,version:current.version??"legacy"}:null;
+   return {exists:!!current,info,conflict,row:action==="read"&&current?mediaRow(tab,current):null};
  }finally{db.close()}
 }

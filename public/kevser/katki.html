@@ -26,7 +26,7 @@
 <div id="media11" hidden style="padding:18px 24px;background:#e7f1eb">
 <b id="label11"></b> · Bu baskı için yalnızca bu tarayıcıda saklanır. Paylaşılmaz.
 <div class="tools6"><button type="button" class="primary6" id="save11">Taslağı kaydet</button><button type="button" id="read11" hidden>Taslağı aç</button><button type="button" id="remove11" hidden>Kayıtlı taslağı sil</button></div>
-<div role="status" id="msg11"></div>
+<div id="info11" style="overflow-wrap:anywhere;font-size:14px"></div><div role="status" id="msg11"></div>
 </div>
 <div id="draft8" hidden style="padding:18px 24px;background:#e7f1eb">
 <b>Yazı taslaklarım</b> · Yalnızca bu tarayıcıda ve bu baskıda
@@ -289,11 +289,13 @@ window.addEventListener("message",e=>{
  if(draft&&!tab)restore8(draft)
  message8.textContent=message||""
 })
-var pending11
+var pending11,version11
 function refresh11(){
  const panel=el("media11")
  panel.hidden=!tab||busy6||el("draft8").dataset.ready!=="yes"
  pending11=null
+ version11=null
+ el("info11").textContent=""
  if(panel.hidden)return
  el("label11").textContent=tab===1?"Görüntü taslağım":"Ses taslağım"
  el("read11").hidden=el("remove11").hidden=true
@@ -305,7 +307,7 @@ function request11(action){
  if(action==="save"){
    const clip=clips[tab]
    if(!clip){el("msg11").textContent="Önce dosya seçin veya kayıt yapın.";return}
-   if(!confirm("Bu baskıdaki aynı türden önceki taslağınızın yerine kaydedilsin mi?"))return
+   if(version11&&!confirm("Bu baskıdaki aynı türden önceki taslağınızın yerine kaydedilsin mi?"))return
    const {body,links,...fields}=snapshot8()
    payload={blob:clip.data,name:clip.name,fields}
  }
@@ -313,7 +315,7 @@ function request11(action){
  const id=crypto.randomUUID()
  pending11={id,action}
  el("msg11").textContent="İşleniyor…"
- parent.postMessage({type:"media-draft",tab,action,id,...payload},location.origin)
+ parent.postMessage({type:"media-draft",tab,action,id,version:version11,...payload},location.origin)
 }
 for(const a of ["save","read","remove"])el(a+"11").onclick=()=>request11(a)
 window.addEventListener("message",e=>{
@@ -323,7 +325,11 @@ window.addEventListener("message",e=>{
  pending11=null
  const msg=el("msg11")
  if(r.error){msg.textContent=r.error;return}
+ version11=r.info?.version??null
+ const info=r.info
+ el("info11").textContent=info?[info.name,Math.ceil(info.size/1024).toLocaleString("tr-TR")+" KB",info.savedAt?new Date(info.savedAt).toLocaleString("tr-TR"):""].filter(Boolean).join(" · "):""
  el("read11").hidden=el("remove11").hidden=!r.exists
+ if(r.conflict){msg.textContent="Taslak başka bir sekmede değişti. İşlem yapılmadı. Güncel kaydı kontrol edin.";return}
  msg.textContent=action==="remove"?"Kayıtlı taslak silindi.":action==="save"?"Medya ve katkı bilgileri kaydedildi.":r.exists?"Kayıtlı bir taslağınız var.":""
  if(r.row){
    if(busy6||!confirm("Medya ve ortak form alanları kayıtlı taslakla değiştirilsin mi? Yazı metni ve kitap bağlantıları korunur."))return
