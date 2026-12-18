@@ -1,3 +1,5 @@
+const categories=["Şerh","Yorum","Tahlil","İnceleme","Eleştiri","Deneme","Karşılaştırma","Okuma notu","Diğer"];
+const languages=["Türkçe","English","فارسی","العربية","Français","Deutsch"];
 // One immutable snapshot per save. The parent supplies the signed-in member
 // and the current edition. Neither identifier comes from an iframe message.
 function prefix(member,edition){
@@ -41,8 +43,8 @@ export function readWritten(storage,member,edition,version,allowed){
 // Edition membership and active seals must also be checked inside the transaction.
 export function writtenSubmission(d) {
   if(!valid(d)||!d.body.trim()||!d.title.trim())throw Error("Başlık ve katkı metni gereklidir.");
-  if(!["Şerh","Yorum","Tahlil","İnceleme","Eleştiri","Deneme","Karşılaştırma","Okuma notu","Diğer"].includes(d.kind)||
-    !["Türkçe","English","فارسی","العربية","Français","Deutsch"].includes(d.language))throw Error("Tür veya dil geçersiz.");
+  if(!categories.includes(d.kind)||
+    !languages.includes(d.language))throw Error("Tür veya dil geçersiz.");
   const category=(d.kind==="Diğer"?d.otherKind:d.kind).trim();
   if(!category)throw Error("Katkı türünü belirtin.");
   const section={scope:d.scope};
@@ -103,4 +105,32 @@ export function writtenIndex(storage,member,catalog,samples=[]){
       section:d.scope==="one"?d.ranges.map(r=>r.join("–")).join(", "):d.scope==="other"?d.section:"Bütün kitap"});
   }
   return rows.sort((a,b)=>b.time-a.time);
+}
+
+// Export only editable values. The source account, votes and publication flags
+// are never included or trusted. Import always creates a separate local version.
+const writtenFormat="kevser-yazi-1";
+function portableFields(d){
+  if(!valid(d)||!categories.includes(d.kind)||!languages.includes(d.language)||
+     (!d.title.trim()&&!d.summary.trim()&&!d.body.trim())||
+     d.ranges.length>1000||d.links.length>1000||
+     (d.scope==="one"?d.ranges.length===0:d.ranges.length!==0)||
+     d.ranges.some(pair=>pair.some(v=>v!==""&&!/^\d+$/.test(v))))
+    throw Error("Yazı taslağının alanları geçersiz veya eksik.");
+  const {kind,otherKind,title,summary,language,scope,section,body,ranges,links}=d;
+  return {kind,otherKind,title,summary,language,scope,section,body,ranges,links};
+}
+export function exportWritten(edition,draft){
+  if(typeof edition!=="string"||!edition)throw Error("Baskı seçilmedi.");
+  return JSON.stringify({format:writtenFormat,edition,draft:portableFields(draft)},null,2);
+}
+export function importWritten(storage,member,edition,raw,allowed){
+  let doc;
+  try{doc=JSON.parse(raw)}catch{}
+  if(doc?.format!==writtenFormat)throw Error("Kevser yazı taslağı (.json) seçin.");
+  if(doc.edition!==edition)throw Error("Bu taslak başka bir baskıya ait. Kaydettiğiniz baskının sayfasından içe aktarın.");
+  const draft=portableFields(doc.draft);
+  if(draft.links.some(id=>id===edition||!allowed.includes(id)))
+    throw Error("Bağlı baskılardan biri bu kitabın seçeneklerinde yok. Dosyanız değiştirilmedi.");
+  return saveWritten(storage,member,edition,draft,allowed);
 }

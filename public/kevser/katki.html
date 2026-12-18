@@ -26,6 +26,12 @@
 <div id="draft8" hidden style="padding:18px 24px;background:#e7f1eb">
 <b>Yazı taslaklarım</b> · Yalnızca bu tarayıcıda ve bu baskıda
 <div class="tools6"><button type="button" class="primary6" id="submit9">Gönderimi incele →</button><button type="button" id="store8">Yeni sürüm kaydet</button><select id="saved8" aria-label="Kayıtlı sürümler" hidden style="flex:1;min-width:min(100%,220px);max-width:100%"></select><button type="button" id="restore8" hidden>Sürümü aç</button></div>
+<div class="tools6">
+<button id="backup10" type="button">Formu yedekle (.json)</button>
+<button id="import10" type="button">Yedekten içe aktar</button>
+<input id="file10" type="file" hidden accept=".json,application/json">
+</div>
+<p style="font-size:14px">Başka bir cihazda veya site adresinde devam etmek için bu yazıyı yedekleyin. Aynı baskıda içe aktardığınızda yeni bir sürüm oluşur. Özel yazılarınızı içeren dosyayı güvenli bir yerde saklayın.</p>
 <div role="status" id="message8"></div></div>
 <div class="base6"><div><b id="target6"></b><br>Yerel taslak · Metni ve dosyaları kapatmadan önce ayrı ayrı indir.</div><button id="save6" type="button">Metni indir</button><button class="primary6">Önizle　→</button></div>
 </form></section>
@@ -212,7 +218,7 @@ const draft8=el("draft8"),saved8=el("saved8"),message8=el("message8")
 function snapshot8(){
  return {kind:el("type6").value,otherKind:el("name6").value,title:el("title6").value,
    summary:el("desc6").value,language:el("lang6").value,body:body6.value,
-   scope:scope7.value,section:other7.value,ranges:rows7().map(pair=>pair.map(i=>i.value)),links:linked7()}
+   scope:scope7.value,section:other7.value,ranges:rows7().map(pair=>pair.map(i=>i.value)),links:[...document.querySelectorAll("#links input:checked")].map(x=>x.dataset.edition)}
 }
 function restore8(d){
  for(const [key,id] of Object.entries({kind:"type6",otherKind:"name6",title:"title6",summary:"desc6",language:"lang6",body:"body6",section:"place6"}))el(id).value=d[key]
@@ -225,13 +231,29 @@ function restore8(d){
 function send8(action,data={}){
  if(!tab&&parent!==window)parent.postMessage({type:"written-draft",action,...data},location.origin)
 }
+el("backup10").onclick=()=>send8("export",{draft:snapshot8()})
+el("import10").onclick=()=>el("file10").click()
+el("file10").onchange=async event=>{
+ const input=event.target,file=input.files[0]
+ if(!file)return
+ input.value=""
+ if(!file.size||!file.name.toLowerCase().endsWith(".json")){
+   message8.textContent="Kevser yazı yedeği (.json) seçin.";return
+ }
+ el("import10").disabled=true
+ try{
+   const raw=await file.text()
+   if(!tab)send8("import",{raw})
+ }catch{message8.textContent="Dosya okunamadı."}
+ finally{el("import10").disabled=false}
+}
 el("submit9").onclick=()=>{
  if(!form6.reportValidity())return
  const draft=snapshot8()
- draft.links=[...document.querySelectorAll("#links input:checked")].map(x=>x.dataset.edition)
+ 
  send8("review",{draft})
 }
-el("store8").onclick=()=>{const draft=snapshot8();draft.links=[...document.querySelectorAll("#links input:checked")].map(x=>x.dataset.edition);send8("save",{draft})}
+el("store8").onclick=()=>{const draft=snapshot8();send8("save",{draft})}
 el("restore8").onclick=()=>{
  if(!saved8.value)return
  const d=snapshot8()
@@ -240,7 +262,14 @@ el("restore8").onclick=()=>{
 }
 window.addEventListener("message",e=>{
  if(e.source!==parent||parent===window||e.origin!==location.origin||e.data?.type!=="written-result")return
- const {list,message,draft,version}=e.data
+ const {list,message,draft,version,backup}=e.data
+ if(typeof backup==="string"&&!tab){
+   const a=document.createElement("a")
+   a.href=URL.createObjectURL(new Blob([backup],{type:"application/json"}))
+   a.download="Kevser-yazi-"+new Date().toISOString().slice(0,10)+".json"
+   a.click()
+   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ }
  if(list){
    draft8.dataset.ready="yes";draft8.hidden=!!tab
    saved8.replaceChildren(...list.map(r=>new Option(new Date(r.time).toLocaleString("tr-TR")+" · "+r.title,r.version)))

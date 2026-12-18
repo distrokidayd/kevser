@@ -1,7 +1,7 @@
 "use client";
 import {useState,useEffect,useRef} from "react";
 import {useAuth} from "@clerk/nextjs";
-import {saveWritten,readWritten,writtenList,writtenSubmission,sectionLabel,writtenTarget} from "../lib/writtenDrafts.mjs";
+import {exportWritten,importWritten,saveWritten,readWritten,writtenList,writtenSubmission,sectionLabel,writtenTarget} from "../lib/writtenDrafts.mjs";
 import {languageNames} from "../lib/classicLabels";
 export default function ContributionDesk({editionKey,editions,title,languageLabel,trial,slug,onSaved}){
  const {userId,isLoaded}=useAuth();
@@ -32,10 +32,21 @@ export default function ContributionDesk({editionKey,editions,title,languageLabe
    function respond(result){
      frame.current?.contentWindow?.postMessage({type:"written-result",...result},location.origin);
    }
-   function handle({action,draft,version}){
+   function handle({action,draft,version,raw}){
      if(!isLoaded||!userId)return;
      try{
-       if(action==="review"){
+       if(action==="export"||action==="import"){
+         try{
+           if(action==="export"){
+             respond({backup:exportWritten(editionKey,draft),message:"Yazı yedeği hazırlandı."});
+           }else{
+             const saved=importWritten(localStorage,userId,editionKey,raw,allowed);
+             respond({list:writtenList(localStorage,userId,editionKey),version:saved,message:"Yeni sürüm kaydedildi. Formdaki yazı korunuyor. İçe aktardığınız taslağı görmek için Sürümü aç düğmesine basın."});
+           }
+         }catch(e){
+           respond({message:e.name==="QuotaExceededError"?"Tarayıcıda yeterli alan yok. Dosyanızı saklayın.":e.message||"Dosya işlenemedi."});
+         }
+       }else if(action==="review"){
          try{
            const fields=writtenSubmission(draft);
            if(fields.p_linked.some(id=>!allowed.includes(id)))throw Error("Bağlı baskıları kontrol edin.");
