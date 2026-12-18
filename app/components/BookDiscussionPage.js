@@ -7,6 +7,8 @@ import {useParams} from "next/navigation";
 import {SignInButton,useAuth} from "@clerk/nextjs";
 import DiscussionReply from "./DiscussionReply";
 import BookSections from "./BookSections";
+import SampleContributions from "./SampleContributions";
+import layout from "./discussionLayout.module.css";
 import VoteDialog from "./VoteDialog";
 import SelectionProgress from "./SelectionProgress";
 import BookTranslationDraft from "./BookTranslationDraft";
@@ -20,10 +22,10 @@ import CommentFile from "./CommentFile";
 import {kinds} from "../lib/commentDrafts.mjs";
 const mediaLabels={video:"Video anlatısı",audio:"Sesli açıklama",image:"Görsel katkı"};
 
-export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookSlug="omerhayyam-rubailer", editionPanel, languageLabel, showTranslations=false, showMedia=false, trialVotes=false, editionKey="246-fa"}) {
+export default function BookPage({sample, title="Rubailer", author="Ömer Hayyam", bookSlug="omerhayyam-rubailer", editionPanel, languageLabel, showTranslations=false, showMedia=false, trialVotes=false, editionKey="246-fa"}) {
   const [expandedPanel, setExpandedPanel] = useState(null);
   const [comments, setComments] = useState([]);
-  const [commentState,setCommentState]=useState("loading");
+  const [commentState,setCommentState]=useState(sample?"ready":"loading");
   const commentSequence=useRef(0);
   const [returnId,setReturnId]=useState(null);
   const [receipt,setReceipt]=useState(null);
@@ -95,11 +97,11 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
     expandedPanel === "commentary" || expandedPanel === "discussion";
 
   useEffect(() => {
-    if (!showTranslations) {
+    if (!showTranslations && !sample) {
       loadComments();
       loadThreads();
     }
-  }, [showTranslations,bookSlug,userId]);
+  }, [showTranslations,bookSlug,userId,sample]);
 
   async function loadComments() {
     const sequence=++commentSequence.current;
@@ -264,7 +266,11 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
   const published = comments.filter(item=>item.edition!=null && item.status==="active").sort((a,b)=>b.edition-a.edition);
   const issues=[...new Set(published.map(item=>item.edition))];
   const matches=published.filter(item=>publicationMatches(item,issue,phrase,onlyMine,userId));
-  const allComments = comments.filter(item=>item.edition==null && item.status==="active");
+  const [previewNotes,setPreviewNotes]=useState(null);
+  const allComments = sample ? (isLoaded && previewNotes?.member===userId ? previewNotes.rows : []) :
+    comments.filter(item=>item.edition==null && item.status==="active");
+  const localEditor=sample&&<SampleContributions key={JSON.stringify([userId,isLoaded,showTranslations])}
+    sample={sample} member={userId} ready={isLoaded} translation={showTranslations} onNotes={setPreviewNotes}/>;
   const suspended=comments.filter(item=>userId && item.user_id===userId && item.status==="suspended");
   const visibleComments =
     expandedPanel === "commentary" ? allComments : allComments.slice(0, 2);
@@ -287,7 +293,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
               </p>
             </header>
 
-            <section style={styles.bookGrid}>
+            <section className={layout.grid} style={styles.bookGrid}>
               <PaperPage title="Okuma Notu">
                 <p>
                   Bu alana kitabı hesabına eklemiş üyeler yorum, tahlil ve şerh
@@ -301,13 +307,14 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
               </PaperPage>
 
               <PaperPage title="Yayıncı Alanı">
+                {sample?<p>{sample[6]}</p>:<>
                 <p>
                   Bu alan yayıncı tarafından hazırlanacak örnek kitap sayfasıdır.
                 </p>
                 <p>
                   Kitaptan seçilmiş bir sayfa, önsöz parçası veya açıklama metni
                   burada gösterilebilir.
-                </p>
+                </p></>}
               </PaperPage>
 
               <div style={styles.coverWrap}>
@@ -316,7 +323,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                     <div style={styles.coverSmall}>Kevser Publishing House</div>
                     <div style={styles.coverLine}></div>
                     <div>
-                      <div style={styles.coverTitle}>{title}</div>
+                      <div className={layout.title} style={styles.coverTitle}>{title}</div>
                       <div style={styles.coverAuthor}>{author}</div>
                     </div>
                     <div style={styles.coverSmall}>Şerh • Yorum • Tartışma</div>
@@ -347,12 +354,12 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
         )}
 
         {!isFullscreen && <BookSections showTranslations={showTranslations}/>}
-        {showTranslations && <BookTranslationDraft key={editionKey} trial={trialVotes} edition={editionKey} storageKey={"kevser-ceviri-taslagi:"+editionKey} title={title} sealUrl={sealUrl} bookSlug={bookSlug}/>}
+        {showTranslations && (localEditor || <BookTranslationDraft key={editionKey} trial={trialVotes} edition={editionKey} storageKey={"kevser-ceviri-taslagi:"+editionKey} title={title} sealUrl={sealUrl} bookSlug={bookSlug}/>)}
         {showMedia && !isFullscreen && !showTranslations && <p><a href="/tr/oy-denemesi" target="_blank" rel="noopener noreferrer">Örnek oylarla günlük puan hesabını dene ↗</a></p>}
         {showMedia && !showTranslations && <MediaContribution key={editionKey} edition={editionKey} title={title} language={languageLabel} hidden={isFullscreen}
           trial={trialVotes} slug={bookSlug} sealUrl={sealUrl} onSaved={loadComments}/>}
         {!showTranslations && !isFullscreen && <>
-          {commentState==="ready" && <SelectionProgress bookSlug={bookSlug} revision={allComments.length}/>}
+          {!sample&&commentState==="ready" && <SelectionProgress bookSlug={bookSlug} revision={allComments.length}/>}
           <details ref={publications} style={{background:"#fffdf7",color:"#23443e",padding:18,borderRadius:14,marginBottom:18,scrollMarginTop:120}}>
             <summary style={{cursor:"pointer",fontWeight:700}}>
               Yayımlanmış Katkılar {commentState==="ready" && "("+published.length+")"}
@@ -445,6 +452,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                   : styles.whiteAreaSmall
               }
             >
+              {localEditor || <>
               {commentState==="error" && <p>Katkılar yüklenemedi. <button onClick={loadComments}>Tekrar dene</button></p>}
               {!visibleComments.some(c=>c.id===receipt?.id)&&confirmation}
               {returnId&&isSignedIn&&commentState==="ready"&&!allComments.some(c=>c.id===returnId)&&
@@ -565,6 +573,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                   </button>
                 </>}
               </div>
+              </>}
             </div>
           </section>
         )}
@@ -731,7 +740,7 @@ export default function BookPage({title="Rubailer", author="Ömer Hayyam", bookS
                 </div>
 
                 <div style={styles.commentText}>
-                  <TranslatedContent contribution={item} />
+                  {sample?<p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{item.content}</p>:<TranslatedContent contribution={item} />}
                 </div>
               </article>
             ))}

@@ -16,7 +16,11 @@ export default async function EditionPage({params,searchParams}){
    const sample=process.env.VERCEL_ENV==="preview" && lang==="tr" && language==="tr" &&
      samples.find(item=>item[7]===author && item[8]===work);
    if(!sample)notFound();
-   return <PopularSample key={work} sample={sample} showTranslations={(await searchParams).sekme==="ceviriler"}/>;
+   return <BookDiscussionPage key={work} sample={sample} trialVotes showMedia
+     editionKey={"popular-"+work+"-"+language} showTranslations={(await searchParams).sekme==="ceviriler"}
+     author={sample[1]} title={sample[0]} bookSlug={author+"-"+work}
+     languageLabel={"Türkçe · "+sample[2]+" · Örnek baskı"}
+     editionPanel={<PopularSample sample={sample}/>}/>;
  }
  const editions=await classicEditions(book.id);
  const edition=editions.find(e=>e.language===language);

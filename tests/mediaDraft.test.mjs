@@ -3,6 +3,12 @@ import assert from "node:assert/strict";
 import {packMedia,unpackMedia} from "../app/lib/mediaDraft.mjs";
 const fields={edition:"1497-grc",section:"7. bölüm",note:"Mağara, ışık ve gölgeler",description:"Ἑλληνική\nTürkçe"};
 const bytes=new Uint8Array([0,251,128,17,0,255]);
+test("Popüler kitapta medya taslağı yalnız aynı baskıda açılır",async()=>{
+ const edition="popular-kiyida-bir-ev-tr";
+ const blob=packMedia({...fields,edition,file:new File([bytes],"ses.mp3",{type:"audio/mpeg"})});
+ assert.equal((await unpackMedia(blob,edition)).note,fields.note);
+ await assert.rejects(unpackMedia(blob,"popular-sessiz-haritalar-tr"));
+});
 for(const type of ["video/mp4","audio/mpeg","image/png"]){
  test(type+" taslağında dosya, bölüm ve açıklama kayıpsız açılır",async()=>{
    const file=new File([bytes],"örnek."+type.split("/")[1],{type});

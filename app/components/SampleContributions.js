@@ -4,13 +4,18 @@ import {kinds} from "../lib/commentDrafts.mjs";
 import {sampleKeyFor,readEntries,addEntry} from "../lib/sampleContributions.mjs";
 import styles from "./popularSample.module.css";
 
-export default function SampleContributions({sample,member,ready,translation}){
+export default function SampleContributions({sample,member,ready,translation,onNotes}){
   const key=sampleKeyFor(sample,member,translation);
   const [rows,setRows]=useState(null);
   const [kind,setKind]=useState(translation?"":"Yorum");
   const [section,setSection]=useState("");
   const [text,setText]=useState("");
   const [message,notify]=useState("");
+  useEffect(()=>{
+    if(!translation&&ready)onNotes({member,rows:(rows||[]).map(row=>({
+      id:"demo-"+row.time,created_at:row.time,user_id:"Siz",type:row.kind,content:row.text
+    }))});
+  },[rows,member,ready,translation,onNotes]);
   useEffect(()=>{
     if(!ready)return;
     function load(){
@@ -33,7 +38,7 @@ export default function SampleContributions({sample,member,ready,translation}){
     }catch{notify("Kayıt başarısız. Metninizi kopyalayıp saklayın.")}
   }
   return <div className={styles.contributions}>
-    <h2>{translation?"Çeviriler":"Şerh / Tahlil / Yorum Alanı"}</h2>
+    <h2>{translation?"Çeviriler":"Şerh / Tahlil / Yorum Yaz"}</h2>
     <small>Önizleme · Yazdıklarınızı yalnızca siz bu sekmede görebilirsiniz. Sekme kapandığında kayıtlar silinir.</small>
     <form onSubmit={save} onChange={()=>notify("")}>
       <div className={styles.fields}>

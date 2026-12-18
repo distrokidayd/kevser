@@ -7,7 +7,7 @@ const limit=1024*1024;
 const invalid="Dosya geçerli bir Kevser medya taslağı değil.";
 function check(m){
  if(!m||!["edition","section","note","description","name","type"].every(k=>typeof m[k]==="string")||
-   !/^\d+-[a-z]{2,3}$/.test(m.edition)||!Number.isSafeInteger(m.size)||!mediaKind(m)||
+   !/^(?:\d+|popular-[a-z0-9-]+)-[a-z]{2,3}$/.test(m.edition)||!Number.isSafeInteger(m.size)||!mediaKind(m)||
    !Number.isSafeInteger(m.subtitles)||m.subtitles<0||m.subtitles>0&&mediaKind(m)!=="video")throw Error(invalid);
 }
 export function packMedia({edition,file,caption,section,note,description}){
