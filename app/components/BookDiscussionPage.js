@@ -5,6 +5,7 @@ import {voteTarget} from "../lib/voteReturn.mjs";
 import {publicationHash,publicationMatches} from "../lib/publication.mjs";
 import {useParams} from "next/navigation";
 import {SignInButton,useAuth} from "@clerk/nextjs";
+import {canShowReplyForm} from "../lib/readerReplies.mjs";
 import ReaderBook from "./ReaderBook";
 import ReaderPeople from "./ReaderPeople";
 import ContributionDesk from "./ContributionDesk";
@@ -30,6 +31,8 @@ export default function BookPage({sample, editions, relations=false, title="Ruba
   const [expandedPanel, setExpandedPanel] = useState(null);
   const [comments, setComments] = useState([]);
   const [commentState,setCommentState]=useState(sample?"ready":"loading");
+  const threadSequence=useRef(0);
+  const [threadError,setThreadError]=useState(false);
   const commentSequence=useRef(0);
   const [returnId,setReturnId]=useState(null);
   const [receipt,setReceipt]=useState(null);
@@ -103,9 +106,11 @@ export default function BookPage({sample, editions, relations=false, title="Ruba
   useEffect(() => {
     if (!showTranslations && !sample) {
       loadComments();
-      loadThreads();
+      setThreads([]);
+      loadThreads().catch(()=>{});
     }
-  }, [showTranslations,bookSlug,userId,sample]);
+      return ()=>{threadSequence.current++};
+  }, [showTranslations,bookSlug,userId,sample,editionKey]);
 
   async function loadComments() {
     const sequence=++commentSequence.current;
@@ -133,6 +138,9 @@ export default function BookPage({sample, editions, relations=false, title="Ruba
   }
 
   async function loadThreads() {
+    const sequence=++threadSequence.current;
+    setThreadError(false);
+    try {
     const res = await fetch("/api/get-discussions", {
       method: "POST",
       headers: {
@@ -145,8 +153,12 @@ export default function BookPage({sample, editions, relations=false, title="Ruba
 
     const data = await res.json();
 
-    if (data.ok) {
-      setThreads(data.data || []);
+    if(sequence!==threadSequence.current)return;
+    if(!data.ok||!Array.isArray(data.data))throw Error("Yanıtlar yüklenemedi.");
+    setThreads(data.data);
+    } catch(error) {
+      if(sequence===threadSequence.current)setThreadError(true);
+      throw error;
     }
   }
 
@@ -288,7 +300,10 @@ export default function BookPage({sample, editions, relations=false, title="Ruba
       <section style={styles.container}>
         {!isFullscreen && (
           <>
-            <ReaderBook {...{title,author,bookSlug,languageLabel,editionPanel,sample,published,issues,threads,showTranslations,round}}
+            <ReaderBook key={JSON.stringify([bookSlug,editionKey,userId])} {...{title,author,bookSlug,languageLabel,editionPanel,sample,published,issues,threads,showTranslations,round}}
+              retryReplies={threadError?()=>loadThreads().catch(()=>{}):null}
+              replyForm={row=>canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
+                <DiscussionReply key={row.id} contributionId={row.id} onSaved={loadThreads}/>:null}
               rows={allComments} loading={commentState} media={showMedia&&!trialVotes}
               people={(row,name)=><ReaderPeople enabled={relations} key={userId||"guest"} name={name} person={row.user_id} author={author} rows={[...allComments,...published]} trial={trialVotes}/>}
               openVote={id=>{setReturnId(id);setExpandedPanel("commentary")}}/>

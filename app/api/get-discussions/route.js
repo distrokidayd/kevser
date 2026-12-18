@@ -1,3 +1,4 @@
+import {publicReply} from "../../lib/readerReplies.mjs";
 import { createClient } from "@supabase/supabase-js";
 import {auth} from "@clerk/nextjs/server";
 
@@ -57,7 +58,7 @@ export async function POST(req) {
     for(const thread of threads||[]){
       thread.discussion_replies=(thread.discussion_replies||[])
         .filter(row=>row.status===undefined||row.status==="active"||(userId&&row.user_id===userId&&row.status==="suspended"))
-        .map(({id,user_id,content,created_at,status})=>({id,user_id,content,created_at,status}));
+        .map(publicReply);
     }
     return Response.json({
       ok: true,

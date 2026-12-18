@@ -1,0 +1,26 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {rankedReplies,publicReply,canShowReplyForm} from "../app/lib/readerReplies.mjs";
+test("Yanıtlar yalnızca ilgili katkıya aittir, puan eşitse yeni yanıt öndedir",()=>{
+ const rows=[{id:"old",score:3,created_at:"2025-01-01"},{id:"new",score:3,created_at:"2026-01-01",status:"active"},
+ {id:"later",created_at:"2026-12-01"},{id:"top",score:7},{id:"down",score:-3},
+ {id:"hidden",score:999,status:"suspended"},{id:"removed",status:"removed"}];
+ const threads=[{contribution_id:"a",discussion_replies:rows},{contribution_id:"b",discussion_replies:[{score:20}]}];
+ assert.deepEqual(rankedReplies(threads,"a").map(r=>r.id),["top","new","old","later","down"]);
+ assert.equal(rows[0].id,"old");
+});
+test("Sunucu yalnızca mevcut sayısal puanı ve açık alanları döndürür",()=>{
+ const row=publicReply({id:1,score:0,request_id:"secret",note:"private"});
+ assert.equal(row.score,0);
+ assert.ok(!("request_id" in row||"note" in row));
+ for(const score of [null,undefined,"5",Infinity])assert.ok(!("score" in publicReply({score})));
+});
+test("Yanıt yazma yalnızca giriş yapılan kaynak baskıdaki güncel katkıda gösterilir",()=>{
+ const ctx={userId:"a",isLoaded:true,editionKey:"246-fa"};
+ const row={id:1,origin:"246-fa"};
+ assert.ok(canShowReplyForm(row,ctx));
+ for(const patch of [{userId:null},{isLoaded:false},{sample:true},{trialVotes:true},{editionKey:"246-en"}])
+   assert.ok(!canShowReplyForm(row,{...ctx,...patch}));
+ for(const patch of [{edition:2},{type:"translation"},{id:null}])
+   assert.ok(!canShowReplyForm({...row,...patch},ctx));
+});

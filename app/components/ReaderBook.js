@@ -1,6 +1,7 @@
 "use client";
 import {useState,useRef} from "react";
 import {sectionLabel} from "../lib/writtenDrafts.mjs";
+import {rankedReplies} from "../lib/readerReplies.mjs";
 import ReaderMedia from "./ReaderMedia";
 import TranslatedContent from "./TranslatedContent";
 import s from "./readerBook.module.css";
@@ -12,7 +13,7 @@ export function Cover({title,author,number,tone}){
   </span>
 }
 
-export default function ReaderBook({title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,round,showTranslations,people}){
+export default function ReaderBook({title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,round,showTranslations,people,replyForm,retryReplies}){
   const [offset,move]=useState(0),[view,setView]=useState(null);
   const dialog=useRef(null),start=useRef(null),anchor=useRef(null);
   const total=rows.length,from=offset>=total?0:offset;
@@ -21,7 +22,7 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
   function turn(dir){move(dir>0?(from+3>=total?0:from+3):from===0?Math.max(0,total-3):Math.max(0,from-3))}
   function open(state){setView(state);if(!dialog.current.open)dialog.current.showModal();dialog.current.scrollTop=0}
   function close(){dialog.current.close();setView(null)}
-  function replies(row){return threads.filter(t=>t.contribution_id===row.id).flatMap(t=>t.discussion_replies||[]).filter(r=>r.status!=="suspended").sort((a,b)=>(b.score||0)-(a.score||0))}
+  function replies(row){return rankedReplies(threads,row.id)}
   function file(row){return media&&["video","audio","image"].includes(row.type)?<ReaderMedia entry={row} slug={bookSlug}/>:null}
   function info(row){
     const lines=(row.content||"").trim().split("\n");
@@ -71,9 +72,18 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
           Bu baskı nasıl hazırlanır? →</span></button>
       </div>
     </>}
-    <dialog className={s.popup} ref={dialog} onClose={()=>setView(null)}>
+    <dialog className={s.popup} ref={dialog} onClose={event=>{if(event.target===event.currentTarget)setView(null)}}>
       <div className={s.line}><b>{title} · {view?.title||author}</b>
-        <button onClick={()=>view?.parent?open(view.parent):close()}>Sayfayı küçült　×</button></div>
+        <button onClick={()=>{
+          if(!view?.parent)return close();
+          open(view.parent);
+          if(view.answer)requestAnimationFrame(()=>anchor.current?.scrollIntoView());
+        }}>Sayfayı küçült　×</button></div>
+      {view?.answer&&<article className={s.read} style={{overflowWrap:"anywhere"}}>
+        <h2>{info(view.parent.row).heading}</h2>
+        <small>{new Date(view.answer.created_at).toLocaleString("tr-TR")}{view.answer.score!=null&&" · "+view.answer.score+" puan"}</small>
+        <p>{view.answer.content}</p>
+      </article>}
       {view?.guide&&<><h2>{current}. baskı için seçim</h2>
         <p>Kitabını mühürle ekleyen üyeler günde üç özgün katkı sunabilir. Her 24 saatte 100 olumlu ve 100 olumsuz puan yenilenir. Kitabın mührüne sahip okurun oyu dört kat ağırlık taşır.</p>
         {round&&<p>{round.waiting} / {round.threshold} katkı toplandı. Seçim için {round.remaining} katkı gerekiyor.</p>}
@@ -86,7 +96,13 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
         <button onClick={()=>anchor.current.scrollIntoView()}>Yanıtlara git ↓</button>
         <div className={s.read}>{file(row)}{sample?<p>{row.content}</p>:<TranslatedContent contribution={row}/>}</div>
         <h2 ref={anchor}>Yanıtlar ({replies(row).length})</h2>
-        {replies(row).map(r=><details key={r.id}><summary>{r.content?.slice(0,100)}　{r.score??""}</summary><p>{r.content}</p></details>)}
+        {retryReplies&&<p role="alert">Yanıtlar yüklenemedi. <button onClick={retryReplies}>Tekrar dene</button></p>}
+        {replyForm?.(row)}
+        {replies(row).map(r=><article key={r.id} style={{maxWidth:870,margin:"20px auto",borderTop:"1px solid #dac9ab",paddingTop:15,overflowWrap:"anywhere"}}>
+          <small>{new Date(r.created_at).toLocaleString("tr-TR")}{r.score!=null&&" · "+r.score+" puan"}</small>
+          <p>{r.content?.slice(0,180)}{r.content?.length>180?"…":""}</p>
+          <button onClick={()=>open({answer:r,parent:view,title:"Yanıt"})}>Yanıtı büyüt</button>
+        </article>)}
         {!sample&&!row.edition&&<button onClick={()=>{close();openVote(row.id)}}>Oylama ve yanıtlar →</button>}</>}
       {view?.details&&<><h2>Yazar ve Ayrıntılar</h2><p>Tür · {info(view.details).kind}</p>
         {people(view.details,info(view.details).name)}
