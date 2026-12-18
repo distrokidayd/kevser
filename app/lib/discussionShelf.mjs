@@ -6,11 +6,8 @@ export function credit(id,edition){
  if(edition.language==="en"&&translators[id])return "Çev. "+translators[id];
  return "Çeviri · "+edition.language.toUpperCase();
 }
-export function figures(index,stats,preview){
- if(stats)return {...stats,demo:false};
- if(!preview||index<0)return {number:1,count:null,demo:false};
- return {number:[7,6,1,5,4,1,6,4,1,2,3,1,2,1,3,2,4,1,2,3,5,2,3,1][index],
-   count:[152,142,28,112,88,19,125,76,12,22,53,9,21,5,48,23,71,7,35,51,100,18,44,2][index],demo:true};
+export function figures(stats){
+ return stats??{number:1,count:null};
 }
 export function inScope(books,publisher){
  return books.filter(b=>b.type!=="suhuf"&&(publisher==="platform"||b.publisher===publisher));

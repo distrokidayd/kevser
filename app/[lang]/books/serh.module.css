@@ -42,7 +42,7 @@
 .names i{font:italic 8cqw/1.06 Georgia,serif}
 .meta{bottom:0;height:18%;border-top:1px solid #bd9355;font:7.3cqw Georgia,serif;gap:2cqw}
 .meta b{font:600 5.9cqw "Segoe UI",sans-serif;letter-spacing:.3cqw;text-transform:uppercase}
-.pic{position:absolute;top:31%;height:51%;width:100%;background:var(--atlas) var(--x) var(--y)/610% 800%}
+.pic{position:absolute;top:31%;height:51%;width:100%;background:var(--atlas) var(--x) var(--y)/610% 510%}
 .cover:is([data-shape="2"],[data-shape="5"]) .pic{top:0;border-radius:3px 6px 0 0}
 .cover:is([data-shape="2"],[data-shape="5"]) .names{top:51%}
 .cover[data-shape="3"] .pic{left:7%;width:86%;outline:1px solid #bfa372;border:2px solid var(--paint);border-radius:50% 50% 0 0}

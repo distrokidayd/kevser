@@ -20,4 +20,4 @@ Yazılan her harfte kutunun altında kitap ve yazar önerileri yenilenir. Türk�
 
 Kitap seçiminde eser, yazar seçiminde o yazarın kitapları gösterilir. Dil ve baskı filtreleri ile seçili sıralama korunur. Ok tuşlarıyla öneri seçilebilir, Enter uygular, Esc listeyi kapatır.
 
-Önizlemede kayıt eksikse baskı ve yorum sayıları örnektir. Tarih yoksa katalog ekleme sırası kullanılır. Sadece doğrulanmış çevirmenler gösterilir. Diğer yayınevi siteleri ve alan adı ayarları sonraki aşamadadır.
+Klasiklerde gerçek baskı ve yorum kayıtları, örnek popüler kitaplarda açık sekmede yazılan yorumlar kullanılır. Tarih yoksa katalog ekleme sırası kullanılır. Sadece doğrulanmış çevirmenler gösterilir. Diğer yayınevi siteleri ve alan adı ayarları sonraki aşamadadır.

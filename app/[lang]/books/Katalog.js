@@ -1,5 +1,8 @@
 "use client";
-import {useRef,useState} from "react";
+import {useRef,useState,useEffect} from "react";
+import {useAuth} from "@clerk/nextjs";
+import samples from "../../lib/popularSamples.json";
+import {readEntries,sampleKeyFor} from "../../lib/sampleContributions.mjs";
 import {languageNames} from "../../lib/classicLabels";
 import {publishers,inScope,filterShelf,selectedVersion,suggestions,openCover} from "../../lib/discussionShelf.mjs";
 import s from "./serh.module.css";
@@ -20,7 +23,7 @@ function Cover({book,language}){
    className={s.cover} data-shape={shape}
    style={{"--paint":"#"+color,"--text":/^[fe]/.test(color)?"#29231b":"#fff1cc",
    "--atlas":"url(/kevser/serh-"+(i<12?"a":"b")+".jpg)",
-   "--x":(.15+(i%6)*19.94)+"%","--y":(i%12<6?100/6:500/6)+"%"}}>
+   "--x":(.15+(i%6)*19.94)+"%","--y":(i%12<6?19:81)+"%"}}>
     <div className={s.names}><i>{book.author}</i><h2 className={book.title.length>13?s.long:undefined}>{book.title}</h2></div>
     <div className={s.pic} aria-hidden="true"/>
     <div className={s.meta}><span>{v.credit}</span>
@@ -33,7 +36,24 @@ export default function Katalog({books,lang}){
  const [scope,setScope]=useState("kevser"),[language,setLanguage]=useState(""),[number,setNumber]=useState("");
  const [sort,setSort]=useState("print"),[query,setQuery]=useState(""),[choice,select]=useState(null);
  const [open,show]=useState(false),[active,setActive]=useState(-1);
- const source=inScope(books,scope);
+ const {isLoaded,userId}=useAuth();
+ const [local,save]=useState(null);
+ useEffect(()=>{
+   if(!isLoaded||!books.some(b=>b.type==="popular"))return;
+   function sync(){
+     const counts=new Map();
+     for(const sample of samples){
+       try{counts.set(sample[8],readEntries(sessionStorage,sampleKeyFor(sample,userId,false)).length)}
+       catch{counts.set(sample[8],null)}
+     }
+     save({counts,userId});
+   }
+   sync();
+   window.addEventListener("pageshow",sync);
+   return ()=>window.removeEventListener("pageshow",sync);
+ },[books,isLoaded,userId]);
+ const source=inScope(books,scope).map(b=>b.type==="popular"&&isLoaded&&local&&local.userId===userId?
+   {...b,count:local.counts.get(b.id)}:b);
  const languages=[...new Set(source.flatMap(b=>b.versions.map(v=>v.language)))];
  const editions=[...new Set(source.map(b=>b.number))].sort((a,b)=>b-a);
  const options=suggestions(filterShelf(source,{language,number,sort}),query);
@@ -97,7 +117,7 @@ export default function Katalog({books,lang}){
    {(query||language||number)&&<button onClick={reset}>Seçimi temizle ×</button>}
    <a href={"/"+lang+"/books/translation-pool"}>Çeviri defteri →</a>
   </div>
-  {source.some(b=>b.demo)&&<p className={s.notice}>Önizleme · Kayıtları bulunmayan eserlerin baskı, yorum ve tarih bilgileri temsilîdir.</p>}
+  {source.some(b=>b.type==="popular")&&<p className={s.notice}>Örnek popüler kitaplarda yalnızca bu sekmedeki yorumlarınız sayılır.</p>}
   <section aria-label="Kitap rafı" className={s.shelf}>
     {list.map(book=><Cover key={book.publisher+":"+book.id} book={book} language={language}/>)}
   </section>

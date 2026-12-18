@@ -33,12 +33,12 @@ export default async function BooksPage({params}){
     if(!versions.length)return [];
     const art=artwork.indexOf(id);
     return [{id,title,author,versions,art,publisher:"kevser",type:"classic",date:index,
-      ...figures(art,stats.get(workPaths[id].join("-")),preview)}];
+      ...figures(stats.get(workPaths[id].join("-")))}];
   });
   if(preview&&lang==="tr")samples.forEach(([title,author,,,,,,writer,id],index)=>{
     const art=artwork.indexOf(id);
     catalog.push({id,title,author,art,publisher:"kevser",type:"popular",date:books.length+index,
-      ...figures(art,null,true),versions:[{language:"tr",original:true,credit:"Özgün metin",href:"/tr/books/"+writer+"/"+id+"/tr"}]});
+      number:1,count:0,versions:[{language:"tr",original:true,credit:"Özgün metin",href:"/tr/books/"+writer+"/"+id+"/tr"}]});
   });
   return <Katalog lang={lang} books={catalog}/>;
 }
