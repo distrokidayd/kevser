@@ -12,7 +12,7 @@ const jszip=readFileSync(process.argv[2]||"node_modules/jszip/dist/jszip.min.js"
 const epub=readFileSync("app/lib/studioEpub.js","utf8").replace('import JSZip from "jszip";','const JSZip=window.JSZip;');
 const page=`<!doctype html><meta charset="utf-8"><body><output></output>
 <script src="/zip"></script><script async src="/hold"></script><script type="module">
-import {studioIndex,saveStudioDraft,readStudioDraft,deleteStudioDraft} from "/draft";
+import {latestStudioDraft,studioIndex,saveStudioDraft,readStudioDraft,deleteStudioDraft} from "/draft";
 import {openEpub} from "/epub";
 function check(value,message){if(!value)throw Error(message)}
 const owner="publisher",edition="246-en";
@@ -20,8 +20,15 @@ const source=new File(["original"],"246.epub",{type:"application/epub+zip"});
 const save=(title,work=edition)=>saveStudioDraft(owner,{edition:work,title,filename:source.name,chapter:3,page:2},
  new Blob([source,"-",title],{type:source.type}));
 try{
- const first=await save("one"),second=await save("two");
+ const first=await save("one");
+ await new Promise(resolve=>setTimeout(resolve,15));
+ const second=await save("two");
  const other=await save("three","246-fa");
+ const record={id:246,language:"en"};
+ check((await latestStudioDraft(owner,record)).version===second.version,"latest edit");
+ check((await latestStudioDraft(owner,{...record,language:"fa"})).version===other.version,"matching language");
+ check(!await latestStudioDraft("other",record)&&!await latestStudioDraft(null,record),"private choice");
+ check(!await latestStudioDraft(owner,{...record,id:247}),"different book");
  check((await studioIndex(owner)).length===3,"version history");
  check((await studioIndex("other")).length===0,"private index");
  const restored=await readStudioDraft(owner,first);

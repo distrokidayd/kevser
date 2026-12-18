@@ -54,3 +54,8 @@ export function deleteStudioDraft(member,{edition,version}){
    index.delete(key);books.delete(key);return ()=>true;
  });
 }
+export async function latestStudioDraft(member,record){
+ if(!member||!record?.id||!record.language)return null;
+ const edition=record.id+"-"+record.language;
+ return (await studioIndex(member)).find(row=>row.edition===edition)||null;
+}
