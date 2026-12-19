@@ -1,7 +1,7 @@
 "use client";
 import {useState,useRef} from "react";
 
-export default function DiscussionReply({contributionId,onSaved}){
+export default function DiscussionReply({contributionId,onSaved,rootId,allowed=true}){
   const dialog=useRef(null);
   const requestId=useRef(null);
   const [text,setText]=useState("");
@@ -9,14 +9,14 @@ export default function DiscussionReply({contributionId,onSaved}){
   const [error,setError]=useState("");
   async function submit(event){
     event.preventDefault();
-    if(busy || !text.trim())return;
+    if(!allowed||busy || !text.trim())return;
     setBusy(true);
     setError("");
     try{
       requestId.current??=crypto.randomUUID();
       const response=await fetch("/api/reply-discussion",{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({contribution_id:contributionId,content:text,request_id:requestId.current})
+        body:JSON.stringify({contribution_id:contributionId,root_reply_id:rootId,content:text,request_id:requestId.current})
       });
       const result=await response.json();
       if(!result.ok){setError(result.error);return}
@@ -30,17 +30,18 @@ export default function DiscussionReply({contributionId,onSaved}){
     finally{setBusy(false)}
   }
   return <>
-    <button style={{background:"#14604c",color:"white",padding:"10px 14px",borderRadius:12,border:0,cursor:"pointer"}} onClick={()=>dialog.current.showModal()}>Yanıt yaz</button>
-    <dialog ref={dialog} aria-label="Tartışmaya yanıt yaz" style={{border:0,borderRadius:18,width:"min(420px,80vw)",padding:24}}>
-      <form onSubmit={submit}>
-        <h3>Tartışmaya yanıt yaz</h3>
-        <p>Bu kitaba ait mührünüzle tartışmaya katılabilirsiniz.</p>
-        <textarea aria-label="Yanıtınız" rows={7} maxLength={5000} style={{width:"100%"}} value={text} disabled={busy}
+    <button style={{background:"#244f96",color:"white",padding:"10px 14px",borderRadius:12,border:0,cursor:"pointer"}} onClick={()=>dialog.current.showModal()}>Yanıtla</button>
+    <dialog ref={dialog} aria-label={rootId?"Yanıta yanıt":"Yoruma yanıt"} style={{border:0,borderRadius:18,width:"min(420px,80vw)",padding:24}}>
+      {!allowed?<><p role="alert">Bu dizide yalnızca ilk yorum sahibi ve ilk yanıt sahibi yanıt verebilir.</p>
+        <button onClick={()=>dialog.current.close()}>Kapat</button></>:<form onSubmit={submit}>
+        <h3>{rootId?"Yanıta yanıt":"Yanıt"}</h3>
+        <p>İlgili bölüm · {rootId?"İlgili yanıt":"Yoruma yanıt"}</p>
+        <textarea aria-label="Yanıtınız" rows={7} style={{width:"100%"}} value={text} disabled={busy}
           onChange={event=>{setText(event.target.value);requestId.current=null;setError("")}}/>
         <p role="status">{error}</p>
         <button type="submit" disabled={busy||!text.trim()}>{busy?"Gönderiliyor…":"Yanıtı gönder"}</button>{" "}
         <button type="button" onClick={()=>dialog.current.close()}>Kapat</button>
-      </form>
+      </form>}
     </dialog>
   </>;
 }

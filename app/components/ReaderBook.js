@@ -5,7 +5,7 @@ import {editionShelf} from "../lib/editionShelf.mjs";
 import {findContribution} from "../lib/readerLinks.mjs";
 import {useState,useRef,useEffect} from "react";
 import {sectionLabel} from "../lib/writtenDrafts.mjs";
-import {rankedReplies} from "../lib/readerReplies.mjs";
+import {rankedReplies,groupSeries} from "../lib/readerReplies.mjs";
 import {scoreSummary} from "../lib/scoreSummary.mjs";
 import VoteHistory from "./VoteHistory";
 import ReaderMedia from "./ReaderMedia";
@@ -48,13 +48,13 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
     return ()=>window.removeEventListener("hashchange",reveal);
   },[sample,showTranslations,loading,rows,published,current,total]);
   function scores(row){
-    const {main,display}=scoreSummary(row.score,retryReplies?[]:replies(row));
+    const {main,display}=scoreSummary(row.score,retryReplies?[]:rankedReplies(threads,row.id));
     return <span style={{display:"flex",flexWrap:"wrap",gap:5}}>
       <strong style={{color:"#1c4681",background:"#e4eeff",padding:"4px 7px",borderRadius:5}}>Asıl puan {main}</strong>
       <strong style={{color:"#075338",background:"#daf1e6",padding:"4px 7px",borderRadius:5}}>Genel puan {display}</strong>
     </span>;
   }
-  function replies(row){return rankedReplies(threads,row.id)}
+  function replies(row){return groupSeries(rankedReplies(threads,row.id))}
   function file(row,compact=false){return media&&["video","audio","image"].includes(row.type)?<ReaderMedia compact={compact} entry={row} slug={bookSlug}/>:null}
   function info(row){
     const {heading,copy}=cardPreview(row);
@@ -134,14 +134,26 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
         }}>Sayfayı küçült　×</button></div>
       {view?.answer&&!answer&&<p>Yanıt artık görüntülenemiyor.</p>}
       {answer&&<article className={s.read} style={{overflowWrap:"anywhere"}}>
-        <h2>{info(view.parent.row).heading}</h2>
+        <details key={answer.id}><summary style={{cursor:"pointer"}}>＋ Asıl yorumu göster</summary>
+          <h2>{info(view.parent.row).heading}</h2>
+          {file(view.parent.row)}<p>{view.parent.row.content}</p>
+        </details>
         <small>{new Date(answer.created_at).toLocaleString("tr-TR")}{answer.score!=null&&" · "+(answer.score||"–")+" puan"}</small>
-        <p>{answer.content}</p>
+        <p style={{whiteSpace:"pre-wrap"}}>{answer.content}</p>
+        <p>Yanıt genel puanı {answer.overall||"–"}</p>
+        {replyForm?.(view.parent.row,answer)}
         {answer.author_answer&&<><h3>Katkı sahibinin karşılığı</h3><p>{answer.author_answer}</p></>}
         {answer.author_nomination&&<p>Katkı sahibi bu yanıtı sonraki baskıya önerdi.</p>}
         {replyVote?.(view.parent.row,answer)}
         {retryReplies&&<p role="alert">Güncel puan yüklenemedi. <button onClick={retryReplies}>Tekrar dene</button></p>}
         {authorForm?.(view.parent.row,answer)}
+        {answer.series.length>0&&<section><h3>Yanıt dizisi ({answer.series.length})</h3>
+          {answer.series.map((child,index)=><article key={child.id} style={{borderLeft:"2px solid #d5af6b",paddingLeft:18,marginBlock:20}}>
+            <small>Yanıt {index+1} · {child.user_id===view.parent.row.user_id?"Yorum sahibi":"Yanıt sahibi"} · {new Date(child.created_at).toLocaleString("tr-TR")} · {child.score||"–"} puan</small>
+            <p style={{whiteSpace:"pre-wrap"}}>{child.content}</p>
+            {replyForm?.(view.parent.row,answer)} {replyVote?.(view.parent.row,child)}
+          </article>)}
+        </section>}
       </article>}
       {view?.missing&&<p>Bu katkı artık bu baskıda görüntülenemiyor.</p>}
       {view?.guide&&<><h2>{current}. baskı için seçim</h2>
@@ -164,7 +176,7 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
           <p>{r.content?.slice(0,180)}{r.content?.length>180?"…":""}</p>
           {replyVote?.(row,r)}
           {r.author_answer&&<small>Katkı sahibi yanıtladı　</small>}
-          <button onClick={()=>open({answer:r,parent:view,title:"Yanıt"})}>Yanıtı büyüt</button>
+          <button onClick={()=>open({answer:r,parent:view,title:"Yanıt"})}>Yanıtı büyüt{r.series.length?" · "+r.series.length+" yanıt":""}</button>
         </article>)}
         {!sample&&!row.edition&&<button onClick={()=>{close();openVote(row.id)}}>Oylama ve yanıtlar →</button>}</>}
       {view?.details&&<><h2>Yazar ve Ayrıntılar</h2><p>Tür · {info(view.details).kind}</p>

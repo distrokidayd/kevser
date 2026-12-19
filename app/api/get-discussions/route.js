@@ -57,7 +57,9 @@ export async function POST(req) {
     }
     const {userId}=await auth();
     for(const thread of threads||[]){
+      const roots=new Set((thread.discussion_replies||[]).filter(r=>!r.root_reply_id&&r.status==="active").map(r=>r.id));
       thread.discussion_replies=(thread.discussion_replies||[])
+        .filter(row=>!row.root_reply_id||roots.has(row.root_reply_id))
         .filter(row=>row.status===undefined||row.status==="active"||(userId&&row.user_id===userId&&row.status==="suspended"))
         .map(publicReply);
     }

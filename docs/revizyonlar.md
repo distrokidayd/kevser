@@ -29,3 +29,9 @@ Sırada scripts/previewFresh.mjs ve yeni şema kurulum sırası, bir bütün ola
 Yeni kurulum ve eski Aralık deneme veritabanından yükseltme artık aynı sırada 25 dosyanın tamamını içeriyor. Oy geçmişi için kendi işlemini açan dosya, birleşik kurulum sırasında dış işlemi erken kapatmıyor. İki izole kurulumda da 20 eser, 22 baskı, mühürlü oy, ortak bakiye ve 280 asıl + 20 yanıt ile 300 genel puan doğrulandı. writtenSections sınaması da geçti.
 
 Sıradaki iş ilk yanıtta mühür şartını üyelikle değiştirmek ve her ilk yanıtı ayrı bir dizinin kökü yapmak. join_book_discussion, reply-discussion ve start-discussion yollarını birlikte incele. Dizinin devamını ana yorum ve ilk yanıt sahibiyle sınırla. Mevcut author_answer ve author_nomination kayıtlarını koru. Yeni SQL dosyasını readerUpdates dizisine ekle ve iki kurulum testini tekrarla.
+
+## Yanıt dizileri
+
+20261219_reply_series.sql ile ilk yanıtı bir üye mühürsüz yazabilir. Devam iletilerini yalnızca ilk yanıt veya ana katkı sahibi yazabilir. Eski yazar karşılıkları korunur. İlk yanıtlar kendi puanına göre sıralanır. Devamlar ayrı aday olmaz, tarih sırasıyla gösterilir. Dizi kökü etkin değilse devam iletisi seçimde ve okuyucu görünümünde yer almaz. İzole yeni kurulum ve yükseltme sınamalarında mühürsüz üye, yabancı kullanıcı reddi, yinelenen istek, yanlış kök, baskı kilidi ve devam oyuyla 300 genel puan doğrulandı. 174 Node testi geçti.
+
+Sırada yazarın tek yanıt, seçili devamlar veya tüm diziyi baskıya önermesi ve bildirimler, ardından silme onayı ve yanıt penceresinin yazı, görüntü, ses biçimleri var. Eski ReplyAuthor alanını mevcut verileri koruyarak birleştir. Gerçek gönderim deneme ortamında kapalıdır.

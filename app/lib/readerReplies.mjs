@@ -1,6 +1,7 @@
 // Never expose request IDs or moderation data to the browser.
-export function publicReply({id,user_id,content,created_at,status,score,author_answer,author_revision,author_nomination}){
+export function publicReply({id,root_reply_id,user_id,content,created_at,status,score,author_answer,author_revision,author_nomination}){
   const row={id,user_id,content,created_at,status};
+  if(root_reply_id)row.root_reply_id=root_reply_id;
   if(Number.isSafeInteger(score))row.score=score;
   if(status==="active"&&Number.isSafeInteger(author_revision)){
     row.author_revision=author_revision;
@@ -20,4 +21,17 @@ export function rankedReplies(threads,contribution){
 export function canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey}){
   return !!(row?.id&&!sample&&!trialVotes&&isLoaded&&userId&&!row.edition&&
     row.type!=="translation"&&(!row.origin||row.origin===editionKey));
+}
+
+export function groupSeries(rows){
+  const roots=rows.filter(row=>!row.root_reply_id);
+  const groups=new Map(roots.map(row=>[row.id,{...row,series:[],overall:row.score??0}]));
+  for(const row of rows){
+    const group=groups.get(row.root_reply_id);
+    if(!group)continue;
+    group.series.push(row);
+    group.overall+=row.score??0;
+  }
+  for(const group of groups.values())group.series.sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)||String(a.id).localeCompare(String(b.id)));
+  return [...groups.values()];
 }

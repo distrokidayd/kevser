@@ -313,8 +313,9 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                 canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
                 <ReplyAuthor key={r.id} reply={r} onSaved={loadThreads}/>:null}
               retryReplies={threadError?()=>loadThreads().catch(()=>{}):null}
-              replyForm={row=>canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
-                <DiscussionReply key={row.id} contributionId={row.id} onSaved={loadThreads}/>:null}
+              replyForm={(row,root)=>canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
+                <DiscussionReply key={JSON.stringify([row.id,root?.id,userId])} rootId={root?.id}
+                  allowed={!root||row.user_id===userId||root.user_id===userId} contributionId={row.id} onSaved={loadThreads}/>:null}
               rows={allComments} loading={commentState} media={showMedia&&!trialVotes}
               people={(row,name)=><ReaderPeople enabled={relations} key={userId||"guest"} name={name} person={row.user_id} author={author} credits={credits} edition={editions?.find(e=>e.id===editionKey)} source={!sample&&row.status!=="suspended"?row.id:null} trial={trialVotes}/>}
               openVote={id=>{setReturnId(id);setExpandedPanel("commentary")}}/>
