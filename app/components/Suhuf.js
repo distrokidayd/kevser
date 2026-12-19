@@ -3,7 +3,24 @@ import {useState,useEffect} from "react";
 import {useAuth} from "@clerk/nextjs";
 import {tabs,shiftTab,pageInput} from "../lib/suhuf.mjs";
 import s from "./suhuf.module.css";
-const initial={handle:"",name:"",bio:"",two:true,theme:"paper",visible:false,tabs:["posts"],hidden:[],revision:0};
+const initial={font:"serif",motion:false,tint:null,handle:"",name:"",bio:"",two:true,theme:"paper",visible:false,tabs:["posts"],hidden:[],revision:0};
+const slots={avatar:"Profil fotoğrafı",cover:"Kapak görseli",wallpaper:"Arka plan"};
+async function prepare(file,slot){
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>16*1024*1024)throw Error();
+ const img=await createImageBitmap(file);
+ try{
+   const canvas=document.createElement("canvas");
+   const scale=Math.min(1,(slot==="avatar"?480:1920)/Math.max(img.width,img.height));
+   canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+   const ctx=canvas.getContext("2d");ctx.fillStyle="#fffaf2";ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   for(const quality of [.89,.75,.6,.45]){
+     const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",quality));
+     if(blob&&blob.size<=1048576)return blob;
+   }
+   throw Error();
+ }finally{img.close()}
+}
 export default function Suhuf({handle}){
  const {userId,isLoaded}=useAuth();
  if(!isLoaded&&!handle)return null;
@@ -12,7 +29,13 @@ export default function Suhuf({handle}){
 function Profile({handle}){
  const [page,set]=useState(null),[status,tell]=useState(""),[all,expand]=useState(false);
  const [tab,choose]=useState(null),[offline,trial]=useState(false),[busy,lock]=useState(false);
+ const [pictures,put]=useState({}),[urls,show]=useState({}),[paused,pause]=useState(false);
  const edit=!handle;
+ useEffect(()=>{
+   const next=Object.fromEntries(Object.entries(pictures).map(([k,v])=>[k,URL.createObjectURL(v)]));
+   show(next);
+   return ()=>Object.values(next).forEach(src=>URL.revokeObjectURL(src));
+ },[pictures]);
  useEffect(()=>{
    const c=new AbortController();
    fetch("/api/suhuf"+(handle?"?handle="+encodeURIComponent(handle):""),{cache:"no-store",signal:c.signal})
@@ -30,23 +53,45 @@ function Profile({handle}){
  const active=page.tabs.includes(tab)?tab:page.tabs[0];
  const items=page.items.filter(i=>i.section===active&&(edit||!page.hidden?.includes(i.key)));
  function update(change){set(prev=>({...prev,...change}));tell("")}
+ function src(slot){
+   if(!page[slot])return null;
+   return urls[slot]||("/api/suhuf?asset="+slot+"&v="+page.revision+(handle?"&handle="+encodeURIComponent(handle):""));
+ }
+ async function picture(slot,file){
+   if(!file){
+     put(prev=>Object.fromEntries(Object.entries(prev).filter(([k])=>k!==slot)));
+     update({[slot]:false});return;
+   }
+   lock(true);
+   try{
+     const image=await prepare(file,slot);
+     put(prev=>({...prev,[slot]:image}));update({[slot]:true});
+   }catch{tell("Görsel hazırlanamadı. 16 MiB altında JPEG, PNG veya WebP seçin.")}
+   finally{lock(false)}
+ }
  async function save(){
    if(!pageInput(page)){tell("Adınızı ve 3–32 karakterlik kullanıcı adını kontrol edin. Küçük Latin harfleri, rakam ve alt çizgi kullanın.");return}
    lock(true);
    try{
      const {items,...payload}=page;
-     const res=await fetch("/api/suhuf",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+     const form=new FormData();
+     form.set("profile",JSON.stringify(payload));
+     for(const [slot,img] of Object.entries(pictures))form.set(slot,img,slot+".jpg");
+     const res=await fetch("/api/suhuf",{method:"POST",body:form});
      const data=await res.json();
      if(!res.ok)throw Error(data.error||"Kaydedilemedi.");
-     update({revision:data.revision});tell("Kaydedildi.");
+     put({});update({revision:data.revision});tell("Kaydedildi.");
    }catch(e){tell(e.message)}finally{lock(false)}
  }
- return <main className={s.page} data-theme={page.theme}>
-   <header className={s.cover}><div>
+ return <main className={s.page} data-theme={page.theme} data-font={page.font}>
+   <div className={s.wall} aria-hidden="true" data-moving={page.motion&&!paused} style={{backgroundColor:page.tint||undefined,backgroundImage:src("wallpaper")?"url("+src("wallpaper")+")":undefined}}/>
+   <header className={s.cover} style={src("cover")?{backgroundImage:"linear-gradient(95deg,#f6e5cb 3%,#f6e5cbd9 34%,transparent 90%),url("+src("cover")+")"}:{}}><div>
+     {src("avatar")&&<img className={s.avatar} alt="" src={src("avatar")}/>} 
      <small>KEVSER　 /　 SUHUF</small>
      <h1>{page.name||"Suhuf sayfam"}</h1>
      <strong>@{page.handle||"kullanıcı"}</strong>
      <p>{page.bio}</p>
+     {page.motion&&<button onClick={()=>pause(!paused)}>{paused?"Hareketi başlat":"Hareketi durdur"}</button>}
    </div></header>
    {edit&&<details className={s.settings} open>
      <summary>Sayfamı düzenle · {page.visible?"Herkese açık":"Gizli"}</summary>
@@ -57,6 +102,17 @@ function Profile({handle}){
       <label>Tema<select value={page.theme} onChange={e=>update({theme:e.target.value})}>
         <option value="paper">Kâğıt</option><option value="night">Gece</option><option value="rose">Gül</option>
       </select></label>
+      <label>Yazı karakteri<select value={page.font} onChange={e=>update({font:e.target.value})}>
+        <option value="serif">Klasik</option><option value="sans">Modern</option><option value="mono">Daktilo</option>
+      </select></label>
+      <section className={s.pictures}>
+       {Object.entries(slots).map(([key,label])=><div key={key}><label>{label}
+         <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const file=e.target.files?.[0];e.target.value="";if(file)picture(key,file)}}/></label>
+         {page[key]&&<button onClick={()=>picture(key,null)}>Kaldır</button>}</div>)}
+       <div><label>Zemin rengi<input type="color" value={page.tint||"#e3c289"} onChange={e=>update({tint:e.target.value})}/></label>
+       <button onClick={()=>update({tint:null})}>Temaya dön</button></div>
+       <label><input type="checkbox" checked={page.motion} onChange={e=>update({motion:e.target.checked})}/> Hareketli arka plan</label>
+      </section>
       <label>Hakkımda<textarea value={page.bio} maxLength={500} onChange={e=>update({bio:e.target.value})}/></label>
       <label><input type="checkbox" checked={page.two} onChange={e=>update({two:e.target.checked})}/> İki sütun</label>
       <label><input type="checkbox" checked={page.visible} onChange={e=>update({visible:e.target.checked})}/> Sayfam herkese açık olsun</label>

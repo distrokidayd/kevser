@@ -8,7 +8,10 @@ export function pageInput(d){
  !Array.isArray(d.tabs)||!d.tabs.every(t=>typeof t==="string"&&Object.hasOwn(tabs,t))||
  new Set(d.tabs).size!==d.tabs.length||!Array.isArray(d.hidden)||
  !d.hidden.every(key=>typeof key==="string"&&/^[a-z]-[a-f0-9-]{36}$/.test(key)))return null;
- return {handle:d.handle,display_name:d.name.trim(),bio:d.bio,visible:d.visible,two_columns:d.two,theme:d.theme,tabs:d.tabs,hidden:[...new Set(d.hidden)],revision:d.revision+1};
+ const {font="serif",motion=false,tint=null}=d;
+ if(!["serif","sans","mono"].includes(font)||typeof motion!=="boolean"||
+   (tint!==null&&(typeof tint!=="string"||!/^#[0-9a-f]{6}$/i.test(tint))))return null;
+ return {font,motion,tint,handle:d.handle,display_name:d.name.trim(),bio:d.bio,visible:d.visible,two_columns:d.two,theme:d.theme,tabs:d.tabs,hidden:[...new Set(d.hidden)],revision:d.revision+1};
 }
 export function shiftTab(list,t,n){
  const i=list.indexOf(t);

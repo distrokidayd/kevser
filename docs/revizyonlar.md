@@ -83,3 +83,9 @@ Sıradaki iş merkezi /@kullanıcı Suhuf sayfası. Önce middleware.js dil yön
 /tr/suhuf görünüm denemesi ve /@kollektif biçiminde yönlendirme eklendi. 20261219_suhuf.sql ve ayrı test ortamında KEVSER_SUHUF gerekli. İsim benzersiz ve kayıttan sonra sabit. İlk ayar gizli. Üç tema, sütun seçimi, sekme sırası ve tekil gizleme desteklenir. Sunucu görünür ve izinli içerikleri döndürür. Sohbet kimliklerinde sayfa bağlantısı yalnız açık sayfalar için gelir. 181 Node testi ve 33 dosyalı iki izole kurulum geçti. Örnek hesaba gerçek kayıt eklenmedi.
 
 Sıradaki iş profil sayfasından /tr/suhuf düzenleyicisine erişim, özel kapak, fotoğraf, yazı tipi ve hareketli zemin. Ardından bağımsız gönderiler ve sabitleme, sosyal ağlara paylaşım ve üç seçenekli IFTTT aktarımı. Eserlerim ve Suhuf sekmeleri henüz boş. Üretim ve gerçek sosyal paylaşımlar kapalı kalacak.
+
+## Suhuf görsel ayarları
+
+Profil üzerinden Suhuf sayfamı düzenle bağlantısı açılır. Görünüm denemesinde avatar, kapak ve zemin ayrı ayrı seçilir. Üç yazı tipi, zemin rengi ve durdurulabilen hareketli ışıklar eklendi. Hareket azaltma tercihine uyulur. 20261219_suhuf_style.sql ile görünürlük özel görsellere de uygulanır. Depolama yalnız ayrı test ortamında kullanılabilir. Dosyalar tarayıcıda JPEG biçimine dönüştürülür ve 1 MiB ile sınırlanır. İmzalı bağlantılar 90 saniye geçerlidir.
+
+182 Node testi ve 34 dosyalı iki izole kurulum geçti. Gerçek depolama veya cihazla yükleme sınanmadı. Sırada Suhuf'ta özgün yazı, makale, kitap alıntısı, sabitleme ve ziyaretçi görünümü. Ardından görsel, video, ses, başka paylaşımı alıntılama ve IFTTT tercihlerini tamamla.
