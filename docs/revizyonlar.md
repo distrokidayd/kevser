@@ -197,3 +197,7 @@ Dosya yüklemenin yanında görüntü ve ses kaydı eklenebilir. Kamera veya mik
 ## 19 Aralık 2026 · Sunum ve animasyon taslakları
 Ana katkıda yerel GIF ve PPTX dosyaları seçilip Kevser medya taslağına eklenebilir. PPTX metni dosya numarası sırasıyla slayt slayt gösterilir. Düzen, çizimler ve animasyonlar oynatılmaz. Sunum metni önizlemesi 20 MiB ile sınırlı. İki yeni biçim sunucuya gönderilmez. Mevcut paylaşım biçimleri korunur.
 225 test geçti. Taslak dönüşü bayt düzeyinde sınandı. Sonraki adım tarayıcıda örnek PPTX ile metin çıkarımını ve gerçek sunum sırasını kontrol etmek.
+
+## 19 Aralık 2026 · Sunumdaki slayt sırası
+PowerPoint metin önizlemesi sunumdaki sırayı izliyor. Liste dışı dosyalar gösterilmiyor. Eksik ve harici slayt bağlantılarında önizleme duruyor. 225 test geçti. Chrome'da yerel bir örnekle ters sıralama, kullanılmayan slayt, metin parçaları ve geçersiz bağlantılar doğrulandı. Gerçek kullanıcı belgeleri kullanılmadı.
+Sırada yazılı katkı önizlemesinde uzun metinlerin sayfalama ve metin bütünlüğünü kontrol etmek var.
