@@ -13,7 +13,7 @@ export async function GET(request){
   if(!await getAdmin())return fail(403);
   const db=classicDb();
   const slug=new URL(request.url).searchParams.get("book");
-  const {data:policy,error}=await db.from("selection_policy").select("removal_floor,changed_at").single();
+  const {data:policy,error}=await db.from("selection_policy").select("*").single();
   if(error)return fail(503);
   const books=await db.from("books").select("id,title,author,slug").order("title");
   if(books.error)return fail(503);
@@ -42,8 +42,14 @@ export async function POST(request){
     return Response.json({edition:result.data});
   }
   if(!Number.isInteger(body?.floor)||body.floor>=0||body.floor < -2147483648||typeof body.version!=="string")return fail(400);
+  const limits={};
+  if(body.minimumMain!==undefined||body.minimumOverall!==undefined){
+    if(![body.minimumMain,body.minimumOverall].every(v=>Number.isInteger(v)&&v>=0&&v<=2147483647))return fail(400);
+    limits.minimum_main=body.minimumMain;
+    limits.minimum_overall=body.minimumOverall;
+  }
   const {data,error}=await classicDb().from("selection_policy")
-    .update({removal_floor:body.floor,changed_by:admin,changed_at:new Date().toISOString()})
+    .update({...limits,removal_floor:body.floor,changed_by:admin,changed_at:new Date().toISOString()})
     .eq("singleton",true).eq("changed_at",body.version).select("changed_at").maybeSingle();
   if(error)return fail(503);
   return data?Response.json({ok:true}):fail(409);

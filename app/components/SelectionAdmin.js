@@ -19,6 +19,14 @@ function Candidate({entry,slug,mediaEnabled}){
 export default function SelectionAdmin(){
   const [slug,setSlug]=useState("");
   const [data,setData]=useState(null);
+  const [main,setMain]=useState("");
+  const [overall,setOverall]=useState("");
+  function resetPolicy(policy){
+    setFloor(String(policy.removal_floor));
+    setMain(String(policy.minimum_main??200));
+    setOverall(String(policy.minimum_overall??300));
+    setConfirmed(false);
+  }
   const [floor,setFloor]=useState("");
   const [busy,setBusy]=useState(false);
   const [notice,setNotice]=useState("");
@@ -36,7 +44,7 @@ export default function SelectionAdmin(){
       const snapshot=await result.json();
       if(!controller.signal.aborted){
         setData(snapshot);
-        setFloor(String(snapshot.policy.removal_floor));
+        resetPolicy(snapshot.policy);
       }
     }
     load().catch(()=>{if(!controller.signal.aborted)setData(false)});
@@ -44,20 +52,20 @@ export default function SelectionAdmin(){
   },[slug,revision]);
   async function save(event){
     event.preventDefault();
-    if(data.readOnly||busy||Number(floor)===data.policy.removal_floor)return;
+    if(data.readOnly||busy||!changed)return;
     setBusy(true);
     try{
       const result=await fetch("/api/admin/selection",{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({floor:Number(floor),version:data.policy.changed_at})});
+        body:JSON.stringify({...(available?{minimumMain:Number(main),minimumOverall:Number(overall)}:{}),floor:Number(floor),version:data.policy.changed_at})});
       if(result.status===409)setNotice("Ayar başka bir oturumda değişti. Güncel değeri kontrol edin.");
       else if(!result.ok)throw Error();
-      else setNotice("Tüm kitaplar için alt barem kaydedildi.");
+      else setNotice("Seçim ayarları kaydedildi.");
       setRevision(n=>n+1);
     }catch{setNotice("Kaydetme doğrulanamadı. Tekrar deneyin.")}
     finally{setBusy(false)}
   }
   async function record(){
-    if(data.readOnly||!confirmed||busy||Number(floor)!==data.policy.removal_floor)return;
+    if(data.readOnly||!confirmed||busy||changed)return;
     setBusy(true);
     try{
       const response=await fetch("/api/admin/selection",{method:"POST",headers:{"Content-Type":"application/json"},
@@ -73,21 +81,30 @@ export default function SelectionAdmin(){
   if(!data)return null;
   const r=data.round;
   const impact=roundImpact(r,Number(floor));
-  const changed=Number(floor)!==data.policy.removal_floor;
+  const available=data.policy.minimum_main!=null&&data.policy.minimum_overall!=null;
+  const limitsChanged=available&&(main===""||overall===""||Number(main)!==data.policy.minimum_main||Number(overall)!==data.policy.minimum_overall);
+  const changed=limitsChanged||Number(floor)!==data.policy.removal_floor;
   return <details open={expanded} onToggle={event=>setExpanded(event.currentTarget.open)} style={{background:"#fffefa",color:"#153931",padding:18,marginBlock:16,borderRadius:12}}>
     <summary style={{cursor:"pointer"}}>Baskı seçimi ve silme baremi</summary>
     <form onSubmit={save}>
+      <fieldset disabled={busy||!available||data.readOnly}>
+        <legend>Nitelikli katkı koşulları</legend>
+        <label>En az asıl puan <input type="number" min="0" max="2147483647" required value={main} onChange={e=>{setMain(e.target.value);setConfirmed(false);setNotice("")}}/></label>
+        <label> veya en az genel puan <input type="number" min="0" max="2147483647" required value={overall} onChange={e=>{setOverall(e.target.value);setConfirmed(false);setNotice("")}}/></label>
+        <p>Koşullardan biri yeterlidir. Baskı sırası yalnızca asıl puana göre belirlenir.</p>
+        {!available&&<p>Önerilen eşikler gösteriliyor. Veritabanı güncellemesi bekleniyor.</p>}
+      </fieldset>
       <label>Tüm kitaplar için alt barem <input type="number" disabled={busy} min="-2147483648" max="-1" required value={floor} onChange={e=>{setFloor(e.target.value);setConfirmed(false);setNotice("")}}/></label>
       {data.readOnly&&<p>Deneme modunda baremi değiştirebilir ve etkisini inceleyebilirsiniz. Ayarlar ve baskılar kaydedilmez.</p>}
-      {changed&&<button type="button" disabled={busy} onClick={()=>setFloor(String(data.policy.removal_floor))}>Kayıtlı değere dön</button>}
-      {changed&&r?.remaining===0&&!impact&&<p role="status">Deneme hesaplanamadı. Geçerli bir negatif tam sayı girin. Sorun sürerse baskı verilerinin güncellenmesi gerekir.</p>}
-      {changed&&impact&&<aside aria-live="polite" style={{padding:16,background:"#fff2d1",borderRadius:12,marginBlock:12}}>
+      {changed&&<button type="button" disabled={busy} onClick={()=>resetPolicy(data.policy)}>Kayıtlı değere dön</button>}
+      {changed&&!limitsChanged&&r?.remaining===0&&!impact&&<p role="status">Deneme hesaplanamadı. Geçerli bir negatif tam sayı girin. Sorun sürerse baskı verilerinin güncellenmesi gerekir.</p>}
+      {changed&&!limitsChanged&&impact&&<aside aria-live="polite" style={{padding:16,background:"#fff2d1",borderRadius:12,marginBlock:12}}>
         <strong>{data.books.find(book=>book.slug===data.selected)?.title} · Kaydedilmemiş barem denemesi</strong>
         <p>{impact.cutoff===null?"Otomatik silme uygulanmaz.":"Silme sınırı "+impact.cutoff.toLocaleString("tr-TR")+" puan."} Silinecek katkı sayısı kayıtlı baremle {r.flagged}, denemede {impact.excluded.length}.</p>
         <p>{impact.carried} katkı kalır. Sonraki eşik {r.nextThreshold} olarak korunur. {impact.needed} yeni katkı gerekir.</p>
         {impact.excluded.length>0&&<details><summary>Etkilenen katkılar</summary>{impact.excluded.map(item=><Candidate key={item.id} entry={item} slug={data.selected} mediaEnabled={data.mediaEnabled}/>)}</details>}
       </aside>}
-      {!data.readOnly&&<button disabled={busy||!changed}>Baremi kaydet</button>}
+      {!data.readOnly&&<button disabled={busy||!changed}>Seçim ayarlarını kaydet</button>}
     </form>
     <p role="status">{notice}</p>
     {r && <>
@@ -106,8 +123,8 @@ export default function SelectionAdmin(){
           <p>Sonraki baskının eşiği · {h.carried} devreden + 40 yeni = <strong>{h.carried+40} katkı</strong>. Silinen katkılar bu eşiği düşürmez.</p>
          </article>)}
       </details>
-      <h3>{r.edition}. baskı önizlemesi · {r.waiting} / {r.threshold} katkı</h3>
-      {changed&&<p>Aşağıdaki liste kayıtlı bareme göre hesaplandı.</p>}
+      <h3>{r.edition}. baskı önizlemesi · {r.waiting} / {r.threshold} {available?"nitelikli katkı":"katkı"}</h3>
+      {changed&&<p>Aşağıdaki liste kayıtlı ayarlara göre hesaplandı.</p>}
       {r.remaining>0?<p>İlk {r.places} çalışmanın seçimi için {r.remaining} katkı daha gerekiyor.</p>:<>
         <p>Yayımlanmış katkılar ve adayların puan ortalaması {r.mean.toLocaleString("tr-TR")}. Sonraki eşik {r.nextThreshold}.</p>
         <p>{r.cutoff===null?"Bu turda otomatik silme uygulanmaz.":"Silme sınırı "+r.cutoff+" puan. Sınırda veya altında kalan "+r.flagged+" bekleyen katkı var."}</p>
@@ -117,7 +134,7 @@ export default function SelectionAdmin(){
         </details>}
         {!data.readOnly&&!changed&&<><p>Bu işlem yayımlanmış baskıyı Kevser’e kaydeder. Seçilen katkılar oylamadan çıkar ve sınırdaki kayıtlar arşivlenir.</p>
         <label><input type="checkbox" checked={confirmed} onChange={event=>setConfirmed(event.target.checked)}/> Bu listedeki katkılarla {r.edition}. baskının yayımlandığını doğruluyorum.</label>
-        <button disabled={!confirmed||busy||Number(floor)!==data.policy.removal_floor} onClick={record}>Yayımlanan baskıyı kaydet</button>
+        <button disabled={!confirmed||busy||changed} onClick={record}>Yayımlanan baskıyı kaydet</button>
         </>}
       </>}
       <small>Önizleme kayıtlı baremi kullanır. Burada yapılan hesaplama katkıları yayımlamaz veya silmez.</small>

@@ -17,3 +17,9 @@ Her kitabın sağ ortasında sabit sohbet balonu açılır. İlk sekme Kitap Gru
 ## İlerleme
 
 İlk adım ana ve genel puanı ayırır, yanıt oyunu tek ağırlığa indirir. Sırada yönetici eşikleri, sunucuda nitelikli aday sayımı ve seçim, ilerleme göstergeleri ve iç içe yanıtlar var. Canlı veritabanına geçiş yapılmadı.
+
+## Nitelikli seçim
+
+20261219_qualified_selection.sql, 20261219_unweighted_replies.sql sonrasında uygulanır. Sunucu nitelikli adayları sayar ve sadece asıl puanla sıralar. Yönetimde iki eşik ayrı kaydedilir. Eski şemada alanlar bilgilendirme amaçlı kilitli kalır. İzole qualifiedSelection.mjs testi 90 katkıdan 40 aday, 20 seçim, aynı puanda yeniye öncelik, askıdaki yanıt, eski onayın reddi, olumsuz katkıların denetimi ve 60 eşiğini sınar. Üretime uygulanmadı.
+
+Sırada scripts/previewFresh.mjs ve yeni şema kurulum sırası, bir bütün olarak izole test, ardından yanıt dizileri var. Silme önizlemesinde niteliksiz kayıtların devreden sayıyı azaltmadığını koru.

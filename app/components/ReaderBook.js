@@ -120,7 +120,7 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
           </button>)}
         <button className={s.next} onClick={()=>open({guide:true})}><Cover {...cover} number={current}/>
           <span><strong>{current}. baskı hazırlanıyor</strong>
-          {progress&&<><progress aria-label="Baskı için toplanan katkılar" value={progress.waiting} max={progress.threshold}/>{progress.waiting} / {progress.threshold} özgün katkı<br/>
+          {progress&&<><progress aria-label="Baskı için toplanan katkılar" value={progress.waiting} max={progress.threshold}/>{progress.waiting} / {progress.threshold} {round?.minimumMain!=null?"nitelikli":"özgün"} katkı<br/>
             {progress.remaining?progress.remaining+" katkı daha gerekiyor":"Seçim eşiğine ulaşıldı"}<br/></>}
           Bu baskı nasıl hazırlanır? →</span></button>
       </div>
@@ -146,7 +146,8 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
       {view?.missing&&<p>Bu katkı artık bu baskıda görüntülenemiyor.</p>}
       {view?.guide&&<><h2>{current}. baskı için seçim</h2>
         <p>Kitabını mühürle ekleyen üyeler günde üç özgün katkı sunabilir. Her 24 saatte 100 olumlu ve 100 olumsuz puan yenilenir. Kitabın mührüne sahip okurun asıl katkıya verdiği oy dört kat ağırlık taşır. Yanıt oyları bir kat sayılır.</p>
-        {progress&&<p>Kitap genelinde {progress.waiting} / {progress.threshold} katkı toplandı. {progress.remaining?"Seçim için "+progress.remaining+" katkı daha gerekiyor.":"Seçim eşiğine ulaşıldı."} Puan sırasındaki ilk {progress.places} katkı değerlendirmeye alınacak.</p>}
+        {round?.minimumMain!=null&&<p>En az {round.minimumMain} asıl puan veya {round.minimumOverall} genel puan alan katkılar sayılır. Sıralamada yalnızca asıl puan kullanılır.</p>}
+        {progress&&<p>Kitap genelinde {progress.waiting} / {progress.threshold} {round?.minimumMain!=null?"nitelikli katkı":"katkı"} toplandı. {progress.remaining?"Seçim için "+progress.remaining+" katkı daha gerekiyor.":"Seçim eşiğine ulaşıldı."} Puan sırasındaki ilk {progress.places} katkı değerlendirmeye alınacak.</p>}
         <p>Eşiğe ulaşıldığında net puan sırasındaki katkıların üst yarısı yayın değerlendirmesine alınır. Tek sayıda yukarı yuvarlanır. Baskı yayımlandığında buradan açılabilir.</p></>}
       {view?.list&&(view.list.length?<div className={s.gallery}>{view.list.map(card)}</div>:<p>Bu baskıda seçtiğiniz dilde görüntülenebilen katkı yok.</p>)}
       {row&&<><div className={s.line}>{scores(row)}<h2>{info(row).heading}</h2><button onClick={()=>open({details:row,parent:view})}>Yazar ve Ayrıntılar</button></div>
