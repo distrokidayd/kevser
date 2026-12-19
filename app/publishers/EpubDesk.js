@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from "react";
 import {localStudioEdition,latestLocalDraft,studioEdition,studioFilename,downloadStudioFile,exportStudioDraft,latestStudioDraft,saveStudioDraft,readStudioDraft,deleteStudioDraft,studioIndex} from "../lib/studioDrafts.mjs";
 import {paragraphChanged,discardParagraph,hasStudioChanges} from "../lib/studioEdit.mjs";
 import {prepareStudioBook} from "../lib/studioOpen.mjs";
-import {studioVersions} from "../lib/studioVersions.mjs";
+import {studioVersions,watchStudioVersions} from "../lib/studioVersions.mjs";
 import s from "./studio.module.css";
 
 export default function EpubDesk({member,request,choose,dirtyRef}){
@@ -16,10 +16,16 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
  const versions=studioVersions(list,search,scope,edition,limit);
  const [listError,failed]=useState(false);
  useEffect(()=>{
-   let active=true;
-   studioIndex(member).then(rows=>{if(active){show(rows);failed(false)}}).catch(()=>{if(active)failed(true)});
-   return ()=>{active=false};
- },[member,refresh]);
+   if(!member){show([]);failed(false);return}
+   return watchStudioVersions(window,()=>studioIndex(member),opened,(rows,missing)=>{
+     show(rows);failed(false);
+     if(missing){
+       opened.current=null;
+       dirtyRef.current=applied.current=true;
+       setMessage("Açık sürüm artık kayıtlı değil. Çalışman masada duruyor. Yeni sürüm kaydet veya EPUB kopyasını indir.");
+     }
+   },()=>failed(true));
+ },[member,refresh,dirtyRef]);
  useEffect(()=>()=>{loader.current++;section.current++;dirtyRef.current=false},[dirtyRef]);
  async function save(){
    const serial=loader.current;

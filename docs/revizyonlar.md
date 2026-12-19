@@ -435,3 +435,7 @@ On beş günlük planın bitiş saati ve beş günlük uzatmanın getireceği so
 ## 19 Aralık 2026 · Raftan kaldırılan baskının planı
 
 Raf boşken de yayınevi kullanıcısı baskı kodunu görüp onaylayarak çalışma planını tamamlayabilir. İşlem yalnızca o planın süre kaydını kaldırır. Başka sekmede değişen plan, EPUB taslağı ve diğer hesapların kayıtları korunur. 285 test geçti. Sırada stüdyoda taslak ve sürüm geçmişiyle ilgili açık işlerin son denetimi var.
+
+## 19 Aralık 2026 · Stüdyoda sekmeler arası sürüm geçmişi
+
+Stüdyoya geri dönüldüğünde sürüm listesi yeniden okunuyor. Başka bir sekmede silinen açık sürüm masada tutuluyor ve kaydedilmemiş olarak işaretleniyor. Geciken liste yanıtları daha yeni bir kaydı geçersiz kılamıyor. 286 test geçti. Sırada onaylı kapsam ile önizlemede gerçekten açılabilen özelliklerin karşılaştırılması ve izole veritabanı gerektiren adımların belirlenmesi var.

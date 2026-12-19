@@ -17,3 +17,20 @@ export function studioVersions(rows,query,scope,edition,limit=10){
  });
  return {count:matches.length,visible:matches.slice(0,limit),latest};
 }
+
+// Re-read metadata only. A newer tab must never replace an open manuscript.
+export function watchStudioVersions(events,read,opened,receive,fail){
+ let generation=0;
+ async function sync(){
+   const request=++generation,version=opened.current;
+   try{
+     const rows=await read();
+     if(request!==generation)return;
+     const missing=!!version&&version===opened.current&&!rows.some(row=>row.version===version);
+     receive(rows,missing);
+   }catch{if(request===generation)fail()}
+ }
+ events.addEventListener("focus",sync);
+ sync();
+ return ()=>{generation++;events.removeEventListener("focus",sync)};
+}
