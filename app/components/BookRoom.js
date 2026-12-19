@@ -2,7 +2,7 @@
 import {useState,useRef,useEffect} from "react";
 import {localEventTimes,eventLabel} from "../lib/eventTime.mjs";
 import {SignInButton} from "@clerk/nextjs";
-import {eventPosition,restoreEvent,roomDraftKey,updateRoomDraft} from "../lib/roomHistory.mjs";
+import {readingCursor,eventPosition,restoreEvent,roomDraftKey,updateRoomDraft} from "../lib/roomHistory.mjs";
 import {roomSessionMatches,roomScoreWarning} from "../lib/roomPrivacy.mjs";
 import {Controls} from "./ReaderPeople";
 import s from "./bookRoom.module.css";
@@ -37,25 +37,45 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
  useEffect(()=>{
    if(!open)return;
    const ctrl=new AbortController();
-   let pending=false;
+   let pending=false,first=null,held=null;
+   async function page(before){
+     const params=new URLSearchParams(query);
+     if(before)params.set("before",before);
+     const res=await fetch("/api/book-room?"+params,{signal:ctrl.signal,cache:"no-store"});
+     if(!res.ok)throw Error();
+     const data=await res.json();
+     if(!roomSessionMatches(data,userId))throw Error("session");
+     return data;
+   }
    async function load(){
      if(pending)return;
      pending=true;
      try{
-       const res=await fetch("/api/book-room?"+query,{signal:ctrl.signal,cache:"no-store"});
-       if(!res.ok)throw Error();
-       const data=await res.json();
+       let data=await page(held);
        if(ctrl.signal.aborted)return;
-       if(!roomSessionMatches(data,userId)){setFeed(null);warn("Oturum değişti. Sayfayı yenileyin.");return}
-       setFeed({...data,query});
+       if(!held&&!cursors.length&&kind!=="event"){
+         const before=readingCursor(first,data.items,panel.current?.scrollTop);
+         if(before){
+           data=await page(before);
+           if(ctrl.signal.aborted)return;
+           held=before;
+         }
+       }
+       first=data.items[0]?.id;
+       setFeed({...data,query,held});
        warn(old=>old==="Sohbet yüklenemedi."?"":old);
-     }catch{if(!ctrl.signal.aborted)warn("Sohbet yüklenemedi.")}
+      }catch(err){
+       if(ctrl.signal.aborted)return;
+       if(err.message==="session"){
+         setFeed(null);warn("Oturum değişti. Sayfayı yenileyin.");
+       }else warn("Sohbet yüklenemedi.");
+     }
      finally{pending=false}
    }
    load();
    const timer=setInterval(()=>{if(!document.hidden)load()},15000);
    return ()=>{clearInterval(timer);ctrl.abort()};
- },[open,query,tick,userId]);
+ },[open,query,tick,userId,kind,cursors.length]);
  const origin=useRef(null),returning=useRef(null);
  function go(next,item=null,button=null){
    if(!item&&!event&&next===tab)return;
@@ -90,7 +110,7 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
        }else warn(result.error||"Gönderilemedi.");
        return;
      }
-     edit(null);setCursors([]);compose(false);refresh(n=>n+1);
+     panel.current.scrollTop=0;edit(null);setCursors([]);compose(false);refresh(n=>n+1);
    }catch{warn("Gönderim doğrulanamadı. Taslağınız burada duruyor. Tekrar göndermeden önce listeyi kontrol edin.")}
    finally{lock(false)}
  }
@@ -121,7 +141,9 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
    <span>{author}<br/>{title}</span>
   </button>
   <dialog ref={panel} className={s.panel} aria-label={title+" kitap grubu"} onClose={()=>{toggle(false);setFeed(prev=>prev?{...prev,items:[],more:false}:null)}}>
-   <header><div>{author} / {title}</div><button aria-label="Kapat" onClick={()=>panel.current.close()}>×</button></header>
+   <header><div>{author} / {title}</div>
+    {current?.held&&<button className={s.gold} type="button" disabled={busy} onClick={()=>{panel.current.scrollTop=0;refresh(n=>n+1)}}>↑ Yeni mesajlar</button>}
+    <button aria-label="Kapat" onClick={()=>panel.current.close()}>×</button></header>
    <nav>{["chat","event"].map(t=><button disabled={busy} key={t} onClick={()=>go(t)} aria-pressed={t===tab}>{t==="chat"?"Kitap Grubu":"Etkinlik / Duyuru"}</button>)}</nav>
    {event&&<button disabled={busy} onClick={()=>go("event")}>← Duyurulara dön · {event.title}</button>}
    {error&&<p role="alert">{error}</p>}
@@ -177,7 +199,7 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
     </article>)}
     {(current.more||cursors.length>0)&&<nav aria-label="Sohbet geçmişi">
       <button disabled={busy||!cursors.length} onClick={()=>{setCursors(prev=>prev.slice(0,-1));panel.current.scrollTop=0}}>← Daha yeni</button>
-      <button disabled={busy||!current.more} onClick={()=>{setCursors(prev=>[...prev,current.items.at(-1).id]);panel.current.scrollTop=0}}>Daha eski →</button>
+      <button disabled={busy||!current.more} onClick={()=>{setCursors(prev=>[...prev,...(current.held?[current.held]:[]),current.items.at(-1).id]);panel.current.scrollTop=0}}>Daha eski →</button>
     </nav>}
    </>}
   </dialog>

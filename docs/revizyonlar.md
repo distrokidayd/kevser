@@ -409,3 +409,9 @@ Etkinliği oluşturan üye tarayıcısının saat dilimini ve etkinlik saatini o
 Etkinlik formu açıkken profil puanı 400'ün altına düşerse taslak ve görsel korunuyor, gönderim duruyor. Üye eksik puanını görebiliyor ve güncel puanı yeniden isteyebiliyor. Sunucu hak değişikliği bildirdiğinde bakiye otomatik kontrol ediliyor. Sohbet ve etkinlik yanıtlarına puan eşiği uygulanmıyor.
 
 279 test ve izole PGlite kurulumu geçti. 399, 400 ve geçersiz puan ile sıfır puanlı üyenin yanıt hakkı kontrol edildi. Sırada kitap sohbetinde yeni gelen mesajların uzun listede okuma konumunu etkilemesini incele.
+
+## 19 Aralık 2026 · Sohbette okuma konumu
+
+Kitap grubunda veya duyuru yanıtlarında okur aşağı kaymışken yeni mesaj gelirse mevcut sayfa korunur. Üstteki “Yeni mesajlar” düğmesi son akışa döner. Sabitlenen sayfa da sunucudan yeniden okunduğundan ad ve profil görünürlüğü değişiklikleri uygulanır. Önceki ilk ileti son 50 kayıtta bulunamazsa güncel liste kullanılır.
+
+280 test geçti. 50 mesajlık sayfaya üç mesaj eklenmesi ve önceki ilk mesajın kaybolması sınandı. Sırada Suhuf sayfasında tekil gizlilik tercihlerinin sekmeler, öne çıkarılan gönderiler ve dış paylaşım bağlantılarında tutarlılığını kontrol et.

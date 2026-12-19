@@ -24,3 +24,11 @@ export function updateRoomDraft(previous,key,patch){
  else next.set(key,draft);
  return next;
 }
+
+// Pages are newest first. An exclusive cursor just above the former first
+// post keeps the full reading window, including the last message on screen.
+export function readingCursor(first,items,scrollTop){
+ if(!first||scrollTop<=0)return null;
+ const at=items.findIndex(item=>item.id===first);
+ return at>0?items[at-1].id:null;
+}

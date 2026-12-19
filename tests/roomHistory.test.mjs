@@ -38,3 +38,15 @@ test("Sohbet, etkinlik görseli ve her duyurunun yanıtı ayrı tutulur",()=>{
  assert.equal(sent.get(key("chat")).body,"Kitap");
  assert.equal(updateRoomDraft(sent,key("event"),{photo:null}).get(key("event")).title,"Buluşma");
 });
+
+import {readingCursor} from "../app/lib/roomHistory.mjs";
+test("Yeni mesajlar son görünen mesajı sayfa dışına itmez",()=>{
+ const rows=Array.from({length:53},(_,i)=>({id:String(53-i)}));
+ const before=readingCursor("50",rows.slice(0,50),220);
+ assert.equal(before,"51");
+ const kept=rows.slice(rows.findIndex(r=>r.id===before)+1);
+ assert.equal(kept[0].id,"50");
+ assert.equal(kept.at(-1).id,"1");
+ for(const [id,y] of [["50",0],["53",100],["removed",80],[null,5]])
+   assert.equal(readingCursor(id,rows,y),null);
+});
