@@ -11,3 +11,16 @@ export function restoreEvent(panel,position){
  panel.scrollTop+=current-offset;
  return button;
 }
+
+
+// In-memory only. Paging through older posts must not split a draft.
+export function roomDraftKey(member,book,kind,event){
+ return JSON.stringify([member,book,kind,kind==="answer"?event:null]);
+}
+export function updateRoomDraft(previous,key,patch){
+ const next=new Map(previous);
+ const draft={...previous.get(key),...patch};
+ if(!patch||!Object.values(draft).some(Boolean))next.delete(key);
+ else next.set(key,draft);
+ return next;
+}

@@ -1,7 +1,7 @@
 "use client";
 import {useState,useRef,useEffect} from "react";
 import {SignInButton} from "@clerk/nextjs";
-import {eventPosition,restoreEvent} from "../lib/roomHistory.mjs";
+import {eventPosition,restoreEvent,roomDraftKey,updateRoomDraft} from "../lib/roomHistory.mjs";
 import {roomSessionMatches} from "../lib/roomPrivacy.mjs";
 import {Controls} from "./ReaderPeople";
 import s from "./bookRoom.module.css";
@@ -13,6 +13,22 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
  const [writing,compose]=useState(false),[busy,lock]=useState(false);
  const [cursors,setCursors]=useState([]);
  const kind=event?"answer":tab;
+ const [drafts,setDrafts]=useState(()=>new Map());
+ const draftKey=roomDraftKey(userId,book,kind,event?.id);
+ const draft=drafts.get(draftKey)||{};
+ function edit(patch){setDrafts(old=>updateRoomDraft(old,draftKey,patch))}
+ function field(name){
+   return {name,disabled:busy,value:draft[name]||"",onChange:e=>edit({[name]:e.target.value})};
+ }
+ function choosePhoto(e){
+   const photo=e.target.files?.[0];
+   e.target.value="";
+   if(!photo)return;
+   if(!photo.size||photo.size>3*1024*1024||!["image/jpeg","image/png","image/webp"].includes(photo.type)){
+     warn("En fazla 3 MiB boyutunda bir JPEG, PNG veya WebP seçin.");return;
+   }
+   warn("");edit({photo});
+ }
  const query=new URLSearchParams({book,kind,before:cursors.at(-1)||"",event:event?.id||""}).toString();
  useEffect(()=>{
    if(!open)return;
@@ -56,11 +72,12 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
      if(data.get("start"))data.set("start",new Date(data.get("start")).toISOString());
      data.set("member",userId);data.set("book",book);data.set("kind",kind);
      if(event)data.set("event",event.id);
+     if(kind==="event"&&draft.photo)data.set("photo",draft.photo);
      const res=await fetch("/api/book-room",{method:"POST",body:data});
      const result=await res.json();
      if(!result.ok){warn(result.error||"Gönderilemedi.");return}
-     form.reset();setCursors([]);compose(false);refresh(n=>n+1);
-   }catch{warn("Gönderim doğrulanamadı.")}
+     edit(null);setCursors([]);compose(false);refresh(n=>n+1);
+   }catch{warn("Gönderim doğrulanamadı. Taslağınız burada duruyor. Tekrar göndermeden önce listeyi kontrol edin.")}
    finally{lock(false)}
  }
  const current=feed?.query===query?feed:null;
@@ -96,18 +113,23 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
    {!current?!error&&<p>Yükleniyor…</p>:<>
     {current.offline?<p>Önizleme · {tab==="chat"?"Bu kitap için sohbet henüz açılmadı.":"Etkinlik oluşturmak için 400 profil puanı gerekir. Tüm üyeler etkinliklere yanıt verebilir."}</p>:
      !current.signed?<SignInButton mode="modal"><button>Sohbete katılmak için giriş yap</button></SignInButton>:
-     kind==="event"&&!writing?<button className={s.gold} onClick={()=>current.score<400?warn("Etkinlik oluşturmak için en az 400 profil puanı gerekiyor. Puanınız "+current.score+". Eksik puan "+(400-current.score)+"."):compose(true)}>＋ Etkinlik oluştur</button>:
+     kind==="event"&&!writing?<button className={s.gold} onClick={()=>current.score<400?warn("Etkinlik oluşturmak için en az 400 profil puanı gerekiyor. Puanınız "+current.score+". Eksik puan "+(400-current.score)+"."):compose(true)}>{drafts.has(draftKey)?"Etkinlik taslağına dön":"＋ Etkinlik oluştur"}</button>:
      <form onSubmit={send} key={query}>
        {kind==="event"&&<>
-        <input name="title" aria-label="Başlık" placeholder="Etkinlik başlığı" required/>
-        <input name="start" aria-label="Tarih ve saat" type="datetime-local"/>
-        <input name="venue" aria-label="Yer" placeholder="Buluşma yeri"/>
-        <label>Etkinlik görseli · En fazla 3 MiB<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"/></label>
-        <input name="link" aria-label="Bağlantı" type="url" placeholder="https://…"/>
+        <input {...field("title")} aria-label="Başlık" placeholder="Etkinlik başlığı" required/>
+        <input {...field("start")} aria-label="Tarih ve saat" type="datetime-local"/>
+        <input {...field("venue")} aria-label="Yer" placeholder="Buluşma yeri"/>
+        <label>Etkinlik görseli · En fazla 3 MiB<input disabled={busy} onChange={choosePhoto} type="file" accept="image/jpeg,image/png,image/webp"/></label>
+        {draft.photo&&<div style={{overflowWrap:"anywhere"}}>{draft.photo.name} <button type="button" disabled={busy} onClick={()=>edit({photo:null})}>Görseli kaldır</button></div>}
+        <input {...field("link")} aria-label="Bağlantı" type="url" placeholder="https://…"/>
        </>}
-       <textarea name="body" required placeholder={kind==="chat"?"Kitap grubuna yaz…":kind==="event"?"Duyurunu yaz…":"Yanıtını yaz…"} aria-label="Mesaj"/>
+       <textarea {...field("body")} required placeholder={kind==="chat"?"Kitap grubuna yaz…":kind==="event"?"Duyurunu yaz…":"Yanıtını yaz…"} aria-label="Mesaj"/>
        <button className={s.gold} disabled={busy}>Gönder</button>
-       {writing&&<button type="button" disabled={busy} onClick={()=>compose(false)}>Vazgeç</button>}
+       {writing&&<button type="button" disabled={busy} onClick={()=>compose(false)}>Kapat</button>}
+       {drafts.has(draftKey)&&<><button type="button" disabled={busy} onClick={()=>{
+         if(window.confirm("Bu taslak silinsin mi?")){edit(null);warn("");compose(false)}
+       }}>Taslağı sil</button>
+       <small style={{display:"block"}}>Taslak bu kitap sayfasında sekme değiştirirken korunur. Sayfayı yenilerseniz silinir.</small></>}
      </form>}
     {!current.offline&&!current.items.length&&<p>Henüz gönderi yok.</p>}
     {current.items.map(m=><article key={m.id}>

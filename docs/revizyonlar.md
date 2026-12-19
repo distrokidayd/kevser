@@ -391,3 +391,9 @@ Misafir akışında isimler sunucu yanıtında da maskeleniyor. Üye kimliği, p
 Duyuru yanıtlarından dönen okur önceki liste sayfasına ve açtığı yanıt düğmesine geri gelir. Geç yüklenen görsellerin konum değişikliği ilk beş saniyede düzeltilir. Okur etkileşime başladığında bu düzeltme durur. Duyuru artık görünmüyorsa eski kaydırma konumu kullanılır. Yanıt sayfasında kaynak duyurunun yalnız kimliği ve başlığı tutulur.
 
 275 test geçti. Sayfa geçmişi, yer değiştiren düğme, daralan pencere ve eksik duyuru örnek konumlarla sınandı. Sırada kitap sohbetinde mesaj veya etkinlik yazarken sekme değişiminde ve ağ hatasında taslakları korumayı denetle.
+
+## 19 Aralık 2026 · Kitap grubu ve etkinlik taslakları
+
+Sohbet, duyuru ve her etkinliğin yanıtı ayrı ayrı bellekte tutuluyor. Sekme ve geçmiş sayfası değişiminde, duyuru formunu kapatırken ve ağ hatalarında yazı ve seçilen görsel korunuyor. Başarılı gönderim yalnız ilgili taslağı temizliyor. Elle silme onay gerektiriyor. Sayfa yenilendiğinde taslaklar silinir, diske yazılmaz.
+
+276 test geçti. Taslakların kitap, üye ve etkinlik ayrımı ve tek taslağın temizlenmesi örnek verilerle denetlendi. Sırada etkinlik zamanı girişinde saat dilimi, geçersiz tarih ve farklı ülkelerdeki okurlar için yerel gösterimi incele.
