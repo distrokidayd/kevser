@@ -328,3 +328,8 @@ Mühürlü nüsha ile kişisel yorum, çeviri ve medya taslaklarının bağlant�
 Profilde Katkı taslaklarım bölümüne kayıtlı uzun yazı sürümleri için doğrudan JSON indirme eklendi. Baskı sayfası erişilemez olsa bile listede görünen sürüm indirilebilir. Yedek yalnız oturum sahibinin ilgili tarayıcıdaki seçili baskı ve sürümünü okur. Bağlı baskı kodları korunur, içe aktarmada güncel seçenekler yeniden denetlenir.
 
 263 test geçti. Uzun metin, farklı üye, aynı baskının başka sürümü ve artık mevcut olmayan bağlantı sınandı. Sırada kayıtlı görüntü ve ses dosyalarını kitaplıkta açmadan indirme, değişmiş veya silinmiş sürümü indirmeme denetimleri var.
+## 19 Aralık 2026 · Kitaplıktan medya dosyası indirme
+
+Katkı taslaklarında ses veya görüntü dosyası doğrudan indirilebilir. Yalnız kayıtlı dosya indirilir, açıklama ve diğer ortak alanlar dosyaya eklenmez. Seçilen üye, baskı, medya türü ve sürüm uyuşmazsa işlem durur. Sekme değişikliğiyle yenilenen dosya eski sürümün yerine indirilmez.
+
+263 test ve Chrome ile yerel medya denetimi geçti. Deneme dosyalarının içeriği, başka üye ve baskı, değiştirme ve silme sınandı. Sırada kısa yorum ve alıntıların kitaplıkta doğrudan yedeklenmesini, eski editörün dosya biçimiyle uyumluluğu denetle.

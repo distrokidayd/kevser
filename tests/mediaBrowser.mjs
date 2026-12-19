@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 const files={"/form":readFileSync("public/kevser/katki.html"),"/slot":readFileSync("app/lib/mediaSlot.mjs")};
 const page=`<!doctype html><meta charset="utf-8"><body><output></output>
 <script async src="/hold"></script><script type="module">
-import {mediaSlot,mediaIndex,watchMediaIndex} from "/slot"
+import {mediaSlot,mediaIndex,watchMediaIndex,mediaDownload} from "/slot"
 const frame=document.createElement("iframe")
 const member="test",edition="246-fa"
 let failed,mediaTarget,writtenTarget,unblock
@@ -80,6 +80,11 @@ try{
    expect(index.length===1&&index[0].mediaTab===tab&&!index[0].blob,"profile")
    expect(!(await mediaIndex("another",catalog)).length,"member isolation")
    await wait(()=>latest?.[0]?.version===index[0].version,"live profile save")
+   const file=await mediaDownload(member,index[0])
+   expect(await file.blob.text()==="test"&&file.name==="Kevser-"+name,"download exact file")
+   const blocked=async(owner,draft)=>mediaDownload(owner,draft).then(()=>false,()=>true)
+   expect(await blocked("other",index[0]),"download member isolation")
+   expect(await blocked(member,{...index[0],edition:"246-en"}),"download edition isolation")
    const target={tab,version:index[0].version}
    await open(tab,target)
    expect(field("msg11").textContent.includes("Profildeki"),"linked tab")
@@ -90,6 +95,7 @@ try{
    const {row,info}=await mediaSlot(member,edition,read)
    expect(await row.blob.text()==="test","bytes")
    await mediaSlot(member,edition,{action:"save",tab,...row,version:info.version,name:"new-"+name})
+   expect(await blocked(member,index[0]),"no replacement download")
    await wait(()=>latest?.[0]?.version!==index[0].version,"live profile update")
    field("remove11").click()
    await wait(()=>field("msg11").textContent.includes("başka bir sekmede"),"conflict")
@@ -100,6 +106,7 @@ try{
    expect(!(await mediaIndex(member,catalog)).length,"removed from index")
    await wait(()=>latest?.length===0,"live profile delete")
    expect(changes===3,"only committed changes")
+   expect(await blocked(member,index[0]),"no removed download")
    stop()
    await open(tab,target)
    expect(field("msg11").textContent.includes("silinmiş"),"deleted link")

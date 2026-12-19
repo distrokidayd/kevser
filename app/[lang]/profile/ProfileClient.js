@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { SignInButton, useUser, useClerk } from "@clerk/nextjs";
 import PublisherForm from "../../components/PublisherForm";
 import SealPreview from "../../components/SealPreview";
@@ -19,7 +19,7 @@ import {languageNames,workUrl,workPaths} from "../../lib/classicLabels";
 import catalog from "../../lib/klasikler.json";
 import {librarySearch,editionLabel} from "../../lib/librarySearch.mjs";
 import {draftIndex} from "../../lib/translationShelf.mjs";
-import {mediaIndex,watchMediaIndex} from "../../lib/mediaSlot.mjs";
+import {mediaIndex,watchMediaIndex,mediaDownload} from "../../lib/mediaSlot.mjs";
 import {writtenIndex,exportWrittenVersion} from "../../lib/writtenDrafts.mjs";
 import sampleCatalog from "../../lib/popularSamples.json";
 import {commentIndex} from "../../lib/commentDrafts.mjs";
@@ -249,7 +249,7 @@ function MemberProfile({activeTab,section,targetId,showDemo,trialSeals,social}) 
               {showPopular&&<PopularLibrary shelf={popular} visible={results.popular}/>}
               <section id="katki-taslaklari" style={styles.card}>
                 <h2 style={styles.cardTitle}>Katkı taslaklarım ({results.comments.length})</h2>
-                <p style={styles.muted}>Bu tarayıcıda kaydettiğiniz sürümler. Yazı taslağına tıkladığınızda ilgili baskıda kayıtlı sürüm seçilir. Yazıda “Sürümü aç”, ses ve görüntüde “Taslağı aç” ile devam edebilirsiniz. Yazı sürümlerinin JSON yedeğini baskıyı açmadan indirebilirsiniz. Özel metinlerinizi içeren dosyayı güvenli bir yerde saklayın.</p>
+                <p style={styles.muted}>Bu tarayıcıda kaydettiğiniz sürümler. Yazı taslağına tıkladığınızda ilgili baskıda kayıtlı sürüm seçilir. Yazıda “Sürümü aç”, ses ve görüntüde “Taslağı aç” ile devam edebilirsiniz. Yazı sürümlerinin JSON yedeğini baskıyı açmadan indirebilirsiniz. Ses ve görüntü indirmelerinde yalnızca medya dosyası kaydedilir. Özel dosyalarınızı güvenli bir yerde saklayın.</p>
                 {!comments&&<p role="alert">Yazı taslakları okunamadı.</p>}
                 {!media&&<p role="alert">Medya taslakları okunamadı.</p>}
                 {!results.comments.length?(!comments||!media)?null:
@@ -259,6 +259,7 @@ function MemberProfile({activeTab,section,targetId,showDemo,trialSeals,social}) 
                       {d.title} · {languageNames[d.language]||d.language}<small style={{overflowWrap:"anywhere"}}>{editionLabel(d)}</small> · {d.kind} · {d.draftTitle&&<strong>{d.draftTitle} · </strong>}{d.section}
                     </a>{" "}<small>{d.time?new Date(d.time).toLocaleString("tr-TR"):""}</small>
                     {d.written&&<WrittenBackup draft={d}/>}
+                    {d.mediaTab&&<MediaBackup draft={d} member={user?.id}/>}
                   </li>)}</ul>}
               </section>
               <section id="ceviri-taslaklari" style={styles.card}>
@@ -377,6 +378,33 @@ function MemberProfile({activeTab,section,targetId,showDemo,trialSeals,social}) 
       </section>
     </main>
   );
+}
+
+function MediaBackup({draft,member}){
+  const clerk=useClerk();
+  const active=useRef(false);
+  const [state,setState]=useState("");
+  useEffect(()=>{active.current=true;return ()=>{active.current=false}},[]);
+  async function download(){
+    if(!member||clerk.user?.id!==member||state==="busy")return;
+    setState("busy");
+    try{
+      const {blob,name}=await mediaDownload(member,draft);
+      if(!active.current||clerk.user?.id!==member)return;
+      const link=document.createElement("a");
+      const url=URL.createObjectURL(blob);
+      link.href=url;
+      link.download=name;
+      try{link.click()}finally{setTimeout(()=>URL.revokeObjectURL(url),30000)}
+      setState("");
+    }catch(err){if(active.current)setState(err.message==="stale"?"stale":"error")}
+  }
+  const label=draft.mediaTab===2?"Ses dosyasını indir":"Görüntü dosyasını indir";
+  return <> <button type="button" disabled={!member||state==="busy"} onClick={download}
+    style={{...styles.linkButton,color:"#11564e",marginBlock:4}}
+    aria-label={draft.title+" · "+draft.draftTitle+" · "+label}>{state==="busy"?"Hazırlanıyor…":label}</button>
+    {state==="stale"&&<span role="alert"> Taslak değişti veya silindi. Kitaplığınızı yenileyin.</span>}
+    {state==="error"&&<span role="alert"> Dosya okunamadı. Bu tarayıcıdaki kaydı kontrol edin.</span>}</>;
 }
 
 function WrittenBackup({draft}){

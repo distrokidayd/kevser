@@ -125,3 +125,12 @@ export function watchMediaIndex(refresh){
    return ()=>{channel.onmessage=null;channel.close()};
  }catch{return ()=>{}}
 }
+
+export async function mediaDownload(member,{edition,mediaTab,version}){
+ const result=await mediaSlot(member,edition,{action:"read",tab:mediaTab});
+ if(!result.row||result.info.version!==version)throw Error("stale");
+ const {blob,name}=result.row;
+ const ext=name.split(".").pop().toLowerCase();
+ const base=name.slice(0,-ext.length-1).replace(/[^\p{L}\p{N} _-]/gu,"_").trim().slice(0,100);
+ return {blob,name:"Kevser-"+(base||"medya")+"."+ext};
+}
