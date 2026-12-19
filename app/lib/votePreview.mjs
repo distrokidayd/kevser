@@ -29,3 +29,9 @@ export function voteContext(reply,total,factor){
    weight:reply?"Yanıt oyları mühürden bağımsız olarak ×1 sayılır.":factor===4?"Bu kitaptaki mühürlü oyunuz ×4 sayılır.":"Bu oy için mühür çarpanı uygulanmıyor (×1)."
  };
 }
+
+export function voteReceipt(result,reply){
+ const {score,positive,negative}=result;
+ if(![score,positive,negative].every(Number.isSafeInteger))return "Oyunuz kaydedildi.";
+ return (reply?"Yanıt":"Katkı")+" oyunuz kaydedildi ("+(score>0?"+":"")+score+"). İşlem sonrası "+positive+" olumlu, "+negative+" olumsuz puan kaldı.";
+}

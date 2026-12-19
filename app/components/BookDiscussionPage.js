@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import {voteReceipt} from "../lib/votePreview.mjs";
 import {voteTarget} from "../lib/voteReturn.mjs";
 import {publicationHash,publicationMatches} from "../lib/publication.mjs";
 import {originDiscussion} from "../lib/readerLinks.mjs";
@@ -34,6 +35,24 @@ const mediaLabels={video:"Video anlatısı",audio:"Sesli açıklama",image:"Gör
 
 export default function BookPage({sample, credits, editions, relations=false, title="Rubailer", author="Ömer Hayyam", bookSlug="omerhayyam-rubailer", editionPanel, languageLabel, showTranslations=false, showMedia=false, trialVotes=false, editionKey="246-fa"}) {
   const [round,setRound]=useState(null);
+  const [lastVote,setLastVote]=useState(null);
+  const [voteRevision,refreshVotes]=useState(0);
+  function readerVote(item,reply=false){
+    const key=JSON.stringify([userId,editionKey,reply,item.id]);
+    return <>
+      <VoteDialog edition={editionKey} compact reply={reply} title={title} total={item.score} id={item.id} onSaved={async result=>{
+        refreshVotes(n=>n+1);
+        setLastVote({key,message:voteReceipt(result,reply)});
+        if(reply)await loadThreads().catch(()=>{});
+        else await loadComments();
+      }}/>
+      {lastVote?.key===key&&<small role="status" style={{display:"block",color:"#11564e",background:"#eff8f2",padding:8}}>
+        {lastVote.message}
+        {reply&&threadError&&" Yanıtların güncel puanları yüklenemedi."}
+        {!reply&&commentState==="error"&&" Katkıların güncel puanları yüklenemedi."}
+      </small>}
+    </>;
+  }
   const [expandedPanel, setExpandedPanel] = useState(null);
   const [comments, setComments] = useState([]);
   const [commentState,setCommentState]=useState(sample?"ready":"loading");
@@ -60,6 +79,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
   const switched=owner&&owner!==userId;
   useEffect(()=>{
     setReceipt(null);
+    setLastVote(null);
     if(showTranslations||!isLoaded||!userId||trialVotes)return;
     function resume(){
       const id=voteTarget(location.hash);
@@ -336,10 +356,10 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                 }}/>:null}
               mainVote={row=>!sample&&!row.edition&&row.status==="active"&&row.id&&!row.id.startsWith("demo")&&(
                 trialVotes?<a href="/tr/oy-denemesi" target="_blank" rel="noopener noreferrer">Oy denemesi ↗</a>:
-                <VoteDialog edition={editionKey} compact title={title} total={row.score} id={row.id} onSaved={()=>loadComments()}/>)}
+                readerVote(row))}
               replyVote={(row,r)=>replyVotes&&Number.isSafeInteger(r.score)&&
                 canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
-                <VoteDialog edition={editionKey} compact reply title={title} total={r.score} id={r.id} onSaved={()=>loadThreads().catch(()=>{})}/>:null}
+                readerVote(r,true):null}
               authorForm={(row,r)=>authorReplies&&userId===row.user_id&&Number.isSafeInteger(r.author_revision)&&
                 canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
                 <ReplyAuthor key={r.id} reply={r} onSaved={loadThreads}/>:null}
@@ -366,7 +386,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
         {showMedia && !showTranslations && <MediaContribution key={editionKey} edition={editionKey} title={title} language={languageLabel} hidden={isFullscreen}
           trial={trialVotes} slug={bookSlug} sealUrl={sealUrl} onSaved={loadComments}/>}
         {!showTranslations && !isFullscreen && <>
-          {!sample&&commentState==="ready" && <SelectionProgress onRound={setRound} bookSlug={bookSlug} revision={allComments.length}/>}
+          {!sample&&commentState==="ready" && <SelectionProgress onRound={setRound} bookSlug={bookSlug} revision={allComments.length+":"+voteRevision}/>}
           <details ref={publications} style={{background:"#fffdf7",color:"#23443e",padding:18,borderRadius:14,marginBottom:18,scrollMarginTop:120}}>
             <summary style={{cursor:"pointer",fontWeight:700}}>
               Yayımlanmış Katkılar {commentState==="ready" && "("+published.length+")"}

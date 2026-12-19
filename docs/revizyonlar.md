@@ -348,3 +348,8 @@ Büyütülen katkıda “Puan nasıl hesaplandı?” alanı yanıtların etkisin
 Oy kaydırıcısı artık seçilen yönde kullanılabilir puanla sınırlı. Aynı yöndeki eski oy değiştirildiğinde önceki puan korunur ve kalan hak eklenir, üst sınır 100'dür. Elle girişte bakiye kontrolü sürer. Oturum açma dönüşünde seçilen klasik baskı kodu korunur. Oy yönü, miktar ve üye kimliği adrese yazılmaz.
 
 266 test geçti. Aynı dilde iki çeviri ile hatalı dönüş değerleri denetlendi. Sırada oylama penceresi açıkken bakiye değiştiğinde yenileme ve oy kaydı sonrası yorum veya yanıt yükleme hatalarının nasıl bildirildiğini kontrol et.
+## 19 Aralık 2026 · Oy sonucu ve nitelikli katkı sayacı
+
+Büyütülen yorum ve yanıtlarda oy kaydı sonrası ağırlıklı oy ile kalan olumlu ve olumsuz haklar ayrı gösteriliyor. Puan listesinin yüklenememesi kaydedilmiş oyla karıştırılmıyor. Yanıt oyu genel puan eşiğini değiştirebildiğinden yorum sayısı aynı kalsa da seçim bilgisi yeniden isteniyor. Son oy bilgisi hesap ve baskı değişiminde temizleniyor.
+
+267 test geçti. Gerçek oy gönderilmedi. Sırada eski bakiyeyle onay, aynı anda iki sekmeden oy değişikliği ve ağ kesintisinde yeniden onay davranışlarını izole verilerle denetle.

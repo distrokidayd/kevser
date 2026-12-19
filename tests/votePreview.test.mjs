@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {votePreview,voteLimit,readPoints} from "../app/lib/votePreview.mjs";
+import {voteReceipt,votePreview,voteLimit,readPoints} from "../app/lib/votePreview.mjs";
 
 const initial={positive:100,negative:100,previous:0,paid:0,factor:4};
 test("Elle puan girişinde yalnız 1–100 arası tam değer kabul edilir",()=>{
@@ -39,4 +39,9 @@ test("Yön değiştirirken iki bakiye ayrı hesaplanır",()=>{
 test("Yeni yönün hakkı bittiyse eski yöndeki iade kullanılamaz",()=>{
   assert.equal(votePreview({...initial,positive:30,negative:0,previous:70,paid:70},-1,1).allowed,false);
   for(const value of [0,1.5,101])assert.equal(votePreview(initial,1,value).allowed,false);
+});
+test("Oy makbuzu ağırlıklı oyu günlük kalan haklardan ayırır",()=>{
+ assert.match(voteReceipt({score:280,positive:30,negative:100},false),/Katkı.*\+280.*30 olumlu, 100 olumsuz/);
+ assert.match(voteReceipt({score:-20,positive:30,negative:80},true),/Yanıt.*-20.*30 olumlu, 80 olumsuz/);
+ assert.equal(voteReceipt({},true),"Oyunuz kaydedildi.");
 });
