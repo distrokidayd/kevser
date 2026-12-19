@@ -249,3 +249,7 @@ Sırada stüdyo rafında aynı eserin farklı çevirileri için çalışma dosya
 ## 19 Aralık 2026 · Stüdyoda baskı ve sürüm ayrımı
 Çalışma masası baskı kodunu gösteriyor. Katalogdan gelen açık baskı kimliği taslak aramada öncelikli. Kaydedilen EPUB sürümünün indirme adı baskı ve kısa sürüm kodunu taşıyor. Dosya içeriği korunuyor. 242 test ve geçici Chrome profilindeki EPUB düzenleme, dışa aktarma, aynı dilde iki çeviri ve geri yükleme denemesi geçti.
 Stüdyo rafı hâlen yerel EPUB listesiyle sınırlı. Sonraki adım rafın gerçek erişilebilir baskıları ve doğru kaynak dosyasını nasıl seçeceğini incelemek. Özel ve harici kaynaklar yerel katalog dosyası gibi açılmamalı.
+
+## 19 Aralık 2026 · Stüdyo rafında kaynak ve baskı
+Yayıncı stüdyosu rafına yalnızca ücretsiz katalog kaydıyla yerel EPUB kaynağı ve dili eşleşen baskılar geliyor. Özel ve harici kaynaklar dışarıda kalıyor. Çalışma dosyası kaynak kimliğinden açılıyor. Planlarda eski kimlik korunurken ek çeviriler ayrılıyor. Katalog erişilemezse yerel dosya ve kayıtlı taslak açılabiliyor. Örnek stüdyo ayrı tutuldu. 245 test geçti.
+Sırada katalogdan geçici olarak kaybolan baskının kayıtlı planını koruyarak erişim geri geldiğinde yeniden açmayı ve plan değiştirme seçeneklerini denetlemek var.

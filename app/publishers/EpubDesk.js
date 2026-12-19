@@ -79,7 +79,8 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
  useEffect(()=>{if(request)load(async()=>{
    if(request.draft)return readStudioDraft(member,request.draft);
    if(request.file)return {file:request.file};
-   const res=await fetch("/eserler/"+request.record.id+".epub");if(!res.ok)throw Error("Katalog dosyası açılamadı.");
+   const source=request.record.sourceId||request.record.id;
+   const res=await fetch("/eserler/"+encodeURIComponent(source)+".epub");if(!res.ok)throw Error("Katalog dosyası açılamadı.");
    return {file:new File([await res.blob()],request.record.id+".epub")}
  },true)},[request]);
  useEffect(()=>{const guard=e=>{if(dirtyRef.current){e.preventDefault();e.returnValue=""}};window.addEventListener("beforeunload",guard);return()=>window.removeEventListener("beforeunload",guard)},[dirtyRef]);
