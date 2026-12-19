@@ -90,3 +90,15 @@ export async function exportStudioDraft(member,row,stillActive){
  downloadStudioFile(file,studioFilename(meta));
  return true;
 }
+
+// Keep identity local. Renaming a file must not detach its saved drafts.
+export async function localStudioEdition(file){
+ const bytes=await file.arrayBuffer();
+ const digest=await crypto.subtle.digest("SHA-256",bytes);
+ return "file-"+Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
+}
+
+export async function latestLocalDraft(member,edition){
+ if(!member||!/^file-[a-f0-9]{64}$/.test(edition))return null;
+ return (await studioIndex(member)).find(row=>row.edition===edition)||null;
+}

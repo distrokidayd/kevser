@@ -12,7 +12,7 @@ const jszip=readFileSync(process.argv[2]||"node_modules/jszip/dist/jszip.min.js"
 const epub=readFileSync("app/lib/studioEpub.js","utf8").replace('import JSZip from "jszip";','const JSZip=window.JSZip;');
 const page=`<!doctype html><meta charset="utf-8"><body><output></output>
 <script src="/zip"></script><script async src="/hold"></script><script type="module">
-import {exportStudioDraft,latestStudioDraft,studioIndex,saveStudioDraft,readStudioDraft,deleteStudioDraft} from "/draft";
+import {localStudioEdition,latestLocalDraft,exportStudioDraft,latestStudioDraft,studioIndex,saveStudioDraft,readStudioDraft,deleteStudioDraft} from "/draft";
 import {openEpub} from "/epub";
 function check(value,message){if(!value)throw Error(message)}
 const owner="publisher",edition="246-en";
@@ -47,6 +47,13 @@ try{
  const extra=await save("parallel","246-en-b");
  check((await latestStudioDraft(owner,{...record,editionId:"246-en-b"})).version===extra.version,"parallel edition");
  check((await latestStudioDraft(owner,record)).version===second.version,"default edition unchanged");
+ const localId=await localStudioEdition(source);
+ const localSave=await save("local version",localId);
+ const renamed=await localStudioEdition(new File([source],"renamed.epub"));
+ check((await latestLocalDraft(owner,renamed)).version===localSave.version,"same original renamed");
+ check(!await latestLocalDraft("other",renamed),"local owner isolation");
+ const different=await localStudioEdition(new File(["different"],source.name));
+ check(!await latestLocalDraft(owner,different),"different bytes same filename");
  const zip=new JSZip();
  zip.file("mimetype",source.type);
  zip.file("META-INF/container.xml",'<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container" version="1.0"><rootfiles><rootfile full-path="OPS/package.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');

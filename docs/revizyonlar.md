@@ -257,3 +257,7 @@ Sırada katalogdan geçici olarak kaybolan baskının kayıtlı planını koruya
 ## 19 Aralık 2026 · Rafta bulunmayan planlı baskı
 Planlanan baskı geçici olarak kaybolduğunda plan kodu ve bitiş tarihi gösteriliyor. Rafı yenile komutu mevcut düzenlemeyi kapatmadan kataloğu tekrar istiyor. Eski kaydı değiştirmek için başka bir baskı seçip onaylamak gerekiyor. Aynı baskıya yanlışlıkla yeniden 15 gün başlatma engellendi. 247 test geçti.
 Sonraki iş stüdyoda bilgisayardan aynı EPUB’u tekrar açarken eski sürümlerin nasıl bulunacağını incelemek. Aynı dosya adı tek başına yeterli değil. Farklı eserleri birleştirmeden mevcut sürümden devam seçeneği sun.
+
+## 19 Aralık 2026 · Bilgisayardan yeniden açılan EPUB
+Oturum sahibinin aynı özgün EPUB'u yeniden seçmesi durumunda bu tarayıcıdaki son sürümden devam etme veya özgün dosyayı açma seçeneği sunuluyor. Dosyanın tamamı yerel olarak karşılaştırılıyor. Dosya adı değişse de eşleşiyor, aynı adla farklı içerik eşleşmiyor. Önceden rastgele kimlikle kaydedilen sürümler listeden açılabilir, otomatik birleştirilmiyor. 248 test ve geçici Chrome profilindeki sürüm, dosya ayrımı ve üye ayrımı denemeleri geçti.
+Sonraki iş stüdyoda kaydedilmemiş bir düzenleme varken başka EPUB açma, seçimden vazgeçme veya açılış hatasında mevcut çalışmanın korunmasını denetlemek.
