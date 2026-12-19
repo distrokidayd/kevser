@@ -261,3 +261,7 @@ Sonraki iş stüdyoda bilgisayardan aynı EPUB’u tekrar açarken eski sürüml
 ## 19 Aralık 2026 · Bilgisayardan yeniden açılan EPUB
 Oturum sahibinin aynı özgün EPUB'u yeniden seçmesi durumunda bu tarayıcıdaki son sürümden devam etme veya özgün dosyayı açma seçeneği sunuluyor. Dosyanın tamamı yerel olarak karşılaştırılıyor. Dosya adı değişse de eşleşiyor, aynı adla farklı içerik eşleşmiyor. Önceden rastgele kimlikle kaydedilen sürümler listeden açılabilir, otomatik birleştirilmiyor. 248 test ve geçici Chrome profilindeki sürüm, dosya ayrımı ve üye ayrımı denemeleri geçti.
 Sonraki iş stüdyoda kaydedilmemiş bir düzenleme varken başka EPUB açma, seçimden vazgeçme veya açılış hatasında mevcut çalışmanın korunmasını denetlemek.
+
+## 19 Aralık 2026 · EPUB değiştirme güvenliği
+Çalışma masası yeni kitabı ve açılacak bölümü doğruladıktan sonra kaydedilmemiş değişiklikler varsa kullanıcıya soruyor. İptal, geçersiz EPUB, bozuk bölüm veya geçersizleşmiş istek açık çalışmayı değiştirmiyor. 250 test geçti.
+Sıradaki adım son kararlar ve korumalı önizleme arasında kalan işlev farklarını okuyucu, yayıncı ve yönetici açısından gözden geçirmek. Önceliği karar gerektirmeyen temel akış eksiklerine ver. Yalnızca dış bağlantı veya kullanıcı kararı bekleyen işler kaldığında dur.

@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from "react";
 import {localStudioEdition,latestLocalDraft,studioEdition,studioFilename,downloadStudioFile,exportStudioDraft,latestStudioDraft,saveStudioDraft,readStudioDraft,deleteStudioDraft,studioIndex} from "../lib/studioDrafts.mjs";
 import {paragraphChanged,discardParagraph,hasStudioChanges} from "../lib/studioEdit.mjs";
+import {prepareStudioBook} from "../lib/studioOpen.mjs";
 import {studioVersions} from "../lib/studioVersions.mjs";
 import s from "./studio.module.css";
 
@@ -78,14 +79,20 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
          return;
        }
      }
-     const {openEpub}=await import("../lib/studioEpub");const {file,meta}=await filePromise();
-     const next=await openEpub(file);
-     const chapter=Math.min(meta?.chapter||0,next.chapters.length-1);
-     const content=await next.chapter(chapter);
+     const {openEpub}=await import("../lib/studioEpub");
+     const prepared=await prepareStudioBook({
+       source:filePromise,open:openEpub,
+       editionFor:()=>localId||(request.record?studioEdition(request.record):"file-"+crypto.randomUUID()),
+       isCurrent:()=>serial===loader.current,isDirty:()=>dirtyRef.current,
+       confirmSwitch:name=>window.confirm("“"+name+"” açılsın mı? Açık kitaptaki kaydedilmemiş değişiklikler kaybolacak. İptal ederseniz mevcut çalışmanız korunur.")
+     });
      if(serial!==loader.current)return;
-     opened.current=meta?.version;
-     identify(meta?.edition||localId||(request.record?studioEdition(request.record):"file-"+crypto.randomUUID()));
-     savedTitle.current=next.title;setBook(next);setTitle(next.title);setIndex(chapter);setBlocks(content);setPage(Math.min(meta?.page||0,Math.max(0,Math.ceil(content.length/24)-1)));setSelected(null);dirtyRef.current=applied.current=false;setMessage("");
+     if(!prepared){setMessage("Kitap değiştirilmedi. Mevcut çalışmanız korunuyor.");return}
+     const {book:next,chapter,blocks:content,edition:nextEdition,page:nextPage,version}=prepared;
+     opened.current=version;
+     identify(nextEdition);
+     savedTitle.current=next.title;setBook(next);setTitle(next.title);setIndex(chapter);setBlocks(content);
+     setPage(nextPage);setSelected(null);dirtyRef.current=applied.current=false;setMessage("");
    }catch(e){if(serial===loader.current)setMessage(e.message||"EPUB açılamadı.")}
    finally{if(serial===loader.current)setBusy(false)}
  }

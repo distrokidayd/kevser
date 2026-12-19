@@ -43,7 +43,7 @@ function Workspace({planId,lang="tr",account,ownerLink=null,demo=false,shelf}){
      setJob(next);tick(Date.now());say(message);
    }catch{say("Plan kaydedilemedi. Başka bir sekmede değişmiş olabilir. Düzenlemelerini kaydedip sayfayı yenile.")}
  }
- function choose(item){if(dirty.current&&!confirm("Kaydedilmemiş düzenlemeler var. Başka bir kitap açılsın mı?"))return;setRequest({...item,member});tabTo("desk");requestAnimationFrame(()=>desk.current?.scrollIntoView({behavior:"smooth",block:"start"}))}
+ function choose(item){setRequest({...item,member});tabTo("desk");requestAnimationFrame(()=>desk.current?.scrollIntoView({behavior:"smooth",block:"start"}))}
  const normalize=t=>t.toLocaleLowerCase("tr").normalize("NFD").replace(/\p{M}/gu,"").replaceAll("ı","i");
  const filtered=books.filter(b=>normalize(b.title+" "+b.author+" "+b.original+" "+(b.editionId||b.language)).includes(normalize(query)));
  const current=books.find(b=>studioPlanId(b)===job?.id),featured=current||books[0],period=job&&deadline(job,now);
