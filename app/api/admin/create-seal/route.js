@@ -11,7 +11,7 @@ function fail(status,error){
 async function catalog(db){
   const editions=await db.from("classic_editions")
     .select("id,work_id,language,is_original,books!inner(id,slug,title,author)")
-    .order("work_id").order("is_original",{ascending:false});
+    .order("work_id").order("is_original",{ascending:false}).order("id");
   if(editions.error)throw Error("catalog");
   return editions.data.flatMap(edition=>{
     const path=workPaths[edition.work_id];
@@ -26,7 +26,7 @@ export async function GET(){
   if(!userId||userId!==process.env.ADMIN_USER_ID)return fail(403,"Yönetici girişi gerekiyor.");
   try{
     const editions=await catalog(classicDb());
-    return Response.json({editions},{headers:{"Cache-Control":"private, no-store"}});
+    return Response.json({editions,canIssue:!previewSealsOnly(process.env)},{headers:{"Cache-Control":"private, no-store"}});
   }catch{return fail(503,"Baskılar alınamadı.")}
 }
 

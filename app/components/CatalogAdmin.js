@@ -4,7 +4,7 @@ import {useAuth} from "@clerk/nextjs";
 import books from "../lib/klasikler.json";
 import samples from "../lib/popularSamples.json";
 import {languageNames,priceText} from "../lib/classicLabels";
-import {catalogRows,editablePrice,amount,catalogDraft,checkDraft} from "../lib/catalogDraft.mjs";
+import {adminEditionLabel,catalogRows,editablePrice,amount,catalogDraft,checkDraft} from "../lib/catalogDraft.mjs";
 import {Cover} from "./IllustratedCatalog";
 
 const field={padding:10,maxWidth:"100%",borderRadius:8,color:"#0f3641",background:"#fff",border:"1px solid #9fafa9"};
@@ -74,6 +74,7 @@ function Draft({member,row,dirty,change,busy,lock}){
    </div>
    <fieldset disabled={busy} style={{border:0,padding:0,flex:"1 1 270px",minWidth:0}}>
      <h3>{row.title} · {languageNames[row.language]||row.language}</h3>
+     <p>Baskı kodu <strong style={{overflowWrap:"anywhere"}}>{row.id}</strong></p>
      <p>{row.author} · {row.sample?"Popüler Kitaplar · Örnek":row.is_original?"Özgün baskı":"Çeviri"} · Mevcut fiyat {row.price_kurus?priceText(row.price_kurus):"Ücretsiz"}</p>
      <label>Fiyat (₺) <input style={field} inputMode="decimal" disabled={!editablePrice(row)} value={input} onChange={e=>{price(e.target.value);change(true);tell("")}}/></label>
      <p>{editablePrice(row)?"Ücretsiz sunmak için 0 yazın.":row.is_original?"Özgün klasikler ücretsiz kalır.":"Ücretli çeviriler için korumalı baskı dosyası gerekir."}</p>
@@ -111,7 +112,7 @@ export default function CatalogAdmin(){
      pick(e.target.value);change(false);
    }}>
      {[false,true].map(sample=><optgroup key={String(sample)} label={sample?"Popüler Kitaplar · Örnek":"Klasikler"}>
-       {result.rows.filter(r=>!!r.sample===sample).map(r=><option key={r.id} value={r.id}>{r.title} · {languageNames[r.language]||r.language} · {r.author}</option>)}
+       {result.rows.filter(r=>!!r.sample===sample).map(r=><option key={r.id} value={r.id}>{adminEditionLabel(r,languageNames)}</option>)}
      </optgroup>)}
    </select></label>
    {row&&<Draft key={JSON.stringify([userId,row.id])} busy={busy} lock={lock} member={userId} row={row} dirty={dirty} change={change}/>}

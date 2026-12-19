@@ -1,3 +1,7 @@
+export function adminEditionLabel(row,names){
+ const kind=row.sample?"Örnek":(row.is_original??row.original)?"Özgün":"Çeviri";
+ return [row.id,row.title,names[row.language]||row.language,kind,row.author].join(" · ");
+}
 export function catalogRows(editions,books,samples){
  const rows=[];
  for(const e of editions){
@@ -9,7 +13,7 @@ export function catalogRows(editions,books,samples){
  samples.forEach(([title,author,,price,,,,,slug],index)=>rows.push({
    id:"popular-"+slug+"-tr",title,author,language:"tr",price_kurus:price*100,sample:true,index
  }));
- return rows.sort((a,b)=>a.title.localeCompare(b.title,"tr")||Number(!!b.is_original)-Number(!!a.is_original));
+ return rows.sort((a,b)=>a.title.localeCompare(b.title,"tr")||Number(!!b.is_original)-Number(!!a.is_original)||a.id.localeCompare(b.id,"tr",{numeric:true}));
 }
 export function editablePrice(row){
  return !!row.sample||(!row.is_original&&row.source_kind==="private");

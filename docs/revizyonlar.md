@@ -229,3 +229,7 @@ Sırada mühür ve katkı kayıtlarında aynı dilde farklı baskılara ilişkin
 ## 19 Aralık 2026 · Aynı dilde iki çeviri
 Önizleme için hazırlanan veritabanı değişikliği aynı eser ve dilde ayrı çevirileri destekliyor. Aynı dilde tek özgün baskı kuralı korunuyor. Yalnızca geçici bellek veritabanında 39 değişiklikle sıfırdan kurulum ve yükseltme sınandı. İki ayrı bekleyen kitaplık kaydı, ikinci çeviriye ait mühür ve yalnızca ikinci çeviriye bağlanan yazı doğrulandı. 236 birim testi geçti. Uzak veritabanında işlem yapılmadı.
 Sırada yönetici mühür oluşturma ve fiyat yönetimi ekranlarında aynı dildeki iki çevirinin ayrı seçildiğini ve görünen adların ayırt edilebilir olduğunu incelemek var.
+
+## 19 Aralık 2026 · Yönetim ekranında baskı seçimi
+Mühür oluşturma ve fiyat/kapak taslaklarının seçim listelerinde baskı kodu, eser, dil, tür ve yazar aynı sırada gösteriliyor. Seçilen baskı kodu formda da okunabiliyor. Mühür oluşturmanın kapalı olduğu önizlemede düğme devre dışı ve nedeni görünür. Aynı dildeki çevirilerin ayrı taslak anahtarları örnek verilerle kontrol edildi. 238 test geçti. Gerçek mühür oluşturulmadı.
+Sırada yönetici kapak ve fiyat taslaklarını katalogda geçici olarak görme ve geri alma akışını incelemek var. Gerçek fiyat veya satış kaydı değişmeyecek.
