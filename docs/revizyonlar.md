@@ -385,3 +385,9 @@ Ana katkı sahibi seçimleri kaydetmeden eklenecek ve geri çekilecek yanıt say
 Misafir akışında isimler sunucu yanıtında da maskeleniyor. Üye kimliği, profil bağlantısı ve profil puanı misafire iletilmiyor. Üyeler için yalnız görünürlüğü doğrulanmış Suhuf bağlantıları ekleniyor. Oturum uyuşmazsa akış gösterilmiyor ve önceki hesap adına gönderim engelleniyor. Pencere kapandığında eski mesaj listesi temizleniyor.
 
 274 test geçti. Kapalı sayfa, profil bilgisine erişilememe ve kullanıcı değişikliği örnek verilerle denetlendi. Sırada etkinlik yanıtlarından geri dönünce önceki duyuru sayfasının ve kaydırma konumunun korunmasını ele al.
+
+## 19 Aralık 2026 · Etkinlik yanıtlarından dönüş
+
+Duyuru yanıtlarından dönen okur önceki liste sayfasına ve açtığı yanıt düğmesine geri gelir. Geç yüklenen görsellerin konum değişikliği ilk beş saniyede düzeltilir. Okur etkileşime başladığında bu düzeltme durur. Duyuru artık görünmüyorsa eski kaydırma konumu kullanılır. Yanıt sayfasında kaynak duyurunun yalnız kimliği ve başlığı tutulur.
+
+275 test geçti. Sayfa geçmişi, yer değiştiren düğme, daralan pencere ve eksik duyuru örnek konumlarla sınandı. Sırada kitap sohbetinde mesaj veya etkinlik yazarken sekme değişiminde ve ağ hatasında taslakları korumayı denetle.

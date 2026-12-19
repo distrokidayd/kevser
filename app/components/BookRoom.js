@@ -1,6 +1,7 @@
 "use client";
 import {useState,useRef,useEffect} from "react";
 import {SignInButton} from "@clerk/nextjs";
+import {eventPosition,restoreEvent} from "../lib/roomHistory.mjs";
 import {roomSessionMatches} from "../lib/roomPrivacy.mjs";
 import {Controls} from "./ReaderPeople";
 import s from "./bookRoom.module.css";
@@ -35,7 +36,17 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
    const timer=setInterval(()=>{if(!document.hidden)load()},15000);
    return ()=>{clearInterval(timer);ctrl.abort()};
  },[open,query,tick,userId]);
- function go(next,item=null){setCursors([]);change(next);select(item);compose(false);warn("");setFeed(null)}
+ const origin=useRef(null),returning=useRef(null);
+ function go(next,item=null,button=null){
+   if(!item&&!event&&next===tab)return;
+   if(item)origin.current=eventPosition(panel.current,button,cursors);
+   const back=event&&next==="event"&&!item?origin.current:null;
+   returning.current=back;
+   if(!item)origin.current=null;
+   panel.current.scrollTop=0;
+   setCursors(back?.cursors||[]);change(next);select(item?{id:item.id,title:item.title}:null);
+   compose(false);warn("");setFeed(null)
+ }
  async function send(e){
    e.preventDefault();
    if(busy)return;
@@ -53,6 +64,25 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
    finally{lock(false)}
  }
  const current=feed?.query===query?feed:null;
+ useEffect(()=>{
+   if(!open||!current||!returning.current||kind!=="event")return;
+   const position=returning.current;
+   returning.current=null;
+   const box=panel.current,button=restoreEvent(box,position);
+   if(!button)return;
+   button.focus({preventScroll:true});
+   // Late event images can move the reply button. Stop following on user input.
+   const observer=new ResizeObserver(()=>restoreEvent(box,position));
+   box.querySelectorAll("article").forEach(article=>observer.observe(article));
+   const events=["wheel","touchstart","keydown","pointerdown"];
+   const timer=setTimeout(stop,5000);
+   function stop(){
+     clearTimeout(timer);observer.disconnect();
+     events.forEach(name=>box.removeEventListener(name,stop));
+   }
+   events.forEach(name=>box.addEventListener(name,stop));
+   return stop;
+ },[open,current,kind]);
  return <>
   <button type="button" className={s.bubble} onClick={()=>{toggle(true);panel.current.showModal()}} aria-label={title+" sohbetini aç"}>
    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 17 2 22l6-2a10 9 0 1 0-4-3Z"/><path d="M7 11h2m2 0h2m2 0h2"/></svg>
@@ -61,7 +91,7 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
   <dialog ref={panel} className={s.panel} aria-label={title+" kitap grubu"} onClose={()=>{toggle(false);setFeed(prev=>prev?{...prev,items:[],more:false}:null)}}>
    <header><div>{author} / {title}</div><button aria-label="Kapat" onClick={()=>panel.current.close()}>×</button></header>
    <nav>{["chat","event"].map(t=><button disabled={busy} key={t} onClick={()=>go(t)} aria-pressed={t===tab}>{t==="chat"?"Kitap Grubu":"Etkinlik / Duyuru"}</button>)}</nav>
-   {event&&<button disabled={busy} onClick={()=>go("event")}>← {event.title} · Yanıtlar</button>}
+   {event&&<button disabled={busy} onClick={()=>go("event")}>← Duyurulara dön · {event.title}</button>}
    {error&&<p role="alert">{error}</p>}
    {!current?!error&&<p>Yükleniyor…</p>:<>
     {current.offline?<p>Önizleme · {tab==="chat"?"Bu kitap için sohbet henüz açılmadı.":"Etkinlik oluşturmak için 400 profil puanı gerekir. Tüm üyeler etkinliklere yanıt verebilir."}</p>:
@@ -92,7 +122,7 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
      {m.venue&&<b>{m.venue}</b>}
      <p dir="auto">{m.body}</p>
      {m.link&&<a href={m.link} target="_blank" rel="noopener noreferrer">Etkinlik bağlantısı ↗</a>}
-     {kind==="event"&&<button disabled={busy} onClick={()=>go("event",m)}>{m.replies} yanıt →</button>}
+     {kind==="event"&&<button disabled={busy} data-event={m.id} onClick={e=>go("event",m,e.currentTarget)}>{m.replies} yanıt →</button>}
     </article>)}
     {(current.more||cursors.length>0)&&<nav aria-label="Sohbet geçmişi">
       <button disabled={busy||!cursors.length} onClick={()=>{setCursors(prev=>prev.slice(0,-1));panel.current.scrollTop=0}}>← Daha yeni</button>
