@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 const moduleFile=readFileSync("app/lib/catalogDraft.mjs");
 const page=`<!doctype html><meta charset="utf-8"><body><output></output>
 <script async src="/hold"></script><script type="module">
-import {catalogDraft,draftKey,savedCatalogIds} from "/draft";
+import {catalogDraft,draftKey,savedCatalogIds,watchCatalog,draftChanged} from "/draft";
 function check(value,message){if(!value)throw Error(message)}
 async function conflict(operation){
  try{await operation}catch(err){if(err.message==="draft-conflict")return;throw err}
@@ -24,7 +24,14 @@ try{
  canvas.width=48;canvas.height=72;
  const ctx=canvas.getContext("2d");ctx.fillStyle="#e6c371";ctx.fillRect(0,0,48,72);
  const file=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+ let stop;
+ const changed=new Promise(resolve=>{stop=watchCatalog(resolve)});
  const first=await save(950,file);
+ await changed;
+ stop();
+ check(await draftChanged(member,row,null),"new remote draft");
+ check(!await draftChanged(member,row,first.version),"no stale warning for own version");
+ check(!await draftChanged("other",row,null),"no stale warning for another member");
  const choices=[row,{...row,id:"246-en-b"}];
  const ids=await savedCatalogIds(member,choices);
  check(ids.size===1&&ids.has(row.id),"saved edition list");
@@ -42,10 +49,12 @@ try{
  check(results.filter(r=>r.status==="fulfilled").length===1,"concurrent save");
  check(results.some(r=>r.reason?.message==="draft-conflict"),"race not reported");
  const latest=await read();
+ check(await draftChanged(member,row,first.version),"changed in another tab");
  await conflict(catalogDraft(member,row,null,first.version));
  check((await read()).version===latest.version,"stale deletion");
  await catalogDraft(member,row,null,latest.version);
  check(!await read(),"deletion");
+ check(await draftChanged(member,row,latest.version),"removed in another tab");
  check(!(await savedCatalogIds(member,choices)).size,"remove deleted edition from index");
  await conflict(save(0,null,latest.version));
  const db=await new Promise((resolve,reject)=>{

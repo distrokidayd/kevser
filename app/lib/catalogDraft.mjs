@@ -88,6 +88,7 @@ export async function catalogDraft(member,row,value,expected=null){
      tx.oncomplete=()=>conflict?reject(new Error("draft-conflict")):resolve(next);
      tx.onabort=()=>reject(tx.error||Error("storage"));
    });
+   if(value!==undefined)announceDraftChange();
    return result?{...checkDraft(row,result),version:result.version}:undefined;
  }finally{db.close()}
 }
@@ -106,4 +107,29 @@ export function previewShelf(rows,selected,draft){
    row,price:i===0&&draft?draft.price:row.price_kurus,
    url:i===0&&draft?draft.url:null
  }));
+}
+
+const draftChannel="kevser-catalog-refresh";
+function announceDraftChange(){
+ // A change only invalidates cached state. No member identifiers or data leave this tab.
+ try{
+   const channel=new BroadcastChannel(draftChannel);
+   channel.postMessage("refresh");
+   channel.close();
+ }catch{/* Focus checks and the transactional version guard remain available. */}
+}
+
+export function watchCatalog(refresh){
+ let channel;
+ try{
+   channel=new BroadcastChannel(draftChannel);
+   channel.onmessage=()=>refresh();
+ }catch{}
+ window.addEventListener("focus",refresh);
+ return ()=>{channel?.close();window.removeEventListener("focus",refresh)};
+}
+
+export async function draftChanged(member,row,version){
+ const latest=await catalogDraft(member,row);
+ return (latest?.version??null)!==version;
 }

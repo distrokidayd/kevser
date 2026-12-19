@@ -241,3 +241,7 @@ Sırada yönetici panelinde kayıtlı kapak ve fiyat taslağı bulunan baskılar
 ## 19 Aralık 2026 · Yönetici taslak listesi
 Kapak ve fiyat paneli kayıtlı yerel taslakları sayıyor. ★ Taslak işareti ve ayrı seçim listesiyle ilgili baskıya geçilebiliyor. Liste yalnız oturum sahibinin kayıt anahtarlarını okuyor, görseller yüklenmiyor. Başka sekmeden dönüşte liste güncelleniyor. Kaydedilmemiş değişikliklerden vazgeçmek için onay gerekiyor. 240 test ve geçici Chrome profilindeki kayıt, silme ve üye ayrımı denemeleri geçti.
 Sırada yönetici panelinde aynı baskının başka sekmede güncellenmesi halinde açık formda değişiklik kaybı olmadan kullanıcıyı uyarmak var.
+
+## 19 Aralık 2026 · Açık katalog taslağında değişiklik uyarısı
+Kayıt veya silme sonrası diğer açık yönetim ekranları yalnızca yenileme sinyali alır. İlgili üye ve baskı sürümü değişmişse form korunur ve güncel durumu yükleme seçeneği gösterilir. Kaydedilmemiş bilgilerin değiştirilmesi için onay istenir. Sekmeye dönüşte de sürüm kontrol edilir. 240 birim testi ve Chrome'daki taslak bildirim, sürüm, üye ayrımı ve silme kontrolleri geçti.
+Sırada stüdyo rafında aynı eserin farklı çevirileri için çalışma dosyasının, sürüm geçmişinin ve indirme adının doğru baskıyı izleyip izlemediğini denetlemek var.

@@ -5,7 +5,7 @@ import books from "../lib/klasikler.json";
 import samples from "../lib/popularSamples.json";
 import {languageNames,priceText} from "../lib/classicLabels";
 import shelf from "./illustrated.module.css";
-import {savedCatalogIds,previewShelf,adminEditionLabel,catalogRows,editablePrice,amount,catalogDraft,checkDraft} from "../lib/catalogDraft.mjs";
+import {watchCatalog,draftChanged,savedCatalogIds,previewShelf,adminEditionLabel,catalogRows,editablePrice,amount,catalogDraft,checkDraft} from "../lib/catalogDraft.mjs";
 import {Cover} from "./IllustratedCatalog";
 
 const field={padding:10,maxWidth:"100%",borderRadius:8,color:"#0f3641",background:"#fff",border:"1px solid #9fafa9"};
@@ -41,13 +41,28 @@ function Draft({member,row,rows,dirty,change,busy,lock}){
  const [url,preview]=useState(""),[message,tell]=useState("");
  const [version,mark]=useState(null),[conflict,stale]=useState(false);
  const value=amount(row,input);
+ const [loaded,ready]=useState(false);
+ useEffect(()=>{
+   if(!loaded||busy||conflict)return;
+   let generation=0;
+   async function check(){
+     const current=++generation;
+     try{
+       const changed=await draftChanged(member,row,version);
+       if(changed&&generation===current){stale(true);tell("")}
+     }catch{if(generation===current)tell("Taslak sürümü doğrulanamadı. Formdaki değişiklikleriniz korunuyor.")}
+   }
+   const stop=watchCatalog(check);
+   check();
+   return ()=>{generation++;stop()};
+ },[member,row,version,loaded,busy,conflict]);
  useEffect(()=>{
    let live=true;
    lock(true);
    catalogDraft(member,row).then(saved=>{
      if(!live||!saved)return;
      price(asPrice(saved.price));cover(saved.file);mark(saved.version);tell("Yerel taslak açıldı.");
-   }).catch(()=>{if(live)tell("Taslak okunamadı.")}).finally(()=>{if(live)lock(false)});
+   }).catch(()=>{if(live)tell("Taslak okunamadı.")}).finally(()=>{if(live){ready(true);lock(false)}});
    return ()=>{live=false};
  },[member,row,lock]);
  useEffect(()=>{
@@ -87,7 +102,7 @@ function Draft({member,row,rows,dirty,change,busy,lock}){
      mark(saved?.version??null);change(false);tell(remove?"Yerel taslak silindi.":"Taslak bu tarayıcıya kaydedildi.");
    }catch(err){
      if(err.message==="draft-conflict"){
-       stale(true);tell("Bu taslak başka bir sekmede değişti. İşlem yapılmadı.");
+       stale(true);tell("");
      }else tell("İşlem tamamlanamadı. Tarayıcı depolamasını kontrol edin.");
    }
    finally{lock(false)}
@@ -108,7 +123,10 @@ function Draft({member,row,rows,dirty,change,busy,lock}){
      <p><button style={button} disabled={conflict||!dirty||value===null} onClick={()=>save(false)}>Taslağı kaydet</button>{" "}
      {version&&!conflict&&<button style={field} onClick={()=>save(true)}>Taslağı sil</button>}</p>
      <div role="status">{message}</div>
-     {conflict&&<button style={field} onClick={refresh}>Güncel taslağı yükle</button>}
+     {conflict&&<div role="alert" style={{padding:12,borderLeft:"4px solid #966217",background:"#ffedc7"}}>
+       <p>Bu taslak başka bir sekmede değişti veya silindi. Formdaki bilgileriniz korunuyor. Kaydetmek için önce güncel durumu yükleyin.</p>
+       <button type="button" style={field} onClick={refresh}>Güncel durumu yükle</button>
+     </div>}
    </fieldset>
    <ShelfPreview rows={rows} row={row} value={value} url={url}/>
  </div>
@@ -139,8 +157,8 @@ export default function CatalogAdmin(){
      }catch{if(request===revision)updateIndex({result,error:true})}
    }
    refreshIndex();
-   window.addEventListener("focus",refreshIndex);
-   return ()=>{revision++;window.removeEventListener("focus",refreshIndex)};
+   const stop=watchCatalog(refreshIndex);
+   return ()=>{revision++;stop()};
  },[userId,result,busy]);
  if(!isLoaded||!userId||result?.member!==userId)return <p>{isLoaded&&!userId?"Yönetici girişi gerekli.":"Baskılar yükleniyor…"}</p>;
  if(result.error)return <p>Yönetici önizlemesi açılamadı. Yetkinizi ve bağlantınızı kontrol edin.</p>;
