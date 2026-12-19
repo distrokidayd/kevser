@@ -23,3 +23,12 @@ test("Aynı bakiyeye sahip başka bir üye açık oy penceresini devralamaz",()=
   assert.equal(sameVoter("a",{}),false);
   assert.equal(sameVoter(null,null),false);
 });
+test("Oylama dönüşü aynı dildeki diğer çeviriye geçmez",()=>{
+ const path="/tr/books/omerhayyam/rubailer/tr";
+ for(const edition of ["246-tr","246-tr-b"]){
+   const back=voteReturnPath(path,id,edition);
+   assert.equal(back,path+"?baski="+edition+"&sekme=katkilar#oy-"+id);
+ }
+ for(const bad of ["246-fa","246-tr&points=50","246-tr#fake",["246-tr"]])
+   assert.equal(voteReturnPath(path,id,bad),null);
+});

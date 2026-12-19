@@ -336,10 +336,10 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                 }}/>:null}
               mainVote={row=>!sample&&!row.edition&&row.status==="active"&&row.id&&!row.id.startsWith("demo")&&(
                 trialVotes?<a href="/tr/oy-denemesi" target="_blank" rel="noopener noreferrer">Oy denemesi ↗</a>:
-                <VoteDialog compact title={title} total={row.score} id={row.id} onSaved={()=>loadComments()}/>)}
+                <VoteDialog edition={editionKey} compact title={title} total={row.score} id={row.id} onSaved={()=>loadComments()}/>)}
               replyVote={(row,r)=>replyVotes&&Number.isSafeInteger(r.score)&&
                 canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
-                <VoteDialog compact reply title={title} total={r.score} id={r.id} onSaved={()=>loadThreads().catch(()=>{})}/>:null}
+                <VoteDialog edition={editionKey} compact reply title={title} total={r.score} id={r.id} onSaved={()=>loadThreads().catch(()=>{})}/>:null}
               authorForm={(row,r)=>authorReplies&&userId===row.user_id&&Number.isSafeInteger(r.author_revision)&&
                 canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
                 <ReplyAuthor key={r.id} reply={r} onSaved={loadThreads}/>:null}
@@ -509,7 +509,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                   {!item.id?.startsWith("demo") &&
                     item.status !== "suspended" && (
                       <div style={styles.actions}>
-                        {trialVotes ? <a href="/tr/oy-denemesi" target="_blank" rel="noopener noreferrer">Örnek katkılarla oylamayı dene ↗</a> : <VoteDialog title={title} total={item.score} id={item.id} onSaved={result=>{
+                        {trialVotes ? <a href="/tr/oy-denemesi" target="_blank" rel="noopener noreferrer">Örnek katkılarla oylamayı dene ↗</a> : <VoteDialog edition={editionKey} title={title} total={item.score} id={item.id} onSaved={result=>{
                           setReturnId(null);
                           setReceipt({...result,id:item.id,member:userId});
                           return loadComments();

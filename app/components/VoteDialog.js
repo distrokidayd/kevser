@@ -4,12 +4,12 @@ import {votePreview,voteLimit,readPoints,voteContext} from "../lib/votePreview.m
 import {voteReturnPath} from "../lib/voteReturn.mjs";
 import {useAuth,useClerk} from "@clerk/nextjs";
 
-export default function VoteDialog({id,onSaved,reply=false,title,total,compact=false}){
+export default function VoteDialog({id,edition,onSaved,reply=false,title,total,compact=false}){
   const {isLoaded,isSignedIn,userId}=useAuth();
   const {openSignIn}=useClerk();
-  return <VoteButtons title={title} total={total} compact={compact} reply={reply} key={JSON.stringify([id,userId])} member={userId} id={id} onSaved={onSaved} isLoaded={isLoaded} isSignedIn={isSignedIn} openSignIn={openSignIn}/>;
+  return <VoteButtons edition={edition} title={title} total={total} compact={compact} reply={reply} key={JSON.stringify([id,userId,edition,reply])} member={userId} id={id} onSaved={onSaved} isLoaded={isLoaded} isSignedIn={isSignedIn} openSignIn={openSignIn}/>;
 }
-export function VoteButtons({id,onSaved,isLoaded,isSignedIn,openSignIn,simulate,member,reply=false,title,total,compact=false}){
+export function VoteButtons({id,edition,onSaved,isLoaded,isSignedIn,openSignIn,simulate,member,reply=false,title,total,compact=false}){
   const dialog=useRef(null);
   const [direction,setDirection]=useState(1);
   const [input,setPoints]=useState("1");
@@ -29,7 +29,7 @@ export function VoteButtons({id,onSaved,isLoaded,isSignedIn,openSignIn,simulate,
   }
   async function open(sign){
     if(!simulate&&!isSignedIn){
-      const back=voteReturnPath(window.location.pathname,id);
+      const back=voteReturnPath(window.location.pathname,id,edition);
       openSignIn(back?{forceRedirectUrl:back,signUpForceRedirectUrl:back}:{});
       return;
     }
@@ -93,7 +93,7 @@ export function VoteButtons({id,onSaved,isLoaded,isSignedIn,openSignIn,simulate,
           {limit>0 && <button type="button" disabled={busy} onClick={()=>setPoints(String(limit))}>En yüksek · {limit}</button>}
         </div>
         <input aria-label="Puanı kaydırarak seç" style={{width:"100%",accentColor:"#155844",minHeight:32}}
-          type="range" min="1" max="100" value={points??1}
+          type="range" min="1" max={limit||1} value={Math.min(points??1,limit||1)}
           disabled={busy||!limit} onChange={e=>setPoints(e.target.value)}/>
         {preview && limit>0 && <p>{balance.factor===4?"Kitap mührünüzle ":""}{points} × {balance.factor} = <strong>{direction>0?"+":"−"}{Math.abs(preview.score)}</strong></p>}
         <div aria-live="polite" style={{padding:"0.75rem",marginBottom:"1rem",borderRadius:10,background:preview.allowed?"#edf6ef":"#fff0ec"}}>

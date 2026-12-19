@@ -343,3 +343,8 @@ Kitaplıktan kısa yorumların seçilen sürümü de indirilebilir. Eski editör
 Büyütülen katkıda “Puan nasıl hesaplandı?” alanı yanıtların etkisini, genel puanın neden gizlendiğini, mevcut baskının eşiklerini ve yalnız asıl puanla sıralamayı açıklar. Bağlı baskıda kaynak toplamı kullanılır. Yanıtlar yüklenemediyse sıfır kabul edilmez. Baskı seçiminde “net puan” ifadesi “asıl puan” olarak netleştirildi.
 
 265 test geçti. Örneklerde 10 asıl ve 400 genel puan, 1.280 asıl puana +7 ve −10 yanıt etkisi, ayrıca değiştirilen eşikler doğrulandı. Sırada oy penceresindeki kalan bakiye ile yorum ve yanıt puanlarının değişikliklerden sonra güncellenmesini denetle.
+## 19 Aralık 2026 · Oy bakiyesi ve girişten dönüş
+
+Oy kaydırıcısı artık seçilen yönde kullanılabilir puanla sınırlı. Aynı yöndeki eski oy değiştirildiğinde önceki puan korunur ve kalan hak eklenir, üst sınır 100'dür. Elle girişte bakiye kontrolü sürer. Oturum açma dönüşünde seçilen klasik baskı kodu korunur. Oy yönü, miktar ve üye kimliği adrese yazılmaz.
+
+266 test geçti. Aynı dilde iki çeviri ile hatalı dönüş değerleri denetlendi. Sırada oylama penceresi açıkken bakiye değiştiğinde yenileme ve oy kaydı sonrası yorum veya yanıt yükleme hatalarının nasıl bildirildiğini kontrol et.
