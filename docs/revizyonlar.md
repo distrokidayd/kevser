@@ -308,3 +308,8 @@ Aynı dildeki farklı baskılar baskı koduyla aranabiliyor. Arama kitaplar, mü
 Klasik rafında, doğrulanmış mühürlü nüshada, yazı, medya ve çeviri taslaklarında aramada kullanılan baskı kodu gösteriliyor. Aynı dilin farklı baskıları filtre uygulandıktan sonra da ayırt edilebiliyor. Mühür kodları bu etiketin kaynağı olamaz. Örnek popüler kitaplar için yapay baskı kodu gösterilmiyor.
 
 258 test geçti. Sırada katalogdan kitaplığa geçişte sepette bekleyen ve edinilmiş farklı baskıların ayrımı ile fiyat değişikliği durumlarını kontrol et.
+## 19 Aralık 2026 · Klasik baskı fiyatlarının güncelliği
+
+Deneme rafında eksik veya geçersiz fiyat artık ücretsiz edinime dönüşmüyor. Açık katalog ile kitaplıktan gelen fiyat farklıysa yalnız ilgili baskıda ekleme duruyor ve fiyat yenileme seçeneği çıkıyor. Edinilmiş nüshalar korunuyor. Pencereye dönüldüğünde kitaplık yeniden okunuyor. Karşılaştırma kitaplık yanıtındaki baskıları kapsıyor. Ödeme işlemi eklenmedi.
+
+260 test geçti. Sırada katalogda dil ve baskı seçimiyle girişten dönüşte aynı baskının korunmasını, kitaplıkta aynı dilde birden fazla çeviriye geçişi kontrol et.

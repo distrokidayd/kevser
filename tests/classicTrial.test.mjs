@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {changeTrial,mergeTrial,trialIds} from "../app/lib/classicTrial.mjs";
+import {changeTrial,mergeTrial,trialIds,classicShelves,shelfPrices,stalePrice} from "../app/lib/classicTrial.mjs";
 import {librarySearch} from "../app/lib/librarySearch.mjs";
 const catalog=["grc","en","tr"].map(language=>({id:"1497-"+language,work_id:"1497",language,price_kurus:language==="tr"?12000:0}));
 test("Klasik denemesi hesapları ayırır, gerçek kitapları korur ve fiyatı katalogdan alır",()=>{
@@ -24,4 +24,24 @@ test("Klasik denemesi hesapları ayırır, gerçek kitapları korur ve fiyatı k
 test("Satın alınan baskı deneme bekleme kaydının yerini alır",()=>{
  const real={edition_id:"1497-tr",status:"owned",classic_editions:catalog[2]};
  assert.deepEqual(mergeTrial([real],catalog,["1497-tr"]),[real]);
+});
+test("Bozuk fiyat ücretsiz edinime veya bekleyen tutara dönüşmez",()=>{
+ for(const price_kurus of [undefined,null,-5,"0",1.2]){
+   const ed={...catalog[2],price_kurus};
+   const rows=mergeTrial([],[ed],[ed.id]);
+   assert.equal(rows[0].status,"unknown");
+   const [shelf]=classicShelves(rows,[{id:"1497"}]);
+   assert.equal(shelf.groups.unknown.length,1);
+   assert.equal(shelf.total,0);
+ }
+});
+test("Fiyat değişikliği yalnız ilgili baskıda görünür",()=>{
+ const a=catalog[2],b={...a,id:"1497-tr-ikinci"};
+ const items=[{edition_id:a.id,status:"owned",classic_editions:a},{edition_id:b.id,status:"pending",classic_editions:{...b,price_kurus:0}}];
+ const prices=shelfPrices(items);
+ assert.equal(stalePrice(a,prices),false);
+ assert.equal(stalePrice(b,prices),true);
+ assert.equal(stalePrice(b,shelfPrices(items,[b])),false);
+ assert.equal(stalePrice({...b,price_kurus:0},shelfPrices([], [b])),true);
+ assert.equal(stalePrice(a,undefined),false);
 });

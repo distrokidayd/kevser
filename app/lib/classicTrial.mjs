@@ -24,7 +24,8 @@ export function mergeTrial(items,catalog,ids){
     if(real.status!=="pending"||ed.price_kurus!==0)continue;
     saved.delete(edition_id);
   }
-  trial.push({edition_id,classic_editions:ed,trial:true,status:ed.price_kurus>0?"pending":"owned"});
+  const {known,paid}=classicState(ed);
+  trial.push({edition_id,classic_editions:ed,trial:true,status:!known?"unknown":paid?"pending":"owned"});
  }
  return [...trial,...saved.values()];
 }
@@ -60,4 +61,17 @@ export function classicShelves(items,works){
    if(Object.values(groups).some(rows=>rows.length))shelves.push({trial,groups,total});
  }
  return shelves;
+}
+
+// A catalog page can remain open while the library receives newer prices.
+export function shelfPrices(items,trialCatalog=[]){
+ const prices=new Map(trialCatalog.map(ed=>[ed.id,ed.price_kurus]));
+ for(const row of items){
+   if(!prices.has(row.edition_id))prices.set(row.edition_id,row.classic_editions?.price_kurus);
+ }
+ return prices;
+}
+
+export function stalePrice(edition,prices){
+ return !!prices?.has(edition.id)&&prices.get(edition.id)!==edition.price_kurus;
 }
