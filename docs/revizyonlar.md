@@ -431,3 +431,7 @@ Cihaz paylaşım menüsünü açamıyorsa ziyaretçi WhatsApp, Facebook, X, Tele
 ## 19 Aralık 2026 · Stüdyo ek süresi
 
 On beş günlük planın bitiş saati ve beş günlük uzatmanın getireceği son tarih gösteriliyor. Yirminci günün sonunda artık süresi geçmiş bir uzatma kaydedilemiyor. Tıklama anında süre yeniden denetleniyor. Plan ve EPUB taslakları korunuyor. 284 test geçti. Sırada raftan kaldırılan baskıya ait planın başka kitap açmadan tamamlanabilmesini denetlemek var.
+
+## 19 Aralık 2026 · Raftan kaldırılan baskının planı
+
+Raf boşken de yayınevi kullanıcısı baskı kodunu görüp onaylayarak çalışma planını tamamlayabilir. İşlem yalnızca o planın süre kaydını kaldırır. Başka sekmede değişen plan, EPUB taslağı ve diğer hesapların kayıtları korunur. 285 test geçti. Sırada stüdyoda taslak ve sürüm geçmişiyle ilgili açık işlerin son denetimi var.

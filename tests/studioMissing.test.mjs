@@ -22,3 +22,16 @@ test("Explicit replacement still checks the current plan and valid target",()=>{
  db.setItem("k",JSON.stringify({...plan,id:"bad-key"}));
  assert.throws(()=>readPlan(db,"k",shelf,true));
 });
+
+test("Finishing an unavailable plan removes only that plan, even with an empty shelf",()=>{
+ const data=new Map([["k",JSON.stringify(plan)],["draft","epub"],["another",JSON.stringify(other)]]);
+ const db={getItem:k=>data.get(k)??null,removeItem:k=>data.delete(k)};
+ assert.throws(()=>savePlan(db,"k",plan,null,[]));
+ savePlan(db,"k",plan,null,[],true);
+ assert.equal(readPlan(db,"k",[],true),null);
+ assert.equal(data.get("draft"),"epub");
+ assert.deepEqual(readPlan(db,"another",shelf),other);
+ data.set("k",JSON.stringify({...plan,start:200}));
+ assert.throws(()=>savePlan(db,"k",plan,null,[],true));
+ assert.equal(readPlan(db,"k",[],true).start,200);
+});

@@ -39,11 +39,17 @@ function Workspace({planId,lang="tr",account,ownerLink=null,demo=false,shelf}){
  },[planId,books]);
  function remember(next,message){
    try{
-     savePlan(storage(),planId,job,next,books,!!job&&!current&&!!next);
+     savePlan(storage(),planId,job,next,books,!!job&&!current);
      setJob(next);tick(Date.now());say(message);
    }catch{say("Plan kaydedilemedi. Başka bir sekmede değişmiş olabilir. Düzenlemelerini kaydedip sayfayı yenile.")}
  }
  const offer=extensionOffer(job,now);
+ function finishPlan(){
+   if(!stored||!job)return;
+   const label=current?current.title+" ("+job.id+")":"Baskı "+job.id;
+   if(confirm(label+" için çalışma planı tamamlansın mı? Süre takibi sona erecek. EPUB taslaklarınız korunacak."))
+     remember(null,"Plan tamamlandı. EPUB taslakları korundu.");
+ }
  function extendPlan(){
    const fresh=extensionOffer(job,Date.now());
    if(!fresh){
@@ -70,13 +76,14 @@ function Workspace({planId,lang="tr",account,ownerLink=null,demo=false,shelf}){
    <h2>Planınızdaki baskı şu anda rafta yok</h2>
    <p>Baskı kodu {job.id} · {period.days} günlük plan · {dateText(period.end)}</p>
    <p>Planınız ve EPUB taslaklarınız korunuyor. Baskı yeniden erişilebilir olduğunda çalışmanıza devam edebilirsiniz.</p>
+   <button type="button" className={s.secondary} disabled={!stored} onClick={finishPlan}>Planı tamamla</button>
  </section>}
  {!demo&&(!books.length||(job&&!current))&&<button type="button" className={s.secondary} disabled={refreshing}
    onClick={()=>transition(()=>router.refresh())}>{refreshing?"Raf yenileniyor…":"Rafı yenile"}</button>}
  {featured?<section className={s.feature}><div><p className={s.kicker}>{current?"Bu cihazdaki çalışmam":"Geleneksel eserler"}</p><h2>{featured.title}</h2><p>{featured.author} · {featured.editionId||featured.language.toUpperCase()}</p>
  {current&&!job.extended&&!offer&&<p>Beş günlük ek süre de doldu. EPUB taslaklarınız korunuyor.</p>}
  {current&&<p>{period.days} günlük plan · {dateText(period.end)} · {period.remaining?period.remaining+" gün kaldı":"Süre doldu"}</p>}
- <div className={s.buttons}><button className={s.gold} onClick={()=>choose({record:featured})}>Çalışma masasında aç →</button>{current&&offer&&<button onClick={extendPlan}>5 gün uzat · Yeni bitiş {dateText(offer.end)}</button>}{current&&<button onClick={()=>{if(confirm("Çalışma planı tamamlansın mı?"))remember(null,"Plan tamamlandı. EPUB taslakları korundu.")}}>Planı tamamla</button>}</div></div><img src={"/eserler/"+featured.cover} alt={(featured.title)+" kitap kapağı"}/></section>:<p role="status">Katalogda açılabilir EPUB bulunamadı. Kendi dosyanızı veya kayıtlı taslağınızı açabilirsiniz.</p>}
+ <div className={s.buttons}><button className={s.gold} onClick={()=>choose({record:featured})}>Çalışma masasında aç →</button>{current&&offer&&<button onClick={extendPlan}>5 gün uzat · Yeni bitiş {dateText(offer.end)}</button>}{current&&<button onClick={finishPlan}>Planı tamamla</button>}</div></div><img src={"/eserler/"+featured.cover} alt={(featured.title)+" kitap kapağı"}/></section>:<p role="status">Katalogda açılabilir EPUB bulunamadı. Kendi dosyanızı veya kayıtlı taslağınızı açabilirsiniz.</p>}
  <section className={s.panel}><div className={s.row}><h2>Eser seçimi</h2><input type="search" aria-label="Eser veya yazar ara" value={query} placeholder="Eser veya yazar ara" onChange={e=>setQuery(e.target.value)}/></div>
  <div className={s.shelf}>{filtered.map(b=><div key={studioPlanId(b)} className={s.book}><img src={"/eserler/"+b.cover} alt="" loading="lazy"/><div><strong>{b.title}</strong><small>{b.author} · {b.editionId||b.language.toUpperCase()}</small><div className={s.links}><button onClick={()=>choose({record:b})}>Aç</button><button disabled={!stored||current===b} onClick={()=>start(b)}>{current===b?"Planda":"Plana al"}</button></div></div></div>)}</div>{!filtered.length&&<p>Eşleşen eser bulunamadı.</p>}</section>
  <div ref={desk}><EpubDesk key={member||"guest"} member={member} request={request?.member===member?request:null} dirtyRef={dirty} choose={choose}/></div></div>
