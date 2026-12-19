@@ -168,12 +168,12 @@ export default function ReaderBook({discussionLink=()=>null,title,author,bookSlu
           <h2>{info(view.parent.row).heading}</h2>
           {file(view.parent.row)}<p>{view.parent.row.content}</p>
         </details>
-        {replyPeople?.(answer)}
+        {answer.withdrawn?<p>Bu diziye yeni yanıt eklenemez. Genel puan yalnızca kalan yanıtları kapsar.</p>:replyPeople?.(answer)}
         <small>{new Date(answer.created_at).toLocaleString("tr-TR")}</small>
         {replyBadges(answer)}
         {answer.title&&<h3 dir="auto">{answer.title}</h3>}{answer.summary&&<em dir="auto">{answer.summary}</em>}
         <p dir="auto" lang={answer.language} style={{whiteSpace:"pre-wrap"}}>{answer.content}</p>
-        <div className={s.line}>{replyForm?.(view.parent.row,answer)} {replyVote?.(view.parent.row,answer)}</div>
+        {!answer.withdrawn&&<div className={s.line}>{replyForm?.(view.parent.row,answer)} {replyVote?.(view.parent.row,answer)}</div>}
         <ReplyPlayer item={answer}/>
         {answer.author_answer&&<><h3>Katkı sahibinin karşılığı</h3><p>{answer.author_answer}</p></>}
         {answer.author_nomination&&<p>Katkı sahibi bu yanıtı sonraki baskıya önerdi.</p>}
@@ -187,7 +187,7 @@ export default function ReaderBook({discussionLink=()=>null,title,author,bookSlu
             {child.title&&<h4 dir="auto">{child.title}</h4>}{child.summary&&<em dir="auto">{child.summary}</em>}
             <p dir="auto" lang={child.language} style={{whiteSpace:"pre-wrap"}}>{child.content}</p>
             <ReplyPlayer item={child}/>
-            {replyForm?.(view.parent.row,answer)} {replyVote?.(view.parent.row,child)} {removeItem?.(view.parent.row,child,close)}
+            {!answer.withdrawn&&replyForm?.(view.parent.row,answer)} {replyVote?.(view.parent.row,child)} {removeItem?.(view.parent.row,child,close)}
           </article>)}
         </section>}
       </article>}
@@ -216,9 +216,9 @@ export default function ReaderBook({discussionLink=()=>null,title,author,bookSlu
           <small>{new Date(r.created_at).toLocaleString("tr-TR")}</small>
           {replyBadges(r)}
           {r.title&&<h4 dir="auto">{r.title}</h4>}<p dir="auto">{r.content?.slice(0,180)}{r.content?.length>180?"…":""}</p>
-          {replyVote?.(row,r)}
+          {!r.withdrawn&&replyVote?.(row,r)}
           {r.author_answer&&<small>Katkı sahibi yanıtladı　</small>}
-          <button onClick={()=>open({answer:r,parent:view,title:"Yanıt"})}>Yanıtı büyüt{r.series.length?" · "+r.series.length+" yanıt":""}</button>
+          <button onClick={()=>open({answer:r,parent:view,title:"Yanıt"})}>{r.withdrawn?"Kalan yanıtları göster":"Yanıtı büyüt"}{r.series.length?" · "+r.series.length+" yanıt":""}</button>
         </article>)}
         {!discussionLink(row)&&!sample&&!row.edition&&<button onClick={()=>{close();openVote(row.id)}}>Oylama ve yanıtlar →</button>}</>}
       {view?.details&&<><h2>Yazar ve Ayrıntılar</h2><p>Tür · {info(view.details).kind}</p>

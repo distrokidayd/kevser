@@ -358,3 +358,8 @@ Büyütülen yorum ve yanıtlarda oy kaydı sonrası ağırlıklı oy ile kalan 
 Bağlantı kesilirse, sunucu hatası olursa veya eski bakiye kullanılırsa oy ikinci kez gönderilmez. Yalnız mevcut oy ve bakiye yeniden okunur. Seçilen puan zaten kayıtlıysa kullanıcı bilgilendirilir. Durum doğrulanamıyorsa eski bakiyeyle onay kapatılır.
 
 269 test ve yalıtılmış PGlite yanıt oyu senaryosu geçti. İki istekle eski bakiye, yön değiştirme, günlük iade ve çarpanlar denetlendi. Ağ hataları benzetimle sınandı. Sırada yanıt dizilerinde silinen kök ve askıya alınan yanıtların puan ve görünürlük tutarlılığını kontrol et.
+## 19 Aralık 2026 · Yanıt dizilerinde görünürlük ve puan
+
+Asıl katkı ve yanıt dizisi puanları aynı görünür yanıt kümesinden hesaplanıyor. Eksik veya askıdaki köke bağlı devamlar ile yinelenen satırlar puanı artırmıyor. Silinmiş ilk yanıtın kimliği ve puanı çıkarılıyor. Kalan yanıtların genel puanı gösteriliyor ve kapalı diziye yeni yanıt eklenemediği açıklanıyor.
+
+270 test geçti. Sırada dizilerde baskıya önerme seçeneğinin tek yanıt ve bütün dizi ayrımını, yalnız ana katkı sahibinin yetkisini ve bildirim kaydını izole ortamda incele.

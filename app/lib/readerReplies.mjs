@@ -16,8 +16,7 @@ export function publicReply({id,media_kind,reply_title,reply_summary,reply_langu
 }
 export function rankedReplies(threads,contribution){
   return threads.filter(t=>t.contribution_id===contribution)
-    .flatMap(t=>t.discussion_replies||[])
-    .filter(r=>r.status===undefined||r.status==="active")
+    .flatMap(t=>seriesRows(t.discussion_replies||[]))
     .sort((a,b)=>(b.score??0)-(a.score??0)||
       (Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0)||
       String(a.id).localeCompare(String(b.id)));
@@ -27,7 +26,30 @@ export function canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionK
     row.type!=="translation"&&(!row.origin||row.origin===editionKey));
 }
 
+// Both the contribution score and the visible series must count the same rows.
+function seriesRows(rows){
+  const unique=new Map();
+  for(const row of rows){
+    if(row.id==null||unique.has(row.id))continue;
+    if(!row.root_reply_id&&(row.withdrawn||row.status==="withdrawn")){
+      unique.set(row.id,{id:row.id,created_at:row.created_at,withdrawn:true,content:"Bu yanıt sahibi tarafından silindi."});
+    }else if(!row.withdrawn&&(row.status===undefined||row.status==="active")){
+      unique.set(row.id,row);
+    }
+  }
+  const kept=[],continued=new Set();
+  for(const row of unique.values()){
+    if(row.root_reply_id){
+      const root=unique.get(row.root_reply_id);
+      if(!root||root.root_reply_id)continue;
+      continued.add(root.id);
+    }
+    kept.push(row);
+  }
+  return kept.filter(r=>!r.withdrawn||continued.has(r.id));
+}
 export function groupSeries(rows){
+  rows=seriesRows(rows);
   const roots=rows.filter(row=>!row.root_reply_id);
   const groups=new Map(roots.map(row=>[row.id,{...row,series:[],overall:row.score??0}]));
   for(const row of rows){
