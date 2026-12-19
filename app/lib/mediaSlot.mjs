@@ -47,6 +47,7 @@ export async function mediaSlot(member,edition,request){
      tx.onabort=()=>reject(tx.error||Error("abort"));
    });
    const {current,conflict}=value;
+   if(!conflict&&(row||action==="remove"))announceMediaChange();
    const info=current?{name:current.name,size:current.blob.size,savedAt:current.savedAt,version:current.version??"legacy"}:null;
    return {exists:!!current,info,conflict,row:action==="read"&&current?mediaRow(tab,current):null};
  }finally{db.close()}
@@ -106,4 +107,21 @@ export async function mediaIndex(member,catalog,samples=[]){
      tx.onabort=()=>reject(tx.error||Error("abort"));
    });
  }finally{db.close()}
+}
+// Only invalidate the index. No member, book, title or file crosses tabs.
+const mediaChannel="kevser-media-drafts-v1";
+function announceMediaChange(){
+ let channel;
+ try{
+   channel=new BroadcastChannel(mediaChannel);
+   channel.postMessage("refresh");
+ }catch{/* Profile also reloads on focus and pageshow. */}
+ finally{channel?.close()}
+}
+export function watchMediaIndex(refresh){
+ try{
+   const channel=new BroadcastChannel(mediaChannel);
+   channel.onmessage=e=>{if(e.data==="refresh")refresh()};
+   return ()=>{channel.onmessage=null;channel.close()};
+ }catch{return ()=>{}}
 }

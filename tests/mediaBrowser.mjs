@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 const files={"/form":readFileSync("public/kevser/katki.html"),"/slot":readFileSync("app/lib/mediaSlot.mjs")};
 const page=`<!doctype html><meta charset="utf-8"><body><output></output>
 <script async src="/hold"></script><script type="module">
-import {mediaSlot,mediaIndex} from "/slot"
+import {mediaSlot,mediaIndex,watchMediaIndex} from "/slot"
 const frame=document.createElement("iframe")
 const member="test",edition="246-fa"
 let failed,mediaTarget,writtenTarget,unblock
@@ -47,6 +47,11 @@ function expect(x,msg){if(!x)throw Error(msg)}
 try{
  document.body.append(frame)
  for(const tab of [1,2]){
+   let changes=0,latest
+   const stop=watchMediaIndex(async()=>{
+     changes++
+     latest=await mediaIndex(member,[{id:"246",title:"Rubailer"}])
+   })
    await open(tab)
    const name=tab===1?"sunum.pptx":"ses.wav"
    const dt=new DataTransfer()
@@ -74,6 +79,7 @@ try{
    const index=await mediaIndex(member,catalog)
    expect(index.length===1&&index[0].mediaTab===tab&&!index[0].blob,"profile")
    expect(!(await mediaIndex("another",catalog)).length,"member isolation")
+   await wait(()=>latest?.[0]?.version===index[0].version,"live profile save")
    const target={tab,version:index[0].version}
    await open(tab,target)
    expect(field("msg11").textContent.includes("Profildeki"),"linked tab")
@@ -84,6 +90,7 @@ try{
    const {row,info}=await mediaSlot(member,edition,read)
    expect(await row.blob.text()==="test","bytes")
    await mediaSlot(member,edition,{action:"save",tab,...row,version:info.version,name:"new-"+name})
+   await wait(()=>latest?.[0]?.version!==index[0].version,"live profile update")
    field("remove11").click()
    await wait(()=>field("msg11").textContent.includes("başka bir sekmede"),"conflict")
    expect((await mediaSlot(member,edition,read)).row.name==="new-"+name,"stale delete")
@@ -91,6 +98,9 @@ try{
    await wait(()=>field("read11").hidden,"remove")
    expect(!(await mediaSlot(member,edition,read)).exists,"remove persisted")
    expect(!(await mediaIndex(member,catalog)).length,"removed from index")
+   await wait(()=>latest?.length===0,"live profile delete")
+   expect(changes===3,"only committed changes")
+   stop()
    await open(tab,target)
    expect(field("msg11").textContent.includes("silinmiş"),"deleted link")
  }

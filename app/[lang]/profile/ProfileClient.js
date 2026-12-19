@@ -19,7 +19,7 @@ import {languageNames,workUrl,workPaths} from "../../lib/classicLabels";
 import catalog from "../../lib/klasikler.json";
 import {librarySearch} from "../../lib/librarySearch.mjs";
 import {draftIndex} from "../../lib/translationShelf.mjs";
-import {mediaIndex} from "../../lib/mediaSlot.mjs";
+import {mediaIndex,watchMediaIndex} from "../../lib/mediaSlot.mjs";
 import {writtenIndex} from "../../lib/writtenDrafts.mjs";
 import sampleCatalog from "../../lib/popularSamples.json";
 import {commentIndex} from "../../lib/commentDrafts.mjs";
@@ -59,10 +59,11 @@ function MemberProfile({activeTab,section,targetId,showDemo,trialSeals,social}) 
         if(current===sequence)setMedia(rows);
       }catch{if(current===sequence)setMedia(null)}
     }
+    const unwatch=watchMediaIndex(refreshMedia);
     refreshMedia();
     window.addEventListener("focus",refreshMedia);
     window.addEventListener("pageshow",refreshMedia);
-    return ()=>{sequence++;window.removeEventListener("focus",refreshMedia);window.removeEventListener("pageshow",refreshMedia)};
+    return ()=>{sequence++;unwatch();window.removeEventListener("focus",refreshMedia);window.removeEventListener("pageshow",refreshMedia)};
   },[activeTab,user?.id,lang,showDemo]);
   const [comments,setComments]=useState([]);
   useEffect(()=>{

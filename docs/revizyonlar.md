@@ -293,3 +293,8 @@ Kamera veya mikrofon açıkken gelen yazı ve medya bağlantıları artık kayı
 Medya kaydetme, açma ve silme işlemleri sonuçlanana kadar sekme ve kayıt düğmeleri bekliyor. Profil bağlantısı geldiğinde üye işlem sonunda geçiş yapabiliyor. Kayıt sırasında başlık veya ortak alanlar değiştirilirse son değişikliklerin ayrıca kaydedilmesi gerektiği belirtiliyor. 30 saniye yanıt alınamazsa form serbest bırakılıyor ve dosyayı indirme öneriliyor.
 
 256 test ve Chrome’da geciktirilmiş görüntü ve ses taslağı kaydı geçti. Sırada profil ve kitap sayfası arasında kaydedilmiş medya taslağı silindiğinde veya yenilendiğinde listedeki eski bilgilerin güncellenmesi denetlenecek.
+## 19 Aralık 2026 · Profilde güncel medya taslakları
+
+Aynı tarayıcıda kitap sayfası bir görüntü veya ses taslağını kaydettiğinde, yenilediğinde ya da sildiğinde açık kitaplık kendi üyesinin listesini yeniden okuyor. Sekmeler arasında yalnız yenileme işareti taşınıyor. Desteklenmeyen tarayıcılarda pencereye dönerken yenileme korunuyor.
+
+256 test ve Chrome'da iki medya türüyle ekleme, yenileme, çakışan silme ve başarılı silme denetimleri geçti. Sırada profil kitaplığında taslakların aynı dildeki farklı çevirilere doğru yönlenmesi ve filtrelerin denetimi var.
