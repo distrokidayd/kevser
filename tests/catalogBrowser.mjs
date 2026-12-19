@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 const moduleFile=readFileSync("app/lib/catalogDraft.mjs");
 const page=`<!doctype html><meta charset="utf-8"><body><output></output>
 <script async src="/hold"></script><script type="module">
-import {catalogDraft,draftKey} from "/draft";
+import {catalogDraft,draftKey,savedCatalogIds} from "/draft";
 function check(value,message){if(!value)throw Error(message)}
 async function conflict(operation){
  try{await operation}catch(err){if(err.message==="draft-conflict")return;throw err}
@@ -25,6 +25,11 @@ try{
  const ctx=canvas.getContext("2d");ctx.fillStyle="#e6c371";ctx.fillRect(0,0,48,72);
  const file=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
  const first=await save(950,file);
+ const choices=[row,{...row,id:"246-en-b"}];
+ const ids=await savedCatalogIds(member,choices);
+ check(ids.size===1&&ids.has(row.id),"saved edition list");
+ check(!(await savedCatalogIds("other",choices)).size,"private index");
+ check(!(await savedCatalogIds(member,[{...row,sample:true}])).size,"separate sample index");
  const copy=await read();
  const bitmap=await createImageBitmap(copy.file);
  check(bitmap.width===48&&bitmap.height===72&&copy.price===950&&copy.version===first.version,"restore");
@@ -41,6 +46,7 @@ try{
  check((await read()).version===latest.version,"stale deletion");
  await catalogDraft(member,row,null,latest.version);
  check(!await read(),"deletion");
+ check(!(await savedCatalogIds(member,choices)).size,"remove deleted edition from index");
  await conflict(save(0,null,latest.version));
  const db=await new Promise((resolve,reject)=>{
    const open=indexedDB.open("kevser-catalog-preview",1);

@@ -38,15 +38,34 @@ export function checkDraft(row,draft){
    throw Error("Kapak için JPEG, PNG veya WebP seçin.");
  return {price:draft.price,file};
 }
-export async function catalogDraft(member,row,value,expected=null){
- const key=draftKey(member,row);
- const checked=value==null?value:checkDraft(row,value);
- const db=await new Promise((resolve,reject)=>{
+function openCatalog(){
+ return new Promise((resolve,reject)=>{
    const open=indexedDB.open("kevser-catalog-preview",1);
    open.onupgradeneeded=()=>open.result.createObjectStore("drafts");
    open.onsuccess=()=>resolve(open.result);
    open.onerror=()=>reject(open.error);
  });
+}
+
+export async function savedCatalogIds(member,rows){
+ if(!member||!rows.length)return new Set();
+ const db=await openCatalog();
+ try{
+   const prefix="["+JSON.stringify(member)+",";
+   const keys=await new Promise((resolve,reject)=>{
+     const tx=db.transaction("drafts","readonly");
+     const req=tx.objectStore("drafts").getAllKeys(IDBKeyRange.bound(prefix,prefix+"\uffff"));
+     tx.oncomplete=()=>resolve(new Set(req.result));
+     tx.onabort=()=>reject(tx.error||Error("storage"));
+   });
+   return new Set(rows.filter(row=>keys.has(draftKey(member,row))).map(row=>row.id));
+ }finally{db.close()}
+}
+
+export async function catalogDraft(member,row,value,expected=null){
+ const key=draftKey(member,row);
+ const checked=value==null?value:checkDraft(row,value);
+ const db=await openCatalog();
  try{
    const result=await new Promise((resolve,reject)=>{
      const tx=db.transaction("drafts",value===undefined?"readonly":"readwrite");

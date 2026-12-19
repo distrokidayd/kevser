@@ -237,3 +237,7 @@ Sırada yönetici kapak ve fiyat taslaklarını katalogda geçici olarak görme 
 ## 19 Aralık 2026 · Taslağı katalog rafında karşılaştırma
 Yönetim panelindeki kapak ve fiyat taslaklarında “Katalogda karşılaştır” açıldığında seçilen baskı ilk kartta, aynı gruptaki en fazla üç başka eser yanında gösteriliyor. Taslak ve mevcut hâl arasında geçiş kaydı değiştirmiyor. Karşılaştırmada alışveriş işlemi yok. 240 test geçti. Geçici Chrome profilinde yerel taslak kaydı, sürüm çakışması ve silme denetimleri doğrulandı.
 Sırada yönetici panelinde kayıtlı kapak ve fiyat taslağı bulunan baskıları listede işaretlemek ve kolayca bulmak var. Canlı katalog değişmeyecek.
+
+## 19 Aralık 2026 · Yönetici taslak listesi
+Kapak ve fiyat paneli kayıtlı yerel taslakları sayıyor. ★ Taslak işareti ve ayrı seçim listesiyle ilgili baskıya geçilebiliyor. Liste yalnız oturum sahibinin kayıt anahtarlarını okuyor, görseller yüklenmiyor. Başka sekmeden dönüşte liste güncelleniyor. Kaydedilmemiş değişikliklerden vazgeçmek için onay gerekiyor. 240 test ve geçici Chrome profilindeki kayıt, silme ve üye ayrımı denemeleri geçti.
+Sırada yönetici panelinde aynı baskının başka sekmede güncellenmesi halinde açık formda değişiklik kaybı olmadan kullanıcıyı uyarmak var.

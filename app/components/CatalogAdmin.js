@@ -5,7 +5,7 @@ import books from "../lib/klasikler.json";
 import samples from "../lib/popularSamples.json";
 import {languageNames,priceText} from "../lib/classicLabels";
 import shelf from "./illustrated.module.css";
-import {previewShelf,adminEditionLabel,catalogRows,editablePrice,amount,catalogDraft,checkDraft} from "../lib/catalogDraft.mjs";
+import {savedCatalogIds,previewShelf,adminEditionLabel,catalogRows,editablePrice,amount,catalogDraft,checkDraft} from "../lib/catalogDraft.mjs";
 import {Cover} from "./IllustratedCatalog";
 
 const field={padding:10,maxWidth:"100%",borderRadius:8,color:"#0f3641",background:"#fff",border:"1px solid #9fafa9"};
@@ -116,6 +116,7 @@ function Draft({member,row,rows,dirty,change,busy,lock}){
 export default function CatalogAdmin(){
  const {userId,isLoaded}=useAuth();
  const [busy,lock]=useState(false);
+ const [index,updateIndex]=useState(null);
  const [result,set]=useState(null),[id,pick]=useState(""),[dirty,change]=useState(false);
  useEffect(()=>{
    if(!userId)return;
@@ -127,18 +128,44 @@ export default function CatalogAdmin(){
    }).catch(()=>{if(!controller.signal.aborted)set({member:userId,error:true})});
    return ()=>controller.abort();
  },[userId]);
+ useEffect(()=>{
+   if(!userId||result?.member!==userId||!result.rows||busy)return;
+   let revision=0;
+   async function refreshIndex(){
+     const request=++revision;
+     try{
+       const ids=await savedCatalogIds(userId,result.rows);
+       if(request===revision)updateIndex({result,ids});
+     }catch{if(request===revision)updateIndex({result,error:true})}
+   }
+   refreshIndex();
+   window.addEventListener("focus",refreshIndex);
+   return ()=>{revision++;window.removeEventListener("focus",refreshIndex)};
+ },[userId,result,busy]);
  if(!isLoaded||!userId||result?.member!==userId)return <p>{isLoaded&&!userId?"Yönetici girişi gerekli.":"Baskılar yükleniyor…"}</p>;
  if(result.error)return <p>Yönetici önizlemesi açılamadı. Yetkinizi ve bağlantınızı kontrol edin.</p>;
+ const saved=index?.result===result?index:null;
+ function chooseEdition(next){
+   if(!next||next===row?.id)return;
+   if(dirty&&!confirm("Kaydedilmemiş değişikliklerden vazgeçilsin mi?"))return;
+   pick(next);change(false);
+ }
  const row=result.rows.find(r=>r.id===id)||result.rows[0];
  return <section style={{padding:20,borderRadius:14,background:"#fff8e9",color:"#113547"}}>
    <h2>Kapak ve fiyat taslakları</h2>
    <p>Bu tarayıcıdaki taslaklar yalnızca önizleme içindir. Katalog ve satış fiyatları değişmez.</p>
-   <label>Baskı <select disabled={busy} style={field} value={row?.id} onChange={e=>{
-     if(dirty&&!confirm("Kaydedilmemiş değişikliklerden vazgeçilsin mi?"))return;
-     pick(e.target.value);change(false);
-   }}>
+   {saved?.error&&<p role="status">Yerel taslak listesi okunamadı.</p>}
+   {saved?.ids&&<div style={{marginBottom:14}}>
+     <label>Kayıtlı taslaklar ({saved.ids.size}){" "}
+       <select value="" disabled={busy||!saved.ids.size} style={field} onChange={e=>chooseEdition(e.target.value)}>
+         <option value="">{saved.ids.size?"Taslağa git":"Henüz kayıtlı taslak yok"}</option>
+         {result.rows.filter(r=>saved.ids.has(r.id)).map(r=><option key={r.id} value={r.id}>{adminEditionLabel(r,languageNames)}</option>)}
+       </select>
+     </label>
+   </div>}
+   <label>Baskı <select disabled={busy} style={field} value={row?.id} onChange={e=>chooseEdition(e.target.value)}>
      {[false,true].map(sample=><optgroup key={String(sample)} label={sample?"Popüler Kitaplar · Örnek":"Klasikler"}>
-       {result.rows.filter(r=>!!r.sample===sample).map(r=><option key={r.id} value={r.id}>{adminEditionLabel(r,languageNames)}</option>)}
+       {result.rows.filter(r=>!!r.sample===sample).map(r=><option key={r.id} value={r.id}>{saved?.ids?.has(r.id)?"★ Taslak · ":""}{adminEditionLabel(r,languageNames)}</option>)}
      </optgroup>)}
    </select></label>
    {row&&<Draft key={JSON.stringify([userId,row.id])} busy={busy} lock={lock} member={userId} rows={result.rows} row={row} dirty={dirty} change={change}/>}
