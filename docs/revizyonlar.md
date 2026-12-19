@@ -161,3 +161,7 @@ Suhuf içindeki bağlantılar sayfa açıkken de ilgili sekmeye geçip paylaşı
 ## 19 Aralık 2026 · Suhuf kaynak yönetimi
 Kaynak başına etkin anahtar, kayıtlı tercih, kaydedilmemiş değişiklik ve gizlilik durumu gösterilir. Aktarımları yenile seçili kaynağın kayıtlarını güncellerken diğer kaynakları ve yerel düzenlemeleri korur. Başka bir sekmede yayın durumu değişmiş bir kayıtta eski işlem reddedilir. Anahtarın etkin olması dış servisin kurulduğunu göstermez.
 210 test ve izole veritabanı kurulumu geçti. Gerçek hesap bağlanmadı. Sıradaki kontrol önizlemede hangi işlevlerin ayrı veritabanı ve özellik ayarları beklediğini, hangilerinin ziyaretçi olarak sınanabildiğini belirleyip kalan gerçek engelleri belgelemek.
+
+## 19 Aralık 2026 · Önizleme rehberi
+Yalnız önizlemede /tr/onizleme örnek oy, stüdyo, mühür ve inceleme yollarını toplar. Üye işlemleri için yalnız ayarların etkinlik durumunu açıklar, hizmet bağlantısını doğrulanmış saymaz. Hiçbir anahtar, üye veya sunucu adresi göstermez.
+212 test geçti. Sonraki kontrol ortak önizlemede oturum gerektirmeyen yolların erişimi ve ayrı deneme ortamı olmadan doğrulanamayan uçtan uca akışlar.
