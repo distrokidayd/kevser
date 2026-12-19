@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {voteReceipt,votePreview,voteLimit,readPoints} from "../app/lib/votePreview.mjs";
+import {submitVoteOnce,voteReceipt,votePreview,voteLimit,readPoints} from "../app/lib/votePreview.mjs";
 
 const initial={positive:100,negative:100,previous:0,paid:0,factor:4};
 test("Elle puan girişinde yalnız 1–100 arası tam değer kabul edilir",()=>{
@@ -44,4 +44,25 @@ test("Oy makbuzu ağırlıklı oyu günlük kalan haklardan ayırır",()=>{
  assert.match(voteReceipt({score:280,positive:30,negative:100},false),/Katkı.*\+280.*30 olumlu, 100 olumsuz/);
  assert.match(voteReceipt({score:-20,positive:30,negative:80},true),/Yanıt.*-20.*30 olumlu, 80 olumsuz/);
  assert.equal(voteReceipt({},true),"Oyunuz kaydedildi.");
+});
+test("Kayıp onay ve değişen bakiye yalnızca tekrar okunur",async()=>{
+ for(const flag of ["uncertain","refresh"]){
+   const calls=[];
+   const result=await submitVoteOnce(async request=>{
+     calls.push(request);
+     if(request.value)throw Object.assign(Error(),{[flag]:true});
+     return {...initial,previous:70,positive:30};
+   },{value:70,expected:initial});
+   assert.deepEqual(calls,[{value:70,expected:initial},{}]);
+   assert.equal(result.balance.positive,30);
+   assert.match(result.message,flag==="uncertain"?/gerekmiyor/:/yeniden onaylayın/);
+ }
+});
+test("Bakiye doğrulanamazsa eski haklarla onay kapatılır",async()=>{
+ let calls=0;
+ const result=await submitVoteOnce(async()=>{calls++;throw Object.assign(Error(),{uncertain:true})},{value:-15});
+ assert.equal(result.balance,null);
+ assert.equal(calls,2);
+ assert.deepEqual(await submitVoteOnce(async()=>({score:5}),{value:5}),{result:{score:5}});
+ await assert.rejects(submitVoteOnce(async()=>{throw Error("Kapalı")},{value:1}),/Kapalı/);
 });

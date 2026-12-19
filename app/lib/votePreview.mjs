@@ -35,3 +35,24 @@ export function voteReceipt(result,reply){
  if(![score,positive,negative].every(Number.isSafeInteger))return "Oyunuz kaydedildi.";
  return (reply?"Yanıt":"Katkı")+" oyunuz kaydedildi ("+(score>0?"+":"")+score+"). İşlem sonrası "+positive+" olumlu, "+negative+" olumsuz puan kaldı.";
 }
+
+// A lost response may follow a committed vote. Only read back the balance.
+export async function submitVoteOnce(request,change){
+ let result;
+ try{
+   result=await request(change);
+ }catch(error){
+   if(!error.refresh&&!error.uncertain)throw error;
+   let balance;
+   try{balance=await request({})}catch{
+     return {balance:null,message:"Oy durumu doğrulanamadı. Tekrar oy vermeden önce pencereyi yeniden açıp mevcut oyunuzu kontrol edin."};
+   }
+   const message=error.uncertain?
+     (balance.previous===change.value?
+       "Seçtiğiniz puan mevcut oyunuzla aynı. Tekrar onaylamanız gerekmiyor.":
+       "İşlem yanıtı alınamadı. Güncel oyunuzu ve bakiyenizi kontrol edip gerekirse yeniden onaylayın."):
+     "Oy veya bakiye değişti. Güncel bilgileri kontrol edip yeniden onaylayın.";
+   return {balance,message};
+ }
+ return {result};
+}

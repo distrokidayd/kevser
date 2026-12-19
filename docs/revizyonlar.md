@@ -353,3 +353,8 @@ Oy kaydırıcısı artık seçilen yönde kullanılabilir puanla sınırlı. Ayn
 Büyütülen yorum ve yanıtlarda oy kaydı sonrası ağırlıklı oy ile kalan olumlu ve olumsuz haklar ayrı gösteriliyor. Puan listesinin yüklenememesi kaydedilmiş oyla karıştırılmıyor. Yanıt oyu genel puan eşiğini değiştirebildiğinden yorum sayısı aynı kalsa da seçim bilgisi yeniden isteniyor. Son oy bilgisi hesap ve baskı değişiminde temizleniyor.
 
 267 test geçti. Gerçek oy gönderilmedi. Sırada eski bakiyeyle onay, aynı anda iki sekmeden oy değişikliği ve ağ kesintisinde yeniden onay davranışlarını izole verilerle denetle.
+## 19 Aralık 2026 · Belirsiz oy sonucu
+
+Bağlantı kesilirse, sunucu hatası olursa veya eski bakiye kullanılırsa oy ikinci kez gönderilmez. Yalnız mevcut oy ve bakiye yeniden okunur. Seçilen puan zaten kayıtlıysa kullanıcı bilgilendirilir. Durum doğrulanamıyorsa eski bakiyeyle onay kapatılır.
+
+269 test ve yalıtılmış PGlite yanıt oyu senaryosu geçti. İki istekle eski bakiye, yön değiştirme, günlük iade ve çarpanlar denetlendi. Ağ hataları benzetimle sınandı. Sırada yanıt dizilerinde silinen kök ve askıya alınan yanıtların puan ve görünürlük tutarlılığını kontrol et.

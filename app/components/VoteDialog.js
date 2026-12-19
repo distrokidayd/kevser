@@ -1,6 +1,6 @@
 "use client";
 import {useRef,useState} from "react";
-import {votePreview,voteLimit,readPoints,voteContext} from "../lib/votePreview.mjs";
+import {submitVoteOnce,votePreview,voteLimit,readPoints,voteContext} from "../lib/votePreview.mjs";
 import {voteReturnPath} from "../lib/voteReturn.mjs";
 import {useAuth,useClerk} from "@clerk/nextjs";
 
@@ -19,11 +19,18 @@ export function VoteButtons({id,edition,onSaved,isLoaded,isSignedIn,openSignIn,s
   const [message,setMessage]=useState("");
   async function requestVote(change){
     if(simulate)return simulate(change);
-    const response=await fetch(reply?"/api/vote-reply":"/api/vote-contribution",{
-      method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({[reply?"reply_id":"contribution_id"]:id,member,...change})
-    });
-    const data=await response.json();
+    let response,data;
+    try{
+      response=await fetch(reply?"/api/vote-reply":"/api/vote-contribution",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({[reply?"reply_id":"contribution_id"]:id,member,...change}),
+        signal:AbortSignal.timeout?.(20000)
+      });
+      data=await response.json();
+      if(response.status>=500||!data)throw Error();
+    }catch{
+      throw Object.assign(Error("Oy bilgileri alınamadı. Bağlantınızı kontrol edin."),{uncertain:true});
+    }
     if(!response.ok)throw Object.assign(Error(data.error),{refresh:data.refresh});
     return data;
   }
@@ -50,16 +57,16 @@ export function VoteButtons({id,edition,onSaved,isLoaded,isSignedIn,openSignIn,s
     setBusy(true);
     setMessage("");
     try{
-      const result=await requestVote({value:direction*points,expected:balance});
+      const outcome=await submitVoteOnce(requestVote,{value:direction*points,expected:balance});
       if(!dialog.current)return;
-      dialog.current.close();
-      await onSaved(result);
-    }catch(error){
-      if(error.refresh){
-        setBalance(null);
-        try{setBalance(await requestVote({}));}
-        catch{setMessage("Güncel bakiye alınamadı. Pencereyi kapatıp yeniden deneyin.");return;}
+      if("message" in outcome){
+        setBalance(outcome.balance);
+        setMessage(outcome.message);
+        return;
       }
+      dialog.current.close();
+      await onSaved(outcome.result);
+    }catch(error){
       setMessage(error.message);
     }
     finally{setBusy(false)}
