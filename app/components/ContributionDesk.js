@@ -1,5 +1,6 @@
 "use client";
 import {useState,useEffect,useRef} from "react";
+import {editionChoices} from "../lib/editionChoices.mjs";
 import {replyPages} from "../lib/replyPages.mjs";
 import {useAuth} from "@clerk/nextjs";
 import {exportWritten,importWritten,saveWritten,readWritten,writtenList,writtenSubmission,sectionLabel,writtenTarget} from "../lib/writtenDrafts.mjs";
@@ -25,9 +26,10 @@ export default function ContributionDesk({editionKey,editions,title,languageLabe
  }
  const frame=useRef(null),[height,resize]=useState(1030);
  const params=new URLSearchParams({book:title+" · "+(languageLabel||editionKey)});
- for(const item of editions||[])if(String(item.id)!==String(editionKey)){
-   params.append("editionId",String(item.id));
-   params.append("edition",(languageNames[item.language]||item.language)+" · "+item.id);
+ const choices=editionChoices(editions,editionKey,languageNames);
+ for(const [id,label] of choices){
+   params.append("editionId",id);
+   params.append("edition",label);
  }
  const query=params.toString();
  useEffect(()=>{
@@ -57,8 +59,10 @@ export default function ContributionDesk({editionKey,editions,title,languageLabe
            dialog.current.showModal();dialog.current.scrollTop=0;
          }catch(e){respond({message:e.message})}
        }else if(action==="read"){
-         const row=readWritten(localStorage,userId,editionKey,version,allowed);
-         respond({draft:row,message:row?"Kayıtlı sürüm açıldı.":"Taslak bulunamadı."});
+         let unavailableCount=0;
+         const row=readWritten(localStorage,userId,editionKey,version,allowed,n=>{unavailableCount=n});
+         respond({draft:row,message:!row?"Taslak bulunamadı.":unavailableCount?
+           "Kayıtlı sürüm açıldı. Artık listede bulunmayan "+unavailableCount+" baskı seçilmedi. Göndermeden önce bağlı baskıları kontrol edin.":"Kayıtlı sürüm açıldı."});
        }else if(action==="list"||action==="save"){
          const saved=action==="save"?saveWritten(localStorage,userId,editionKey,draft,allowed):null;
          const list=writtenList(localStorage,userId,editionKey);
@@ -115,7 +119,7 @@ export default function ContributionDesk({editionKey,editions,title,languageLabe
       <span aria-live="polite">Sayfa {page+1} / {review.pages.length}</span>
       <button type="button" disabled={page+1>=review.pages.length} onClick={()=>setPage(page+1)}>Sonraki →</button>
     </nav>}
-    <p>{review.fields.p_linked.length?"Bağlı baskılar · "+review.fields.p_linked.join(", "):"Yalnız bu baskı"}</p>
+    <p>{review.fields.p_linked.length?"Bağlı baskılar · "+review.fields.p_linked.map(id=>choices.get(id)||"Baskı artık mevcut değil").join(" / "):"Yalnız bu baskı"}</p>
     {trial?<p>Önizlemede yayımlama kapalı. Taslağınızı bu cihazda saklayabilirsiniz.</p>:
       <button disabled={busy} onClick={submit}>{busy?"Kaydediliyor…":"Onayla ve gönder"}</button>}
    </>}

@@ -32,11 +32,13 @@ export function writtenList(storage,member,edition){
   }
   return list.sort((a,b)=>b.time-a.time);
 }
-export function readWritten(storage,member,edition,version,allowed){
+export function readWritten(storage,member,edition,version,allowed,onUnavailable){
   if(typeof version!=="string"||!/^[-a-f0-9]{36}$/.test(version))return null;
   const d=JSON.parse(storage.getItem(prefix(member,edition)+version));
   if(!valid(d))return null;
-  return {...d,links:d.links.filter(v=>allowed.includes(v))};
+  const links=d.links.filter(v=>v!==edition&&allowed.includes(v));
+  if(links.length<d.links.length)onUnavailable?.(d.links.length-links.length);
+  return {...d,links};
 }
 
 // This module is shared by the local review and the server endpoint.

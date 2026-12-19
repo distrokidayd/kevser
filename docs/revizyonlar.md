@@ -205,3 +205,7 @@ Sırada yazılı katkı önizlemesinde uzun metinlerin sayfalama ve metin bütü
 ## 19 Aralık 2026 · Uzun katkıların son kontrolü
 Gönderim öncesi onay ekranı, yazı editöründeki gibi sayfa başına 180 kelime gösteriyor. Gönderilen taslak bütün kalıyor. Yanıt önizlemesinde de sayfa değiştiğinde metin baştan okunuyor. 12.000 kelimeye kadar çok dilli örneklerde boşluklar ve satır sonları korundu. 226 test geçti.
 Sırada katkı formunda kitap bağlama seçeneklerini denetlemek var. Bir eserin aynı dildeki iki ayrı çevirisinin karışıp karışmadığını ve yanıt ile medya alanlarında bağlama yapılmadığını kontrol et.
+
+## 19 Aralık 2026 · Kitap bağlama
+Yazı formu ve son kontrol, aynı eserin diğer baskılarını dil, özgün baskı veya çeviri bilgisi ve baskı koduyla gösteriyor. Kayıtlı taslakta artık listelenmeyen seçim varsa okur uyarılıyor. Eski sürüm değişmiyor. Medya sekmelerinde bağlama gizli, yanıtlarda yok. 228 test geçti.
+Aynı dilde iki ayrı çeviri için form örnek verilerle sınandı. Gerçek katalogda unique(work_id,language) ve dil üzerinden çalışan yönlendirme henüz bunu engelliyor. Sırada bu kısıtı kaldırmadan önce dil başına birden çok baskının bağlantılarını ayırt etmek ve eski adresleri korumak var.
