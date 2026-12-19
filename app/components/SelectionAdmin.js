@@ -1,6 +1,6 @@
 "use client";
 import {useState,useEffect} from "react";
-import {roundImpact} from "../lib/roundImpact.mjs";
+import {roundImpact,recommendedGroups} from "../lib/roundImpact.mjs";
 import ReaderMedia from "./ReaderMedia";
 
 const mediaNames={video:"Video",audio:"Ses kaydı",image:"Görsel"};
@@ -15,7 +15,11 @@ function Candidate({entry,slug,mediaEnabled,replyPlayback}){
     {media&&(mediaEnabled?<ReaderMedia entry={entry} slug={slug}/>:<p>Medya yalnız ayrı test ortamında açılabilir.</p>)}
     {entry.recommendedReplies?.length>0&&<section>
       <h4>Katkı sahibinin baskıya önerdiği yanıtlar ({entry.recommendedReplies.length})</h4>
-      {entry.recommendedReplies.map(r=><article key={r.id} style={{borderLeft:"2px solid #bf9356",paddingLeft:12}}>
+      {recommendedGroups(entry.recommendedReplies).map((group,index)=>
+      <section key={group.id} style={{border:"1px solid #bf9356",borderRadius:12,padding:14,marginBlock:16}}>
+        <strong>Yanıt dizisi {index+1} · {group.rows.length} öneri</strong>
+        {!group.hasRoot&&<p>İlk yanıt baskıya önerilmedi. Yalnız seçilen devamlar gösteriliyor.</p>}
+        {group.rows.map(r=><article key={r.id} style={{borderLeft:"2px solid #bf9356",paddingLeft:12}}>
         <small>{r.author||"Üye"} · {r.root?"Devam":"İlk yanıt"} · {new Date(r.createdAt).toLocaleDateString("tr-TR")}</small>
         {r.title&&<h5 dir="auto" lang={r.language||undefined}>{r.title}</h5>}
         {r.summary&&<p dir="auto" lang={r.language||undefined}>{r.summary}</p>}
@@ -26,6 +30,7 @@ function Candidate({entry,slug,mediaEnabled,replyPlayback}){
           <small>Bu ortamda yanıt medyası oynatılamıyor.</small>)}
         {r.legacyAnswer&&<p>Katkı sahibinin karşılığı · {r.legacyAnswer}</p>}
       </article>)}
+      </section>)}
     </section>}
   </details>;
 }

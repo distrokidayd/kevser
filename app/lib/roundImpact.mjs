@@ -8,3 +8,16 @@ export function roundImpact(round,floor){
   const carried=round.waiting-round.places-excluded.filter(item=>item.qualified!==false).length;
   return {cutoff,excluded,carried,needed:round.nextThreshold-carried};
 }
+
+// Keep the review order and never fetch a root that was not nominated.
+export function recommendedGroups(replies){
+  const groups=new Map();
+  for(const reply of replies){
+    const id=reply.root||reply.id;
+    if(!groups.has(id))groups.set(id,{id,hasRoot:false,rows:[]});
+    const group=groups.get(id);
+    if(reply.root)group.rows.push(reply);
+    else{group.hasRoot=true;group.rows.unshift(reply)}
+  }
+  return [...groups.values()];
+}

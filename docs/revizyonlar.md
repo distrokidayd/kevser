@@ -373,3 +373,9 @@ Ana katkı sahibi seçimleri kaydetmeden eklenecek ve geri çekilecek yanıt say
 Önerilen diziler ilk yanıt tarihine, devamlar kendi tarihlerine göre sıralanır. Yönetim incelemesinde başlık, açıklama ve dil korunur. Ses ve görüntü yalnız oynatma izni olan test ortamında mevcut yanıt bağlantısıyla açılır. İnceleme sürümü medya veya başlık değiştiğinde yenilenir. Depolama adresi rapora eklenmez.
 
 271 test ve 41 geçişle sıfırdan kurulum ve yükseltme yalıtılmış veritabanında geçti. Medya alanları deneme verisiyle kontrol edildi, uzaktaki depolama ve veritabanı değiştirilmedi. Sırada inceleme ekranında birden fazla dizinin görsel ayrımını ve yalnız devamı önerilen yanıtların bağlamını kontrol et.
+
+## 19 Aralık 2026 · Baskı incelemesinde ayrı yanıt dizileri
+
+Önerilen yanıtlar dizi başına ayrı kutularda, dizi numarası ve seçilen yanıt sayısıyla gösterilir. İlk yanıt seçilmediyse yalnız devamların önerildiği açıklanır. Seçilmemiş içerik çağrılmaz. Dizilerin ve devamların inceleme sırası korunur.
+
+272 test geçti. Sırada kitap grubu ve etkinlik duyurularında oturumsuz okurun kullanıcı adlarını ve profil bağlantılarını göremediğini, üyenin ise kendi görünürlük tercihlerinin korunduğunu denetle.
