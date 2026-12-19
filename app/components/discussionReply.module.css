@@ -1,0 +1,19 @@
+.panel{margin:auto;width:min(890px,94vw);max-height:92dvh;border:1px solid #c6a061;border-radius:17px;background:#fffbf1;color:#103144;padding:0;overflow:auto;overflow-wrap:anywhere}
+.panel::backdrop{background:#061827bd}
+.panel header,.panel footer,.panel nav{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;gap:8px;background:#0c303e;color:#ffedc2}
+.panel header strong{font:25px Georgia}
+.panel button{color:white;background:#135751;padding:10px 14px;border-radius:7px;border:0;cursor:pointer;margin:3px}
+.panel button:disabled{opacity:.55;cursor:default}
+.panel nav{padding:0;gap:0;background:#efe4cc}
+.panel nav button{flex:1;margin:0;border-radius:0;background:transparent;color:#213943;min-height:58px;padding:8px}
+.panel button[aria-pressed=true]{background:#075651;color:white;box-shadow:inset 0 -3px #e3b562}
+.columns{display:grid;grid-template-columns:minmax(220px,34%) minmax(0,1fr)}
+.columns fieldset,.columns section{min-width:0;border:0;margin:0;padding:18px}
+.columns fieldset{border-right:1px solid #d9c29b}
+.columns label{display:block;margin-bottom:12px;font:14px/1.5 system-ui}
+.columns input,.columns select,.columns textarea{display:block;width:100%;margin-top:4px;border:1px solid #c6b99e;border-radius:6px;padding:10px;background:white;color:#163849;font:16px/1.4 system-ui;box-sizing:border-box;resize:vertical}
+.columns input:read-only{background:#efe8d8}
+.columns video,.columns audio{display:block;width:100%;max-height:320px;margin:12px 0}
+.panel footer{justify-content:flex-end;background:#efe4cc}
+.panel p{font:17px/1.5 Georgia;padding:8px 18px}
+@media(max-width:650px){.columns{grid-template-columns:100%}.columns fieldset{border:0;padding-bottom:0}.panel nav button{font-size:13px}}

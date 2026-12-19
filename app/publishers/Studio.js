@@ -1,0 +1,63 @@
+"use client";
+import {useEffect,useRef,useState} from "react";
+import {planKey,readPlan,savePlan,deadline} from "../lib/studioPlan.mjs";
+import books from "../lib/klasikler.json";
+import ReportReview from "../components/ReportReview";
+import {useAuth} from "@clerk/nextjs";
+import EpubDesk from "./EpubDesk";
+import s from "./studio.module.css";
+
+const menus=[["desk","Çalışma masası"],["pool","Havuz"],["earn","Gelirler"],["profile","Profil ve dosyalar"]];
+function dateText(ms){return new Date(ms).toLocaleDateString("tr-TR")}
+export default function Studio(props){
+ const {userId,isLoaded}=useAuth();
+ const planId=planKey(props.account,props.demo,userId,isLoaded);
+ return <Workspace key={planId||"pending"} {...props} planId={planId}/>;
+}
+function Workspace({planId,lang="tr",account,ownerLink=null,demo=false}){
+ const [tab,tabTo]=useState("desk"),[query,setQuery]=useState(""),[request,setRequest]=useState(null),[job,setJob]=useState(null),[stored,setStored]=useState(false),[notice,say]=useState("");
+ const desk=useRef(null),dirty=useRef(false);
+ const {userId}=useAuth();
+ const member=userId&&(demo||account===userId)?JSON.stringify([demo?"preview":"publisher",userId]):null;
+ const [now,tick]=useState(Date.now);
+ const storage=()=>demo&&!userId?sessionStorage:localStorage;
+ useEffect(()=>{
+   if(!planId)return;
+   function restore(){
+     try{setJob(readPlan(storage(),planId,books));setStored(true)}
+     catch{setStored(false);say("Çalışma planı okunamadı. Kayıt korunuyor.")}
+   }
+   function sync(e){if(e.key===planId||e.key===null){say("Çalışma planı yenilendi.");restore()}}
+   restore();
+   const timer=setInterval(()=>tick(Date.now()),60000);
+   window.addEventListener("storage",sync);
+   return ()=>{clearInterval(timer);window.removeEventListener("storage",sync)};
+ },[planId]);
+ function remember(next,message){
+   try{
+     savePlan(storage(),planId,job,next,books);
+     setJob(next);tick(Date.now());say(message);
+   }catch{say("Plan kaydedilemedi. Başka bir sekmede değişmiş olabilir. Düzenlemelerini kaydedip sayfayı yenile.")}
+ }
+ function choose(item){if(dirty.current&&!confirm("Kaydedilmemiş düzenlemeler var. Başka bir kitap açılsın mı?"))return;setRequest({...item,member});tabTo("desk");requestAnimationFrame(()=>desk.current?.scrollIntoView({behavior:"smooth",block:"start"}))}
+ const normalize=t=>t.toLocaleLowerCase("tr").normalize("NFD").replace(/\p{M}/gu,"").replaceAll("ı","i");
+ const filtered=books.filter(b=>normalize(b.title+" "+b.author+" "+b.original).includes(normalize(query)));
+ const current=books.find(b=>b.id===job?.id),period=job&&deadline(job,now);
+ function start(b){if(job&&!confirm("Bu cihazdaki mevcut çalışma planını değiştirmek istiyor musun?"))return;
+ remember({id:b.id,start:Date.now(),extended:false},"15 günlük çalışma planı başladı.")}
+ return <main className={s.shell}><aside className={s.rail}><div className={s.brand}><b>K</b><span>Kevser<small>YAYIN EVİ</small></span></div><nav aria-label="Stüdyo">{menus.map(([id,name])=><button key={id} aria-current={tab===id?"page":undefined} onClick={()=>tabTo(id)}>{name}</button>)}</nav><a href={`/${lang}/profile?sekme=kitaplik`}>Kitaplığa dön ↗</a></aside>
+ <div className={s.content}><header className={s.head}><div><p className={s.kicker}>Kevser Yayın Evi</p><h1>Yayıncı stüdyosu</h1></div>{ownerLink&&<a className={s.secondary} href={ownerLink} target="_blank" rel="noreferrer">Kitabımı düzenle ↗</a>}</header>
+ {notice&&<p className={s.notice} role="status">{notice}</p>}
+ <div hidden={tab!=="desk"}>
+ {demo&&!userId&&planId&&<p>Misafir çalışma planı yalnızca bu sekmede tutulur.</p>}
+ <section className={s.feature}><div><p className={s.kicker}>{current?"Bu cihazdaki çalışmam":"Geleneksel eserler"}</p><h2>{current?.title||"Rubailer"}</h2><p>{current?.author||"Ömer Hayyam"} · {(current?.language||"en")==="it"?"İtalyanca":"İngilizce"} baskı</p>
+ {current&&<p>{period.days} günlük plan · {dateText(period.end)} · {period.remaining?period.remaining+" gün kaldı":"Süre doldu"}</p>}
+ <div className={s.buttons}><button className={s.gold} onClick={()=>choose({record:current||books[0]})}>Çalışma masasında aç →</button>{current&&!job.extended&&<button onClick={()=>remember({...job,extended:true},"Çalışma süresi 5 gün uzatıldı.")}>5 gün uzat</button>}{current&&<button onClick={()=>{if(confirm("Çalışma planı tamamlansın mı?"))remember(null,"Plan tamamlandı. EPUB taslakları korundu.")}}>Planı tamamla</button>}</div></div><img src={"/eserler/"+(current||books[0]).cover} alt={(current?.title||"Rubailer")+" kitap kapağı"}/></section>
+ <section className={s.panel}><div className={s.row}><h2>Eser seçimi</h2><input type="search" aria-label="Eser veya yazar ara" value={query} placeholder="Eser veya yazar ara" onChange={e=>setQuery(e.target.value)}/></div>
+ <div className={s.shelf}>{filtered.map(b=><div key={b.id} className={s.book}><img src={"/eserler/"+b.cover} alt="" loading="lazy"/><div><strong>{b.title}</strong><small>{b.author}</small><div className={s.links}><button onClick={()=>choose({record:b})}>Aç</button><button disabled={!stored} onClick={()=>start(b)}>Plana al</button></div></div></div>)}</div>{!filtered.length&&<p>Eşleşen eser bulunamadı.</p>}</section>
+ <div ref={desk}><EpubDesk key={member||"guest"} member={member} request={request?.member===member?request:null} dirtyRef={dirty} choose={choose}/></div></div>
+ {tab==="pool"&&(demo?<section className={s.panel}><h2>Şikâyet havuzu</h2><a href="/tr/inceleme-denemesi">Örnek şikâyeti incele →</a></section>:<ReportReview/>)}
+ {tab==="earn"&&<section className={s.panel}><h2>Gelirler</h2><p>Hakediş hesabı henüz bağlı değil. Yorumlu baskılardan ayrılacak katkı paylarının burada izlenmesi planlanıyor.</p></section>}
+ {tab==="profile"&&<section className={s.panel}><h2>Profil ve kalıcı dosyalar</h2><p>Başvuru durumunu profilinden takip edebilirsin.</p><a href={`/${lang}/profile?sekme=yayinci`}>Yayıncı profilini aç →</a></section>}
+ </div></main>
+}

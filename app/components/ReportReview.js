@@ -1,0 +1,78 @@
+"use client";
+import {useAuth} from "@clerk/nextjs";
+import {useEffect,useState} from "react";
+import ReaderMedia from "./ReaderMedia";
+
+export default function ReportReview(){
+  const {userId}=useAuth();
+  const [snapshot,setSnapshot]=useState(null);
+  const [revision,refresh]=useState(0);
+  const [choice,choose]=useState(null);
+  const [busy,setBusy]=useState(false);
+  const [notice,tell]=useState("");
+  async function submit(){
+    if(busy||!choice)return;
+    setBusy(true);
+    tell("");
+    try{
+      const response=await fetch(choice.appealId?"/api/admin/resolve-appeal":"/api/vote-report",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(choice)});
+      const data=await response.json();
+      if(choice.appealId){
+        tell(data.success?(data.status==="accepted"?"İtiraz kabul edildi. Katkı yeniden görünür.":"İtiraz reddedildi. Katkı askıda kaldı."):data.error);
+        return;
+      }
+      tell(data.success?({pending:"Oyunuz kaydedildi.",suspended:"İkinci onayla katkı askıya alındı.",rejected:"İkinci ret oyuyla şikâyet kapandı."}[data.status]):data.error);
+    }catch{tell("Karar kaydı doğrulanamadı. Güncel listeyi kontrol edin.");}
+    finally{choose(null);setBusy(false);refresh(n=>n+1);}
+  }
+  useEffect(()=>{
+    if(!userId)return;
+    const controller=new AbortController();
+    fetch("/api/get-reports",{cache:"no-store",signal:controller.signal}).then(async res=>{
+      if([401,403].includes(res.status)){
+        if(!controller.signal.aborted)setSnapshot(null);
+        return;
+      }
+      if(!res.ok)throw Error();
+      const {reports,canResolve}=await res.json();
+      if(!controller.signal.aborted)setSnapshot({userId,revision,reports,canResolve});
+    }).catch(()=>{if(!controller.signal.aborted)setSnapshot({userId,revision,error:true})});
+    return ()=>controller.abort();
+  },[userId,revision]);
+  if(!userId||snapshot?.userId!==userId)return null;
+  const loading=snapshot.revision!==revision;
+  return <details style={{background:"#fffdf6",color:"#173d37",padding:18,borderRadius:12,marginBlock:12,overflowWrap:"anywhere"}}>
+    <summary style={{cursor:"pointer"}}>Şikâyet incelemesi {snapshot.reports&&"("+snapshot.reports.length+")"}</summary>
+    <button type="button" disabled={loading||busy} onClick={()=>{choose(null);refresh(n=>n+1)}}>Listeyi yenile</button>
+    <p role="status">{notice}</p>
+    {loading?<p>Yükleniyor…</p>:snapshot.error?<p role="alert">Kayıtlar yüklenemedi.</p>:!snapshot.reports.length?<p>Şikâyet bulunmuyor.</p>:
+      snapshot.reports.map(r=><details key={r.id} style={{marginBlock:14}}>
+        <summary style={{cursor:"pointer"}}>{r.kind} · {r.status} · {r.yes} onay, {r.no} ret</summary>
+        <blockquote dir="auto" style={{whiteSpace:"pre-wrap"}}>{r.text||"İçeriğe ulaşılamadı."}</blockquote>
+        {r.mediaType&&<div>
+          <strong>{{video:"Şikâyete konu video",audio:"Şikâyete konu ses kaydı",image:"Şikâyete konu görsel"}[r.mediaType]}</strong>
+          <ReaderMedia reportId={r.id} entry={{id:r.content_id,type:r.mediaType}}/>
+        </div>}
+        <p><strong>Şikâyet gerekçesi</strong> · {r.reason||"Belirtilmemiş"}</p>
+        {r.voted&&<p>Oyunuz kaydedildi.</p>}
+        {r.canVote && (choice?.reportId===r.id ? <div>
+          <p>{choice.decision==="approve"?"Şikâyeti onaylıyorsunuz. İkinci onayda "+(r.kind==="Yanıt"?"yalnızca yanıt":"katkı")+" askıya alınır.":"Şikâyeti reddediyorsunuz. İkinci ret oyunda dosya kapanır."}</p>
+          <button type="button" disabled={busy} onClick={submit}>Kararı kaydet</button>{" "}
+          <button type="button" disabled={busy} onClick={()=>choose(null)}>Vazgeç</button>
+        </div>:<div>
+          <button type="button" disabled={busy} onClick={()=>choose({reportId:r.id,decision:"approve"})}>Şikâyeti onayla</button>{" "}
+          <button type="button" disabled={busy} onClick={()=>choose({reportId:r.id,decision:"reject"})}>Şikâyeti reddet</button>
+        </div>)}
+        {r.deadline&&<p>İtiraz süresinin sonu · {new Date(r.deadline).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})} (Türkiye saati)</p>}
+        {r.appeal&&<p><strong>{r.kind} sahibinin itirazı</strong> · {r.appeal.reason}</p>}
+        {snapshot.canResolve && r.pendingAppeal && (choice?.appealId===r.appeal.id ? <div>
+          <p>{choice.action==="accept"?"İtirazı kabul ederseniz içerik yeniden görünür olacak.":"İtirazı reddederseniz içerik askıda kalacak."} Bu karar kesinleşecek.</p>
+          <button type="button" disabled={busy} onClick={submit}>Kararı kesinleştir</button>{" "}
+          <button type="button" disabled={busy} onClick={()=>choose(null)}>Vazgeç</button>
+        </div>:<div>
+          <button type="button" disabled={busy} onClick={()=>choose({appealId:r.appeal.id,action:"accept"})}>İtirazı kabul et</button>{" "}
+          <button type="button" disabled={busy} onClick={()=>choose({appealId:r.appeal.id,action:"reject"})}>İtirazı reddet</button>
+        </div>)}
+      </details>)}
+  </details>;
+}

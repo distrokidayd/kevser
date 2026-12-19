@@ -1,0 +1,118 @@
+"use client";
+import {useState,useEffect,useRef} from "react";
+import {useAuth} from "@clerk/nextjs";
+import {exportWritten,importWritten,saveWritten,readWritten,writtenList,writtenSubmission,sectionLabel,writtenTarget} from "../lib/writtenDrafts.mjs";
+import {mediaSlot,mediaTarget} from "../lib/mediaSlot.mjs";
+import {languageNames} from "../lib/classicLabels";
+export default function ContributionDesk({editionKey,editions,title,languageLabel,trial,slug,onSaved}){
+ const {userId,isLoaded}=useAuth();
+ const dialog=useRef(null),[review,setReview]=useState(null);
+ const [busy,setBusy]=useState(false),[message,notify]=useState("");
+ async function submit(){
+   if(!review||trial||busy||!userId||!isLoaded)return;
+   setBusy(true);notify("");
+   try{
+     const res=await fetch("/api/create-contribution",{method:"POST",headers:{"Content-Type":"application/json"},
+       body:JSON.stringify({type:"commentary",book_slug:slug,origin:editionKey,draft:review.draft})});
+     const result=await res.json();
+     if(!res.ok||!result.ok)throw Error(result.error||"Gönderim doğrulanamadı.");
+     setReview(null);notify("Katkınız kaydedildi.");
+     await onSaved();
+   }catch(err){notify(err.message||"Bağlantıyı kontrol edin.")}
+   finally{setBusy(false)}
+ }
+ const frame=useRef(null),[height,resize]=useState(1030);
+ const params=new URLSearchParams({book:title+" · "+(languageLabel||editionKey)});
+ for(const item of editions||[])if(String(item.id)!==String(editionKey)){
+   params.append("editionId",String(item.id));
+   params.append("edition",(languageNames[item.language]||item.language)+" · "+item.id);
+ }
+ const query=params.toString();
+ useEffect(()=>{
+   const allowed=new URLSearchParams(query).getAll("editionId");
+   function respond(result){
+     frame.current?.contentWindow?.postMessage({type:"written-result",...result},location.origin);
+   }
+   function handle({action,draft,version,raw}){
+     if(!isLoaded||!userId)return;
+     try{
+       if(action==="export"||action==="import"){
+         try{
+           if(action==="export"){
+             respond({backup:exportWritten(editionKey,draft),message:"Yazı yedeği hazırlandı."});
+           }else{
+             const saved=importWritten(localStorage,userId,editionKey,raw,allowed);
+             respond({list:writtenList(localStorage,userId,editionKey),version:saved,message:"Yeni sürüm kaydedildi. Formdaki yazı korunuyor. İçe aktardığınız taslağı görmek için Sürümü aç düğmesine basın."});
+           }
+         }catch(e){
+           respond({message:e.name==="QuotaExceededError"?"Tarayıcıda yeterli alan yok. Dosyanızı saklayın.":e.message||"Dosya işlenemedi."});
+         }
+       }else if(action==="review"){
+         try{
+           const fields=writtenSubmission(draft);
+           if(fields.p_linked.some(id=>!allowed.includes(id)))throw Error("Bağlı baskıları kontrol edin.");
+           setReview({draft,fields});notify("");
+           dialog.current.showModal();dialog.current.scrollTop=0;
+         }catch(e){respond({message:e.message})}
+       }else if(action==="read"){
+         const row=readWritten(localStorage,userId,editionKey,version,allowed);
+         respond({draft:row,message:row?"Kayıtlı sürüm açıldı.":"Taslak bulunamadı."});
+       }else if(action==="list"||action==="save"){
+         const saved=action==="save"?saveWritten(localStorage,userId,editionKey,draft,allowed):null;
+         const list=writtenList(localStorage,userId,editionKey);
+         const target=!saved&&writtenTarget(location.hash);
+         const found=target&&list.some(row=>row.version===target);
+         respond({list,mediaTarget:!saved&&mediaTarget(location.hash),version:saved||(found?target:null),fromProfile:!!target,
+           message:saved?"Yeni sürüm bu tarayıcıya kaydedildi.":!target?"":found?
+             "Profildeki sürüm seçildi. Yazıya devam etmek için Sürümü aç düğmesine basın.":
+             "Bu sürüm, oturumunuz ve bu baskı için bu tarayıcıda bulunamadı."});
+       }
+     }catch{
+       respond({message:"Taslağa erişilemedi. Yazını kaybetmemek için Metni indir seçeneğini kullan."});
+     }
+   }
+   let active=true;
+   async function media(request){
+     if(!isLoaded||!userId)return;
+     let result;
+     try{result=await mediaSlot(userId,editionKey,request)}
+     catch(err){result={error:err.name==="QuotaExceededError"?"Tarayıcı alanı doldu. Dosyayı indirin.":"Medya taslağına erişilemedi. Dosyanızı saklayın."}}
+     if(active)frame.current?.contentWindow?.postMessage({type:"media-result",tab:request.tab,id:request.id,...result},location.origin);
+   }
+   function listen(e){
+     if(e.origin!==location.origin||e.source!==frame.current?.contentWindow)return;
+     if(e.data?.type==="media-draft")media(e.data);
+     if(e.data?.type==="written-draft")handle(e.data);
+     if(e.origin===location.origin&&e.source===frame.current?.contentWindow&&e.data?.type==="kevser-height"&&Number.isFinite(e.data.height))resize(Math.max(520,Math.min(4000,e.data.height+12)));
+   }
+   window.addEventListener("message",listen);
+   function navigate(){
+     if(!writtenTarget(location.hash)&&!mediaTarget(location.hash))return;
+     frame.current?.scrollIntoView({block:"center"});
+     handle({action:"list"});
+   }
+   window.addEventListener("hashchange",navigate);
+   if(writtenTarget(location.hash)||mediaTarget(location.hash))navigate();else handle({action:"list"});
+   return ()=>{
+     active=false;
+     window.removeEventListener("hashchange",navigate);
+     window.removeEventListener("message",listen);
+   };
+ },[isLoaded,userId,editionKey,query]);
+ return <>
+ <dialog ref={dialog} style={{margin:"auto",background:"#fffaf0",color:"#123343",padding:"clamp(16px,4vw,38px)",width:"min(94vw,780px)",maxHeight:"88dvh",overflow:"auto",borderRadius:14,overflowWrap:"anywhere"}} onCancel={e=>{if(busy)e.preventDefault()}}>
+   <button disabled={busy} onClick={()=>dialog.current.close()}>Kapat ×</button>
+   {review&&<>
+    <p>{title} · {languageLabel} · {sectionLabel(review.fields.p_section)}</p>
+    <h2>{review.fields.p_title}</h2>
+    <p>{review.fields.p_category} · {review.fields.p_language}</p>
+    <i>{review.fields.p_summary}</i>
+    <p style={{whiteSpace:"pre-wrap",font:"20px/1.6 Georgia",overflow:"auto",maxHeight:"35vh"}}>{review.fields.p_content}</p>
+    <p>{review.fields.p_linked.length?"Bağlı baskılar · "+review.fields.p_linked.join(", "):"Yalnız bu baskı"}</p>
+    {trial?<p>Önizlemede yayımlama kapalı. Taslağınızı bu cihazda saklayabilirsiniz.</p>:
+      <button disabled={busy} onClick={submit}>{busy?"Kaydediliyor…":"Onayla ve gönder"}</button>}
+   </>}
+   <p role="status">{message}</p>
+ </dialog>
+ <iframe title="Katkı taslağı" ref={frame} loading="lazy" allow="camera 'self'; microphone 'self'" src={"/kevser/katki.html?"+query} style={{border:0,width:"100%",height,marginBlock:24}}/></>;
+}

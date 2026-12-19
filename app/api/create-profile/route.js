@@ -1,7 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
 import { currentUser } from "@clerk/nextjs/server";
+import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 
 export async function POST() {
+  if(previewSealsOnly(process.env))return Response.json({ok:false,error:"Denemede profil oluşturulmaz."},{status:409});
   try {
     const user = await currentUser();
 

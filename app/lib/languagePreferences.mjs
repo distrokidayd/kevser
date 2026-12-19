@@ -1,0 +1,26 @@
+export function languagePreferences(body,names,menus){
+  const native=body?.nativeLanguage,site=body?.siteLanguage??native;
+  const known=body?.knownLanguages??[];
+  if(!names.includes(native)||!menus.includes(site)||!Array.isArray(known)||
+     known.some(name=>!names.includes(name)))return null;
+  return {native_language:native,site_language:site,
+    known_languages:[...new Set(known.filter(name=>name!==native))]};
+}
+const key=id=>"kevser:languages:trial:"+encodeURIComponent(id);
+export function readingTranslation(row,id,language){
+ if(row?.contribution_id!==id||row?.target_language!==language||
+    typeof row.translated_content!=="string"||!row.translated_content.trim())return null;
+ return row.translated_content;
+}
+export function trialLanguages(storage,id,names,menus){
+ if(!id)return null;
+ try{return languagePreferences(JSON.parse(storage.getItem(key(id))),names,menus)}
+ catch{return null}
+}
+export function saveTrialLanguages(storage,id,form,names,menus){
+ const clean=languagePreferences(form,names,menus);
+ if(!id||!clean)throw Error("Geçersiz dil seçimi");
+ storage.setItem(key(id),JSON.stringify({nativeLanguage:clean.native_language,
+   knownLanguages:clean.known_languages,siteLanguage:clean.site_language}));
+ return clean;
+}

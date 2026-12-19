@@ -1,0 +1,27 @@
+.trigger{font-family:inherit;font-weight:inherit;background:none;border:0;cursor:pointer;padding:0;white-space:nowrap}
+.scroll{position:fixed;inset:0;margin:auto;width:min(790px,96vw);height:min(880px,91vh);height:min(880px,91dvh);max-width:none;max-height:none;padding:0;border:0;background:transparent;color:#30251b;overflow:visible;box-sizing:border-box;text-align:left}
+.scroll[open]{display:flex;flex-direction:column;justify-content:flex-start;filter:drop-shadow(0 14px 19px #1d130656)}
+.scroll::backdrop{background:#201b16ba;backdrop-filter:blur(4px)}
+:global(html):has(.scroll[open]){overflow:hidden}
+.roll{height:19px;flex:none;position:relative;border-radius:9px / 45%;border:1px solid #806330;background:linear-gradient(0deg,#816332,#c29f65 22%,#f1d9a7 53%,#e2be83 76%,#ab854d);box-shadow:inset 8px 0 7px -7px #4e381e,inset -8px 0 7px -7px #4e381e;z-index:1}
+.roll:before,.roll:after{content:"";position:absolute;top:-1px;bottom:-1px;width:7px;border-radius:50%;background:#bc975c;border:1px solid #806331}.roll:before{left:0}.roll:after{right:0}
+.sheet{margin:0 13px;min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden;border-inline:1px solid #c9aa77;background:radial-gradient(ellipse at 10% 3%,#d6b87a29,transparent 45%),linear-gradient(90deg,#dac18f,#f4e7cb 3%,#faf2e1 13%,#faf2e1 86%,#f1e3c4 97%,#d5be91);box-shadow:inset 0 4px 9px -5px #8b6a40}
+.scroll[open] .sheet{animation:unroll .56s cubic-bezier(.22,.66,.29,1) both}
+.scroll[open] .roll:last-child{animation:travel .56s cubic-bezier(.22,.66,.29,1) both}
+@keyframes unroll{from{clip-path:inset(0 0 94%)}to{clip-path:inset(0)}}
+@keyframes travel{from{transform:translateY(calc(-1 * min(79vh,778px)))}to{transform:translateY(0)}}
+.toolbar{display:flex;justify-content:flex-end;padding:9px 15px 0}.toolbar button{background:transparent;color:#5b4129;border:1px solid #bda57e;border-radius:20px;padding:5px 12px;font:14px Georgia,serif;cursor:pointer}.toolbar span{margin-left:5px}
+.paper{overflow:auto;overscroll-behavior:contain;scrollbar-color:#ab946b transparent;min-height:0;padding:0 clamp(19px,6vw,82px) 38px;color:#332b24}
+.paper article{font:normal 17px/1.66 Georgia,"Times New Roman",serif;max-width:620px;margin:auto}
+.paper header{text-align:center;padding:10px 0 12px}.paper header span{font:600 11px/1.4 system-ui;letter-spacing:.24em;color:#695434}.paper h1{font:normal clamp(38px,6vw,60px)/1.12 Georgia,serif;color:#293c34;margin:8px 0}
+.paper header div{color:#99763c;display:flex;gap:12px;align-items:center;justify-content:center}.paper header div:before,.paper header div:after{content:"";width:70px;border-top:3px double #b39867}
+.paper h2{font:normal clamp(23px,3vw,30px)/1.23 Georgia,serif;color:#2d463b;border-top:1px solid #cdbb99;padding-top:22px;margin:32px 0 12px}.paper p,.paper ul{margin:0 0 14px}.paper ul{padding-left:1.4em}.paper li{margin:5px 0}.paper blockquote{margin:16px 0;padding:12px 20px;border-left:3px solid #a3844b;background:#dfca9940}.paper table{border-collapse:collapse;width:100%;font-size:.9em;margin:16px 0;font-variant-numeric:tabular-nums}.paper th,.paper td{border-bottom:1px solid #cfbc94;padding:7px 5px;text-align:left}.paper th{color:#3e503f}
+@media(max-width:560px){.scroll{width:98vw;height:94dvh}.sheet{margin:0 7px}.paper{padding-inline:18px}.paper article{font-size:16px}.paper table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.scroll[open] .sheet,.scroll[open] .roll:last-child{animation:none}}
+.belgeLink{display:inline;background:transparent;border:0;padding:0;font:inherit;color:#174e75;text-decoration:underline;text-underline-offset:.16em;cursor:pointer;text-align:inherit}
+.belgeLink:hover,.belgeLink:focus-visible{color:#08324e;text-decoration-thickness:2px}
+.belge{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(90vw,490px);max-height:80dvh;overflow:auto;background:#fff8e8;border:1px solid #ad9161;border-radius:4px;padding:clamp(20px,4vw,36px);color:#342a20;box-shadow:0 12px 50px #20180c55;font:17px/1.55 Georgia,serif}
+.belge::backdrop{background:#21190f70}
+.belgeTitle{display:block;font:normal 28px/1.2 Georgia,serif;color:#294638}
+.belgeText{display:block;margin-top:14px}
+.geri{display:block;margin-top:22px;background:#294638;color:#fffdf2;border:0;border-radius:4px;padding:8px 14px;font:15px Georgia,serif;cursor:pointer}

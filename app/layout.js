@@ -2,6 +2,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import Navbar from "./components/Navbar";
 import CreateProfile from "./components/CreateProfile";
 import { LanguageProvider } from "./context/LanguageContext";
+import {previewSealsOnly} from "./lib/sealPreview.mjs";
 
 export const metadata = {
   title: "Kevser",
@@ -9,12 +10,13 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
+  const trial=previewSealsOnly(process.env);
   return (
     <ClerkProvider>
       <html lang="tr">
         <body style={{ margin: 0, background: "black" }}>
-          <LanguageProvider>
-            <CreateProfile />
+          <LanguageProvider trial={trial}>
+            {!trial&&<CreateProfile />}
             <Navbar />
             {children}
           </LanguageProvider>

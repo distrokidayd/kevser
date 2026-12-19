@@ -1,31 +1,46 @@
 import { createClient } from "@supabase/supabase-js";
+import {auth} from "@clerk/nextjs/server";
+import {reportReview,reportFields,reviewMediaType} from "../../lib/reportReview.mjs";
+import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 
 export async function GET() {
   try {
+    const {userId}=await auth();
+    if(!userId)return Response.json({success:false,error:"Giriş gerekli."},{status:401});
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL,
       process.env.SUPABASE_SERVICE_ROLE_KEY
     );
 
+    const admin=userId===process.env.ADMIN_USER_ID;
+    const profile=await supabase.from("profiles").select("is_publisher").eq("id",userId).maybeSingle();
+    const publisher=profile.data?.is_publisher===true;
+    if(!admin && !publisher)return Response.json({success:false,error:"Yayıncı erişimi gerekli."},{status:403});
     const { data, error } = await supabase
       .from("reports")
-      .select("*")
+      .select(reportFields(admin))
       .order("created_at", { ascending: false });
 
     if (error) {
       return Response.json(
-        { success: false, error: error.message },
+        { success: false, error: "Şikâyetler yüklenemedi." },
         { status: 500 }
       );
     }
 
+    const enabled=process.env.KEVSER_PUBLISHER_REVIEW==="enabled";
+    const media=enabled&&process.env.VERCEL_ENV==="preview"&&!previewSealsOnly(process.env);
     return Response.json({
       success: true,
-      reports: data || [],
-    });
+      canResolve:admin && enabled,
+      reports: data.map(row=>{
+        const review=reportReview(row,userId,admin,Date.now(),publisher&&enabled);
+        return {...review,mediaType:media?reviewMediaType(row,review,admin):null};
+      }),
+    },{headers:{"Cache-Control":"private, no-store"}});
   } catch (err) {
     return Response.json(
-      { success: false, error: err.message },
+      { success: false, error: "Şikâyetler yüklenemedi." },
       { status: 500 }
     );
   }

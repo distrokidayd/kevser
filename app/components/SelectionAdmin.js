@@ -1,0 +1,151 @@
+"use client";
+import {useState,useEffect} from "react";
+import {roundImpact} from "../lib/roundImpact.mjs";
+import ReaderMedia from "./ReaderMedia";
+
+const mediaNames={video:"Video",audio:"Ses kaydı",image:"Görsel"};
+function Candidate({entry,slug,mediaEnabled}){
+  const media=Object.hasOwn(mediaNames,entry.type);
+  return <details style={{marginBlock:10,overflowWrap:"anywhere"}}>
+    <summary style={{cursor:"pointer"}}>
+      {media&&<strong>{mediaNames[entry.type]} · </strong>}
+      {entry.author||"Katkı sahibi"} · {entry.score} puan · {entry.excerpt??entry.content.slice(0,120)}
+    </summary>
+    <p dir="auto" style={{whiteSpace:"pre-wrap"}}>{entry.content}</p>
+    {media&&(mediaEnabled?<ReaderMedia entry={entry} slug={slug}/>:<p>Medya yalnız ayrı test ortamında açılabilir.</p>)}
+    {entry.recommendedReplies?.length>0&&<section>
+      <h4>Katkı sahibinin baskıya önerdiği yanıtlar ({entry.recommendedReplies.length})</h4>
+      {entry.recommendedReplies.map(r=><article key={r.id} style={{borderLeft:"2px solid #bf9356",paddingLeft:12}}>
+        <small>{r.author||"Üye"} · {r.root?"Devam":"İlk yanıt"} · {new Date(r.createdAt).toLocaleDateString("tr-TR")}</small>
+        <p dir="auto" style={{whiteSpace:"pre-wrap"}}>{r.content}</p>
+        {r.legacyAnswer&&<p>Katkı sahibinin karşılığı · {r.legacyAnswer}</p>}
+      </article>)}
+    </section>}
+  </details>;
+}
+
+export default function SelectionAdmin(){
+  const [slug,setSlug]=useState("");
+  const [data,setData]=useState(null);
+  const [main,setMain]=useState("");
+  const [overall,setOverall]=useState("");
+  function resetPolicy(policy){
+    setFloor(String(policy.removal_floor));
+    setMain(String(policy.minimum_main??200));
+    setOverall(String(policy.minimum_overall??300));
+    setConfirmed(false);
+  }
+  const [floor,setFloor]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [notice,setNotice]=useState("");
+  const [revision,setRevision]=useState(0);
+  const [confirmed,setConfirmed]=useState(false);
+  const [expanded,setExpanded]=useState(false);
+  useEffect(()=>{
+    const controller=new AbortController();
+    setData(null);
+    setConfirmed(false);
+    async function load(){
+      const result=await fetch("/api/admin/selection?book="+encodeURIComponent(slug),{signal:controller.signal});
+      if(result.status===403)return;
+      if(!result.ok)throw Error();
+      const snapshot=await result.json();
+      if(!controller.signal.aborted){
+        setData(snapshot);
+        resetPolicy(snapshot.policy);
+      }
+    }
+    load().catch(()=>{if(!controller.signal.aborted)setData(false)});
+    return ()=>controller.abort();
+  },[slug,revision]);
+  async function save(event){
+    event.preventDefault();
+    if(data.readOnly||busy||!changed)return;
+    setBusy(true);
+    try{
+      const result=await fetch("/api/admin/selection",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({...(available?{minimumMain:Number(main),minimumOverall:Number(overall)}:{}),floor:Number(floor),version:data.policy.changed_at})});
+      if(result.status===409)setNotice("Ayar başka bir oturumda değişti. Güncel değeri kontrol edin.");
+      else if(!result.ok)throw Error();
+      else setNotice("Seçim ayarları kaydedildi.");
+      setRevision(n=>n+1);
+    }catch{setNotice("Kaydetme doğrulanamadı. Tekrar deneyin.")}
+    finally{setBusy(false)}
+  }
+  async function record(){
+    if(data.readOnly||!confirmed||busy||changed)return;
+    setBusy(true);
+    try{
+      const response=await fetch("/api/admin/selection",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({action:"record",published:true,slug:data.selected,version:data.round.version})});
+      if(response.status===409)setNotice("Seçim değişti. Yeni listeyi inceleyip tekrar onaylayın.");
+      else if(!response.ok)throw Error();
+      else setNotice((await response.json()).edition+". baskı kaydedildi.");
+      setRevision(n=>n+1);
+    }catch{setNotice("Kayıt doğrulanamadı. Güncel listeyi kontrol edin.");setRevision(n=>n+1)}
+    finally{setBusy(false)}
+  }
+  if(data===false)return <button onClick={()=>setRevision(n=>n+1)}>Baskı ayarlarını yeniden yükle</button>;
+  if(!data)return null;
+  const r=data.round;
+  const impact=roundImpact(r,Number(floor));
+  const available=data.policy.minimum_main!=null&&data.policy.minimum_overall!=null;
+  const limitsChanged=available&&(main===""||overall===""||Number(main)!==data.policy.minimum_main||Number(overall)!==data.policy.minimum_overall);
+  const changed=limitsChanged||Number(floor)!==data.policy.removal_floor;
+  return <details open={expanded} onToggle={event=>setExpanded(event.currentTarget.open)} style={{background:"#fffefa",color:"#153931",padding:18,marginBlock:16,borderRadius:12}}>
+    <summary style={{cursor:"pointer"}}>Baskı seçimi ve silme baremi</summary>
+    <form onSubmit={save}>
+      <fieldset disabled={busy||!available||data.readOnly}>
+        <legend>Nitelikli katkı koşulları</legend>
+        <label>En az asıl puan <input type="number" min="0" max="2147483647" required value={main} onChange={e=>{setMain(e.target.value);setConfirmed(false);setNotice("")}}/></label>
+        <label> veya en az genel puan <input type="number" min="0" max="2147483647" required value={overall} onChange={e=>{setOverall(e.target.value);setConfirmed(false);setNotice("")}}/></label>
+        <p>Koşullardan biri yeterlidir. Baskı sırası yalnızca asıl puana göre belirlenir.</p>
+        {!available&&<p>Önerilen eşikler gösteriliyor. Veritabanı güncellemesi bekleniyor.</p>}
+      </fieldset>
+      <label>Tüm kitaplar için alt barem <input type="number" disabled={busy} min="-2147483648" max="-1" required value={floor} onChange={e=>{setFloor(e.target.value);setConfirmed(false);setNotice("")}}/></label>
+      {data.readOnly&&<p>Deneme modunda baremi değiştirebilir ve etkisini inceleyebilirsiniz. Ayarlar ve baskılar kaydedilmez.</p>}
+      {changed&&<button type="button" disabled={busy} onClick={()=>resetPolicy(data.policy)}>Kayıtlı değere dön</button>}
+      {changed&&!limitsChanged&&r?.remaining===0&&!impact&&<p role="status">Deneme hesaplanamadı. Geçerli bir negatif tam sayı girin. Sorun sürerse baskı verilerinin güncellenmesi gerekir.</p>}
+      {changed&&!limitsChanged&&impact&&<aside aria-live="polite" style={{padding:16,background:"#fff2d1",borderRadius:12,marginBlock:12}}>
+        <strong>{data.books.find(book=>book.slug===data.selected)?.title} · Kaydedilmemiş barem denemesi</strong>
+        <p>{impact.cutoff===null?"Otomatik silme uygulanmaz.":"Silme sınırı "+impact.cutoff.toLocaleString("tr-TR")+" puan."} Silinecek katkı sayısı kayıtlı baremle {r.flagged}, denemede {impact.excluded.length}.</p>
+        <p>{impact.carried} katkı kalır. Sonraki eşik {r.nextThreshold} olarak korunur. {impact.needed} yeni katkı gerekir.</p>
+        {impact.excluded.length>0&&<details><summary>Etkilenen katkılar</summary>{impact.excluded.map(item=><Candidate key={item.id} entry={item} slug={data.selected} mediaEnabled={data.mediaEnabled}/>)}</details>}
+      </aside>}
+      {!data.readOnly&&<button disabled={busy||!changed}>Seçim ayarlarını kaydet</button>}
+    </form>
+    <p role="status">{notice}</p>
+    {r && <>
+      <label>Eser <select disabled={busy} value={data.selected} onChange={e=>{setNotice("");setSlug(e.target.value)}}>
+        {data.books.map(book=><option key={book.slug} value={book.slug}>{book.author} — {book.title}</option>)}
+      </select></label>
+      <details style={{marginBlock:16,padding:14,background:"#f5f1e7",borderRadius:10}}>
+        <summary style={{cursor:"pointer"}}>Geçmiş baskıların seçim kayıtları {data.history && "("+data.history.length+")"}</summary>
+        {!data.history?<p>Kayıtlar yüklenemedi. <button disabled={busy} onClick={()=>setRevision(n=>n+1)}>Yeniden dene</button></p>:
+         !data.history.length?<p>Bu eser için henüz katkılı baskı kaydı yok.</p>:
+         data.history.map(h=><article key={h.edition} style={{borderTop:"1px solid #cfc7b6",marginTop:12}}>
+          <h4>{h.edition}. baskı · {h.book_selection_entries?.[0]?.count??"—"} katkı seçildi</h4>
+          <p>Kayıt tarihi · {new Date(h.published_at).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})} (Türkiye saati)</p>
+          <p>Seçim eşiği {h.threshold} katkı. Yayımlanan katkıların o tarihteki ortalaması {h.selection_mean==null?"kayıtlı değil":Number(h.selection_mean).toLocaleString("tr-TR")}.</p>
+          <p>{h.cutoff==null?(h.selection_mean==null?"Silme bilgisi kayıtlı değil.":"Otomatik silme uygulanmadı."):"Silme sınırı "+Number(h.cutoff).toLocaleString("tr-TR")+" puandı."}</p>
+          <p>Sonraki baskının eşiği · {h.carried} devreden + 40 yeni = <strong>{h.carried+40} katkı</strong>. Silinen katkılar bu eşiği düşürmez.</p>
+         </article>)}
+      </details>
+      <h3>{r.edition}. baskı önizlemesi · {r.waiting} / {r.threshold} {available?"nitelikli katkı":"katkı"}</h3>
+      {changed&&<p>Aşağıdaki liste kayıtlı ayarlara göre hesaplandı.</p>}
+      {r.remaining>0?<p>İlk {r.places} çalışmanın seçimi için {r.remaining} katkı daha gerekiyor.</p>:<>
+        <p>Yayımlanmış katkılar ve adayların puan ortalaması {r.mean.toLocaleString("tr-TR")}. Sonraki eşik {r.nextThreshold}.</p>
+        <p>{r.cutoff===null?"Bu turda otomatik silme uygulanmaz.":"Silme sınırı "+r.cutoff+" puan. Sınırda veya altında kalan "+r.flagged+" bekleyen katkı var."}</p>
+        <ol>{r.selected.map(row=><li key={row.id}><Candidate entry={row} slug={data.selected} mediaEnabled={data.mediaEnabled}/></li>)}</ol>
+        {r.excluded.length>0 && <details><summary>Seçimden çıkarılacak kayıtlar ({r.excluded.length})</summary>
+          {r.excluded.map(row=><Candidate key={row.id} entry={row} slug={data.selected} mediaEnabled={data.mediaEnabled}/>)}
+        </details>}
+        {!data.readOnly&&!changed&&<><p>Bu işlem yayımlanmış baskıyı Kevser’e kaydeder. Seçilen katkılar oylamadan çıkar ve sınırdaki kayıtlar arşivlenir.</p>
+        <label><input type="checkbox" checked={confirmed} onChange={event=>setConfirmed(event.target.checked)}/> Bu listedeki katkılarla {r.edition}. baskının yayımlandığını doğruluyorum.</label>
+        <button disabled={!confirmed||busy||changed} onClick={record}>Yayımlanan baskıyı kaydet</button>
+        </>}
+      </>}
+      <small>Önizleme kayıtlı baremi kullanır. Burada yapılan hesaplama katkıları yayımlamaz veya silmez.</small>
+    </>}
+  </details>
+}

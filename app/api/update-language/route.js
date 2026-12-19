@@ -1,7 +1,12 @@
 import { auth } from "@clerk/nextjs/server";
 import { createClient } from "@supabase/supabase-js";
+import {languagePreferences} from "../../lib/languagePreferences.mjs";
+import {translations} from "../../lib/translations";
+import {languageNames} from "../../lib/classicLabels";
+import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 
 export async function POST(req) {
+  if(previewSealsOnly(process.env))return Response.json({success:false,error:"Deneme dilleri yalnız bu sekmede saklanır."},{status:409});
   try {
     const { userId } = await auth();
 
@@ -12,11 +17,11 @@ export async function POST(req) {
       );
     }
 
-    const { nativeLanguage, knownLanguages } = await req.json();
-
-    if (!nativeLanguage) {
+    const menus=Object.keys(translations);
+    const fields=languagePreferences(await req.json().catch(()=>null),[...menus,...Object.values(languageNames)],menus);
+    if (!fields) {
       return Response.json(
-        { success: false, error: "Ana dil gerekli." },
+        { success: false, error: "Dil seçimlerini kontrol edin." },
         { status: 400 }
       );
     }
@@ -26,28 +31,23 @@ export async function POST(req) {
       process.env.SUPABASE_SERVICE_ROLE_KEY
     );
 
-    const { error } = await supabase
+    const { data,error } = await supabase
       .from("profiles")
-      .update({
-        native_language: nativeLanguage,
-        known_languages: knownLanguages,
-        site_language: nativeLanguage,
-      })
-      .eq("id", userId);
+      .update(fields)
+      .eq("id", userId).select("native_language,known_languages,site_language").maybeSingle();
 
     if (error) {
       return Response.json(
-        { success: false, error: error.message },
+        { success: false, error: "Dil tercihleri kaydedilemedi." },
         { status: 500 }
       );
     }
 
-    return Response.json({
-      success: true,
-    });
+    if(!data)return Response.json({success:false,error:"Üye kaydı bulunamadı. Sayfayı yenileyin."},{status:404});
+    return Response.json({success:true,profile:data});
   } catch (err) {
     return Response.json(
-      { success: false, error: err.message },
+      { success: false, error: "Dil tercihleri kaydedilemedi." },
       { status: 500 }
     );
   }

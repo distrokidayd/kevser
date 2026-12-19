@@ -19,9 +19,12 @@ export async function POST(req) {
       process.env.SUPABASE_SERVICE_ROLE_KEY
     );
 
+    const active=await supabase.from("contributions").select("id,content").eq("type","commentary").eq("id",contributionId).eq("status","active").maybeSingle();
+    if(active.error)return Response.json({success:false,error:"Katkı kontrol edilemedi."},{status:503});
+    if(!active.data)return Response.json({success:false,error:"Katkı bulunamadı."},{status:404});
     const { data, error } = await supabase
       .from("contribution_translations")
-      .select("*")
+      .select("contribution_id,target_language,source_language,original_content,translated_content")
       .eq("contribution_id", contributionId)
       .eq("target_language", targetLanguage)
       .maybeSingle();
@@ -35,7 +38,7 @@ export async function POST(req) {
 
     return Response.json({
       success: true,
-      translation: data || null,
+      translation: data?.original_content===active.data.content?data:null,
     });
   } catch (err) {
     return Response.json(

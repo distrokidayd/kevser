@@ -1,73 +1,69 @@
 "use client";
+import PublisherReview from "../../components/PublisherReview";
+import AgreementEditor from "../../components/AgreementEditor";
+import SelectionAdmin from "../../components/SelectionAdmin";
+import ReportReview from "../../components/ReportReview";
+import SealIssuer from "../../components/SealIssuer";
 
 import { useEffect, useState } from "react";
+import {useLanguage} from "../../context/LanguageContext";
 
 export default function AdminPage() {
+  const {trial}=useLanguage();
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [reviewingId, setReviewingId] = useState(null);
-  const [notes, setNotes] = useState({});
-
+  const [error,setError]=useState("");
+  const [notice,tell]=useState("");
   useEffect(() => {
-    loadApplications();
-  }, []);
+    if(!trial)loadApplications();
+  }, [trial]);
 
   async function loadApplications() {
     try {
       setLoading(true);
-
-      const res = await fetch("/api/admin/publisher-applications");
-      const data = await res.json();
-
-      if (data.success) {
-        setApplications(data.applications || []);
-      }
-    } catch (error) {
-      console.error("Başvurular alınamadı:", error);
-    } finally {
-      setLoading(false);
-    }
+      setError("");
+      const res=await fetch("/api/admin/publisher-applications",{cache:"no-store"});
+      const data=await res.json();
+      if(!res.ok||!data.success)throw Error();
+      setApplications(data.applications||[]);
+    }catch{
+      setApplications([]);
+      setError("Başvurular yüklenemedi. Oturumunuzu kontrol edip yeniden deneyin.");
+    }finally{setLoading(false)}
   }
-
-  async function reviewApplication(applicationId, decision) {
-    try {
-      setReviewingId(applicationId);
-
-      const res = await fetch("/api/admin/review-publisher", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          applicationId,
-          decision,
-          adminNote: notes[applicationId] || ""
-        })
-      });
-
-      const data = await res.json();
-
-      if (!data.success) {
-        alert(data.error || "İşlem başarısız.");
-        return;
-      }
-
-      alert("İşlem tamamlandı.");
-      await loadApplications();
-    } catch (error) {
-      console.error("Admin karar hatası:", error);
-      alert("Bir hata oluştu.");
-    } finally {
-      setReviewingId(null);
-    }
+  async function reviewApplication(applicationId,decision,adminNote){
+    tell("");
+    const response=await fetch("/api/admin/review-publisher",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({applicationId,decision,adminNote,reviewed:true})
+    });
+    const data=await response.json();
+    if(!response.ok||!data.success)throw Error(data.error||"Karar kaydedilemedi.");
+    tell("Karar kaydedildi. Üyeye bildirim gönderildi.");
+    await loadApplications();
   }
-
+  if(trial)return <main style={styles.page}>
+    <section style={styles.header}><div>
+      <h1 style={styles.title}>Yönetici önizlemesi</h1>
+      <p>Başvuru ve itiraz kararları örnek kayıtlarla denenir. Gerçek üyelerin durumu değişmez.</p>
+      <p><a href="/tr/basvuru-denemesi">Başvuru ve yönetici kararını dene →</a></p>
+      <p><a href="/tr/inceleme-denemesi">Şikâyet ve itiraz sürecini dene →</a></p>
+      <SelectionAdmin/>
+    </div></section>
+  </main>;
   return (
     <main style={styles.page}>
       <section style={styles.header}>
         <div>
           <div style={styles.kicker}>Kevser Admin</div>
           <h1 style={styles.title}>Yayıncı Başvuruları</h1>
+          <details style={{marginBlock:18}}>
+            <summary style={{cursor:"pointer"}}>Yayıncı sözleşmesini düzenle</summary>
+            <AgreementEditor/>
+          </details>
+          <SelectionAdmin/>
+          <ReportReview/>
+          <SealIssuer/>
           <p style={styles.muted}>
             Yayıncı / Stüdyo başvuruları burada incelenir. Onaylanan kullanıcı geleneksel kitap havuzuna erişebilir.
           </p>
@@ -81,7 +77,8 @@ export default function AdminPage() {
       <section style={styles.content}>
         {loading && <p style={styles.muted}>Başvurular yükleniyor...</p>}
 
-        {!loading && applications.length === 0 && (
+        {error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
+        {!loading && !error && applications.length === 0 && (
           <div style={styles.emptyBox}>Henüz yayıncı başvurusu yok.</div>
         )}
 
@@ -91,7 +88,7 @@ export default function AdminPage() {
               <div style={styles.cardTop}>
                 <span style={styles.badge}>Yayıncı Başvurusu</span>
                 <span style={statusStyle(app.status)}>
-                  {app.status || "pending"}
+                  {{pending:"Bekliyor",approved:"Onaylandı",rejected:"Reddedildi"}[app.status]||"Durum belirsiz"}
                 </span>
               </div>
 
@@ -119,40 +116,8 @@ export default function AdminPage() {
                 <p>{app.reason || "Belirtilmemiş"}</p>
               </div>
 
-              <div style={styles.block}>
-                <strong>Sesli Kabul</strong>
-                <p>{app.voice_acceptance_note || "Belirtilmemiş"}</p>
-              </div>
-
-              <textarea
-                style={styles.textarea}
-                placeholder="Admin notu yaz. Reddedersen bu not kullanıcıya mesaj olarak gider."
-                value={notes[app.id] || ""}
-                onChange={(e) =>
-                  setNotes((prev) => ({
-                    ...prev,
-                    [app.id]: e.target.value
-                  }))
-                }
-              />
-
-              <div style={styles.actions}>
-                <button
-                  onClick={() => reviewApplication(app.id, "approve")}
-                  disabled={reviewingId === app.id || app.status === "approved"}
-                  style={styles.approveButton}
-                >
-                  {reviewingId === app.id ? "İşleniyor..." : "Onayla"}
-                </button>
-
-                <button
-                  onClick={() => reviewApplication(app.id, "reject")}
-                  disabled={reviewingId === app.id || app.status === "rejected"}
-                  style={styles.rejectButton}
-                >
-                  {reviewingId === app.id ? "İşleniyor..." : "Reddet"}
-                </button>
-              </div>
+              {app.status==="pending"&&<PublisherReview name={app.full_name} id={app.id}
+                onDecision={(decision,note)=>reviewApplication(app.id,decision,note)}/>}
             </article>
           ))}
         </div>

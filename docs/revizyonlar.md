@@ -1,0 +1,195 @@
+# Kevser son kararları
+
+Önceki günlükle çelişen konularda bu kararlar geçerlidir. Rubailer-Taslak içindeki Yanit-v12.html, Etkinlik.html ve Suhuf.html görsel referanstır. Örnek içerikleri canlı kayıtlara taşıma.
+
+## Okur Alanı
+
+- Ana yorumda Yanıtlara git, mavi Yanıtla, bordo Oyla ve Yazar ve Ayrıntılar bulunur. Büyütülmüş yanıtta asıl yorum + ile açılır.
+- Her üye ana yoruma yanıt verebilir. Her yanıt ayrı bir dizi başlatır. Devamında yalnız asıl yorum ve o dizinin ilk yanıt sahibi yazabilir. Diğerlerine bu kuralı açıkla. Yetkiyi sunucuda doğrula.
+- Yanıt penceresi yazı, görüntü aktarımı ve ses destekler. Profil dili seçili gelir. Kitap bağlama yoktur. Tür ve bölüm kilitlidir. İlk düzeyde “Yanıt” ve “Yoruma yanıt”, devamda “Yanıta yanıt” ve “İlgili yanıt” gösterilir.
+- Sil yalnız sahibine görünür ve onay ister. Ana yorum silinirse tüm dizi silinir, etkilenenlere bildirim gider. Tek yanıt silinirken diğer üyelerin yazıları korunur. Asıl yazar baskıya bir veya birkaç yanıtı ya da tüm diziyi önerebilir. İlgililere haber verilir.
+- Oy penceresinde kitap, mühür, puan, tahmini etki ve tüm kitaplar için ortak günlük +100 ve −100 bakiyelerinin kullanımı görünür. Yalnız ana oylarda mühür ×4. Yanıtlar ×1. Yanıtın kendi ve dal puanı ayrıdır. Sıfır yanıt puanı “–” olur. Yanıt toplamı pozitif değilse ana kartın genel puanı “--” görünür. Seçim hesabı ham değeri kullanır. Ayrıntılar secim-usulu.md içinde.
+
+## Sohbet ve Suhuf
+
+Her kitabın sağ ortasında sabit sohbet balonu açılır. İlk sekme Kitap Grubu, ikincisi Etkinlik/Duyuru. Misafirler alıntılarda da maskeli isimler görür. Üyeler isme dokunarak takip, arkadaşlık ve profil işlemlerine erişir. Görsel ve bağlantılı etkinlik açma sınırı 400 profil puanı, yanıtlama için 0 yeterli. Eksik puanı göster. Profil puanına üyenin kendi katkı ve yanıtlarının doğrudan net puanını bir kez ekle. Suhuf kararları suhuf.md içinde.
+
+## İlerleme
+
+İlk adım ana ve genel puanı ayırır, yanıt oyunu tek ağırlığa indirir. Sırada yönetici eşikleri, sunucuda nitelikli aday sayımı ve seçim, ilerleme göstergeleri ve iç içe yanıtlar var. Canlı veritabanına geçiş yapılmadı.
+
+## Nitelikli seçim
+
+20261219_qualified_selection.sql, 20261219_unweighted_replies.sql sonrasında uygulanır. Sunucu nitelikli adayları sayar ve sadece asıl puanla sıralar. Yönetimde iki eşik ayrı kaydedilir. Eski şemada alanlar bilgilendirme amaçlı kilitli kalır. İzole qualifiedSelection.mjs testi 90 katkıdan 40 aday, 20 seçim, aynı puanda yeniye öncelik, askıdaki yanıt, eski onayın reddi, olumsuz katkıların denetimi ve 60 eşiğini sınar. Üretime uygulanmadı.
+
+Sırada scripts/previewFresh.mjs ve yeni şema kurulum sırası, bir bütün olarak izole test, ardından yanıt dizileri var. Silme önizlemesinde niteliksiz kayıtların devreden sayıyı azaltmadığını koru.
+
+## Birleşik önizleme sınaması
+
+Yeni kurulum ve eski Aralık deneme veritabanından yükseltme artık aynı sırada 25 dosyanın tamamını içeriyor. Oy geçmişi için kendi işlemini açan dosya, birleşik kurulum sırasında dış işlemi erken kapatmıyor. İki izole kurulumda da 20 eser, 22 baskı, mühürlü oy, ortak bakiye ve 280 asıl + 20 yanıt ile 300 genel puan doğrulandı. writtenSections sınaması da geçti.
+
+Sıradaki iş ilk yanıtta mühür şartını üyelikle değiştirmek ve her ilk yanıtı ayrı bir dizinin kökü yapmak. join_book_discussion, reply-discussion ve start-discussion yollarını birlikte incele. Dizinin devamını ana yorum ve ilk yanıt sahibiyle sınırla. Mevcut author_answer ve author_nomination kayıtlarını koru. Yeni SQL dosyasını readerUpdates dizisine ekle ve iki kurulum testini tekrarla.
+
+## Yanıt dizileri
+
+20261219_reply_series.sql ile ilk yanıtı bir üye mühürsüz yazabilir. Devam iletilerini yalnızca ilk yanıt veya ana katkı sahibi yazabilir. Eski yazar karşılıkları korunur. İlk yanıtlar kendi puanına göre sıralanır. Devamlar ayrı aday olmaz, tarih sırasıyla gösterilir. Dizi kökü etkin değilse devam iletisi seçimde ve okuyucu görünümünde yer almaz. İzole yeni kurulum ve yükseltme sınamalarında mühürsüz üye, yabancı kullanıcı reddi, yinelenen istek, yanlış kök, baskı kilidi ve devam oyuyla 300 genel puan doğrulandı. 174 Node testi geçti.
+
+Sırada yazarın tek yanıt, seçili devamlar veya tüm diziyi baskıya önermesi ve bildirimler, ardından silme onayı ve yanıt penceresinin yazı, görüntü, ses biçimleri var. Eski ReplyAuthor alanını mevcut verileri koruyarak birleştir. Gerçek gönderim deneme ortamında kapalıdır.
+
+## Baskıya önerilen yanıtlar
+
+20261219_reply_nominations.sql ile katkı sahibi bir yanıtı, seçtiği devamları veya tüm mevcut diziyi tek işlemle önerebilir. Eski yazar karşılıkları korunur. Yeni karşılıklar Yanıtla üzerinden yazılır. Yalnız değişen öneriler için diğer yazarlara gruplu bildirim kaydı oluşturulur. Yeni yanıt eklenmişse veya karar değişmişse eski form reddedilir. Öneriler yönetici önizlemesinde yer alır ve değişiklik eski baskı onayını geçersiz kılar. Bu işlem baskıya otomatik ekleme yapmaz.
+
+İzole kuruluma ve yükseltmeye yetkisiz işlem, eski seçim, aynı kararı tekrar gönderme, geri alma, bildirim, seçim listesi ve baskı kilidi testleri eklendi. Gerçek üyelere bildirim gönderilmedi. Sırada sahibine özel silme onayı, dizinin korunması ve bağlı yanıt sahiplerine bildirim var. Yayımlanmış baskıları ve denetim kayıtlarını koru.
+
+## İçeriği sahibi tarafından kaldırma
+
+20261219_owner_removal.sql ve KEVSER_OWNER_REMOVAL seçeneği ile yalnızca sahibine Sil görünür. Hayır ile vazgeçilebilir. Evet onayı, sahiplik ve baskı kilidi sunucuda denetlenir. Ana katkı kaldırıldığında bağlı yanıtlar görünümden çıkar, kalan her yanıt sahibine tek bildirim kaydı ayrılır. Tek bir yanıt kaldırıldığında diğer iletiler korunur. Kök için sadece devam iletileri varsa anonim bir yer tutucu döner. Denetim amacıyla veritabanındaki içerikler fiziksel olarak silinmez. Kaldırılmış köke yeni yanıt yazılamaz.
+
+175 Node testi, 28 dosyalı izole kurulum ve yükseltme geçti. Üretim ayarları değiştirilmedi ve gerçek bildirim gönderilmedi. Sırada yanıt penceresinde Yazı, Görüntü aktarımı ve Ses seçenekleri, kilitli tür ve bölüm, profil dili, yazı önizlemesi ve güvenli taslaklar var. Yanit-v12.html örneğini kullan. Sonra kitap sohbeti ve etkinliklere geç.
+
+## Yanıt oluşturma penceresi
+
+Yanit-v12 düzeninde iki sabit alan, profil dilinden başlangıç tercihi, 60 karakter başlık, 140 karakter açıklama ve 250 kelimelik sayfalar eklendi. Metinde uygulama kaynaklı karakter sınırı yok. 20261219_reply_fields.sql ilk yanıt ve devam alanlarını tek işlemde kaydeder. Tekrarlanan istekte değişmiş alanları reddeder. 176 Node testi, 29 dosyalı izole yeni kurulum ve yükseltme, yazı bölümleri testi geçti.
+
+Görüntü ve ses sekmeleri yerel dosya, tarayıcıda kayıt, oynatma ve indirme için hazırlandı. Gerçek cihazda kamera ve mikrofon denenmedi. Medya yükleme ve gönderim kapalı. Form taslağı yalnız bileşenin belleğinde kalır. Sırada kayıt sırasında kapanma ve sekme değişimi güvenliği, kullanıcı ve yanıt bazında taslak yedeği ve izole medya teslimi var. Ardından kitap sohbeti ve etkinlikler.
+
+## Yanıt taslağı ve kayıt güvenliği
+
+Üye, katkı ve ilk yanıt kimliğine göre ayrılan yazılı taslaklar yalnızca açık sekmede, üye kaydetmeyi seçtiğinde saklanır. Yeni içerik eski gönderim bitince silinmez. Taslak açma, üzerine yazma ve silme onaylıdır. Kayıt sürerken pencere kapatma ve biçim değişimi engellenir. Tarayıcı sekmesi kapatılırken uyarı istenir. Gerçek aygıtta denenmedi. 178 Node testi geçti.
+
+Sıradaki iş güvenli medya teslimi. app/api/contribution-media örneğini incele. Deneme depolaması olmadan gerçek yükleme açma. Medya geliştirmesi dış bağlantıya takılırsa izole sınamalardan sonra sohbet ve etkinlikler ile Suhuf işlerini ilerlet.
+
+## Yanıt medyası
+
+20261219_reply_media.sql, ses ve görüntü dosyasını yanıtla aynı işlemde ilişkilendirir. Deneme sunucusunda KEVSER_REPLY_MEDIA ve ayrı test veritabanı birlikte gereklidir. Bu ayarlar açılmadı. Mevcut özel dosya alanı kullanılır. Deneme sınırı 3 MiB. Oynatma isteğinde katkı ve yanıt durumu denetlenir. Daha önce imzalanan adresin ömrü 120 saniyedir. Yanıt önerisini inceleyen yayıncı ekranına medya oynatıcı bağlanması ve belirsiz yüklemelerin denetimi ileride yapılmalı.
+
+180 Node testi, iki izole kurulum ve yazı bölümleri sınaması geçti. Depolama taklidi ve geçici veritabanı kullanıldı. Gerçek dosya gönderilmedi. Sıradaki iş Etkinlik.html örneğindeki kitaba bağlı sohbet paneli ve 400 profil puanı şartlı etkinlikler. Dış bağlantıya ihtiyaç duymadan ilerle, sonraki aşama Suhuf.
+
+## Kitap grubu ve etkinlikler
+
+Sağ ortadaki sabit balondan kitap bazında Kitap Grubu ve Etkinlik / Duyuru açılır. Deneme dışı veri bağlantısı kapalıdır. KEVSER_BOOK_ROOMS ve ayrı test ortamı olmadığında açıklama görünür. 20261219_book_room.sql her kitaba ayrı oda, misafire maskeli kullanıcı, tarih, yer ve HTTPS bağlantılı duyuru, etkinlik yanıtları sağlar. Okurun kendi katkı ve yanıtlarından aldığı net puan profil puanıdır. Yalnız etkinlik açarken 400 puan aranır. Son 50 mesaj 15 saniyede bir yenilenir.
+
+180 Node testi ve 31 dosyalı iki izole kurulum geçti. 399 puan reddi, 400 kabulü, sıfır puanla yanıt, kitaplar arası geçişin engellenmesi ve misafir gizliliği sınandı. Sırada etkinlik görseli, eski mesajlara erişim ve izinli profil bağlantısı için merkezi Suhuf sayfası var. Önizleme veritabanı olmadan gerçek mesaj veya istek gönderme.
+
+## Etkinlik görselleri ve mesaj geçmişi
+
+20261219_event_images.sql ile etkinlikler için özel depolama bağlantısı ve oda geçmişine erişim eklendi. JPEG, PNG ve WebP için deneme sınırı 3 MiB. Görsel yüklemeden önce ve etkinlik açılırken 400 puan koşulu kontrol edilir. Görsel kimliği genel akışa verilmez. 50 kayıtlık sayfalarda aynı anda girilen 57 mesajı ve farklı bölümlerin ayrımını iki izole kurulumda doğruladık. 180 Node testi geçti. Gerçek depolama ve mesajlaşma kapalı kaldı.
+
+Sıradaki iş merkezi /@kullanıcı Suhuf sayfası. Önce middleware.js dil yönlendirmesini ve yazar bağlantılarını incele. Benzersiz kullanıcı adı, gizli profil ve görünür sekme kurallarını sunucuda denetle. Sohbette yalnız izinli kullanıcılar için Sayfasına git bağlantısı ekle. Örnek Suhuf.html ve docs/suhuf.md kararlarını kullan.
+
+## Suhuf başlangıcı
+
+/tr/suhuf görünüm denemesi ve /@kollektif biçiminde yönlendirme eklendi. 20261219_suhuf.sql ve ayrı test ortamında KEVSER_SUHUF gerekli. İsim benzersiz ve kayıttan sonra sabit. İlk ayar gizli. Üç tema, sütun seçimi, sekme sırası ve tekil gizleme desteklenir. Sunucu görünür ve izinli içerikleri döndürür. Sohbet kimliklerinde sayfa bağlantısı yalnız açık sayfalar için gelir. 181 Node testi ve 33 dosyalı iki izole kurulum geçti. Örnek hesaba gerçek kayıt eklenmedi.
+
+Sıradaki iş profil sayfasından /tr/suhuf düzenleyicisine erişim, özel kapak, fotoğraf, yazı tipi ve hareketli zemin. Ardından bağımsız gönderiler ve sabitleme, sosyal ağlara paylaşım ve üç seçenekli IFTTT aktarımı. Eserlerim ve Suhuf sekmeleri henüz boş. Üretim ve gerçek sosyal paylaşımlar kapalı kalacak.
+
+## Suhuf görsel ayarları
+
+Profil üzerinden Suhuf sayfamı düzenle bağlantısı açılır. Görünüm denemesinde avatar, kapak ve zemin ayrı ayrı seçilir. Üç yazı tipi, zemin rengi ve durdurulabilen hareketli ışıklar eklendi. Hareket azaltma tercihine uyulur. 20261219_suhuf_style.sql ile görünürlük özel görsellere de uygulanır. Depolama yalnız ayrı test ortamında kullanılabilir. Dosyalar tarayıcıda JPEG biçimine dönüştürülür ve 1 MiB ile sınırlanır. İmzalı bağlantılar 90 saniye geçerlidir.
+
+182 Node testi ve 34 dosyalı iki izole kurulum geçti. Gerçek depolama veya cihazla yükleme sınanmadı. Sırada Suhuf'ta özgün yazı, makale, kitap alıntısı, sabitleme ve ziyaretçi görünümü. Ardından görsel, video, ses, başka paylaşımı alıntılama ve IFTTT tercihlerini tamamla.
+
+## Suhuf bağımsız yazılar
+
+20261219_suhuf_posts.sql ile yazı, makale ve kaynaklı kitap alıntısı ayrı kaydedilir. Profil puanına ve kitap seçimine katılmaz. Taslak, yayımlama, güncelleme, sabitleme, tekil gizleme ve ziyaretçi görünümü eklendi. /tr/suhuf sayfasındaki görünüm denemesi bellekte çalışır. Gerçek yayın kapalıdır. Denemede ziyaretçi görünümünü sınamak için sayfa görünürlüğü açılır. Sunucu gizli sayfaları, sekmeleri, tekil kayıtları ve taslakları ziyaretçiye göndermez.
+
+184 Node testi ile 35 dosyalı temiz kurulum ve yükseltme sınaması geçti. Sırada özel depolamada Suhuf fotoğraf, video ve ses gönderileri, alıntılarken kaynak gizliliğini koruma ve paylaşım bağlantıları var. Ardından IFTTT bağlantı tercihleri ve taslak onayı.
+
+## Suhuf medya ve paylaşım
+
+20261219_suhuf_media.sql bağımsız gönderiye tek fotoğraf, ses veya görüntü eklemeyi, değiştirmeyi ve kaldırmayı destekler. /tr/suhuf denemesinde seçilen dosya tarayıcı belleğinde kalır. Ayrı deneme ortamında 3 MiB sınırı ve özel depolama uygulanır. İmzalı adres 120 saniye geçerlidir. Açık profilde paylaşım ve bağlantı kopyalama düğmeleri görünür. Tekil bağlantı açıldığında doğru sekme ve kart gösterilir. Dışarıya paylaşım yapılmadı.
+
+184 Node testi ve 36 dosyalı iki izole kurulum sınaması geçti. Gizli profil, gizli sekme, gizli gönderi ve taslak için medya kimliğinin ziyaretçiye dönmediği doğrulandı. Gerçek depolama, cihaz paylaşımı ve oynatma henüz sınanmadı. Sırada başka Suhuf gönderisini alıntılama, özgün paylaşımın görünürlüğünü değiştikçe yeniden denetleme ve üç seçenekli IFTTT aktarımı var.
+
+## Suhuf gönderisini alıntılama
+
+20261219_suhuf_quotes.sql yalnız kaynak kimliğini saklar. Açık bir gönderide Alıntıla ile ayrı pencerede yorum eklenebilir, taslağa alınabilir veya üyenin açık Suhuf sayfasına gönderilebilir. Kaynağın o anki görünürlüğü her sunucu okumasında denetlenir. Metin değiştiğinde alıntı da yenilenir. Gizlenmiş kaynakta kimlik, metin ve bağlantı dönmez. Önceden açık bir tarayıcı sekmesi yeni görünümü yenileme ile alır. Gerçek paylaşım yapılmadı.
+
+184 Node testi ve 37 dosyalı izole kurulum ile yükseltme geçti. Sırada docs/suhuf.md içindeki üç IFTTT tercihini kaynak bazında ayarlama, bağlantı iptali, yinelenen kayıtların önlenmesi ve taslak onayı var. Anahtarları kayıtlarda ve URL parametrelerinde gösterme. Ücretli API açma. Önce izole sınamalar yap.
+
+## IFTTT tercihleri
+
+Suhuf düzenleyicisinde X, YouTube, Facebook ve Reddit için yalnız kaynak, kaynak ve ana akış, önce taslak tercihleri var. 20261219_suhuf_imports.sql ve KEVSER_SUHUF_IMPORT yalnız ayrılmış test ortamına yöneliktir. Özel anahtar URL'de taşınmaz. X-Kevser-Key başlığındaki değer kaynağa göre tek kullanımlık gösterilir, sunucuda yalnız özeti saklanır. Anahtar iptali geçmiş kayıtları silmez. POST /api/suhuf-import gövdesinde network, link, title, body, externalId ve visibility alanları bulunur. Yalnız public işareti olan paylaşımlar otomatik yerleşebilir. İşaret üye otomasyonunun beyanıdır. Ağ tarafındaki gizlilik doğrulanamaz. Varsayılan taslaktır. Kaynak sekmesini gizlemek ana akıştan da kaldırır.
+
+185 Node testi ve 38 dosyalı iki izole kurulum sınaması geçti. Ücretli API, gerçek IFTTT bağlantısı ve dış paylaşım açılmadı. Sırada webhook isteklerinin Clerk ve korumalı önizleme ile uyumluluğunu izole sınama, seçili kaynağa göre kurulum örneği, taslak filtreleri ve desteklenen video gösterimi var. Ardından profil, mühür, katalog ve stüdyo eksikleri incelenecek.
+
+## Aktarım ve oynatıcı kontrolü
+
+Oturum açma bilgilerinden ayrı X-Kevser-Key başlığı kullanılır. Aktarım gövdesi uzunluk bilgisi olmadan da en fazla 65.536 bayt okunur. Kaynak seçimine göre JSON örneği, onay bekleyen ve yayımlanan kayıt filtreleri, doğrulanmış YouTube adresleri için gömülü oynatıcı eklendi. Eski anahtar örneğindeki Bearer öneki kullanılmamalıdır.
+
+187 Node testi geçti. İzole istek ve sahte veri katmanı ile anahtar ayrımı, deneme ortamı koruması, akış boyutu ve filtreler sınandı. Gerçek Clerk, Vercel erişim koruması ve IFTTT ile dış bağlantı denenmedi. Ücretli API veya harici hesap açılmadı.
+
+Sırada profil ve mühür akışını incele. Profil puanının üyeye görünmesi, bildirimlerin okunması, mühür ile kitap ekleme, katalogdan seçilen baskının doğru kitaplıkta görünmesi ve mevcut deneme akışları önceliklidir. Ardından stüdyo.
+
+## 19 Aralık 2026 · Profil puanı
+Üyenin kendi profil menüsünde etkinliklerle aynı hesap kullanılıyor. 400 puana kalan miktar, yenileme ve puanın günlük oy hakkından farkı gösterilir. Yalnız oturum sahibi kendi toplamını okuyabilir. Ayrı deneme veritabanı bağlı değilse sayı gösterilmez. Bildirim kutusunda okuma ve okundu işaretleme üye kimliğiyle sınırlandırılmış durumda.
+190 test, bellekte temiz kurulum, yükseltme ve yazılı bölüm denetimleri geçti. Sırada mühürle edinme ve kitaplıkta baskı eşleştirmesinin kontrolü var.
+
+## 19 Aralık 2026 · Mühürlü nüshalar
+Kitaplık tam mühür kodunu tarayıcıya göndermiyor. Uzun kodların son dört karakteri görünür. Ürün ve dil tutarlıysa yalnız eşleşen baskı açılır. Aynı dilde birden fazla baskı varsa ürün numarası olmadan rastgele seçim yapılmaz. Eser adresi kitap kaydından alınır. Ana katkı ve yanıttaki oy gücü ayrı gösterilir.
+192 test ile bellekte hedefli mühür, oy hakları ve temiz kurulum geçti. Son alan düzeltmesinden sonra iki baskı testi yeniden geçti. Sırada katalogdan eklenen ücretsiz ve bekleyen baskıların kitaplıkta ayrılması, ardından stüdyo var.
+
+## 19 Aralık 2026 · Klasikler rafı
+Profilde deneme ve hesap rafları ayrı bölümlerde. Her rafta edinilen, bekleyen, sonradan ücretsiz olan ve doğrulanamayan baskılar ayrı gösterilir. Bekleyen tutar yalnız o raftaki görünür, doğrulanmış fiyatlı bekleyen baskılardan oluşur. Eksik eser adresi veya uyuşmayan baskı kimliği sayfayı kesmez ve erişim bağlantısı üretmez. Ödeme alınmaz.
+194 test ve bellekteki 38 geçişli kurulum geçti. Sırada stüdyoda çalışma planı ve EPUB kaydının incelenmesi var.
+
+## 19 Aralık 2026 · Stüdyo çalışma planı
+Yayıncıların eski kişisel kayıt anahtarı korunur. Önizleme planı kullanıcıya göre ayrıldı, misafirde yalnız sekmede tutulur. Eski ortak deneme kaydı kimseye atanmaz. Plan 15 gün ve tek seferlik 5 gün uzatma ile kalan süreyi gösterir. Başka sekmede değişmiş veya okunamayan kayıt üzerine yazılmaz. Planı tamamlamak EPUB kopyalarını silmez.
+197 test geçti. Sırada EPUB kopyasını kaydetme, yeniden açma ve indirme sırasında değişikliklerin korunması var.
+
+## 19 Aralık 2026 · EPUB başlığı
+Paragraftan vazgeçmek veya paragrafı ilk hâline getirmek, kaydedilmemiş kitap adı uyarısını artık kaldırmıyor. Başlık boşsa indirme kapalı. Yeni sürüm kaydı ve indirme farklı işlemler olarak açıklanıyor.
+199 test geçti. Ayrı Chrome profilinde örnek EPUB düzenleme, dışa aktarma, yeniden açma, konum, hesap ve sürüm kontrolleri geçti. Sırada stüdyo taslaklarında çok sayıda sürüm arasından esere göre bulma ve kayıt yönetimi var.
+
+## 19 Aralık 2026 · Stüdyo sürüm araması
+Cihazdaki EPUB taslakları başlık, dosya adı ve baskı kimliğiyle aranabilir. Her baskının son sürümü veya açık baskının bütün sürümleri filtrelenebilir. Liste onar kayıt gösterir. Sürüm satırında sayfa, bölüm, tarih, son sürüm ve açık kopya bilgisi bulunur. Silme onayında hangi sürümün silineceği belirtilir.
+201 test geçti. Sonraki kontrol kullanıcı kararlarıyla çalışan önizlemeyi karşılaştırmak, özellikle yönetici eşikleri, Okur Alanı ve Suhuf bağlantılarında kalan eksikleri belirleyip gidermek.
+
+## 19 Aralık 2026 · Yanıt sahibi
+Okur Alanı’nda büyütülen yanıtta ve her devam iletisinde Yazar ve Ayrıntılar bölümü açılabilir. Mevcut takip ve arkadaşlık kontrolleri kullanılır. Ayrı test ortamında Suhuf etkinse oturum açmış okur, herkese açık sayfası olan yanıt sahibinin adına ve sayfasına ulaşabilir. Profil sorgusu başarısız olursa yanıtlar okunabilir kalır. Silinen yanıta bağlantı eklenmez.
+203 test geçti. Yönetim eşiklerinin seçim ve Okur Alanı bağlantıları incelendi. Sıradaki iş ana katkı sahiplerinin eski okur bağlantılarında da merkezi Suhuf ve gizlilik kurallarını denetlemek.
+
+## 19 Aralık 2026 · Eski okur bağlantıları
+Suhuf etkin önizlemesinde ana katkı sahibinin açık hesabı doğrudan /@kullanıcı adresine gider. Eski okur adresinde katkının yayıma açık olduğu ve sayfanın görünür olduğu doğrulanır. Gizli veya erişilemeyen profillerde eski katkı dökümü gösterilmez. Suhuf kapalıyken eski akış korunur.
+205 test geçti. Sonraki kontrol Suhuf sekme ve tekil kayıt gizliliğinin sosyal paylaşım ve alıntılarda korunması.
+
+## 19 Aralık 2026 · Suhuf paylaşım bağlantıları
+Suhuf içindeki bağlantılar sayfa açıkken de ilgili sekmeye geçip paylaşılan kayda kaydırır. Aynı kaydın kaynak ve ana akış bağlantıları ayrılır. Ziyaretçi görünümü ile paylaşım hedefi aynı görünürlük denetimini kullanır. Gizlenen veya bulunamayan kayıt için içeriği açıklamayan bir bilgi verilir.
+208 test geçti. Sonraki iş sosyal kaynak bağlantılarını ve taslak onaylarını gözden geçirip kullanıcıya kurulum ve önizleme durumunu açıkça göstermek.
+
+## 19 Aralık 2026 · Suhuf kaynak yönetimi
+Kaynak başına etkin anahtar, kayıtlı tercih, kaydedilmemiş değişiklik ve gizlilik durumu gösterilir. Aktarımları yenile seçili kaynağın kayıtlarını güncellerken diğer kaynakları ve yerel düzenlemeleri korur. Başka bir sekmede yayın durumu değişmiş bir kayıtta eski işlem reddedilir. Anahtarın etkin olması dış servisin kurulduğunu göstermez.
+210 test ve izole veritabanı kurulumu geçti. Gerçek hesap bağlanmadı. Sıradaki kontrol önizlemede hangi işlevlerin ayrı veritabanı ve özellik ayarları beklediğini, hangilerinin ziyaretçi olarak sınanabildiğini belirleyip kalan gerçek engelleri belgelemek.
+
+## 19 Aralık 2026 · Önizleme rehberi
+Yalnız önizlemede /tr/onizleme örnek oy, stüdyo, mühür ve inceleme yollarını toplar. Üye işlemleri için yalnız ayarların etkinlik durumunu açıklar, hizmet bağlantısını doğrulanmış saymaz. Hiçbir anahtar, üye veya sunucu adresi göstermez.
+212 test geçti. Sonraki kontrol ortak önizlemede oturum gerektirmeyen yolların erişimi ve ayrı deneme ortamı olmadan doğrulanamayan uçtan uca akışlar.
+
+## 19 Aralık 2026 · Nitelikli katkı denemesi
+/tr/oy-denemesi sayfasında 90 katkıdan 39’u eşiği karşılar. Son çalışmanın asıl puanı ile yanıt toplamı değiştirilebilir. Genel puanla aday olma, asıl puanla sıralama, eşitlik ve sonraki baskıya devreden nitelikli katkı sayısı ayrı örneklerle açıklanır. Oy, stüdyo, inceleme ve Suhuf önizleme yolları önceki sürümde HTTP 200 döndü.
+214 test ve bellek içindeki nitelikli seçim senaryosu geçti. Sırada ana sayfadaki Seçim Usulümüz metnini özellikle nitelikli katkı, yanıt çarpanı ve sonraki baskı sayıları açısından güncel kurallarla karşılaştırmak var. Çeviri aracı kurucunun ayrı projesidir.
+
+## 19 Aralık 2026 · Ana sayfa seçim metni
+Seçim Usulümüz bölümünde genel ve asıl puanın ayrımı, yalnız asıl puanla seçim ve 90 çalışmadan 40 nitelikli aday örneği açıklandı. Devreden çalışmalar ve 75 adaydan 38 seçim tablosu korundu. 19 nitelikli katkı kalırsa 41 çalışmanın daha koşulu sağlaması gerekir. Bunlar mevcut katkılar da olabilir.
+214 test ile izole nitelikli seçim ve baskı geçmişi senaryoları geçti. Sonraki iş kitap sayfasında yanıt puanı, oy ve profil gösterimlerinin bu kurallarla tutarlılığını sınamak.
+
+## 19 Aralık 2026 · Yanıt puanları
+Yanıt büyütülünce ana metin kapalı kalır. Asıl ve genel puanlar ile doğrudan yanıt ve yanıt dizisi toplamı ayrı gösterilir. Sıfır yanıt puanı çizgiyle, yenileme hatası üç noktayla ayrılır. Kitabın açık kartında ana puan güncel listeden okunur.
+216 test geçti. Örnek 1.280 + 5 + 2, negatif yanıt toplamı ve silinen ilk yanıt sınandı. Sırada katkı ve yanıt oylama pencerelerinde gösterilen güncel puan, bakiye ve mühür bilgilerinin denetlenmesi var.
+
+## 19 Aralık 2026 · Oy penceresi
+Büyütülen ana katkı ve yanıtta Oyla düğmesi, sayfayı kapatmadan yön ve puan seçimini açar. Kitap adı, ilgili kayıt puanı, çarpan ve günlük iki bakiye ayrı gösterilir. Yön değiştirilirken mevcut oyun değeri korunur. Geçersiz veya boş puanda onay kapalı kalır.
+217 test ve izole mühür hakları senaryosu geçti. İki oturumla gerçek kayıt denemesi ayrı veritabanı bekliyor. Sonraki iş aynı görünümde yanıt formu ve katılım izinlerini denetlemek.
+
+## 19 Aralık 2026 · Yanıt formu
+Ana katkıda Yanıtlara git, Yanıtla ve Oyla işlemleri metnin başında bir araya getirildi. Büyütülen yanıtta da Yanıtla ile Oyla yan yana. Mevcut iki kişilik dizi kuralı korunur. Yazı, görüntü ve ses arasında geçişte başlık, açıklama ve dil ayrı tutulur. Gönderim yalnız ilgili sekmenin alanlarını sıfırlar.
+219 test geçti. Sırada ses ve görüntü kaydında izin reddi, iptal ve tarayıcı kaynaklarının bırakılması kontrolleri var.
+
+## 19 Aralık 2026 · Yanıtta kayıt iptali
+Kamera veya mikrofon izni beklenirken vazgeçilebilir. İzin geç verilirse gelen akış bırakılır. Kaydı iptal etmek onay ister. İptal veya hatadan sonra gelen bitiş olayı kısmi kayıtla önceki dosyayı değiştiremez.
+222 test geçti. Kaydedici ve aygıtlar benzetimle sınandı, fiziksel kamera ve mikrofon kullanılmadı. Sonraki kontrol ana katkıdaki medya kaydı ile yanıttaki davranışı karşılaştırmak.
+
+## 19 Aralık 2026 · Ana katkıya kayıt
+Dosya yüklemenin yanında görüntü ve ses kaydı eklenebilir. Kamera veya mikrofon yalnız düğmeye basınca açılır. Kaydı önce oynatma ve indirme, ardından katkıya ekleme veya silme seçenekleri vardır. Mevcut dosyanın üzerine geçiş onaylıdır. İptal ve hata durumlarında eski dosya değişmez. Önizleme kendiliğinden kayıt göndermez.
+222 test geçti. Fiziksel aygıtla kayıt sınanmadı. Sırada ana katkıda dosya türü, boyut ve önizleme uyumunu, özellikle sunum ve animasyon desteğini incelemek var.

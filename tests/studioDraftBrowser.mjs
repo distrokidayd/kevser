@@ -1,0 +1,117 @@
+// No account, credentials, network services or real catalogue records required.
+import {createServer} from "node:http";
+import {readFileSync,mkdtempSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {execFile} from "node:child_process";
+import {promisify} from "node:util";
+import assert from "node:assert/strict";
+
+const moduleFile=readFileSync("app/lib/studioDrafts.mjs");
+const jszip=readFileSync(process.argv[2]||"node_modules/jszip/dist/jszip.min.js");
+const epub=readFileSync("app/lib/studioEpub.js","utf8").replace('import JSZip from "jszip";','const JSZip=window.JSZip;');
+const page=`<!doctype html><meta charset="utf-8"><body><output></output>
+<script src="/zip"></script><script async src="/hold"></script><script type="module">
+import {exportStudioDraft,latestStudioDraft,studioIndex,saveStudioDraft,readStudioDraft,deleteStudioDraft} from "/draft";
+import {openEpub} from "/epub";
+function check(value,message){if(!value)throw Error(message)}
+const owner="publisher",edition="246-en";
+const source=new File(["original"],"246.epub",{type:"application/epub+zip"});
+const save=(title,work=edition)=>saveStudioDraft(owner,{edition:work,title,filename:source.name,chapter:3,page:2},
+ new Blob([source,"-",title],{type:source.type}));
+try{
+ const first=await save("one");
+ await new Promise(resolve=>setTimeout(resolve,15));
+ const second=await save("two");
+ const other=await save("three","246-fa");
+ const record={id:246,language:"en"};
+ check((await latestStudioDraft(owner,record)).version===second.version,"latest edit");
+ check((await latestStudioDraft(owner,{...record,language:"fa"})).version===other.version,"matching language");
+ check(!await latestStudioDraft("other",record)&&!await latestStudioDraft(null,record),"private choice");
+ check(!await latestStudioDraft(owner,{...record,id:247}),"different book");
+ check((await studioIndex(owner)).length===3,"version history");
+ check((await studioIndex("other")).length===0,"private index");
+ const restored=await readStudioDraft(owner,first);
+ check(restored.meta.chapter===3&&restored.meta.page===2,"position");
+ check(await restored.file.text()==="original-one","restore bytes");
+ check(await source.text()==="original","source unchanged");
+ for(const [member,row] of [["other",first],[owner,{...first,edition:"246-fa"}]]){
+   let denied=false;
+   try{await readStudioDraft(member,row)}catch{denied=true}
+   check(denied,"scope");
+ }
+ await deleteStudioDraft(owner,first);
+ check((await studioIndex(owner)).length===2,"delete one version");
+ check(await (await readStudioDraft(owner,second)).file.text()==="original-two","other version");
+ check(await (await readStudioDraft(owner,other)).file.text()==="original-three","other edition");
+ const zip=new JSZip();
+ zip.file("mimetype",source.type);
+ zip.file("META-INF/container.xml",'<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container" version="1.0"><rootfiles><rootfile full-path="OPS/package.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');
+ zip.file("OPS/package.opf",'<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">urn:test:kevser</dc:identifier><dc:title>Deneme</dc:title><dc:language>tr</dc:language><meta property="dcterms:modified">2026-01-01T00:00:00Z</meta></metadata><manifest><item id="nav" properties="nav" href="nav.xhtml" media-type="application/xhtml+xml"/><item id="a" href="a.xhtml" media-type="application/xhtml+xml"/><item id="b" href="b.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="a"/><itemref idref="b"/></spine></package>');
+ const html=body=>'<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><head><title>Deneme</title></head><body>'+body+'</body></html>';
+ zip.file("OPS/nav.xhtml",html('<nav epub:type="toc"><ol><li><a href="a.xhtml">Giriş</a></li><li><a href="b.xhtml">Son</a></li></ol></nav>'));
+ zip.file("OPS/a.xhtml",html('<p>Bir <em>gül</em></p>'));
+ const untouched=html("<p>Son bölüm</p>");
+ zip.file("OPS/b.xhtml",untouched);
+ const original=new File([await zip.generateAsync({type:"blob"})],"deneme.epub",{type:source.type});
+ const book=await openEpub(original),part=(await book.chapter(0))[0].parts[1];
+ check(book.chapters[0].label==="Giriş"&&part.value==="gül","contents");
+ for(const [name,value,label] of [["Deneme","gül"+String.fromCharCode(1),"Giriş"],["A"+String.fromCharCode(11)+"B","gül","Kitap adı"]]){
+   part.set(value);
+   let blocked=false;
+   try{await book.output(name)}catch(err){blocked=err.message.includes(label)}
+   check(blocked,"invalid XML "+label);
+ }
+ const title="Gül & Bülbül",edited="gül & <bülbül> 🌹";
+ part.set(edited);
+ const row=await saveStudioDraft(owner,{edition,title,filename:original.name,chapter:0,page:1},await book.output(title));
+ const click=HTMLAnchorElement.prototype.click;
+ const links=[];
+ HTMLAnchorElement.prototype.click=function(){links.push({url:this.href,name:this.download})};
+ try{
+   for(const [who,item] of [["other",row],[owner,first],[owner,{...row,edition:"246-fa"}]]){
+     let denied=false;
+     try{await exportStudioDraft(who,item,()=>true)}catch(error){denied=error.message.includes("silinmiş")}
+     check(denied,"missing or inaccessible version");
+   }
+   check(!await exportStudioDraft(owner,row,()=>false),"abandoned download");
+   check(links.length===0,"no unintended downloads");
+   await exportStudioDraft(owner,{...row,filename:"wrong.epub"},()=>true);
+   check(links.length===1&&links[0].name===original.name,"stored name");
+   const exported=await (await fetch(links[0].url)).blob();
+   const saved=await readStudioDraft(owner,row);
+   const bytes=new Uint8Array(await saved.file.arrayBuffer());
+   const received=new Uint8Array(await exported.arrayBuffer());
+   check(saved.meta.edition===edition&&bytes.length===received.length&&bytes.every((v,i)=>v===received[i]),"exact edition bytes");
+ }finally{HTMLAnchorElement.prototype.click=click}
+ const copy=await openEpub((await readStudioDraft(owner,row)).file);
+ check(copy.title===title&&(await copy.chapter(0))[0].parts[1].value===edited,"draft reopen");
+ const url=URL.createObjectURL(await copy.output(title));
+ const download=await (await fetch(url)).arrayBuffer();
+ URL.revokeObjectURL(url);
+ check(new DataView(download).getUint16(8,true)===0&&new TextDecoder().decode(download.slice(30,58))==="mimetype"+source.type,"first stored entry");
+ const result=await JSZip.loadAsync(download);
+ check(await result.file("OPS/b.xhtml").async("string")===untouched,"unchanged chapter");
+ check((await result.file("OPS/a.xhtml").async("string")).includes("<em>gül &amp; &lt;bülbül"),"markup");
+ const before=await openEpub(original);
+ check(before.title==="Deneme"&&(await before.chapter(0))[0].parts[1].value==="gül","original book");
+ document.querySelector("output").textContent="PASS"
+}catch(err){document.querySelector("output").textContent=err.message}
+finally{await fetch("/finish")}
+</script>`;
+let release;
+const server=createServer(({url},res)=>{
+ if(url==="/zip"||url==="/epub"){res.setHeader("Content-Type","text/javascript;charset=utf-8");res.end(url==="/zip"?jszip:epub);return}
+ if(url==="/hold"){release=()=>res.end("");return}
+ if(url==="/finish")release?.();
+ res.setHeader("Content-Type",url==="/draft"?"text/javascript":"text/html;charset=utf-8");
+ res.end(url==="/"?page:url==="/draft"?moduleFile:"");
+});
+server.listen(0,"127.0.0.1");
+await new Promise(r=>server.once("listening",r));
+try{
+ const {stdout}=await promisify(execFile)(process.env.CHROME_PATH||"C:/Program Files/Google/Chrome/Application/chrome.exe",
+ ["--headless","--disable-background-networking","--no-first-run","--disable-extensions","--disable-gpu","--user-data-dir="+mkdtempSync(join(tmpdir(),"kevser-studio-")),"--dump-dom","http://127.0.0.1:"+server.address().port],{timeout:24000,windowsHide:true});
+ assert.equal(stdout.match(/<output>(.*?)<\/output>/s)?.[1],"PASS");
+ console.log("PASS · EPUB editing, XML validation, export, snapshot bytes, position, member, edition, versions and deletion");
+}finally{server.close();server.closeAllConnections()}

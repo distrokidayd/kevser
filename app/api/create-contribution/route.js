@@ -1,65 +1,31 @@
-import { auth } from "@clerk/nextjs/server";
-import { createClient } from "@supabase/supabase-js";
-import { detectLanguage } from "../../lib/detectLanguage";
+import {writtenSubmission} from "../../lib/writtenDrafts.mjs";
+import {auth} from "@clerk/nextjs/server";
+import {classicDb} from "../../lib/classicServer";
+import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 
-export async function POST(req) {
-  try {
-    const { userId } = auth();
-
-    if (!userId) {
-      return Response.json(
-        { ok: false, error: "Giriş yapılmamış." },
-        { status: 401 }
-      );
-    }
-
-    const { content, type, book_slug } = await req.json();
-
-    if (!content || !type || !book_slug) {
-      return Response.json(
-        { ok: false, error: "Eksik veri." },
-        { status: 400 }
-      );
-    }
-
-    const sourceLanguage = await detectLanguage(content);
-
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
-    );
-
-    const { data, error } = await supabase
-      .from("contributions")
-      .insert([
-        {
-          user_id: userId,
-          content,
-          type,
-          book_slug,
-          score: 0,
-          status: "active",
-          source_language: sourceLanguage || "auto",
-        },
-      ])
-      .select()
-      .single();
-
-    if (error) {
-      return Response.json(
-        { ok: false, error: error.message },
-        { status: 500 }
-      );
-    }
-
-    return Response.json({
-      ok: true,
-      data,
-    });
-  } catch (err) {
-    return Response.json(
-      { ok: false, error: err.message },
-      { status: 500 }
-    );
-  }
+export async function POST(req){
+ if(previewSealsOnly(process.env))return Response.json({ok:false,error:"Önizlemede katkı yayımlanamaz. Taslağınızı indirebilirsiniz."},{status:409});
+ const {userId}=await auth();
+ if(!userId)return Response.json({ok:false,error:"Katkı göndermek için giriş yapın."},{status:401});
+ const body=await req.json().catch(()=>null);
+ const enabled=process.env.KEVSER_WRITTEN_V2==="enabled";
+ if(typeof body?.book_slug!=="string"||body.type!=="commentary")return Response.json({ok:false,error:"Eseri kontrol edin."},{status:400});
+ const args={p_member:userId,p_slug:body.book_slug};
+ let rpc="submit_book_comment";
+ if(body.draft){
+   if(!enabled)return Response.json({ok:false,error:"Bu baskıda yapılandırılmış gönderim kapalı."},{status:409});
+   if(typeof body.origin!=="string")return Response.json({ok:false,error:"Baskı gerekli."},{status:400});
+   try{Object.assign(args,writtenSubmission(body.draft),{p_origin:body.origin});}
+   catch{return Response.json({ok:false,error:"Katkı alanlarını kontrol edin."},{status:400});}
+   rpc="submit_written_section";
+ }else{
+   if(typeof body.content!=="string"||!body.content.trim()||(!enabled&&body.content.length>5000))
+     return Response.json({ok:false,error:"Katkı metnini kontrol edin."},{status:400});
+   args.p_content=body.content;
+ }
+ const {data,error}=await classicDb().rpc(rpc,args);
+ if(!error)return Response.json({ok:true,id:data});
+ const messages={22023:[400,"Baskı ve katkı bilgilerini kontrol edin."],P1003:[409,"Bu yazı daha önce farklı bilgilerle gönderilmiş."],P1001:[403,"Önce bu kitabı mühür koduyla kitaplığınıza ekleyin."],P1002:[429,"Günlük üç katkı hakkınızı kullandınız. Yeni gün Türkiye saatiyle başlar."]};
+ const [status,message]=messages[error.code]||[503,"Katkı şu anda kaydedilemedi."];
+ return Response.json({ok:false,error:message},{status});
 }

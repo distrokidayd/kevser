@@ -1,7 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
 import { translateText } from "../../lib/translate";
+import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 
 export async function POST(req) {
+  if(previewSealsOnly(process.env))return Response.json({success:false,error:"Denemede yeni çeviri oluşturulmaz."},{status:409});
   try {
     const { contributionId, targetLanguage } = await req.json();
 
@@ -19,8 +21,9 @@ export async function POST(req) {
 
     const { data: contribution, error: contributionError } = await supabase
       .from("contributions")
-      .select("*")
+      .select("id,content,source_language").eq("type","commentary")
       .eq("id", contributionId)
+      .eq("status","active")
       .single();
 
     if (contributionError || !contribution) {
@@ -32,7 +35,7 @@ export async function POST(req) {
 
     const { data: existingTranslation } = await supabase
       .from("contribution_translations")
-      .select("*")
+      .select("contribution_id,target_language,source_language,original_content,translated_content")
       .eq("contribution_id", contributionId)
       .eq("target_language", targetLanguage)
       .maybeSingle();
@@ -40,7 +43,7 @@ export async function POST(req) {
     if (existingTranslation) {
       return Response.json({
         success: true,
-        translation: existingTranslation,
+        translation: existingTranslation.original_content===contribution.content?existingTranslation:null,
         cached: true,
       });
     }
@@ -70,7 +73,7 @@ export async function POST(req) {
           provider: translated.provider || "free_api",
         },
       ])
-      .select()
+      .select("contribution_id,target_language,source_language,original_content,translated_content")
       .single();
 
     if (insertError) {

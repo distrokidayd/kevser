@@ -1,6 +1,10 @@
+import {languageNames} from "./classicLabels";
+import {languageCode} from "./readingLanguage.mjs";
 export async function translateText({ text, sourceLang = "auto", targetLang }) {
   try {
-    if (!text || !targetLang) {
+    const target=languageCode(targetLang,languageNames);
+    const source=languageCode(sourceLang,languageNames)||"auto";
+    if (!text || !target) {
       return {
         success: false,
         error: "Metin ve hedef dil gerekli",
@@ -15,15 +19,14 @@ export async function translateText({ text, sourceLang = "auto", targetLang }) {
       },
       body: JSON.stringify({
         q: text,
-        source: sourceLang,
-        target: mapLanguage(targetLang),
+        source, target,
         format: "text",
       }),
     });
 
     const data = await res.json();
 
-    if (!data.translatedText) {
+    if (!res.ok||typeof data.translatedText!=="string"||!data.translatedText.trim()) {
       return {
         success: false,
         error: "Çeviri başarısız",
@@ -43,24 +46,4 @@ export async function translateText({ text, sourceLang = "auto", targetLang }) {
       error: error.message,
     };
   }
-}
-
-// 🌍 Dil mapping (çok önemli)
-function mapLanguage(lang) {
-  const map = {
-    "Türkçe": "tr",
-    "English": "en",
-    "العربية": "ar",
-    "Deutsch": "de",
-    "Français": "fr",
-    "Español": "es",
-    "Русский": "ru",
-    "فارسی": "fa",
-    "اردو": "ur",
-    "中文": "zh",
-    "Bahasa Indonesia": "id",
-    "Malay": "ms",
-  };
-
-  return map[lang] || "en";
 }

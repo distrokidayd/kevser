@@ -1,34 +1,14 @@
-import { auth } from "@clerk/nextjs/server";
-import { createClient } from "@supabase/supabase-js";
+import {auth} from "@clerk/nextjs/server";
+import {classicDb} from "../../lib/classicServer";
+import {inbox} from "../../lib/inbox.mjs";
 
-export async function GET() {
-  try {
-    const { userId } = auth();
-
-    if (!userId) {
-      return Response.json({ success: false }, { status: 401 });
-    }
-
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
-    );
-
-    const { data, error } = await supabase
-      .from("user_notifications")
-      .select("*")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      return Response.json({ success: false, error: error.message });
-    }
-
-    return Response.json({
-      success: true,
-      notifications: data || []
-    });
-  } catch (err) {
-    return Response.json({ success: false, error: err.message });
-  }
+async function respond(req){
+  try{
+    const {userId}=await auth();
+    if(!userId)return Response.json({success:false},{status:401});
+    const {body,status}=await inbox(classicDb(),userId,req);
+    return Response.json(body,{status,headers:{"Cache-Control":"private, no-store"}});
+  }catch{return Response.json({success:false},{status:503})}
 }
+export async function GET(req){return respond(req)}
+export async function PATCH(req){return respond(req)}

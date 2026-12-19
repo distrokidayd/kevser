@@ -1,0 +1,55 @@
+// Never expose request IDs or moderation data to the browser.
+export function publicReply({id,media_kind,reply_title,reply_summary,reply_language,root_reply_id,user_id,content,created_at,status,score,author_answer,author_revision,author_nomination}){
+  const row={id,user_id,content,created_at,status};
+  if(media_kind==="audio"||media_kind==="video")row.media=media_kind;
+  if(reply_title)row.title=reply_title;
+  if(reply_summary)row.summary=reply_summary;
+  if(reply_language)row.language=reply_language;
+  if(root_reply_id)row.root_reply_id=root_reply_id;
+  if(Number.isSafeInteger(score))row.score=score;
+  if(status==="active"&&Number.isSafeInteger(author_revision)){
+    row.author_revision=author_revision;
+    row.author_answer=author_answer||"";
+    row.author_nomination=author_nomination===true;
+  }
+  return row;
+}
+export function rankedReplies(threads,contribution){
+  return threads.filter(t=>t.contribution_id===contribution)
+    .flatMap(t=>t.discussion_replies||[])
+    .filter(r=>r.status===undefined||r.status==="active")
+    .sort((a,b)=>(b.score??0)-(a.score??0)||
+      (Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0)||
+      String(a.id).localeCompare(String(b.id)));
+}
+export function canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey}){
+  return !!(row?.id&&!sample&&!trialVotes&&isLoaded&&userId&&!row.edition&&
+    row.type!=="translation"&&(!row.origin||row.origin===editionKey));
+}
+
+export function groupSeries(rows){
+  const roots=rows.filter(row=>!row.root_reply_id);
+  const groups=new Map(roots.map(row=>[row.id,{...row,series:[],overall:row.score??0}]));
+  for(const row of rows){
+    const group=groups.get(row.root_reply_id);
+    if(!group)continue;
+    group.series.push(row);
+    group.overall+=row.score??0;
+  }
+  for(const group of groups.values())group.series.sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)||String(a.id).localeCompare(String(b.id)));
+  return [...groups.values()];
+}
+
+// An empty root retains only the thread position. Never return its former content or owner.
+export function visibleReplies(rows,userId){
+  const roots=new Set(rows.filter(r=>!r.root_reply_id&&["active","withdrawn",undefined].includes(r.status)).map(r=>r.id));
+  const continued=new Set(rows.filter(r=>r.root_reply_id&&r.status==="active").map(r=>r.root_reply_id));
+  return rows.flatMap(row=>{
+    if(row.root_reply_id&&!roots.has(row.root_reply_id))return [];
+    if(row.status==="withdrawn"&&!row.root_reply_id&&continued.has(row.id)){
+      return [{id:row.id,created_at:row.created_at,withdrawn:true,content:"Bu yanıt sahibi tarafından silindi."}];
+    }
+    if(row.status===undefined||row.status==="active"||(userId&&row.user_id===userId&&row.status==="suspended"))return [publicReply(row)];
+    return [];
+  });
+}
