@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from "react";
 import {downloadStudioFile,exportStudioDraft,latestStudioDraft,saveStudioDraft,readStudioDraft,deleteStudioDraft,studioIndex} from "../lib/studioDrafts.mjs";
 import {paragraphChanged,discardParagraph,hasStudioChanges} from "../lib/studioEdit.mjs";
+import {studioVersions} from "../lib/studioVersions.mjs";
 import s from "./studio.module.css";
 
 export default function EpubDesk({member,request,choose,dirtyRef}){
@@ -10,6 +11,8 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
  const [edition,identify]=useState(""),[list,show]=useState([]),[refresh,reload]=useState(0);
  const [choice,promptSource]=useState(null);
  const savedTitle=useRef(''),opened=useRef(null),applied=useRef(false);
+ const [search,setSearch]=useState(""),[scope,setScope]=useState("all"),[limit,setLimit]=useState(10);
+ const versions=studioVersions(list,search,scope,edition,limit);
  const [listError,failed]=useState(false);
  useEffect(()=>{
    let active=true;
@@ -43,7 +46,7 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
    }finally{if(serial===loader.current)setBusy(false)}
  }
  async function remove(row){
-   if(!confirm("Yalnızca seçilen yerel EPUB sürümü silinsin mi?"))return;
+   if(!confirm(row.title+" · "+new Date(row.time).toLocaleString("tr-TR")+" · Bölüm "+(row.chapter+1)+"\nYalnızca bu yerel EPUB sürümü silinsin mi?"))return;
    try{await deleteStudioDraft(member,row);if(opened.current===row.version)dirtyRef.current=applied.current=true;reload(n=>n+1);setMessage("Seçilen sürüm silindi.")}
    catch{setMessage("Sürüm silinemedi.")}
  }
@@ -97,12 +100,25 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
  {member&&<details><summary>Bu tarayıcıdaki EPUB taslaklarım ({list.length})</summary>
    <p>Her kayıt ayrı bir kopyadır. Tarayıcı verilerini temizlemeden önce saklamak istediğiniz sürümleri indirin.</p>
    {listError&&<button onClick={()=>reload(n=>n+1)}>Listeyi yeniden yükle</button>}
-   {list.map(row=><div className={s.row} key={row.version}>
-     <span style={{overflowWrap:"anywhere"}}><b>{row.title}</b> · {row.edition.startsWith("file-")?row.filename:row.edition} · Bölüm {row.chapter+1} · {new Date(row.time).toLocaleString("tr-TR")}</span>
+   {list.length>0&&<>
+     <div className={s.controls}>
+       <label>Taslaklarda ara<input type="search" placeholder="Kitap, dosya veya baskı" value={search} onChange={e=>{setSearch(e.target.value);setLimit(10)}}/></label>
+       <label>Göster<select value={scope} onChange={e=>{setScope(e.target.value);setLimit(10)}}>
+         <option value="all">Tüm sürümler</option>
+         <option value="latest">Her baskının son sürümü</option>
+         <option disabled={!edition} value="current">Açık baskının sürümleri</option>
+       </select></label>
+       {(search||scope!=="all")&&<button onClick={()=>{setSearch("");setScope("all");setLimit(10)}}>Filtreleri temizle</button>}
+     </div>
+     <p role="status">{versions.count?versions.count+" sürüm bulundu. En yeni kayıtlar önce gösterilir.":"Bu seçimle eşleşen sürüm yok."}</p>
+   </>}
+   {versions.visible.map(row=><div className={s.row} key={row.version}>
+     <span style={{overflowWrap:"anywhere"}}><b>{row.title}</b>{versions.latest.get(row.edition)===row&&" · Son sürüm"}{opened.current===row.version&&" · Çalışma masasında"} · {row.edition.startsWith("file-")?row.filename:row.edition} · Bölüm {row.chapter+1} · Sayfa {row.page+1} · {new Date(row.time).toLocaleString("tr-TR")}</span>
      <button disabled={busy||selected!==null} onClick={()=>choose({draft:row})}>Sürümü aç</button>
      <button disabled={busy} onClick={()=>downloadVersion(row)}>Sürümü indir</button>
      <button disabled={busy} onClick={()=>remove(row)}>Sürümü sil</button>
    </div>)}
+   {versions.count>versions.visible.length&&<button onClick={()=>setLimit(n=>n+10)}>Daha fazla göster ({versions.count-versions.visible.length} kaldı)</button>}
  </details>}
  {message&&<p role="status">{message}</p>}
  {!book?<p>Katalogdan bir eser seçebilir veya bilgisayarından EPUB açabilirsin. Özgün dosya korunur. Giriş yaptıysan ayrıca bu tarayıcıda sürüm saklayabilirsin.</p>:<>

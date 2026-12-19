@@ -141,3 +141,7 @@ Yayıncıların eski kişisel kayıt anahtarı korunur. Önizleme planı kullan�
 ## 19 Aralık 2026 · EPUB başlığı
 Paragraftan vazgeçmek veya paragrafı ilk hâline getirmek, kaydedilmemiş kitap adı uyarısını artık kaldırmıyor. Başlık boşsa indirme kapalı. Yeni sürüm kaydı ve indirme farklı işlemler olarak açıklanıyor.
 199 test geçti. Ayrı Chrome profilinde örnek EPUB düzenleme, dışa aktarma, yeniden açma, konum, hesap ve sürüm kontrolleri geçti. Sırada stüdyo taslaklarında çok sayıda sürüm arasından esere göre bulma ve kayıt yönetimi var.
+
+## 19 Aralık 2026 · Stüdyo sürüm araması
+Cihazdaki EPUB taslakları başlık, dosya adı ve baskı kimliğiyle aranabilir. Her baskının son sürümü veya açık baskının bütün sürümleri filtrelenebilir. Liste onar kayıt gösterir. Sürüm satırında sayfa, bölüm, tarih, son sürüm ve açık kopya bilgisi bulunur. Silme onayında hangi sürümün silineceği belirtilir.
+201 test geçti. Sonraki kontrol kullanıcı kararlarıyla çalışan önizlemeyi karşılaştırmak, özellikle yönetici eşikleri, Okur Alanı ve Suhuf bağlantılarında kalan eksikleri belirleyip gidermek.
