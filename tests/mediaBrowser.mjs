@@ -12,11 +12,11 @@ const page=`<!doctype html><meta charset="utf-8"><body><output></output>
 import {mediaSlot,mediaIndex} from "/slot"
 const frame=document.createElement("iframe")
 const member="test",edition="246-fa"
-let failed,mediaTarget
+let failed,mediaTarget,writtenTarget
 window.onmessage=async e=>{
  if(e.source!==frame.contentWindow||e.origin!==location.origin)return
  let d=e.data
- if(d.type==="written-draft")e.source.postMessage({type:"written-result",list:[],mediaTarget},location.origin)
+ if(d.type==="written-draft")e.source.postMessage({type:"written-result",list:[],mediaTarget,...writtenTarget},location.origin)
  if(d.type==="media-draft"){
    try{
      let result=await mediaSlot(member,edition,d)
@@ -81,6 +81,24 @@ try{
    await open(tab,target)
    expect(field("msg11").textContent.includes("silinmiş"),"deleted link")
  }
+ const w=frame.contentWindow
+ const long="Rubailer ve okur. ".repeat(1200)
+ field("body6").value=long
+ mediaTarget=null
+ writtenTarget={fromProfile:true,version:"v12",list:[{version:"v12",time:1,title:"Kopya"}]}
+ w.lock6(true)
+ w.postMessage({type:"written-result",...writtenTarget},location.origin)
+ await wait(()=>!field("waiting12").hidden,"link pending")
+ expect(field("jump12").disabled&&field("write6").hidden,"recording protected")
+ w.lock6(false)
+ expect(field("write6").hidden,"stay after recording")
+ field("jump12").click()
+ await wait(()=>!field("write6").hidden&&field("saved8").value==="v12","jump")
+ expect(field("body6").value===long,"long text retained")
+ w.confirm=()=>false
+ w.postMessage({type:"written-result",draft:{body:"değişiklik"}},location.origin)
+ await wait(()=>field("message8").textContent.includes("korundu"),"cancel")
+ expect(field("body6").value===long,"cancel preserves long text")
  document.querySelector("output").textContent="PASS"
 }catch(e){document.querySelector("output").textContent=e.message}
 finally{await fetch("/finish")}

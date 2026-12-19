@@ -23,6 +23,11 @@
 <div class="tools6"><input hidden type="file" id="file6"><button type="button" id="load6">Dosya seç</button><button type="button" class="primary6" id="record6"></button><button type="button" id="stop6" hidden>Kapat</button><button type="button" id="remove6" hidden>Kaldır</button><a hidden id="download6" download>Kaydı indir</a></div>
 <div id="status6" role="status"></div></div>
 </div></div>
+<div id="waiting12" hidden style="padding:14px 24px;background:#fff1cf" role="status">
+ Taslak bağlantısı bekliyor. Kaydınız korunuyor. Cihaz kapandıktan sonra taslağa geçebilirsiniz.
+ <button type="button" id="jump12">Taslağa geç</button>
+ <button type="button" id="stay12">Burada kal</button>
+</div>
 <div id="media11" hidden style="padding:18px 24px;background:#e7f1eb">
 <b id="label11"></b> · Bu baskı için yalnızca bu tarayıcıda saklanır. Paylaşılmaz.
 <div class="tools6"><button type="button" class="primary6" id="save11">Taslağı kaydet</button><button type="button" id="read11" hidden>Taslağı aç</button><button type="button" id="remove11" hidden>Kayıtlı taslağı sil</button></div>
@@ -180,7 +185,7 @@ function setClip(data,name){if(clips[tab])URL.revokeObjectURL(clips[tab].url);cl
 el('load6').onclick=()=>file6.click()
 file6.onchange=()=>{let f=file6.files[0];if(!f)return;if(!formats7[tab].includes(f.name.split('.').pop().toLowerCase())||!f.size){status6.textContent='Lütfen bu sekmeye uygun bir dosya seç.';return}setClip(f,f.name)}
 el('remove6').onclick=()=>setClip(null)
-function lock6(on){busy6=on;el("media11").hidden=on||!tab||el("draft8").dataset.ready!=="yes";document.querySelectorAll('.modes button,.sub7 button,.base6 button,#load6,#remove6').forEach(x=>x.disabled=on);el('stop6').hidden=!on}
+function lock6(on){busy6=on;el("jump12").disabled=on;el("media11").hidden=on||!tab||el("draft8").dataset.ready!=="yes";document.querySelectorAll('.modes button,.sub7 button,.base6 button,#load6,#remove6').forEach(x=>x.disabled=on);el('stop6').hidden=!on}
 function finish6(){release6();rec=null;lock6(false);record.disabled=false;record.classList.remove('recording');el('live6').hidden=true;showClip()}
 el('stop6').onclick=()=>{if(!rec)finish6()}
 record.onclick=async()=>{
@@ -261,12 +266,26 @@ el("submit9").onclick=()=>{
 el("store8").onclick=()=>{const draft=snapshot8();send8("save",{draft})}
 el("restore8").onclick=()=>{
  if(!saved8.value)return
- const d=snapshot8()
- if((d.title||d.body||d.summary||d.section||d.ranges.length||d.links.length||d.otherKind)&&!confirm("Kayıtlı sürüm formdaki yazının yerini alacak. Devam edilsin mi?"))return
  send8("read",{version:saved8.value})
+}
+let waiting12=null
+function clear12(){waiting12=null;el("waiting12").hidden=true}
+el("stay12").onclick=clear12
+el("jump12").onclick=()=>{
+ if(busy6||!waiting12)return
+ clear12()
+ parent.postMessage({type:"written-draft",action:"list"},location.origin)
 }
 window.addEventListener("message",e=>{
  if(e.source!==parent||parent===window||e.origin!==location.origin||e.data?.type!=="written-result")return
+ if(e.data.list&&(e.data.mediaTarget||e.data.fromProfile)){
+   if(busy6){
+     waiting12=true
+     el("waiting12").hidden=false
+     return
+   }
+   clear12()
+ }
  const {list,message,draft,version,backup}=e.data
  if(typeof backup==="string"&&!tab){
    const a=document.createElement("a")
@@ -292,7 +311,11 @@ window.addEventListener("message",e=>{
    }
    saved8.hidden=el("restore8").hidden=!list.length
  }
- if(draft&&!tab)restore8(draft)
+ if(draft&&!tab){
+ const d=snapshot8()
+ if((d.title||d.body||d.summary||d.section||d.ranges.length||d.links.length||d.otherKind)&&!confirm("Kayıtlı sürüm formdaki yazının yerini alacak. Devam edilsin mi?")){message8.textContent="Mevcut yazı korundu.";return}
+   restore8(draft)
+ }
  message8.textContent=message||""
 })
 var pending11,version11

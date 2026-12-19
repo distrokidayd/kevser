@@ -282,3 +282,9 @@ Sırada yeni yazı formuyla eski katkı editörünün birlikte görünmesi ve uz
 ## 19 Aralık 2026 · Eski taslaktan uzun yazıya
 Üye, eski kısa yorum alanındaki yazı ve alıntıyı yeni yazı formuna ayrı sürüm olarak kopyalayabilir. Seçili sürümü açıp başlık ve dilini kontrol ederek devam eder. Eski alandaki 5.000 karakter sınırı korunuyor. Kopyada alıntı ve bölüm bilgisiyle bu sınırı aşan metinler de kesilmiyor. Makale türü Diğer altında korunuyor. 256 test geçti.
 Sırada yeni yazı formunda uzun metnin kopyalanması ve taslakların açılması sırasında kaydedilmemiş bilgilerin korunmasını, özellikle medya kaydı açıkken gelen sürüm bağlantılarını denetlemek var.
+
+## 19 Aralık 2026 · Kayıt sırasında taslak bağlantıları
+
+Kamera veya mikrofon açıkken gelen yazı ve medya bağlantıları artık kayıt sekmesini değiştirmiyor. Cihaz kapandığında üye mevcut ekranda kalabiliyor veya bağlantıdaki taslağın güncel sürümünü seçebiliyor. Yazı değiştirme onayı taslak okunduktan sonra alınıyor. Vazgeçildiğinde uzun metin korunuyor.
+
+256 test ve yerel Chrome medya senaryosu geçti. Deneme kayıt kilidiyle yapıldı, gerçek cihaz kullanılmadı. Sırada medya taslağı kaydedilirken sekme değiştirme, farklı sürüm açma ve kaydetme sonucunun görünürlüğü denetlenecek.
