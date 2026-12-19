@@ -133,3 +133,7 @@ Kitaplık tam mühür kodunu tarayıcıya göndermiyor. Uzun kodların son dört
 ## 19 Aralık 2026 · Klasikler rafı
 Profilde deneme ve hesap rafları ayrı bölümlerde. Her rafta edinilen, bekleyen, sonradan ücretsiz olan ve doğrulanamayan baskılar ayrı gösterilir. Bekleyen tutar yalnız o raftaki görünür, doğrulanmış fiyatlı bekleyen baskılardan oluşur. Eksik eser adresi veya uyuşmayan baskı kimliği sayfayı kesmez ve erişim bağlantısı üretmez. Ödeme alınmaz.
 194 test ve bellekteki 38 geçişli kurulum geçti. Sırada stüdyoda çalışma planı ve EPUB kaydının incelenmesi var.
+
+## 19 Aralık 2026 · Stüdyo çalışma planı
+Yayıncıların eski kişisel kayıt anahtarı korunur. Önizleme planı kullanıcıya göre ayrıldı, misafirde yalnız sekmede tutulur. Eski ortak deneme kaydı kimseye atanmaz. Plan 15 gün ve tek seferlik 5 gün uzatma ile kalan süreyi gösterir. Başka sekmede değişmiş veya okunamayan kayıt üzerine yazılmaz. Planı tamamlamak EPUB kopyalarını silmez.
+197 test geçti. Sırada EPUB kopyasını kaydetme, yeniden açma ve indirme sırasında değişikliklerin korunması var.
