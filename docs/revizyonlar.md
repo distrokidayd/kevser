@@ -125,3 +125,7 @@ Sırada profil ve mühür akışını incele. Profil puanının üyeye görünme
 ## 19 Aralık 2026 · Profil puanı
 Üyenin kendi profil menüsünde etkinliklerle aynı hesap kullanılıyor. 400 puana kalan miktar, yenileme ve puanın günlük oy hakkından farkı gösterilir. Yalnız oturum sahibi kendi toplamını okuyabilir. Ayrı deneme veritabanı bağlı değilse sayı gösterilmez. Bildirim kutusunda okuma ve okundu işaretleme üye kimliğiyle sınırlandırılmış durumda.
 190 test, bellekte temiz kurulum, yükseltme ve yazılı bölüm denetimleri geçti. Sırada mühürle edinme ve kitaplıkta baskı eşleştirmesinin kontrolü var.
+
+## 19 Aralık 2026 · Mühürlü nüshalar
+Kitaplık tam mühür kodunu tarayıcıya göndermiyor. Uzun kodların son dört karakteri görünür. Ürün ve dil tutarlıysa yalnız eşleşen baskı açılır. Aynı dilde birden fazla baskı varsa ürün numarası olmadan rastgele seçim yapılmaz. Eser adresi kitap kaydından alınır. Ana katkı ve yanıttaki oy gücü ayrı gösterilir.
+192 test ile bellekte hedefli mühür, oy hakları ve temiz kurulum geçti. Son alan düzeltmesinden sonra iki baskı testi yeniden geçti. Sırada katalogdan eklenen ücretsiz ve bekleyen baskıların kitaplıkta ayrılması, ardından stüdyo var.

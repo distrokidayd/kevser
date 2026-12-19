@@ -1,3 +1,4 @@
+import {sealedCopy} from "../../lib/sealedCopy.mjs";
 import { auth } from "@clerk/nextjs/server";
 import { createClient } from "@supabase/supabase-js";
 import {workPaths} from "../../lib/classicLabels";
@@ -21,13 +22,13 @@ export async function GET() {
 
     const { data, error } = await supabase
       .from("user_books")
-      .select("*")
+      .select("id,book_id,seal_code,verified")
       .eq("user_id", userId)
       .order("created_at", { ascending: false });
 
     if (error) {
       return Response.json(
-        { success: false, error: error.message },
+        { success: false, error: "Kitaplık yüklenemedi." },
         { status: 500 }
       );
     }
@@ -47,21 +48,12 @@ export async function GET() {
         const book=byId.get(row.book_id);
         const workId=catalog.get(book?.slug);
         const seal=sealByCopy.get(row.id);
-        const language=seal?.book_id===row.book_id ? seal?.language_code?.trim().toLowerCase() : null;
-        const versions=editions.data.filter(e=>e.book_id===row.book_id && e.work_id===workId);
-        const matching=versions.filter(e=>e.language===language);
-        const edition=seal && seal.book_id===row.book_id && (seal.product_number
-          ? versions.find(e=>e.id===seal.product_number && (!language || e.language===language))
-          : matching.length===1 && matching[0]);
-        const verified=!!row.verified && !!seal && seal.book_id===row.book_id;
-        return {id:row.id,book_id:row.book_id,book_slug:row.book_slug,seal_code:verified?row.seal_code:null,
-          verified,
-          title:book?.title,author:book?.author,workId,editionId:edition?.id,language:edition?.language};
+        return sealedCopy(row,book,workId,seal,editions.data);
       }),
     },{headers:{"Cache-Control":"private, no-store"}});
   } catch (err) {
     return Response.json(
-      { success: false, error: err.message },
+      { success: false, error: "Kitaplık yüklenemedi." },
       { status: 500 }
     );
   }

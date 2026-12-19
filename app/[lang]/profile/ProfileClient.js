@@ -285,10 +285,10 @@ function MemberProfile({activeTab,section,targetId,showDemo,trialSeals,social}) 
                     <div key={book.id} style={styles.bookCard}>
                       <div style={styles.cover}>{book.title || book.book_slug || "Mühürlü nüsha"}</div>
                       <div>
-                        <div style={styles.badge}>{book.verified && book.seal_code ? "Mühür doğrulandı" : "Doğrulama bekliyor"}</div>
+                        <div style={styles.badge}>{book.verified ? "Mühür doğrulandı" : "Doğrulama bekliyor"}</div>
                         <h3>{book.title || book.book_slug || `Kitap · ${book.book_id}`}</h3>
                         <p style={styles.mutedSmall}>{[book.author,languageNames[book.language] || book.language].filter(Boolean).join(" · ")}</p>
-                        <p style={styles.mutedSmall}>Mühür: {book.seal_code || "—"}</p>
+                        {book.verified && <p style={styles.mutedSmall}>Mühür {book.sealHint} · Ana katkıda ×4, yanıtta ×1</p>}
                         <CopyLinks lang={lang} copy={book} styles={styles}/>
                       </div>
                     </div>
