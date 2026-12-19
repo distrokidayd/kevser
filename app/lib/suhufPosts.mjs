@@ -43,3 +43,31 @@ export function sharedTarget(page,hash){
  const match=page.items.find(i=>"#"+i.section+"-"+i.key===hash);
  return match&&visitorItems(page,match.section).includes(match)?match:null;
 }
+
+// A restored browser snapshot may predate a visibility change.
+export function watchSuhuf(handle,events,load,clear){
+ let controller;
+ function refresh(){
+   controller?.abort();
+   controller=new AbortController();
+   load(controller.signal);
+ }
+ function hide(event){
+   if(!event.persisted)return;
+   controller.abort();
+   clear();
+ }
+ function show(event){
+   if(event.persisted)refresh();
+ }
+ refresh();
+ if(handle){
+   events.addEventListener("pagehide",hide);
+   events.addEventListener("pageshow",show);
+ }
+ return ()=>{
+   controller.abort();
+   events.removeEventListener("pagehide",hide);
+   events.removeEventListener("pageshow",show);
+ };
+}

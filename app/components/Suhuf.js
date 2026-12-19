@@ -1,4 +1,5 @@
 "use client";
+import {flushSync} from "react-dom";
 import {useState,useEffect} from "react";
 import {useAuth} from "@clerk/nextjs";
 import {tabs,shiftTab,pageInput} from "../lib/suhuf.mjs";
@@ -8,7 +9,7 @@ import {videoId} from "../lib/suhufSources.mjs";
 import SuhufMedia from "./SuhufMedia";
 import SuhufSources from "./SuhufSources";
 import SuhufComposer from "./SuhufComposer";
-import {kinds,postOrder,visitorItems,sharedTarget} from "../lib/suhufPosts.mjs";
+import {kinds,postOrder,visitorItems,sharedTarget,watchSuhuf} from "../lib/suhufPosts.mjs";
 import s from "./suhuf.module.css";
 const initial={font:"serif",motion:false,tint:null,handle:"",name:"",bio:"",two:true,theme:"paper",visible:false,tabs:["posts"],hidden:[],revision:0};
 const slots={avatar:"Profil fotoğrafı",cover:"Kapak görseli",wallpaper:"Arka plan"};
@@ -46,17 +47,17 @@ function Profile({handle}){
    return ()=>Object.values(next).forEach(src=>URL.revokeObjectURL(src));
  },[pictures]);
  useEffect(()=>{
-   const c=new AbortController();
-   fetch("/api/suhuf"+(handle?"?handle="+encodeURIComponent(handle):""),{cache:"no-store",signal:c.signal})
+   return watchSuhuf(handle,window,signal=>{
+   fetch("/api/suhuf"+(handle?"?handle="+encodeURIComponent(handle):""),{cache:"no-store",signal})
    .then(async r=>{
      if(!r.ok)throw Error(r.status===401?"Suhuf sayfanızı düzenlemek için giriş yapın.":r.status===404?"Bu sayfa görüntülenemiyor.":"Sayfa yüklenemedi.");
      const d=await r.json();
-     if(!c.signal.aborted){
+     if(!signal.aborted){
        trial(!!d.offline);
        set(handle?d:{...initial,...d.page,items:d.items||[]});
      }
-   }).catch(e=>{if(!c.signal.aborted)tell(e.message)});
-   return ()=>c.abort();
+   }).catch(e=>{if(!signal.aborted)tell(e.message)});
+   },()=>flushSync(()=>{set(null);tell("");jump(null)}));
  },[handle]);
  useEffect(()=>{
    if(!handle||!page)return;

@@ -419,3 +419,7 @@ Kitap grubunda veya duyuru yanıtlarında okur aşağı kaymışken yeni mesaj g
 ## 19 Aralık 2026 · Suhuf ziyaretçi görünümü
 
 Sunucu artık ziyaretçiye göndermeden önce profil adresini ve görünür kayıtları yeniden denetliyor. Gizli katkının baskı sekmesindeki kopyası, sabitlenmiş taslaklar ve yalnız kaynak sekmesi için seçilen gönderilerin ana akış kopyaları ayıklanıyor. Paylaşım bağlantısı ve profil önizlemesi aynı görünürlük kuralını kullanıyor. 281 test geçti. Sırada tarayıcı geri dönüşlerinde güncel gizlilik ayarlarının korunması var.
+
+## 19 Aralık 2026 · Suhuf sayfasına geri dönüş
+
+Tarayıcı ziyaretçinin sayfasını geri dönüş için saklarken eski içerik temizleniyor. Geri dönüldüğünde görünürlük yeniden denetleniyor. Üyenin kendi düzenleme ekranı bu işlemin dışında kalıyor. Geri dönüş olaylarını taklit eden test dahil 282 test geçti. Sıradaki iş, cihazın paylaşım menüsü yoksa herkese açık Suhuf bağlantıları için doğrudan paylaşım seçenekleri sunmak.

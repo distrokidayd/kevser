@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {publicSuhufPage,sharedTarget,visitorItems} from "../app/lib/suhufPosts.mjs";
+import {watchSuhuf,publicSuhufPage,sharedTarget,visitorItems} from "../app/lib/suhufPosts.mjs";
 const post={section:"posts",key:"i-1",network:"youtube",placement:"both",published:true};
 const source={...post,section:"youtube"};
 const page={visible:true,tabs:["posts","youtube"],items:[post,source]};
@@ -37,4 +37,24 @@ test("Public response omits owner fields, hidden aliases, pinned drafts and sour
  assert.equal(sharedTarget(result,"#youtube-i-1"),data.items[4]);
  assert.equal(publicSuhufPage(data,"other"),null);
  for(const visible of [false,null])assert.equal(publicSuhufPage({...data,visible},"ada"),null);
+});
+
+test("Back navigation discards public snapshots and refreshes visibility without losing owner edits",()=>{
+ for(const handle of ["ada",null]){
+   const events=new EventTarget(),requests=[];
+   let cleared=0;
+   const stop=watchSuhuf(handle,events,s=>requests.push(s),()=>cleared++);
+   const send=(type,persisted)=>events.dispatchEvent(Object.assign(new Event(type),{persisted}));
+   send("pageshow",false);
+   assert.equal(requests.length,1);
+   send("pagehide",true);
+   assert.equal(requests[0].aborted,!!handle);
+   assert.equal(cleared,handle?1:0);
+   send("pageshow",true);
+   assert.equal(requests.length,handle?2:1);
+   assert.equal(requests.at(-1).aborted,false);
+   stop();
+   send("pageshow",true);
+   assert.equal(requests.at(-1).aborted,true);
+ }
 });
