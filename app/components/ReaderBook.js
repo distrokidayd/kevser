@@ -24,7 +24,7 @@ function ReplyPlayer({item}){
  const Player=item.media==="audio"?"audio":"video";
  return <Player controls playsInline preload="none" style={{width:"100%",maxHeight:480}} src={"/api/reply-media?id="+encodeURIComponent(item.id)}/>;
 }
-export default function ReaderBook({title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,mainVote,round,showTranslations,people,replyPeople,removeItem,replyForm,authorForm,replyVote,retryReplies}){
+export default function ReaderBook({discussionLink=()=>null,title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,mainVote,round,showTranslations,people,replyPeople,removeItem,replyForm,authorForm,replyVote,retryReplies}){
   const [windowState,move]=useState(null),[view,setView]=useState(null);
   const dialog=useRef(null),start=useRef(null),anchor=useRef(null);
   const total=rows.length;
@@ -52,11 +52,14 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
     window.addEventListener("hashchange",reveal);
     return ()=>window.removeEventListener("hashchange",reveal);
   },[sample,showTranslations,loading,rows,published,current,total]);
+  function countLabel(row){
+    return discussionLink(row)?"Yanıtlar kaynak baskıda":retryReplies?"Yanıt sayısı alınamadı":replies(row).length+" yanıt";
+  }
   function scores(row){
     const {main,display}=scoreSummary(row.score,retryReplies?[]:rankedReplies(threads,row.id));
     return <span style={{display:"flex",flexWrap:"wrap",gap:5}}>
       <strong style={{color:"#1c4681",background:"#e4eeff",padding:"4px 7px",borderRadius:5}}>Asıl puan {main}</strong>
-      <strong style={{color:"#075338",background:"#daf1e6",padding:"4px 7px",borderRadius:5}}>Genel puan {retryReplies?"…":display}</strong>
+      <strong style={{color:"#075338",background:"#daf1e6",padding:"4px 7px",borderRadius:5}}>Genel puan {discussionLink(row)?"kaynak baskıda":retryReplies?"…":display}</strong>
     </span>;
   }
   function replyBadges(item){
@@ -81,7 +84,7 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
       <h3 dir="auto">{heading}</h3>
       {player}
       {copy&&<p dir="auto" className={player?s.caption:s.excerpt}>{copy}</p>}
-      <div className={s.foot}><span>{replies(row).length} yanıt</span><button onClick={()=>open({row,parent:view?.list?view:null})}>⛶　Sayfayı büyüt</button></div>
+      <div className={s.foot}><span>{countLabel(row)}</span><button onClick={()=>open({row,parent:view?.list?view:null})}>⛶　Sayfayı büyüt</button></div>
     </article>
   }
   const latest=item=>item?.id?(rows.find(r=>r.id===item.id)||published?.find?.(r=>r.id===item.id)||item):item;
@@ -187,11 +190,12 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
         {row.section&&<p>{sectionLabel(row.section)} · Kaynak baskı {row.origin}</p>}
         {row.summary&&<p><i>{row.summary}</i></p>}
         <div style={{display:"flex",flexWrap:"wrap",gap:10,alignItems:"center"}}>
-          <button onClick={()=>anchor.current.scrollIntoView()}>Yanıtlara git ↓</button>
+          {discussionLink(row)?<a href={discussionLink(row)} style={{color:"#075338"}}>Kaynak baskıdaki yanıtlara git →</a>:<button onClick={()=>anchor.current.scrollIntoView()}>Yanıtlara git ↓</button>}
           {replyForm?.(row)} {mainVote?.(row)}
         </div>
         <div className={s.read}>{file(row)}{sample?<p>{row.content}</p>:<TranslatedContent contribution={row}/>}</div>
-        <h2 ref={anchor}>Yanıtlar ({replies(row).length})</h2>
+        <h2 ref={anchor}>{discussionLink(row)||retryReplies?"Yanıtlar":"Yanıtlar ("+replies(row).length+")"}</h2>
+        {discussionLink(row)&&<p>Bu katkı başka bir baskıdan bağlandı. Yanıtlar ve genel puan katkının yazıldığı baskıda görülebilir. <a style={{color:"#075338"}} href={discussionLink(row)}>Tartışmayı aç →</a></p>}
         {retryReplies&&<p role="alert">Yanıtlar yüklenemedi. <button onClick={retryReplies}>Tekrar dene</button></p>}
         {removeItem?.(row,null,close)}
         {replies(row).map(r=><article key={r.id} style={{maxWidth:870,margin:"20px auto",borderTop:"1px solid #dac9ab",paddingTop:15,overflowWrap:"anywhere"}}>
@@ -202,10 +206,10 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
           {r.author_answer&&<small>Katkı sahibi yanıtladı　</small>}
           <button onClick={()=>open({answer:r,parent:view,title:"Yanıt"})}>Yanıtı büyüt{r.series.length?" · "+r.series.length+" yanıt":""}</button>
         </article>)}
-        {!sample&&!row.edition&&<button onClick={()=>{close();openVote(row.id)}}>Oylama ve yanıtlar →</button>}</>}
+        {!discussionLink(row)&&!sample&&!row.edition&&<button onClick={()=>{close();openVote(row.id)}}>Oylama ve yanıtlar →</button>}</>}
       {view?.details&&<><h2>Yazar ve Ayrıntılar</h2><p>Tür · {info(view.details).kind}</p>
         {people(view.details,info(view.details).name)}
-        <p>{new Date(view.details.created_at).toLocaleString("tr-TR")} · {replies(view.details).length} yanıt</p>
+        <p>{new Date(view.details.created_at).toLocaleString("tr-TR")} · {countLabel(view.details)}</p>
         <p>Olumlu +{view.details.positive||0}　Olumsuz −{view.details.negative||0}</p>
         {!sample&&view.details.id&&<VoteHistory key={view.details.id} id={view.details.id}/>}</>}
     </dialog>

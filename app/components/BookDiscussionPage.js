@@ -3,6 +3,8 @@
 import { useEffect, useState, useRef } from "react";
 import {voteTarget} from "../lib/voteReturn.mjs";
 import {publicationHash,publicationMatches} from "../lib/publication.mjs";
+import {originDiscussion} from "../lib/readerLinks.mjs";
+import {workUrl} from "../lib/classicLabels";
 import {useParams} from "next/navigation";
 import {SignInButton,useAuth} from "@clerk/nextjs";
 import {canShowReplyForm} from "../lib/readerReplies.mjs";
@@ -312,7 +314,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
       <section style={styles.container}>
         {!isFullscreen && (
           <>
-            <ReaderBook key={JSON.stringify([bookSlug,editionKey,userId])} {...{title,author,bookSlug,languageLabel,editionPanel,sample,published,issues,threads,showTranslations,round}}
+            <ReaderBook discussionLink={row=>originDiscussion(row,editionKey,editions,lang,workUrl)} key={JSON.stringify([bookSlug,editionKey,userId])} {...{title,author,bookSlug,languageLabel,editionPanel,sample,published,issues,threads,showTranslations,round}}
               removeItem={(row,r,close)=>removal&&(r||row).user_id===userId&&
                 canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
                 <RemoveReaderItem key={JSON.stringify([userId,row.id,r?.id])} main={row.id} reply={r?.id??null} onRemoved={()=>{

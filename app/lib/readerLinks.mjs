@@ -28,3 +28,12 @@ export function findContribution(hash,search,rows,published){
  if(!row.edition)return {row,offset:Math.floor(index/3)*3};
  return {row,parent:{list:published.filter(r=>r.edition===row.edition),title:row.edition+". baskı"}};
 }
+
+export function originDiscussion(row,currentId,editions,lang,workUrl){
+ if(!row?.origin||row.origin===currentId||!validAnchor(row.id))return null;
+ const current=editions?.find(e=>e.id===currentId);
+ const origin=editions?.find(e=>e.id===row.origin);
+ if(!current?.work_id||origin?.work_id!==current.work_id)return null;
+ const path=workUrl(lang,origin.work_id,origin.language,origin.id);
+ return path+contributionSuffix({katki:row.id});
+}

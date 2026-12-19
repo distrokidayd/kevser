@@ -265,3 +265,7 @@ Sonraki iş stüdyoda kaydedilmemiş bir düzenleme varken başka EPUB açma, se
 ## 19 Aralık 2026 · EPUB değiştirme güvenliği
 Çalışma masası yeni kitabı ve açılacak bölümü doğruladıktan sonra kaydedilmemiş değişiklikler varsa kullanıcıya soruyor. İptal, geçersiz EPUB, bozuk bölüm veya geçersizleşmiş istek açık çalışmayı değiştirmiyor. 250 test geçti.
 Sıradaki adım son kararlar ve korumalı önizleme arasında kalan işlev farklarını okuyucu, yayıncı ve yönetici açısından gözden geçirmek. Önceliği karar gerektirmeyen temel akış eksiklerine ver. Yalnızca dış bağlantı veya kullanıcı kararı bekleyen işler kaldığında dur.
+
+## 19 Aralık 2026 · Bağlı baskıdan asıl tartışmaya geçiş
+Okur tarafında bağlı baskılardaki yanıtlar kopyalanmadığı hâlde kartların sıfır yanıt göstermesi düzeltildi. Kart, büyütülmüş içerik ve ayrıntılar kaynak baskıyı işaret ediyor. Bağlantı aynı eserin doğru baskısındaki katkıya gidiyor. Yükleme hatasında yanıt sayısı sıfır varsayılmıyor. 252 test geçti.
+Yönetici tarafında puan eşikleri, yayıncı tarafında EPUB stüdyosu mevcut. Uzak yazma ve gerçek hesaplarla denemeler hâlen kapsam dışında. Sonraki adım bağlı baskılarda yanıtların içeriğini aktarmadan genel puan ve yanıt sayısının doğru gösterilmesini izole verilerle sınamak.
