@@ -7,3 +7,8 @@ export function discardParagraph(parts,values,applied,dirtyRef,ask){
  dirtyRef.current=applied;
  return true;
 }
+
+// A title edit is independent of the paragraph currently being edited.
+export function hasStudioChanges(savedTitle,title,applied,parts=null,values=[]){
+ return applied || savedTitle.trim()!==title.trim() || (parts!==null && paragraphChanged(parts,values));
+}

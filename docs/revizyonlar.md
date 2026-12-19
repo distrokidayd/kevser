@@ -137,3 +137,7 @@ Profilde deneme ve hesap rafları ayrı bölümlerde. Her rafta edinilen, bekley
 ## 19 Aralık 2026 · Stüdyo çalışma planı
 Yayıncıların eski kişisel kayıt anahtarı korunur. Önizleme planı kullanıcıya göre ayrıldı, misafirde yalnız sekmede tutulur. Eski ortak deneme kaydı kimseye atanmaz. Plan 15 gün ve tek seferlik 5 gün uzatma ile kalan süreyi gösterir. Başka sekmede değişmiş veya okunamayan kayıt üzerine yazılmaz. Planı tamamlamak EPUB kopyalarını silmez.
 197 test geçti. Sırada EPUB kopyasını kaydetme, yeniden açma ve indirme sırasında değişikliklerin korunması var.
+
+## 19 Aralık 2026 · EPUB başlığı
+Paragraftan vazgeçmek veya paragrafı ilk hâline getirmek, kaydedilmemiş kitap adı uyarısını artık kaldırmıyor. Başlık boşsa indirme kapalı. Yeni sürüm kaydı ve indirme farklı işlemler olarak açıklanıyor.
+199 test geçti. Ayrı Chrome profilinde örnek EPUB düzenleme, dışa aktarma, yeniden açma, konum, hesap ve sürüm kontrolleri geçti. Sırada stüdyo taslaklarında çok sayıda sürüm arasından esere göre bulma ve kayıt yönetimi var.
