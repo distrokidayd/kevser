@@ -27,3 +27,7 @@ export function editionDetail(rows,row){
  if(!rows.some(other=>other.id!==row.id&&other.language===row.language&&other.work_id===row.work_id))return "";
  return " · "+(row.translator||row.id);
 }
+
+export function editionSection(path,suffix){
+ return path+(path.includes("?")?"&":"?")+suffix.replace(/^\?/,"");
+}

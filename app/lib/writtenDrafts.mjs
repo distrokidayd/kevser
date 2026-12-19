@@ -95,7 +95,7 @@ export function writtenIndex(storage,member,catalog,samples=[]){
     let edition;
     try{[,edition]=JSON.parse(key.slice("kevser:written:v1:".length,end))}catch{continue}
     if(typeof edition!=="string"||!edition||prefix(member,edition)+version!==key)continue;
-    const match=/^(\d+)-([a-z]{2,3})$/.exec(edition);
+    const match=/^(\d+)-([a-z]{2,3})(?:-[a-z0-9]{1,32})*$/.exec(edition);
     const book=match?classics.get(match[1]):popular.get(edition);
     if(!book)continue;
     let d;

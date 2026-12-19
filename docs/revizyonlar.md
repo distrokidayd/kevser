@@ -213,3 +213,7 @@ Aynı dilde iki ayrı çeviri için form örnek verilerle sınandı. Gerçek kat
 ## 19 Aralık 2026 · Aynı dilde farklı baskı bağlantıları
 Klasikler, kitaplık, Okur Alanı katalog bağlantıları ve kitap sayfası ek baskıları baski parametresiyle ayırıyor. Standart baskıların adresleri korunuyor. Girişten dönüşte seçim korunuyor. Başka kitaba veya başka dile ait baskı kodu hatalıysa sayfa yanlış baskıya geçmiyor. 230 test geçti.
 Veritabanındaki tekillik henüz korunuyor. Sırada profil taslakları, okuma ekranı, kopyalama ve Okur Alanı kartlarında dil koduna dayalı seçimleri incelemek, ek baskı kimliğinin kaybolmasını önlemek var.
+
+## 19 Aralık 2026 · Profilden doğru baskıya dönüş
+Profildeki yazı, eski yorum, medya ve çeviri taslakları 246-tr-b gibi ek baskı kodlarını koruyor. Mühürlü nüshanın katkı ve çeviri bağlantıları baskı parametresini kaybetmiyor. Katalogdaki kaynak kayıt adresi ile baskı kimliği ayrı tutuluyor. 232 test geçti.
+Sırada Okur Alanı kartlarında aynı dildeki baskıların ayırt edilmesi, okuma ekranına aktarılan baskı kimliği ve metin seçiminin doğru taslağa ulaşması var. Veritabanındaki tekillik değişmedi.

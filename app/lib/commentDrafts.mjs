@@ -19,7 +19,7 @@ export function readCommentFile(data,edition){
  return {edition,kind,text,passage};
 }
 function valid(d){
- return /^\d+-[a-z]{2,3}$/.test(d?.edition)&&kinds.includes(d.kind)&&
+ return /^\d+-[a-z]{2,3}(?:-[a-z0-9]{1,32})*$/.test(d?.edition)&&kinds.includes(d.kind)&&
    typeof d.text==="string"&&d.text.length<=5000&&
    (d.passage===null||d.passage?.edition===d.edition&&typeof d.passage.section==="string"&&
     typeof d.passage.quote==="string"&&d.passage.quote.length<=4000);
@@ -57,7 +57,7 @@ export function commentIndex(storage,member,catalog){
  const books=new Map(catalog.map(b=>[b.id,b]));
  return commentDrafts(storage,member).flatMap(d=>{
    const [id,language]=d.edition.split("-");
-   return books.has(id)?[{...books.get(id),language,version:d.version,time:d.time,kind:d.kind,
+   return books.has(id)?[{...books.get(id),edition:d.edition,language,version:d.version,time:d.time,kind:d.kind,
      section:d.passage?.section||d.text.slice(0,55)}]:[];
  });
 }

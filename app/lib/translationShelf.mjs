@@ -38,13 +38,13 @@ export function draftIndex(storage,member,catalog){
   const rows=[];
   for(let i=0;i<storage.length;i++){
     const id=storage.key(i);
-    const match=/^kevser-ceviri-taslagi:(\d+)-([a-z]{2,3}):v2:([^:]+):([a-f0-9-]{36})$/.exec(id);
+    const match=/^kevser-ceviri-taslagi:(\d+)-([a-z]{2,3})(?:-[a-z0-9]{1,32})*:v2:([^:]+):([a-f0-9-]{36})$/.exec(id);
     if(!match||match[3]!==encodeURIComponent(member))continue;
     const book=works.get(match[1]);
     if(!book)continue;
     try{
       const {time,draft}=JSON.parse(storage.getItem(id));
-      if(Number.isFinite(time)&&draft)rows.push({...book,language:match[2],version:match[4],time,
+      if(Number.isFinite(time)&&draft)rows.push({...book,editionId:id.split(':')[1],language:match[2],version:match[4],time,
         section:fields(draft).section,target:fields(draft).language});
     }catch{}
   }

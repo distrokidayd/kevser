@@ -69,7 +69,7 @@ export function mediaEntry(key,value,member,catalog,samples=[]){
  try{
    const [owner,edition,tab]=JSON.parse(key);
    if(owner!==member||key!==slotKey(member,edition,tab)||typeof edition!=="string")return null;
-   const match=/^(\d+)-([a-z]{2,3})$/.exec(edition);
+   const match=/^(\d+)-([a-z]{2,3})(?:-[a-z0-9]{1,32})*$/.exec(edition);
    let book=match&&catalog.find(b=>b.id===match[1]);
    if(!book){
      const sample=samples.find(item=>"popular-"+item[8]+"-tr"===edition);
