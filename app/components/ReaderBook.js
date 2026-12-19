@@ -6,7 +6,7 @@ import {findContribution} from "../lib/readerLinks.mjs";
 import {useState,useRef,useEffect} from "react";
 import {sectionLabel} from "../lib/writtenDrafts.mjs";
 import {rankedReplies,groupSeries} from "../lib/readerReplies.mjs";
-import {scoreSummary} from "../lib/scoreSummary.mjs";
+import {scoreSummary,replyPoints} from "../lib/scoreSummary.mjs";
 import VoteHistory from "./VoteHistory";
 import ReaderMedia from "./ReaderMedia";
 import TranslatedContent from "./TranslatedContent";
@@ -56,7 +56,14 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
     const {main,display}=scoreSummary(row.score,retryReplies?[]:rankedReplies(threads,row.id));
     return <span style={{display:"flex",flexWrap:"wrap",gap:5}}>
       <strong style={{color:"#1c4681",background:"#e4eeff",padding:"4px 7px",borderRadius:5}}>Asıl puan {main}</strong>
-      <strong style={{color:"#075338",background:"#daf1e6",padding:"4px 7px",borderRadius:5}}>Genel puan {display}</strong>
+      <strong style={{color:"#075338",background:"#daf1e6",padding:"4px 7px",borderRadius:5}}>Genel puan {retryReplies?"…":display}</strong>
+    </span>;
+  }
+  function replyBadges(item){
+    const {direct,thread}=replyPoints(item,!!retryReplies);
+    return <span style={{display:"flex",flexWrap:"wrap",gap:5,marginBlock:8}}>
+      {!item.withdrawn&&<strong style={{background:"#e4eeff",color:"#1c4681",borderRadius:5,padding:"4px 7px"}}>Yanıt puanı {direct}</strong>}
+      <strong style={{background:"#daf1e6",color:"#075338",borderRadius:5,padding:"4px 7px"}}>Yanıt genel puanı {thread}</strong>
     </span>;
   }
   function replies(row){return groupSeries(rankedReplies(threads,row.id))}
@@ -77,7 +84,8 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
       <div className={s.foot}><span>{replies(row).length} yanıt</span><button onClick={()=>open({row,parent:view?.list?view:null})}>⛶　Sayfayı büyüt</button></div>
     </article>
   }
-  const row=view?.row;
+  const latest=item=>item?.id?(rows.find(r=>r.id===item.id)||published?.find?.(r=>r.id===item.id)||item):item;
+  const row=latest(view?.row);
   const answer=view?.answer&&replies(view.parent.row).find(r=>r.id===view.answer.id);
   return <div className={s.root}>
     <div className={s.hero}>
@@ -139,15 +147,16 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
         }}>Sayfayı küçült　×</button></div>
       {view?.answer&&!answer&&<p>Yanıt artık görüntülenemiyor.</p>}
       {answer&&<article className={s.read} style={{overflowWrap:"anywhere"}}>
+        <div className={s.line}><strong>Asıl yorum</strong>{scores(latest(view.parent.row))}</div>
         <details key={answer.id}><summary style={{cursor:"pointer"}}>＋ Asıl yorumu göster</summary>
           <h2>{info(view.parent.row).heading}</h2>
           {file(view.parent.row)}<p>{view.parent.row.content}</p>
         </details>
         {replyPeople?.(answer)}
-        <small>{new Date(answer.created_at).toLocaleString("tr-TR")}{answer.score!=null&&" · "+(answer.score||"–")+" puan"}</small>
+        <small>{new Date(answer.created_at).toLocaleString("tr-TR")}</small>
+        {replyBadges(answer)}
         {answer.title&&<h3 dir="auto">{answer.title}</h3>}{answer.summary&&<em dir="auto">{answer.summary}</em>}
         <p dir="auto" lang={answer.language} style={{whiteSpace:"pre-wrap"}}>{answer.content}</p>
-        <p>Yanıt genel puanı {answer.overall||"–"}</p>
         {replyForm?.(view.parent.row,answer)}
         <ReplyPlayer item={answer}/>
         {answer.author_answer&&<><h3>Katkı sahibinin karşılığı</h3><p>{answer.author_answer}</p></>}
@@ -158,7 +167,7 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
         {answer.series.length>0&&<section><h3>Yanıt dizisi ({answer.series.length})</h3>
           {answer.series.map((child,index)=><article key={child.id} style={{borderLeft:"2px solid #d5af6b",paddingLeft:18,marginBlock:20}}>
             {replyPeople?.(child)}
-            <small>Yanıt {index+1} · {child.user_id===view.parent.row.user_id?"Yorum sahibi":"Yanıt sahibi"} · {new Date(child.created_at).toLocaleString("tr-TR")} · {child.score||"–"} puan</small>
+            <small>Yanıt {index+1} · {child.user_id===view.parent.row.user_id?"Yorum sahibi":"Yanıt sahibi"} · {new Date(child.created_at).toLocaleString("tr-TR")} · Yanıt puanı {replyPoints(child,!!retryReplies).direct}</small>
             {child.title&&<h4 dir="auto">{child.title}</h4>}{child.summary&&<em dir="auto">{child.summary}</em>}
             <p dir="auto" lang={child.language} style={{whiteSpace:"pre-wrap"}}>{child.content}</p>
             <ReplyPlayer item={child}/>
@@ -183,7 +192,8 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
         {retryReplies&&<p role="alert">Yanıtlar yüklenemedi. <button onClick={retryReplies}>Tekrar dene</button></p>}
         {replyForm?.(row)} {removeItem?.(row,null,close)}
         {replies(row).map(r=><article key={r.id} style={{maxWidth:870,margin:"20px auto",borderTop:"1px solid #dac9ab",paddingTop:15,overflowWrap:"anywhere"}}>
-          <small>{new Date(r.created_at).toLocaleString("tr-TR")}{r.score!=null&&" · "+(r.score||"–")+" puan"}</small>
+          <small>{new Date(r.created_at).toLocaleString("tr-TR")}</small>
+          {replyBadges(r)}
           {r.title&&<h4 dir="auto">{r.title}</h4>}<p dir="auto">{r.content?.slice(0,180)}{r.content?.length>180?"…":""}</p>
           {replyVote?.(row,r)}
           {r.author_answer&&<small>Katkı sahibi yanıtladı　</small>}

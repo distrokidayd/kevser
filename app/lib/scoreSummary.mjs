@@ -19,3 +19,9 @@ export function firstSelection(rows,{minimumMain=200,minimumOverall=300}={}){
   eligible.sort((a,b)=>b.main-a.main||Date.parse(b.created_at)-Date.parse(a.created_at)||String(a.id).localeCompare(String(b.id)));
   return {count:eligible.length,selected:eligible.length>=40?eligible.slice(0,20):[]};
 }
+
+export function replyPoints(reply,unavailable=false){
+ if(unavailable)return {direct:"…",thread:"…"};
+ const format=n=>Number.isSafeInteger(n)&&n!==0?n.toLocaleString("tr-TR"):"–";
+ return {direct:format(reply.withdrawn?0:reply.score),thread:format(reply.overall)};
+}

@@ -173,3 +173,7 @@ Yalnız önizlemede /tr/onizleme örnek oy, stüdyo, mühür ve inceleme yollar�
 ## 19 Aralık 2026 · Ana sayfa seçim metni
 Seçim Usulümüz bölümünde genel ve asıl puanın ayrımı, yalnız asıl puanla seçim ve 90 çalışmadan 40 nitelikli aday örneği açıklandı. Devreden çalışmalar ve 75 adaydan 38 seçim tablosu korundu. 19 nitelikli katkı kalırsa 41 çalışmanın daha koşulu sağlaması gerekir. Bunlar mevcut katkılar da olabilir.
 214 test ile izole nitelikli seçim ve baskı geçmişi senaryoları geçti. Sonraki iş kitap sayfasında yanıt puanı, oy ve profil gösterimlerinin bu kurallarla tutarlılığını sınamak.
+
+## 19 Aralık 2026 · Yanıt puanları
+Yanıt büyütülünce ana metin kapalı kalır. Asıl ve genel puanlar ile doğrudan yanıt ve yanıt dizisi toplamı ayrı gösterilir. Sıfır yanıt puanı çizgiyle, yenileme hatası üç noktayla ayrılır. Kitabın açık kartında ana puan güncel listeden okunur.
+216 test geçti. Örnek 1.280 + 5 + 2, negatif yanıt toplamı ve silinen ilk yanıt sınandı. Sırada katkı ve yanıt oylama pencerelerinde gösterilen güncel puan, bakiye ve mühür bilgilerinin denetlenmesi var.
