@@ -1,14 +1,20 @@
 # Kevser Okur Alanı
 2026-12-18 · Çalışma dalı codex/secim-usulu-parsomen. GitHub bu dal için güncel kaynaktır. Yerel git HEAD eski, klasörde çok sayıda önceki değişiklik var. Sadece doğrulanan dosyaları önizlemeye aktar. Üretime geçme.
 ## Onaylanan tasarım
+[Suhuf kişisel yayın sayfası](suhuf.md) belgesinde sekme sırası, gizlilik, mühürlü kitaplık ve kişiselleştirme kararları ile sosyal hesaplardan aktarım önerisi yer alıyor.
 Üstte Okur Alanı yazacak. Mağaza bağlantısı kaldırılır, mağaza rotası korunur. Tüm klasik ve popüler kitaplar kendi yazar/eser/dil adresinde aynı şablonu kullanır. İbrahim Milleti Suhufları kapsam dışında.
 Referanslar kitap/Rubailer-Taslak/Rubailer-v4.html, v5 ve v7. Sırasıyla kartlar, baskılar, katkı formu. Örnek kişiler, mühürler, 68 katkı, 40 yayımlanmış kart ve grafik rakamları gerçek kayıtlara eklenmez.
 ## Tamamlanacak işler ve doğrulama
 - Kapak, fiyat, kitaplık, üçlü net puan kartları, ters yönde son üç, mobil kaydırma, tümünü gör, büyüt ve küçült. Kitapta kayıt yoksa boş durum. Yayımlanmış her baskı için arşiv ve bekleyen için seçim eşiği.
 - Yazı, Görüntü aktarımı, Ses. Yazıda karakter sınırı yok, 180 kelime deneme sayfası, başlık 60, açıklama 140. Bütün kitap, birden çok aralık, diğer 20 karakter. Kitap bağla sadece ilk yazılı katkıda diğer çeviriler. Kaynak dili, tercih edilen dile çeviri ve özgün metin. Yanıtlar aktarılmaz. Video, sunum, animasyon ve ses yükleme veya kamera/mikrofonla kayıt. Yalnızca kullanıcı işleminde izin iste.
 - Üye kimliği doğrulanan kişilerde takip et/bırak, arkadaşlık isteği, kabul, arkadaş durumu ve katkı geçmişine git. Üye olmayan yazarda sadece yeni kitap bildirim takibi. Kendine istek yok. Yayıncı/çevirmen kimliğini isimden tahmin etme. Üretim verisine dokunmadan güvenli önizleme şeması, erişim denetimleri ve testleri kur.
-- Ayrıntılarda yazar, çevirmen, tarih, tür, yanıt sayısı ve gerçek günlük net puan mumları. Yanıtlar net puanlı, büyütülebilir. Yalnız ilk katkının sahibi alt yanıta cevap verip birlikte baskıya önerebilir.
-- Mühür, günlük üç, 100 olumlu ve 100 olumsuz, mühürlü oy x4, itiraz ve seçim kurallarını koru. API ile SQL sınırlarını birlikte güncelle. Test ve Vercel önizlemesini doğrula. Bir sonraki adımı burada güncelle.
+- Ayrıntılarda yazar, çevirmen, tarih, tür, yanıt sayısı ve gerçek günlük net puan mumları. Yanıtlar net puanlı, büyütülebilir. Her yanıt dizisinde asıl katkı sahibi ile o dizinin ilk yanıt sahibi yazabilir. Yalnız asıl katkı sahibi bir veya daha fazla yanıtı ya da dizinin tamamını birlikte baskıya önerebilir.
+- Mühür, günlük üç, 100 olumlu ve 100 olumsuz, yalnız asıl yorumda mühürlü oy x4, itiraz ve seçim kurallarını koru. API ile SQL sınırlarını birlikte güncelle. Test ve Vercel önizlemesini doğrula. Bir sonraki adımı burada güncelle.
+## Onaylanan seçim kuralı
+- [Seçim Usulümüz](secim-usulu.md) baskı seçimi için esas alınacak metindir. Bu karar henüz siteye uygulanmadı.
+- Yönetim konsolunda asıl yorum ve genel puan alt sınırları ayrı değiştirilebilir. Başlangıç değerleri sırasıyla 200 ve 300. İki eşikten herhangi birine ulaşan benzersiz ana katkıyı bir kez say. İlerleme göstergesi nitelikli katkı sayısını kullanır.
+- 40 nitelikli katkı arasından ilk 20’yi yalnız Main Score azalan, eşitlikte gönderim zamanı yeniden eskiye sıralamasıyla seç. Genel puanı sıralamada veya eşitlikte kullanma. Ayrıca 200 puan şartı arama. Asıl puanı 10 ve genel puanı 400 olan adayın sıra puanı 10’dur.
+- Yanıtlarda mühür çarpanı uygulanmaz. Bağlı yanıtların net toplamı sıfır veya eksiyse genel puan alanında -- göster. Gösterim ile puan hesabını ayrı tut.
 ## 18 Aralık kontrol noktası
 - 66c1080 önizlemesi hazır. Ortak kitap şablonu, üst menü, üçlü gezinti, dinamik baskı alanı ve katalogdan baskı seçilen yerel katkı formu eklendi. Dört sayfa HTTP 200. Eski gönderim yolu ve 5000 karakter sınırı API ve SQL tarafında hâlâ mevcut. Yerel görsel dışa aktarımı onaylanmadığından sitedeki gece görseli kullanılıyor.
 - Supabase önizleme dalı yok. Önizleme yazma korumasını koru. supabase/staging/readerRelations.sql sadece PGlite üzerinde sınandı. Sunucu ayarı KEVSER_READER_RELATIONS varsayılan kapalı. Pilot şemada uygulanana kadar açma. Üretim anahtarlarını ve verilerini kullanma. Deneme seçimleri sessionStorage. Gerçek istek alıcısı listesi ve yazar bildirimleri bekliyor.

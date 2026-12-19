@@ -6,6 +6,7 @@ import {findContribution} from "../lib/readerLinks.mjs";
 import {useState,useRef,useEffect} from "react";
 import {sectionLabel} from "../lib/writtenDrafts.mjs";
 import {rankedReplies} from "../lib/readerReplies.mjs";
+import {scoreSummary} from "../lib/scoreSummary.mjs";
 import VoteHistory from "./VoteHistory";
 import ReaderMedia from "./ReaderMedia";
 import TranslatedContent from "./TranslatedContent";
@@ -46,6 +47,13 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
     window.addEventListener("hashchange",reveal);
     return ()=>window.removeEventListener("hashchange",reveal);
   },[sample,showTranslations,loading,rows,published,current,total]);
+  function scores(row){
+    const {main,display}=scoreSummary(row.score,retryReplies?[]:replies(row));
+    return <span style={{display:"flex",flexWrap:"wrap",gap:5}}>
+      <strong style={{color:"#1c4681",background:"#e4eeff",padding:"4px 7px",borderRadius:5}}>Asıl puan {main}</strong>
+      <strong style={{color:"#075338",background:"#daf1e6",padding:"4px 7px",borderRadius:5}}>Genel puan {display}</strong>
+    </span>;
+  }
   function replies(row){return rankedReplies(threads,row.id)}
   function file(row,compact=false){return media&&["video","audio","image"].includes(row.type)?<ReaderMedia compact={compact} entry={row} slug={bookSlug}/>:null}
   function info(row){
@@ -56,7 +64,7 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
     const {name,heading,kind,copy}=info(row);
     const player=file(row,true);
     return <article className={s.card} key={row.id}>
-      <div className={s.line}><span>{i+1}　·　{kind}</span><b>{row.score>0?"+":""}{row.score||0} puan</b></div>
+      <div className={s.line}><span>{i+1}　·　{kind}</span>{scores(row)}</div>
       <div className={s.by}><strong>{name}</strong>　{row.created_at&&new Date(row.created_at).toLocaleDateString("tr-TR",{timeZone:"Europe/Istanbul"})}</div>
       <h3 dir="auto">{heading}</h3>
       {player}
@@ -127,7 +135,7 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
       {view?.answer&&!answer&&<p>Yanıt artık görüntülenemiyor.</p>}
       {answer&&<article className={s.read} style={{overflowWrap:"anywhere"}}>
         <h2>{info(view.parent.row).heading}</h2>
-        <small>{new Date(answer.created_at).toLocaleString("tr-TR")}{answer.score!=null&&" · "+answer.score+" puan"}</small>
+        <small>{new Date(answer.created_at).toLocaleString("tr-TR")}{answer.score!=null&&" · "+(answer.score||"–")+" puan"}</small>
         <p>{answer.content}</p>
         {answer.author_answer&&<><h3>Katkı sahibinin karşılığı</h3><p>{answer.author_answer}</p></>}
         {answer.author_nomination&&<p>Katkı sahibi bu yanıtı sonraki baskıya önerdi.</p>}
@@ -137,11 +145,11 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
       </article>}
       {view?.missing&&<p>Bu katkı artık bu baskıda görüntülenemiyor.</p>}
       {view?.guide&&<><h2>{current}. baskı için seçim</h2>
-        <p>Kitabını mühürle ekleyen üyeler günde üç özgün katkı sunabilir. Her 24 saatte 100 olumlu ve 100 olumsuz puan yenilenir. Kitabın mührüne sahip okurun oyu dört kat ağırlık taşır.</p>
+        <p>Kitabını mühürle ekleyen üyeler günde üç özgün katkı sunabilir. Her 24 saatte 100 olumlu ve 100 olumsuz puan yenilenir. Kitabın mührüne sahip okurun asıl katkıya verdiği oy dört kat ağırlık taşır. Yanıt oyları bir kat sayılır.</p>
         {progress&&<p>Kitap genelinde {progress.waiting} / {progress.threshold} katkı toplandı. {progress.remaining?"Seçim için "+progress.remaining+" katkı daha gerekiyor.":"Seçim eşiğine ulaşıldı."} Puan sırasındaki ilk {progress.places} katkı değerlendirmeye alınacak.</p>}
         <p>Eşiğe ulaşıldığında net puan sırasındaki katkıların üst yarısı yayın değerlendirmesine alınır. Tek sayıda yukarı yuvarlanır. Baskı yayımlandığında buradan açılabilir.</p></>}
       {view?.list&&(view.list.length?<div className={s.gallery}>{view.list.map(card)}</div>:<p>Bu baskıda seçtiğiniz dilde görüntülenebilen katkı yok.</p>)}
-      {row&&<><div className={s.line}><b>{row.score||0} puan</b><h2>{info(row).heading}</h2><button onClick={()=>open({details:row,parent:view})}>Yazar ve Ayrıntılar</button></div>
+      {row&&<><div className={s.line}>{scores(row)}<h2>{info(row).heading}</h2><button onClick={()=>open({details:row,parent:view})}>Yazar ve Ayrıntılar</button></div>
         <p>{info(row).name} · {info(row).kind}</p>
         {row.section&&<p>{sectionLabel(row.section)} · Kaynak baskı {row.origin}</p>}
         {row.summary&&<p><i>{row.summary}</i></p>}
@@ -151,7 +159,7 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
         {retryReplies&&<p role="alert">Yanıtlar yüklenemedi. <button onClick={retryReplies}>Tekrar dene</button></p>}
         {replyForm?.(row)}
         {replies(row).map(r=><article key={r.id} style={{maxWidth:870,margin:"20px auto",borderTop:"1px solid #dac9ab",paddingTop:15,overflowWrap:"anywhere"}}>
-          <small>{new Date(r.created_at).toLocaleString("tr-TR")}{r.score!=null&&" · "+r.score+" puan"}</small>
+          <small>{new Date(r.created_at).toLocaleString("tr-TR")}{r.score!=null&&" · "+(r.score||"–")+" puan"}</small>
           <p>{r.content?.slice(0,180)}{r.content?.length>180?"…":""}</p>
           {replyVote?.(row,r)}
           {r.author_answer&&<small>Katkı sahibi yanıtladı　</small>}
