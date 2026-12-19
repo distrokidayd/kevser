@@ -169,3 +169,7 @@ Yalnız önizlemede /tr/onizleme örnek oy, stüdyo, mühür ve inceleme yollar�
 ## 19 Aralık 2026 · Nitelikli katkı denemesi
 /tr/oy-denemesi sayfasında 90 katkıdan 39’u eşiği karşılar. Son çalışmanın asıl puanı ile yanıt toplamı değiştirilebilir. Genel puanla aday olma, asıl puanla sıralama, eşitlik ve sonraki baskıya devreden nitelikli katkı sayısı ayrı örneklerle açıklanır. Oy, stüdyo, inceleme ve Suhuf önizleme yolları önceki sürümde HTTP 200 döndü.
 214 test ve bellek içindeki nitelikli seçim senaryosu geçti. Sırada ana sayfadaki Seçim Usulümüz metnini özellikle nitelikli katkı, yanıt çarpanı ve sonraki baskı sayıları açısından güncel kurallarla karşılaştırmak var. Çeviri aracı kurucunun ayrı projesidir.
+
+## 19 Aralık 2026 · Ana sayfa seçim metni
+Seçim Usulümüz bölümünde genel ve asıl puanın ayrımı, yalnız asıl puanla seçim ve 90 çalışmadan 40 nitelikli aday örneği açıklandı. Devreden çalışmalar ve 75 adaydan 38 seçim tablosu korundu. 19 nitelikli katkı kalırsa 41 çalışmanın daha koşulu sağlaması gerekir. Bunlar mevcut katkılar da olabilir.
+214 test ile izole nitelikli seçim ve baskı geçmişi senaryoları geçti. Sonraki iş kitap sayfasında yanıt puanı, oy ve profil gösterimlerinin bu kurallarla tutarlılığını sınamak.

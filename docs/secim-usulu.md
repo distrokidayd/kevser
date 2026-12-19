@@ -16,3 +16,9 @@ Bir katkı aşağıdaki iki koşuldan en az birini sağladığında nitelikli ka
 ### Örnek
 
 Asıl yorum puanı 10, genel puanı 400 olan bir katkı, 40 nitelikli katkıdan biri sayılır. Sıralamaya 10 puanla girer. Örneğin 20. sıradaki katkının asıl yorum puanı 200 ise bu katkı ikinci baskıya giremez. Genel puanı 400’e ulaşmış olması ona sıralamada bir üstünlük sağlamaz.
+
+## Sonraki baskıların hesabı
+
+Seçim anındaki nitelikli katkı sayısından o tur için ayrılan yer sayısı çıkarılır. Kalan sayıya 40 eklenir ve yeni eşik sabitlenir. Otomatik silme daha sonra uygulanır. Bekleyen 20 nitelikli çalışmadan biri silinirse sonraki eşik 60 olarak kalır. Diğer koşullar aynıysa 41 çalışmanın daha nitelik kazanması gerekir. Bu çalışmalar arasında önceki turda yeterli puanı bulunmayanlar da olabilir.
+
+Yer sayısı, turun eşiğinin yarısının yukarı yuvarlanmasıyla bulunur. Eşik 75 iken 38 yer vardır. Seçilenler yayın değerlendirmesine girer. Yayımlanmış katkılar arşivi yalnız baskı kaydı oluştuktan sonra güncellenir.
