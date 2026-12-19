@@ -28,7 +28,7 @@ export default async function BooksPage({params}){
   const [editions,stats]=await Promise.all([classicEditions(),shelfStats(Object.values(workPaths).map(p=>p.join("-"))).catch(()=>new Map())]);
   const catalog=books.flatMap(({id,title,author},index)=>{
     const versions=editions.filter(v=>v.work_id===id).map(v=>({
-      href:workUrl(lang,id,v.language,v.id),language:v.language,original:v.is_original,credit:credit(id,v)
+      id:v.id,href:workUrl(lang,id,v.language,v.id),language:v.language,original:v.is_original,credit:credit(id,v)
     }));
     if(!versions.length)return [];
     const art=artwork.indexOf(id);

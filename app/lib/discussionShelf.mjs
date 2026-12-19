@@ -2,7 +2,7 @@ export const publishers=[{id:"kevser",name:"Kevser Yayın Evi"}];
 export const artwork=["1497","246","ruzgarin-defteri","1000","45159","kiyida-bir-ev","128","1656","sessiz-haritalar","16949","1974","gecenin-esigi","45158","13060","1657","1658","1600","1642","8438","2412","2680","45109","1232","871"];
 const translators={"246":"Edward Fitzgerald","1232":"W. K. Marriott","1497":"B. Jowett","1600":"B. Jowett","1642":"Benjamin Jowett","1656":"Benjamin Jowett","1657":"Benjamin Jowett","1658":"Benjamin Jowett","1974":"S. H. Butcher","2412":"E. M. Edghill","45109":"T. W. Higginson","871":"Hastings Crossley"};
 export function editionTranslator(edition){
- if(edition?.is_original!==false||edition.language!=="en"||!Object.hasOwn(translators,edition.work_id))return null;
+ if(edition?.is_original!==false||edition.language!=="en"||edition.id!==edition.work_id+"-en"||!Object.hasOwn(translators,edition.work_id))return null;
  return translators[edition.work_id];
 }
 export function credit(id,edition){
@@ -48,8 +48,14 @@ export function filterShelf(books,{language="",number="",query="",choice,sort="p
  };
  return matches.sort(compare[sort]||compare.print);
 }
-export function selectedVersion(book,language){
- return book.versions.find(v=>v.language===language)||book.versions.find(v=>v.original)||book.versions[0];
+export function coverVersions(book,language){
+ return book.versions.filter(v=>!language||v.language===language).sort((a,b)=>
+   Number(!!b.original)-Number(!!a.original)||
+   Number(b.id===book.id+"-"+b.language)-Number(a.id===book.id+"-"+a.language));
+}
+export function selectedVersion(book,language,href){
+ const rows=coverVersions(book,language);
+ return rows.find(v=>href&&v.href===href)||rows[0]||coverVersions(book,"")[0];
 }
 export function openCover(pointer,detail){
  return detail===0||detail>=2||pointer==="touch"||pointer==="pen";

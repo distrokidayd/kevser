@@ -1,4 +1,5 @@
 "use client";
+import {editionDetail} from "../lib/editionReturn.mjs";
 import {useState} from "react";
 import books from "../lib/klasikler.json";
 import samples from "../lib/popularSamples.json";
@@ -29,7 +30,7 @@ function ClassicCard({row,library,lang}){
    <h2>{book.title}</h2><p>{book.author}</p>
    <div className={s.versions} role="group" aria-label={book.title+" baskıları"}>
      {[...versions].sort((a,b)=>Number(b.is_original)-Number(a.is_original)).map(v=>
-       <button key={v.id} aria-pressed={v.id===ed.id} onClick={()=>setId(v.id)}>{v.language.toUpperCase()}</button>)}
+       <button key={v.id} aria-pressed={v.id===ed.id} onClick={()=>setId(v.id)}>{v.language.toUpperCase()}{editionDetail(versions,v)}</button>)}
      <strong>{ed.price_kurus?priceText(ed.price_kurus):"Ücretsiz"}</strong>
    </div>
    <div className={s.actions}><ClassicActions key={ed.id} priceShown edition={ed} lang={lang} library={library}/></div>

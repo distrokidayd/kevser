@@ -217,3 +217,7 @@ Veritabanındaki tekillik henüz korunuyor. Sırada profil taslakları, okuma ek
 ## 19 Aralık 2026 · Profilden doğru baskıya dönüş
 Profildeki yazı, eski yorum, medya ve çeviri taslakları 246-tr-b gibi ek baskı kodlarını koruyor. Mühürlü nüshanın katkı ve çeviri bağlantıları baskı parametresini kaybetmiyor. Katalogdaki kaynak kayıt adresi ile baskı kimliği ayrı tutuluyor. 232 test geçti.
 Sırada Okur Alanı kartlarında aynı dildeki baskıların ayırt edilmesi, okuma ekranına aktarılan baskı kimliği ve metin seçiminin doğru taslağa ulaşması var. Veritabanındaki tekillik değişmedi.
+
+## 19 Aralık 2026 · Okur Alanı kapakları
+Birden fazla baskısı olan kitabın kapağı altından baskı seçilebiliyor. Dil filtresi seçenekleri daraltıyor. Aynı dilde birden fazla baskı varsa baskı kodları da gösteriliyor. Seçilen kapak masaüstünde çift tıklama, mobilde tek dokunuşla ilgili baskıyı açıyor. Klasikler kartlarındaki seçimler de ayırt edildi. Kayıtlı İngilizce çevirmen adı yalnız birebir eşleşen baskıda gösteriliyor. 234 test geçti.
+Sonraki adım okuma ekranında baskı kimliğini ve seçilen metnin doğru taslağa aktarılmasını doğrulamak. Katalogdaki tekillik hâlâ korunuyor.

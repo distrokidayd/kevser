@@ -4,17 +4,21 @@ import {useAuth} from "@clerk/nextjs";
 import samples from "../../lib/popularSamples.json";
 import {readEntries,sampleKeyFor} from "../../lib/sampleContributions.mjs";
 import {languageNames} from "../../lib/classicLabels";
-import {publishers,inScope,filterShelf,selectedVersion,suggestions,openCover} from "../../lib/discussionShelf.mjs";
+import {publishers,inScope,filterShelf,coverVersions,selectedVersion,suggestions,openCover} from "../../lib/discussionShelf.mjs";
 import s from "./serh.module.css";
 
 const palette=["07343b","681928","fff0cf","221d1c","112e5a","ffdfb3","142953","efe2c3","184340","f7e8cc","712720","352437","f6e6bc","0c4841","1c3360","f9e7c0","251d19","542c3b","163827","f3cea2","182e48","e9edd7","501526","171819"];
 const shapes=[0,3,2,1,4,5,4,0,2,5,3,1,3,1,5,4,0,2,1,5,3,0,2,4];
 function Cover({book,language}){
  const pointer=useRef("");
- const v=selectedVersion(book,language);
+ const [choice,setChoice]=useState("");
+ const versions=coverVersions(book,language);
+ const v=selectedVersion(book,language,choice);
+ const caption=row=>(languageNames[row.language]||row.language)+" · "+row.credit+
+   (versions.some(other=>other.href!==row.href&&other.language===row.language)?" · "+row.id:"");
  const i=Math.max(0,book.art),color=palette[i],shape=shapes[i];
- const label=book.title+" · "+book.author+" · "+(languageNames[v.language]||v.language);
- return <a href={v.href} aria-label={label} title={label} draggable={false}
+ const label=book.title+" · "+book.author+" · "+caption(v);
+ return <div style={{minWidth:0}}><a href={v.href} aria-label={label} title={label} draggable={false}
    onPointerDown={e=>{pointer.current=e.pointerType}}
    onClick={e=>{
      const device=e.nativeEvent.pointerType||pointer.current;
@@ -29,7 +33,13 @@ function Cover({book,language}){
     <div className={s.meta}><span>{v.credit}</span>
      <b>{book.number}. Baskı{book.count!=null&&"　·　"+book.count+" yorum"}</b>
     </div>
- </a>;
+ </a>
+ {versions.length>1&&<select aria-label={book.title+" için baskı seç"} value={v.href}
+   title={caption(v)} onChange={e=>setChoice(e.target.value)}
+   style={{width:"100%",marginTop:12,padding:"8px 5px",border:"1px solid #bdaa87",borderRadius:6,color:"#163b38",background:"#fffcf5",fontSize:14}}>
+   {versions.map(row=><option key={row.href} value={row.href}>{caption(row)}</option>)}
+ </select>}
+ </div>;
 }
 
 export default function Katalog({books,lang}){
@@ -119,7 +129,7 @@ export default function Katalog({books,lang}){
   </div>
   {source.some(b=>b.type==="popular")&&<p className={s.notice}>Örnek popüler kitaplarda yalnızca bu sekmedeki yorumlarınız sayılır.</p>}
   <section aria-label="Kitap rafı" className={s.shelf}>
-    {list.map(book=><Cover key={book.publisher+":"+book.id} book={book} language={language}/>)}
+    {list.map(book=><Cover key={book.publisher+":"+book.id+":"+language} book={book} language={language}/>)}
   </section>
   {!list.length&&<p className={s.notice}>Bu seçimle eşleşen eser bulunamadı.</p>}
  </main>;
