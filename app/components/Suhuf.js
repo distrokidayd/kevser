@@ -5,6 +5,7 @@ import {tabs,shiftTab,pageInput} from "../lib/suhuf.mjs";
 import SuhufQuote from "./SuhufQuote";
 import SuhufShare from "./SuhufShare";
 import SuhufMedia from "./SuhufMedia";
+import SuhufSources from "./SuhufSources";
 import SuhufComposer from "./SuhufComposer";
 import {kinds,postOrder,visitorItems} from "../lib/suhufPosts.mjs";
 import s from "./suhuf.module.css";
@@ -64,7 +65,7 @@ function Profile({handle}){
  },[handle,page,all]);
  if(!page)return <main className={s.page}><p>{status||"Suhuf hazırlanıyor…"}</p></main>;
  const active=page.tabs.includes(tab)?tab:page.tabs[0];
- const items=postOrder(edit?page.items.filter(i=>i.section===active):visitorItems({...page,visible:handle?true:page.visible},active));
+ const items=postOrder(edit?page.items.filter(i=>i.section===active&&(!i.network||page.tabs.includes(i.network))):visitorItems({...page,visible:handle?true:page.visible},active).filter(i=>!i.network||i.published&&page.tabs.includes(i.network)));
  function update(change){set(prev=>({...prev,...change}));tell("")}
  function src(slot){
    if(!page[slot])return null;
@@ -142,6 +143,7 @@ function Profile({handle}){
       <span role="status">{status}</span>
      </fieldset>
    </details>}
+   {edit&&<SuhufSources page={page} offline={offline} change={items=>update({items})}/>}
    <nav>{page.tabs.map(k=><button key={k} disabled={!!entry} aria-pressed={active===k} onClick={()=>{choose(k);expand(false)}}>{tabs[k]}</button>)}</nav>
    {edit&&active==="posts"&&!entry&&<div className={s.bar}>
      <button disabled={busy||(!offline&&!page.revision)} onClick={()=>write({section:"posts",key:"p-"+crypto.randomUUID(),kind:"note",title:"",body:"",source:"",pinned:false,published:false,revision:0})}>＋ Gönderi oluştur</button>
@@ -152,12 +154,13 @@ function Profile({handle}){
    }}/>}
    <div className={s.feed} data-two={page.two}>
     {(all?items:items.slice(0,6)).map(i=><article key={i.key} id={i.section+"-"+i.key}>
-     <small>{i.pinned?"★ Sabit · ":""}{i.section==="posts"&&!i.published?"Taslak · ":""}{kinds[i.kind]||tabs[i.section]} {i.added&&" · "+new Date(i.added).toLocaleDateString("tr-TR")}</small>
+     <small>{i.pinned?"★ Sabit · ":""}{(i.section==="posts"||i.network)&&!i.published?"Taslak · ":""}{kinds[i.kind]||tabs[i.section]} {i.added&&" · "+new Date(i.added).toLocaleDateString("tr-TR")}</small>
      <h2 dir="auto">{i.title}</h2><SuhufMedia item={i}/>{i.kind==="quote"?<blockquote dir="auto">{i.body}</blockquote>:<p dir="auto">{i.body}</p>}
-     {i.section==="posts"&&<SuhufQuote page={page} item={i} allow={!!handle}/>}
+     {i.network&&<a href={i.link} target="_blank" rel="noreferrer">{tabs[i.network]} ↗</a>}
+     {!i.network&&i.section==="posts"&&<SuhufQuote page={page} item={i} allow={!!handle}/>}
      {handle&&<SuhufShare handle={page.handle} title={i.title||page.name} item={i}/>}
      {i.source&&<cite>{i.source}</cite>}
-     {edit&&i.section==="posts"&&<button disabled={busy||!!entry} onClick={()=>{write(i);window.scrollTo({top:0,behavior:"smooth"})}}>Düzenle</button>}
+     {edit&&!i.network&&i.section==="posts"&&<button disabled={busy||!!entry} onClick={()=>{write(i);window.scrollTo({top:0,behavior:"smooth"})}}>Düzenle</button>}
      {edit&&<label><input type="checkbox" disabled={busy} checked={page.hidden.includes(i.key)} onChange={e=>update({hidden:e.target.checked?[...page.hidden,i.key]:page.hidden.filter(k=>k!==i.key)})}/> Ziyaretçilerden gizle</label>}
     </article>)}
     {!items.length&&<p>{active?"Bu bölümde henüz paylaşım yok.":"Görünür sekme yok."}</p>}

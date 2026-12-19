@@ -107,3 +107,9 @@ Profil üzerinden Suhuf sayfamı düzenle bağlantısı açılır. Görünüm de
 20261219_suhuf_quotes.sql yalnız kaynak kimliğini saklar. Açık bir gönderide Alıntıla ile ayrı pencerede yorum eklenebilir, taslağa alınabilir veya üyenin açık Suhuf sayfasına gönderilebilir. Kaynağın o anki görünürlüğü her sunucu okumasında denetlenir. Metin değiştiğinde alıntı da yenilenir. Gizlenmiş kaynakta kimlik, metin ve bağlantı dönmez. Önceden açık bir tarayıcı sekmesi yeni görünümü yenileme ile alır. Gerçek paylaşım yapılmadı.
 
 184 Node testi ve 37 dosyalı izole kurulum ile yükseltme geçti. Sırada docs/suhuf.md içindeki üç IFTTT tercihini kaynak bazında ayarlama, bağlantı iptali, yinelenen kayıtların önlenmesi ve taslak onayı var. Anahtarları kayıtlarda ve URL parametrelerinde gösterme. Ücretli API açma. Önce izole sınamalar yap.
+
+## IFTTT tercihleri
+
+Suhuf düzenleyicisinde X, YouTube, Facebook ve Reddit için yalnız kaynak, kaynak ve ana akış, önce taslak tercihleri var. 20261219_suhuf_imports.sql ve KEVSER_SUHUF_IMPORT yalnız ayrılmış test ortamına yöneliktir. Özel anahtar URL'de taşınmaz. Authorization başlığındaki Bearer değeri kaynağa göre tek kullanımlık gösterilir, sunucuda yalnız özeti saklanır. Anahtar iptali geçmiş kayıtları silmez. POST /api/suhuf-import gövdesinde network, link, title, body, externalId ve visibility alanları bulunur. Yalnız public işareti olan paylaşımlar otomatik yerleşebilir. İşaret üye otomasyonunun beyanıdır. Ağ tarafındaki gizlilik doğrulanamaz. Varsayılan taslaktır. Kaynak sekmesini gizlemek ana akıştan da kaldırır.
+
+185 Node testi ve 38 dosyalı iki izole kurulum sınaması geçti. Ücretli API, gerçek IFTTT bağlantısı ve dış paylaşım açılmadı. Sırada webhook isteklerinin Clerk ve korumalı önizleme ile uyumluluğunu izole sınama, seçili kaynağa göre kurulum örneği, taslak filtreleri ve desteklenen video gösterimi var. Ardından profil, mühür, katalog ve stüdyo eksikleri incelenecek.

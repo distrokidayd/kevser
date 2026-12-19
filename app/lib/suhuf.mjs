@@ -1,4 +1,5 @@
-export const tabs={posts:"Suhuf",comments:"Katkılar",answers:"Yanıtlar",printed:"Baskıya Girenler",translations:"Çeviriler",events:"Etkinlikler",books:"Kitaplığım",works:"Eserlerim"};
+import {networks} from "./suhufSources.mjs";
+export const tabs={posts:"Suhuf",comments:"Katkılar",answers:"Yanıtlar",printed:"Baskıya Girenler",translations:"Çeviriler",events:"Etkinlikler",books:"Kitaplığım",works:"Eserlerim",...networks};
 export function pageInput(d){
  if(typeof d?.handle!=="string"||!/^[a-z0-9_]{3,32}$/.test(d.handle)||
  typeof d.name!=="string"||!d.name.trim()||d.name.length>80||
