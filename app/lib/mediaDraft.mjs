@@ -1,5 +1,13 @@
 import {mediaKind} from "./localMedia.mjs";
 
+export const pptxType="application/vnd.openxmlformats-officedocument.presentationml.presentation";
+export function draftKind(file){
+ if(!Number.isSafeInteger(file?.size)||file.size<=0)return null;
+ if(file.type==="image/gif")return "image";
+ if(file.type===pptxType&&/\.pptx$/i.test(file.name||""))return "slides";
+ return mediaKind(file);
+}
+
 // Fixed header, UTF-8 manifest, original media bytes and optional WebVTT.
 // Blob slices avoid converting the entire recording to a string in memory.
 const magic="KEVSERM1";
@@ -7,11 +15,11 @@ const limit=1024*1024;
 const invalid="Dosya geçerli bir Kevser medya taslağı değil.";
 function check(m){
  if(!m||!["edition","section","note","description","name","type"].every(k=>typeof m[k]==="string")||
-   !/^(?:\d+|popular-[a-z0-9-]+)-[a-z]{2,3}$/.test(m.edition)||!Number.isSafeInteger(m.size)||!mediaKind(m)||
+   !/^(?:\d+|popular-[a-z0-9-]+)-[a-z]{2,3}$/.test(m.edition)||!Number.isSafeInteger(m.size)||!draftKind(m)||
    !Number.isSafeInteger(m.subtitles)||m.subtitles<0||m.subtitles>0&&mediaKind(m)!=="video")throw Error(invalid);
 }
 export function packMedia({edition,file,caption,section,note,description}){
- if(!mediaKind(file))throw Error("Önce bir medya dosyası seçin.");
+ if(!draftKind(file))throw Error("Önce bir medya dosyası seçin.");
  const meta={edition,section,note,description,name:file.name,type:file.type,size:file.size,subtitles:caption?.size||0};
  check(meta);
  const bytes=new TextEncoder().encode(JSON.stringify(meta));

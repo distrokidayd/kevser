@@ -1,7 +1,8 @@
 "use client";
 import {useState,useEffect,useRef} from "react";
 import {accepted,mediaKind,localSource} from "../lib/localMedia.mjs";
-import {packMedia,unpackMedia} from "../lib/mediaDraft.mjs";
+import SlideText from "./SlideText";
+import {draftKind,pptxType,packMedia,unpackMedia} from "../lib/mediaDraft.mjs";
 import {VoteButtons} from "./VoteDialog";
 import {newDay,balance,cast} from "../lib/voteDemo.mjs";
 import s from "./mediaContribution.module.css";
@@ -72,7 +73,7 @@ export default function MediaContribution({edition,title,language,hidden,trial=t
     return ()=>window.removeEventListener("hashchange",reveal);
   },[]);
   const url=useLocalSource(file),subtitles=useLocalSource(caption);
-  const kind=mediaKind(file);
+  const kind=draftKind(file),localOnly=!!kind&&!mediaKind(file);
   useEffect(()=>{
     if(hidden){player.current?.pause();setCapture(pending?.type?.split("/")[0]||null);setRecording(false)}
   },[hidden,pending]);
@@ -86,9 +87,9 @@ export default function MediaContribution({edition,title,language,hidden,trial=t
   }
   function choose(next){
     setMessage("");setRequired(false);
+    if(next&&!draftKind(next)){tell("Desteklenmeyen veya boş dosya. Açık taslak korunuyor.");picker.current.value="";return}
     tell("");setCaption(null);setCaptionError("");setDescription("");
-    setError(next&&!mediaKind(next)?"Dosya boş veya biçimi desteklenmiyor. MP4, WebM, MP3, WAV, JPG, PNG veya WebP deneyin.":"");
-    setFile(mediaKind(next)?next:null);
+    setError("");setFile(next);
   }
   function save(){
     try{
@@ -116,7 +117,7 @@ export default function MediaContribution({edition,title,language,hidden,trial=t
     finally{wait(false)}
   }
   async function publish(){
-    if(trial||posting||busy||!userId||!file||!note.trim()||error||captionError)return;
+    if(localOnly||trial||posting||busy||!userId||!file||!note.trim()||error||captionError)return;
     if(!confirm(title+" · "+language+"\n"+file.name+" ve açıklamalarınız test ortamındaki okurlara açılacak. Yeni katkı, günlük üç hakkınızdan birini kullanır."+
       (caption?" Altyazı yalnız taslakta kalacak.":"")+" Paylaşmak istiyor musunuz?"))return;
     const form=new FormData();
@@ -158,12 +159,14 @@ export default function MediaContribution({edition,title,language,hidden,trial=t
         </div>
         <div role="status">{busy?"Taslak okunuyor…":notice}</div>
         {file&&<p>{file.name}{caption?" · Altyazı eklendi":""}</p>}
-        <label hidden={!!capture}>Dosya seç<input type="file" ref={picker} accept={accepted}
+        <label hidden={!!capture}>Dosya seç<input type="file" ref={picker} accept={accepted+",image/gif,.pptx,"+pptxType}
           onChange={e=>{const next=e.target.files?.[0];if(next)choose(next)}}/></label>
+        <small>MP4, WebM, MOV, MP3, M4A, OGG, WAV, JPG, PNG, WebP · GIF ve PowerPoint (.pptx) yalnız yerel taslakta.</small>
+        {localOnly&&<p role="status">Bu dosyayı taslak olarak indirebilirsiniz. Paylaşım için MP4 veya WebM kullanın.</p>}
         {error&&<p role="alert">{error}</p>}
         <label>Kitaptaki yeri<input placeholder="Bölüm, sayfa veya rubai numarası" value={section} onChange={e=>setSection(e.target.value)}/></label>
         <label>Katkı açıklaması<textarea dir="auto" rows={3} value={note} onChange={e=>setNote(e.target.value)}/></label>
-        {kind&&<label>{kind==="image"?"Görselin alternatif metni":"Konuşmanın yazılı dökümü"}<textarea rows={3} dir="auto" value={description} onChange={e=>setDescription(e.target.value)}/></label>}
+        {kind&&<label>{kind==="image"?"Görselin alternatif metni":kind==="slides"?"Sunum açıklaması":"Konuşmanın yazılı dökümü"}<textarea rows={3} dir="auto" value={description} onChange={e=>setDescription(e.target.value)}/></label>}
         {kind==="video"&&<label key={url}>Türkçe altyazı (.vtt, isteğe bağlı)
           <input type="file" ref={subtitlePicker} accept=".vtt,text/vtt" onChange={e=>{
             const f=e.target.files?.[0];
@@ -181,7 +184,7 @@ export default function MediaContribution({edition,title,language,hidden,trial=t
           <p>Test paylaşımı için bu eserin mührü ve katkı açıklaması gerekir. Dosya sınırı 3 MiB. Altyazı yalnızca taslağa eklenir.</p>
           {file?.size>3145728&&<p role="alert">Paylaşmak için daha küçük bir dosya seçin. Taslağı yine indirebilirsiniz.</p>}
           {isLoaded&&!userId?<SignInButton mode="modal"><button type="button">Paylaşmak için giriş yap</button></SignInButton>:
-            <button type="button" disabled={!userId||!file||file.size>3145728||!note.trim()||!!error||!!captionError}
+            <button type="button" disabled={localOnly||!userId||!file||file.size>3145728||!note.trim()||!!error||!!captionError}
               onClick={publish}>{posting?"Gönderiliyor…":"Katkıyı paylaş"}</button>}
           <p role="status">{message}</p>
           {required&&<SealReturn member={userId} slug={slug} url={sealUrl} required={required} busy={posting}
@@ -193,6 +196,7 @@ export default function MediaContribution({edition,title,language,hidden,trial=t
         <h3>{title}{section.trim()&&" · "+section}</h3>
         {language&&<p>{language}</p>}
         {!url&&!error&&<p>Dosya seçtiğinizde burada görünecek.</p>}
+        {kind==="slides"&&<SlideText file={file}/>}
         {url&&kind==="image"&&<img src={url} alt={description||"Katkı görseli"} onError={failed}/>}
         {url&&kind==="audio"&&<audio ref={player} src={url} controls preload="metadata" onError={failed}/>}
         {url&&kind==="video"&&<video ref={player} src={url} controls playsInline preload="metadata" onError={failed}>

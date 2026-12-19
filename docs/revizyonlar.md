@@ -193,3 +193,7 @@ Kamera veya mikrofon izni beklenirken vazgeçilebilir. İzin geç verilirse gele
 ## 19 Aralık 2026 · Ana katkıya kayıt
 Dosya yüklemenin yanında görüntü ve ses kaydı eklenebilir. Kamera veya mikrofon yalnız düğmeye basınca açılır. Kaydı önce oynatma ve indirme, ardından katkıya ekleme veya silme seçenekleri vardır. Mevcut dosyanın üzerine geçiş onaylıdır. İptal ve hata durumlarında eski dosya değişmez. Önizleme kendiliğinden kayıt göndermez.
 222 test geçti. Fiziksel aygıtla kayıt sınanmadı. Sırada ana katkıda dosya türü, boyut ve önizleme uyumunu, özellikle sunum ve animasyon desteğini incelemek var.
+
+## 19 Aralık 2026 · Sunum ve animasyon taslakları
+Ana katkıda yerel GIF ve PPTX dosyaları seçilip Kevser medya taslağına eklenebilir. PPTX metni dosya numarası sırasıyla slayt slayt gösterilir. Düzen, çizimler ve animasyonlar oynatılmaz. Sunum metni önizlemesi 20 MiB ile sınırlı. İki yeni biçim sunucuya gönderilmez. Mevcut paylaşım biçimleri korunur.
+225 test geçti. Taslak dönüşü bayt düzeyinde sınandı. Sonraki adım tarayıcıda örnek PPTX ile metin çıkarımını ve gerçek sunum sırasını kontrol etmek.
