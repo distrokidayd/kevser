@@ -27,7 +27,7 @@ export default async function Preview({params}){
    </div>
    <section style={{background:"#082937",color:"#fff7e3",padding:"clamp(16px,4vw,36px)",borderRadius:18}}>
     <h2>Üye işlemleri</h2>
-    <p>{state.isolated?"Ayrı deneme ortamı tanımlı. İşlemleri deneme hesabıyla kontrol edin.":"Ayrı test veritabanı tanımlı değil. Ortak önizlemede üye kayıtları değiştirilemez."}</p>
+    <p>{state.message}</p>
     {state.features.map(([label,on])=><div key={label} style={{borderTop:"1px solid #43616a",paddingBlock:12,display:"flex",flexWrap:"wrap",justifyContent:"space-between",gap:8}}><span>{label}</span><strong style={{color:on?"#88e9c8":"#f5c878"}}>{on?"Yapılandırıldı":"Kapalı"}</strong></div>)}
     <p>Bu liste önizlemedeki ayarları gösterir. Kayıt işlemleri ayrıca sınanmalıdır. Bazı işlemler yetkili hesap, mühür veya yayımlanmış sözleşme gerektirir.</p>
     <a style={{color:"#ffdc92"}} href="/tr/suhuf">Suhuf sayfam →</a>

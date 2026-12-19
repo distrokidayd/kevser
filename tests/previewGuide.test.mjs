@@ -24,3 +24,13 @@ test("Edition profiles require relations and no member feature is offered on a s
  assert.equal(guide(full).features.slice(0,6).every(([,on])=>on),true);
  assert.equal(guide({...full,NEXT_PUBLIC_SUPABASE_URL:""}).features.some(([,on])=>on),false);
 });
+
+test("Rehber eksik ve uyuşmayan test ortamlarını gizli değerleri göstermeden ayırır",()=>{
+ const missing=guide({VERCEL_ENV:"preview"});
+ const mismatch=guide({...env,NEXT_PUBLIC_SUPABASE_URL:"https://example.invalid"});
+ assert.match(missing.message,/tanımlı değil/);
+ assert.match(mismatch.message,/doğrulanamadı/);
+ assert.ok(!JSON.stringify(mismatch).includes(ref));
+ assert.ok(!JSON.stringify(mismatch).includes("example.invalid"));
+ assert.equal(mismatch.features.some(([,on])=>on),false);
+});

@@ -6,7 +6,10 @@ export function guide(env){
  if(env.VERCEL_ENV!=="preview")return null;
  const isolated=!previewSealsOnly(env);
  const enabled=key=>isolated&&env[key]==="enabled";
- return {isolated,features:[
+ const message=isolated?"Ayrı deneme ortamı tanımlı. İşlemleri deneme hesabıyla kontrol edin.":
+   env.KEVSER_TEST_SUPABASE_REF?"Test projesi doğrulanamadı. Proje kimliği ile bağlantı adresini kontrol edin. Üye kayıtları değiştirilemez.":
+   "Ayrı test veritabanı tanımlı değil. Örnekleri deneyebilirsiniz. Üye kayıtları değiştirilemez.";
+ return {isolated,message,features:[
    ["Yazılı katkı ve baskı bağlantıları",enabled("KEVSER_WRITTEN_V2")],
    ["Günlük oy geçmişi",enabled("KEVSER_VOTE_HISTORY")],
    ["Baskıdaki yazar ve çevirmen profilleri",enabled("KEVSER_READER_RELATIONS")&&enabled("KEVSER_EDITION_CREDITS")],

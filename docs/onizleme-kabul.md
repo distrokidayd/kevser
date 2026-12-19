@@ -101,7 +101,7 @@ Gerçek yükleme öncesinde sunucu özel depolamadaki nesnenin sahibini, dosya t
 
 ### Mühür denemesi
 Vercel önizlemesinde /tr/profile?sekme=kitaplik&eser=platon-devlet#muhur-ekle bağlantısını oturum açmadan deneyin. Önce Rubailer seçildiğinde nüsha eklenmez. Devlet için iki farklı baskı seçildiğinde iki ayrı bağlantı ve tek ×4 görünür. Aynı baskı tekrar sayılmaz. Bu örnekler bellekte tutulur ve gerçek yetki vermez.
-Önizlemede mühür oluşturma ve kullanma uçları varsayılan olarak kapalıdır. Yalnız ayrı test projesinde sunucuya KEVSER_TEST_SUPABASE_REF tanımlanır ve proje adresi birebir eşleşirse açılır. Bu kontrol diğer uçları kapsamaz.
+Önizlemede mühür oluşturma ve kullanma uçları varsayılan olarak kapalıdır. Yalnız ayrı test projesinde sunucuya KEVSER_TEST_SUPABASE_REF tanımlanır ve proje adresi birebir eşleşirse açılır. Önizlemedeki genel yazma koruması da aynı eşleşmeyi kullanır. Bazı özellikler ayrıca kendi ayarının açılmasını gerektirir. /tr/onizleme rehberinden yapılandırma durumunu inceleyin.
 
 Kitaplıktan “Bu seçimle oy gücünü dene” bağlantısını açın. İki Devlet nüshası ve sıfır Rubailer nüshasıyla Devlet için +70, Rubailer için −70 verin. Sonuç +280 ve −70 olmalı. Her iki bakiye de 30 olur. Bağlantı yalnızca örnek baskı kimliklerini taşır. Ayrı test veritabanı yapılandırılana kadar önizlemede gerçek oy kaydı kapalıdır.
 
@@ -118,3 +118,10 @@ Yönetici panelinde eşiğe ulaşmış bir kitap seçin. Ortalaması 800 ve bekl
 
 Aynı sekmede misafir olarak bir eser ekleyin ve ikinci sayfaya geçin. Üye girişi yapınca örnek raf boş başlamalı. Aynı eseri üçüncü sayfada bırakıp başka bir üyeye geçin. Yeni üye ilk iki rafın seçimlerini veya okuma konumlarını görmemeli. İlk üyeye döndüğünüzde üçüncü, çıkış yaptığınızda misafir için ikinci sayfa hatırlanmalı. Bu ayrım sekme içindedir. Önceki sürümün sahibi belirsiz kayıtları otomatik aktarılmaz.
 /tr/books/ekin-tuna/kiyida-bir-ev/tr#ornek-metin üzerinden ikinci sayfaya geçin. Kapatıp ücretsiz örneği rafa ekleyin. Aynı sekmede profildeki “Örneğe devam et” bağlantısı ikinci sayfaya döner. Ücretli örneği eklemeden de okuyabilirsiniz. Dört eser için yazılan üçer sayfa temsili metindir. Konum bu sekmede eser başına ayrı tutulur.
+
+
+### Ayrı test ortamına geçiş
+- Önce boş bir test projesi seçin. Üretim verilerini kopyalamayın. Test hesabı ve örnek kayıtlar kullanın.
+- Yalnız korumalı önizleme dalında veritabanı adresi, test projesi kimliği ve sunucu anahtarının aynı test projesine ait olduğunu kontrol edin. Anahtarı belgelere yazmayın.
+- Şema ve depolama izinlerini doğrulayın. Üye işlemlerini tek tek deneyin. Dış bildirim, sosyal paylaşım ve ödeme başlatmayın.
+- Sadece rehberde görünen ayar bilgisiyle kabul vermeyin. İki ayrı test hesabıyla yetki ve gizlilik denetimi yapın.
