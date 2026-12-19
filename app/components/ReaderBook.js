@@ -139,7 +139,8 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
           {file(view.parent.row)}<p>{view.parent.row.content}</p>
         </details>
         <small>{new Date(answer.created_at).toLocaleString("tr-TR")}{answer.score!=null&&" · "+(answer.score||"–")+" puan"}</small>
-        <p style={{whiteSpace:"pre-wrap"}}>{answer.content}</p>
+        {answer.title&&<h3 dir="auto">{answer.title}</h3>}{answer.summary&&<em dir="auto">{answer.summary}</em>}
+        <p dir="auto" lang={answer.language} style={{whiteSpace:"pre-wrap"}}>{answer.content}</p>
         <p>Yanıt genel puanı {answer.overall||"–"}</p>
         {replyForm?.(view.parent.row,answer)}
         {answer.author_answer&&<><h3>Katkı sahibinin karşılığı</h3><p>{answer.author_answer}</p></>}
@@ -150,7 +151,8 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
         {answer.series.length>0&&<section><h3>Yanıt dizisi ({answer.series.length})</h3>
           {answer.series.map((child,index)=><article key={child.id} style={{borderLeft:"2px solid #d5af6b",paddingLeft:18,marginBlock:20}}>
             <small>Yanıt {index+1} · {child.user_id===view.parent.row.user_id?"Yorum sahibi":"Yanıt sahibi"} · {new Date(child.created_at).toLocaleString("tr-TR")} · {child.score||"–"} puan</small>
-            <p style={{whiteSpace:"pre-wrap"}}>{child.content}</p>
+            {child.title&&<h4 dir="auto">{child.title}</h4>}{child.summary&&<em dir="auto">{child.summary}</em>}
+            <p dir="auto" lang={child.language} style={{whiteSpace:"pre-wrap"}}>{child.content}</p>
             {replyForm?.(view.parent.row,answer)} {replyVote?.(view.parent.row,child)} {removeItem?.(view.parent.row,child,close)}
           </article>)}
         </section>}
@@ -173,7 +175,7 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
         {replyForm?.(row)} {removeItem?.(row,null,close)}
         {replies(row).map(r=><article key={r.id} style={{maxWidth:870,margin:"20px auto",borderTop:"1px solid #dac9ab",paddingTop:15,overflowWrap:"anywhere"}}>
           <small>{new Date(r.created_at).toLocaleString("tr-TR")}{r.score!=null&&" · "+(r.score||"–")+" puan"}</small>
-          <p>{r.content?.slice(0,180)}{r.content?.length>180?"…":""}</p>
+          {r.title&&<h4 dir="auto">{r.title}</h4>}<p dir="auto">{r.content?.slice(0,180)}{r.content?.length>180?"…":""}</p>
           {replyVote?.(row,r)}
           {r.author_answer&&<small>Katkı sahibi yanıtladı　</small>}
           <button onClick={()=>open({answer:r,parent:view,title:"Yanıt"})}>Yanıtı büyüt{r.series.length?" · "+r.series.length+" yanıt":""}</button>

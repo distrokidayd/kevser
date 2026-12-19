@@ -47,3 +47,9 @@ Sırada yazarın tek yanıt, seçili devamlar veya tüm diziyi baskıya önermes
 20261219_owner_removal.sql ve KEVSER_OWNER_REMOVAL seçeneği ile yalnızca sahibine Sil görünür. Hayır ile vazgeçilebilir. Evet onayı, sahiplik ve baskı kilidi sunucuda denetlenir. Ana katkı kaldırıldığında bağlı yanıtlar görünümden çıkar, kalan her yanıt sahibine tek bildirim kaydı ayrılır. Tek bir yanıt kaldırıldığında diğer iletiler korunur. Kök için sadece devam iletileri varsa anonim bir yer tutucu döner. Denetim amacıyla veritabanındaki içerikler fiziksel olarak silinmez. Kaldırılmış köke yeni yanıt yazılamaz.
 
 175 Node testi, 28 dosyalı izole kurulum ve yükseltme geçti. Üretim ayarları değiştirilmedi ve gerçek bildirim gönderilmedi. Sırada yanıt penceresinde Yazı, Görüntü aktarımı ve Ses seçenekleri, kilitli tür ve bölüm, profil dili, yazı önizlemesi ve güvenli taslaklar var. Yanit-v12.html örneğini kullan. Sonra kitap sohbeti ve etkinliklere geç.
+
+## Yanıt oluşturma penceresi
+
+Yanit-v12 düzeninde iki sabit alan, profil dilinden başlangıç tercihi, 60 karakter başlık, 140 karakter açıklama ve 250 kelimelik sayfalar eklendi. Metinde uygulama kaynaklı karakter sınırı yok. 20261219_reply_fields.sql ilk yanıt ve devam alanlarını tek işlemde kaydeder. Tekrarlanan istekte değişmiş alanları reddeder. 176 Node testi, 29 dosyalı izole yeni kurulum ve yükseltme, yazı bölümleri testi geçti.
+
+Görüntü ve ses sekmeleri yerel dosya, tarayıcıda kayıt, oynatma ve indirme için hazırlandı. Gerçek cihazda kamera ve mikrofon denenmedi. Medya yükleme ve gönderim kapalı. Form taslağı yalnız bileşenin belleğinde kalır. Sırada kayıt sırasında kapanma ve sekme değişimi güvenliği, kullanıcı ve yanıt bazında taslak yedeği ve izole medya teslimi var. Ardından kitap sohbeti ve etkinlikler.

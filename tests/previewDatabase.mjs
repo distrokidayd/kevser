@@ -252,7 +252,14 @@ assert.equal((await one("select book_selection_progress($1) v",[slug])).waiting,
 const withdraw=(actor,main,reply=null,yes=true)=>one("select withdraw_reader_item($1,$2,$3,$4) v",[actor,main,reply,yes]);
 await assert.rejects(withdraw("writer",peer),{code:"P1001"});
 const removable=await one("insert into contributions(user_id,book_id,type,content) values('writer',$1,'commentary','Silme denemesi') returning id v",[ed.book_id]);
-const discussion=await one("select join_book_discussion('reader',$1,null,'Bir',gen_random_uuid()) v",[removable]);
+const token=await one("select gen_random_uuid() v");
+const write=(title,summary="Özet",request=token)=>one("select write_reader_reply('reader',$1,null,'Bir',$2,$3,$4,'tr') v",[removable,request,title,summary]);
+const discussion=await write("Başlık");
+assert.equal(await write("Başlık"),discussion);
+await assert.rejects(write("Değişti"),{code:"22023"});
+await assert.rejects(write("a".repeat(61),"",await one("select gen_random_uuid() v")),{code:"23514"});
+assert.equal(await one("select count(*)::int v from discussion_replies where thread_id=$1",[discussion]),1);
+assert.equal(await one("select reply_title||reply_summary||reply_language v from discussion_replies where thread_id=$1",[discussion]),"BaşlıkÖzettr");
 const first=await one("select id v from discussion_replies where thread_id=$1",[discussion]);
 await one("select continue_reply('writer',$1,$2,'İki',gen_random_uuid()) v",[removable,first]);
 await assert.rejects(withdraw("writer",removable,first),{code:"P1001"});

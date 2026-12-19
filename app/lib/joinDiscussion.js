@@ -1,3 +1,4 @@
+import {languageNames} from "./classicLabels";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "./classicServer";
 import {previewSealsOnly} from "./sealPreview.mjs";
@@ -15,7 +16,17 @@ export async function joinDiscussion(request,reply) {
   if(continuation&&(!reply||!body.contribution_id||body.thread_id||!body.request_id)){
     return Response.json({error:"İlgili yanıtı kontrol edin."},{status:400});
   }
-  const {data,error}=continuation?await classicDb().rpc("continue_reply",{
+  const fields=body.fields;
+  if(fields!=null&&(!reply||!body.request_id||!body.contribution_id||body.thread_id||
+    typeof fields.title!=="string"||fields.title.length>60||typeof fields.summary!=="string"||
+    fields.summary.length>140||typeof fields.language!=="string"||!Object.hasOwn(languageNames,fields.language))){
+    return Response.json({error:"Başlık, açıklama ve dili kontrol edin."},{status:400});
+  }
+  const {data,error}=fields?await classicDb().rpc("write_reader_reply",{
+    p_member:userId,p_contribution:body.contribution_id,p_root:body.root_reply_id??null,
+    p_content:content,p_request:body.request_id,p_title:fields.title.trim(),
+    p_summary:fields.summary.trim(),p_language:fields.language
+  }):continuation?await classicDb().rpc("continue_reply",{
     p_member:userId,p_contribution:body.contribution_id,p_root:body.root_reply_id,
     p_content:content,p_request:body.request_id
   }):await classicDb().rpc("join_book_discussion",{
