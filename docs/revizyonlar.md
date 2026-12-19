@@ -269,3 +269,7 @@ Sıradaki adım son kararlar ve korumalı önizleme arasında kalan işlev farkl
 ## 19 Aralık 2026 · Bağlı baskıdan asıl tartışmaya geçiş
 Okur tarafında bağlı baskılardaki yanıtlar kopyalanmadığı hâlde kartların sıfır yanıt göstermesi düzeltildi. Kart, büyütülmüş içerik ve ayrıntılar kaynak baskıyı işaret ediyor. Bağlantı aynı eserin doğru baskısındaki katkıya gidiyor. Yükleme hatasında yanıt sayısı sıfır varsayılmıyor. 252 test geçti.
 Yönetici tarafında puan eşikleri, yayıncı tarafında EPUB stüdyosu mevcut. Uzak yazma ve gerçek hesaplarla denemeler hâlen kapsam dışında. Sonraki adım bağlı baskılarda yanıtların içeriğini aktarmadan genel puan ve yanıt sayısının doğru gösterilmesini izole verilerle sınamak.
+
+## 19 Aralık 2026 · Bağlı katkıların puanları
+Bağlı baskıdaki kartlara yanıt metni ve üye kimliği taşımadan yanıt dizisi sayısı ve genel puan aktarımı hazırlandı. Yanıtlar ve devamları çarpansız ve bir kez sayılıyor. Askıya alınan yanıt dizileri gizli. Özet yoksa kaynak baskı bağlantısı korunuyor. 254 test, izole kurulum ve yükseltme (40 değişiklik) ve yazılı katkı denemesi geçti. Uzak veritabanında işlem yapılmadı.
+Sonraki iş seçimde yanıt puanlarının askıya alınmış ve silinmiş kökler için kart ile aynı kurala göre hesaplandığını doğrulamak. Yazılı katkı desteği hâlen ayrı staging betiğinde, test ortamının temiz kurulumuna alınmasını incele.

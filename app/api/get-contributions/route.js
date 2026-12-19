@@ -42,6 +42,19 @@ async function listComments(slug,edition) {
       const meta=metadata.get(r.id);
       return meta?{...r,title:meta.title,summary:meta.summary,category:meta.category,section:meta.section,origin:meta.origin}:r;
     });
+    const linked=visible.filter(r=>edition&&r.origin&&r.origin!==edition&&r.status==="active");
+    for(let i=0;i<linked.length;i+=75){
+      const batch=linked.slice(i,i+75);
+      const {data,error}=await db.from("linked_reply_totals")
+        .select("contribution_id,reply_count,reply_delta").in("contribution_id",batch.map(r=>r.id));
+      if(error)continue;
+      const totals=new Map(data.map(t=>[t.contribution_id,t]));
+      for(const row of batch){
+        const entry=totals.get(row.id);
+        if(entry&&Number.isSafeInteger(entry.reply_count)&&Number.isSafeInteger(entry.reply_delta))
+          row.linkedTotals={count:entry.reply_count,delta:entry.reply_delta};
+      }
+    }
   }
   const authors=[...new Set(visible.filter(r=>r.status==="active").map(r=>r.user_id).filter(Boolean))];
   if(process.env.VERCEL_ENV==="preview"&&process.env.KEVSER_SUHUF==="enabled"){

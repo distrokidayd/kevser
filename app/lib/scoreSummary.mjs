@@ -25,3 +25,9 @@ export function replyPoints(reply,unavailable=false){
  const format=n=>Number.isSafeInteger(n)&&n!==0?n.toLocaleString("tr-TR"):"–";
  return {direct:format(reply.withdrawn?0:reply.score),thread:format(reply.overall)};
 }
+
+export function linkedSummary(row){
+ const totals=row.linkedTotals;
+ if(!Number.isSafeInteger(totals?.count)||totals.count<0||!Number.isSafeInteger(totals.delta))return null;
+ return {count:totals.count,display:scoreSummary(row.score,[{score:totals.delta}]).display};
+}

@@ -6,7 +6,7 @@ import {findContribution} from "../lib/readerLinks.mjs";
 import {useState,useRef,useEffect} from "react";
 import {sectionLabel} from "../lib/writtenDrafts.mjs";
 import {rankedReplies,groupSeries} from "../lib/readerReplies.mjs";
-import {scoreSummary,replyPoints} from "../lib/scoreSummary.mjs";
+import {linkedSummary,scoreSummary,replyPoints} from "../lib/scoreSummary.mjs";
 import VoteHistory from "./VoteHistory";
 import ReaderMedia from "./ReaderMedia";
 import TranslatedContent from "./TranslatedContent";
@@ -53,13 +53,17 @@ export default function ReaderBook({discussionLink=()=>null,title,author,bookSlu
     return ()=>window.removeEventListener("hashchange",reveal);
   },[sample,showTranslations,loading,rows,published,current,total]);
   function countLabel(row){
-    return discussionLink(row)?"Yanıtlar kaynak baskıda":retryReplies?"Yanıt sayısı alınamadı":replies(row).length+" yanıt";
+    if(discussionLink(row)){
+      const totals=linkedSummary(row);
+      return totals?totals.count+" yanıt · kaynak baskıda":"Yanıtlar kaynak baskıda";
+    }
+    return retryReplies?"Yanıt sayısı alınamadı":replies(row).length+" yanıt";
   }
   function scores(row){
     const {main,display}=scoreSummary(row.score,retryReplies?[]:rankedReplies(threads,row.id));
     return <span style={{display:"flex",flexWrap:"wrap",gap:5}}>
       <strong style={{color:"#1c4681",background:"#e4eeff",padding:"4px 7px",borderRadius:5}}>Asıl puan {main}</strong>
-      <strong style={{color:"#075338",background:"#daf1e6",padding:"4px 7px",borderRadius:5}}>Genel puan {discussionLink(row)?"kaynak baskıda":retryReplies?"…":display}</strong>
+      <strong style={{color:"#075338",background:"#daf1e6",padding:"4px 7px",borderRadius:5}}>Genel puan {discussionLink(row)?(linkedSummary(row)?.display??"kaynak baskıda"):retryReplies?"…":display}</strong>
     </span>;
   }
   function replyBadges(item){
