@@ -1,5 +1,5 @@
 "use client";
-import {classicState} from "../lib/classicTrial.mjs";
+import {classicShelves} from "../lib/classicTrial.mjs";
 import {useState} from "react";
 import books from "../lib/klasikler.json";
 import {languageNames,workUrl,priceText} from "../lib/classicLabels";
@@ -41,18 +41,28 @@ export default function ClassicShelf({editions,lang,localLanguage,workId,initial
 export function ClassicLibrary({lang,library,filtered}){
  if(library.loading)return <p>Kitaplık yükleniyor…</p>;
  if(library.error)return <p>Kitaplık yüklenemedi. <button onClick={library.reload}>Tekrar dene</button></p>;
+ const shelves=classicShelves(library.items,books);
  return <section>
- {library.trial&&<p role="status">{library.storageError?"Deneme seçimlerine erişilemedi.":"Deneme etiketli baskılar bu sekmede tutulur. Hesabınız ve ödeme durumunuz değişmez."}</p>}
- {[["owned","Kitaplığım"],["pending","Satın alınmayı bekleyenler"],["free","Artık ücretsiz"],["unknown","Baskı bilgisi bekleniyor"]].map(([status,label])=>{
- const rows=library.items.filter(i=>classicState(i.classic_editions,i.status).group===status);
- if(!rows.length&&(status==="free"||status==="unknown"))return null;
- return <section key={status}><h2>{label} ({rows.length})</h2>{rows.length?<ul>{rows.map(i=>{
- if(!i.classic_editions)return <li key={i.edition_id}>Baskı bilgileri eksik.</li>;
- const ed=i.classic_editions,book=books.find(b=>b.id===ed.work_id);
- return <li key={i.edition_id}><a href={workUrl(lang,ed.work_id,ed.language)}>{book?.title||ed.work_id} · {languageNames[ed.language]||ed.language}</a>{status==="pending"&&" · "+priceText(ed.price_kurus)}
- {status==="free"&&<> · <a href={workUrl(lang,ed.work_id,ed.language)+"?islem=kitaplik#baski-secimi"}>Ücretsiz edinimi onayla →</a></>}
+ {library.trial&&<p role="status">{library.storageError?"Deneme seçimlerine erişilemedi.":"Deneme seçimleri yalnızca bu sekmede tutulur. Hesabınız ve ödeme durumunuz değişmez."}</p>}
+ {!shelves.length&&<p>{filtered?"Aramanıza uygun klasik bulunamadı.":"Henüz klasik eser eklemediniz."}</p>}
+ {shelves.map(({trial,groups,total})=><section key={String(trial)} style={{background:trial?"#fcf6e9":"#f2faf7",border:"1px solid "+(trial?"#ded0b2":"#c4ded4"),borderRadius:16,padding:20,marginBlock:16,color:"#153e3b"}}>
+ <h2 style={{marginTop:0}}>{trial?"Klasikler · Deneme rafı":"Klasikler · Hesabım"}</h2>
+ {Object.entries({owned:"Kitaplığım",pending:"Satın alınmayı bekleyenler",free:"Artık ücretsiz",unknown:"Baskı bilgisi bekleniyor"}).map(([status,label])=>{
+ const rows=groups[status];
+ if(!rows.length)return null;
+ return <section key={status}><h3>{label} ({rows.length})</h3>
+ {status==="pending"&&<p>{filtered?"Görünenlerin ":""}{trial?"Deneme toplamı":"Bekleyen tutar"} · {priceText(total)}</p>}
+ <ul>{rows.map(i=>{
+ const ed=i.classic_editions,book=books.find(b=>b.id===ed?.work_id);
+ const path=status==="unknown"?null:workUrl(lang,ed.work_id,ed.language);
+ return <li key={i.edition_id} style={{marginBlock:12}}>
+ {path?<a href={path}>{book.title} · {languageNames[ed.language]||ed.language}</a>:<span>{book?.title||"Baskı"} · Baskı bilgileri doğrulanamadı.</span>}
+ {status==="pending"&&" · "+priceText(ed.price_kurus)}
+ {status==="free"&&<> · <a href={path+"?islem=kitaplik#baski-secimi"}>Ücretsiz edinimi onayla →</a></>}
  {status==="owned"&&<> · <a href={"/api/classic-access/"+encodeURIComponent(i.edition_id)+"?lang="+lang}>Baskıyı aç</a></>}
- {i.trial&&<> · Deneme <button onClick={()=>library.select(i.edition_id,false)}>Denemeden çıkar</button></>}</li>
- })}</ul>:<p>{filtered?"Bu bölümde eşleşme yok.":"Bu bölümde henüz kitap yok."}</p>}</section>
- })}</section>
+ {trial&&<> · <button onClick={()=>library.select(i.edition_id,false)}>Denemeden çıkar</button></>}</li>
+ })}</ul></section>
+ })}
+ </section>)}
+ </section>
 }

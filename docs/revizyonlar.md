@@ -129,3 +129,7 @@ Sırada profil ve mühür akışını incele. Profil puanının üyeye görünme
 ## 19 Aralık 2026 · Mühürlü nüshalar
 Kitaplık tam mühür kodunu tarayıcıya göndermiyor. Uzun kodların son dört karakteri görünür. Ürün ve dil tutarlıysa yalnız eşleşen baskı açılır. Aynı dilde birden fazla baskı varsa ürün numarası olmadan rastgele seçim yapılmaz. Eser adresi kitap kaydından alınır. Ana katkı ve yanıttaki oy gücü ayrı gösterilir.
 192 test ile bellekte hedefli mühür, oy hakları ve temiz kurulum geçti. Son alan düzeltmesinden sonra iki baskı testi yeniden geçti. Sırada katalogdan eklenen ücretsiz ve bekleyen baskıların kitaplıkta ayrılması, ardından stüdyo var.
+
+## 19 Aralık 2026 · Klasikler rafı
+Profilde deneme ve hesap rafları ayrı bölümlerde. Her rafta edinilen, bekleyen, sonradan ücretsiz olan ve doğrulanamayan baskılar ayrı gösterilir. Bekleyen tutar yalnız o raftaki görünür, doğrulanmış fiyatlı bekleyen baskılardan oluşur. Eksik eser adresi veya uyuşmayan baskı kimliği sayfayı kesmez ve erişim bağlantısı üretmez. Ödeme alınmaz.
+194 test ve bellekteki 38 geçişli kurulum geçti. Sırada stüdyoda çalışma planı ve EPUB kaydının incelenmesi var.

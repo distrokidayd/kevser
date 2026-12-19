@@ -40,3 +40,24 @@ export function classicState(edition,status){
    readable:known&&(owned||price===0),
    group:!known?"unknown":owned?"owned":pending?"pending":newlyFree?"free":null};
 }
+
+export function classicShelves(items,works){
+ const available=new Set(works.map(book=>book.id));
+ const shelves=[];
+ for(const trial of [false,true]){
+   const groups={owned:[],pending:[],free:[],unknown:[]};
+   let total=0;
+   for(const item of items){
+     if(Boolean(item.trial)!==trial)continue;
+     const ed=item.classic_editions;
+     const state=classicState(ed,item.status);
+     const valid=ed && available.has(ed.work_id) && ed.language && item.edition_id &&
+       (!ed.id||ed.id===item.edition_id);
+     const group=valid && state.group || "unknown";
+     groups[group].push(item);
+     if(group==="pending")total+=ed.price_kurus;
+   }
+   if(Object.values(groups).some(rows=>rows.length))shelves.push({trial,groups,total});
+ }
+ return shelves;
+}
