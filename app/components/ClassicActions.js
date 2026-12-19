@@ -10,7 +10,7 @@ import s from "./classicShelf.module.css";
 export default function ClassicActions({edition,lang,library,detail=false,resume=false,priceShown=false}){
   const status=library.statuses[edition.id];
   const {isSignedIn,isLoaded,userId}=useAuth();
-  const path=workUrl(lang,edition.work_id,edition.language);
+  const path=workUrl(lang,edition.work_id,edition.language,edition.id);
   const back=editionReturn(path);
   const [busy,setBusy]=useState(false),[error,setError]=useState("");
   const {paid,owned,pending,newlyFree,readable,known}=classicState(edition,status);

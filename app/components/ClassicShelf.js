@@ -1,4 +1,5 @@
 "use client";
+import {editionDetail,editionReturn} from "../lib/editionReturn.mjs";
 import {classicShelves} from "../lib/classicTrial.mjs";
 import {useState} from "react";
 import books from "../lib/klasikler.json";
@@ -13,7 +14,7 @@ function Book({book, editions, initial, lang, library, detail}){
  const edition=editions.find(e=>e.id===choice)||editions[0];
  return <article className={s.card}>
    <div className={s.book}><img src={"/eserler/"+book.cover} alt="" width="64" height="92"/><div><h2>{book.title}</h2><p>{book.author}</p></div></div>
-   <div className={s.pills} aria-label="Baskı dili">{[...editions].sort((a,b)=>Number(b.is_original)-Number(a.is_original)).map(e=><button key={e.id} onClick={()=>choose(e.id)} aria-pressed={e.id===edition.id}>{e.language.toUpperCase()}{e.is_original?" · Özgün":""}</button>)}</div>
+   <div className={s.pills} aria-label="Baskı dili">{[...editions].sort((a,b)=>Number(b.is_original)-Number(a.is_original)).map(e=><button key={e.id} onClick={()=>choose(e.id)} aria-pressed={e.id===edition.id}>{e.language.toUpperCase()}{e.is_original?" · Özgün":""}{editionDetail(editions,e)}</button>)}</div>
    <small>{languageNames[edition.language]||edition.language} · {edition.price_kurus?priceText(edition.price_kurus):"Ücretsiz"}</small>
    <ClassicActions edition={edition} lang={lang} library={library} detail={detail}/>
    {detail&&edition.source_kind==="catalog"&&<a href={"/api/classic-access/"+edition.id+"?download=1"}>EPUB indir</a>}
@@ -54,11 +55,11 @@ export function ClassicLibrary({lang,library,filtered}){
  {status==="pending"&&<p>{filtered?"Görünenlerin ":""}{trial?"Deneme toplamı":"Bekleyen tutar"} · {priceText(total)}</p>}
  <ul>{rows.map(i=>{
  const ed=i.classic_editions,book=books.find(b=>b.id===ed?.work_id);
- const path=status==="unknown"?null:workUrl(lang,ed.work_id,ed.language);
+ const path=status==="unknown"?null:workUrl(lang,ed.work_id,ed.language,ed.id||i.edition_id);
  return <li key={i.edition_id} style={{marginBlock:12}}>
  {path?<a href={path}>{book.title} · {languageNames[ed.language]||ed.language}</a>:<span>{book?.title||"Baskı"} · Baskı bilgileri doğrulanamadı.</span>}
  {status==="pending"&&" · "+priceText(ed.price_kurus)}
- {status==="free"&&<> · <a href={path+"?islem=kitaplik#baski-secimi"}>Ücretsiz edinimi onayla →</a></>}
+ {status==="free"&&<> · <a href={editionReturn(path)}>Ücretsiz edinimi onayla →</a></>}
  {status==="owned"&&<> · <a href={"/api/classic-access/"+encodeURIComponent(i.edition_id)+"?lang="+lang}>Baskıyı aç</a></>}
  {trial&&<> · <button onClick={()=>library.select(i.edition_id,false)}>Denemeden çıkar</button></>}</li>
  })}</ul></section>

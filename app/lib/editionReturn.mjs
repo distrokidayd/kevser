@@ -1,5 +1,5 @@
 export function editionReturn(path){
-  return path+"?islem=kitaplik#baski-secimi";
+  return path+(path.includes("?")?"&":"?")+"islem=kitaplik#baski-secimi";
 }
 
 export function selectionMessage({owned,pending,paid,loading,error}){
@@ -10,4 +10,20 @@ export function selectionMessage({owned,pending,paid,loading,error}){
   return paid
     ? "Baskıyı ve fiyatı kontrol edip kitaplığınıza ekleyin. Bu adımda ödeme yapılmaz."
     : "Bu ücretsiz baskıyı kitaplığınıza eklemek için seçiminizi onaylayın.";
+}
+
+export function editionSuffix(work,language,id){
+ return id==null||id===work+"-"+language?"":"?baski="+encodeURIComponent(id);
+}
+
+export function resolveEdition(rows,work,language,id){
+ const matching=rows.filter(row=>row.work_id===work&&row.language===language);
+ if(id!==undefined)return typeof id==="string"&&id?matching.find(row=>row.id===id):undefined;
+ return matching.find(row=>row.id===work+"-"+language)||
+   matching.sort((a,b)=>Number(b.is_original)-Number(a.is_original)||(a.id<b.id?-1:1))[0];
+}
+
+export function editionDetail(rows,row){
+ if(!rows.some(other=>other.id!==row.id&&other.language===row.language&&other.work_id===row.work_id))return "";
+ return " · "+(row.translator||row.id);
 }

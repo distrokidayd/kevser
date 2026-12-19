@@ -209,3 +209,7 @@ Sırada katkı formunda kitap bağlama seçeneklerini denetlemek var. Bir eserin
 ## 19 Aralık 2026 · Kitap bağlama
 Yazı formu ve son kontrol, aynı eserin diğer baskılarını dil, özgün baskı veya çeviri bilgisi ve baskı koduyla gösteriyor. Kayıtlı taslakta artık listelenmeyen seçim varsa okur uyarılıyor. Eski sürüm değişmiyor. Medya sekmelerinde bağlama gizli, yanıtlarda yok. 228 test geçti.
 Aynı dilde iki ayrı çeviri için form örnek verilerle sınandı. Gerçek katalogda unique(work_id,language) ve dil üzerinden çalışan yönlendirme henüz bunu engelliyor. Sırada bu kısıtı kaldırmadan önce dil başına birden çok baskının bağlantılarını ayırt etmek ve eski adresleri korumak var.
+
+## 19 Aralık 2026 · Aynı dilde farklı baskı bağlantıları
+Klasikler, kitaplık, Okur Alanı katalog bağlantıları ve kitap sayfası ek baskıları baski parametresiyle ayırıyor. Standart baskıların adresleri korunuyor. Girişten dönüşte seçim korunuyor. Başka kitaba veya başka dile ait baskı kodu hatalıysa sayfa yanlış baskıya geçmiyor. 230 test geçti.
+Veritabanındaki tekillik henüz korunuyor. Sırada profil taslakları, okuma ekranı, kopyalama ve Okur Alanı kartlarında dil koduna dayalı seçimleri incelemek, ek baskı kimliğinin kaybolmasını önlemek var.

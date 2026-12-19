@@ -1,3 +1,4 @@
+import {resolveEdition,editionDetail} from "../../../../../lib/editionReturn.mjs";
 import {notFound} from "next/navigation";
 import {previewSealsOnly} from "../../../../../lib/sealPreview.mjs";
 import BookDiscussionPage from "../../../../../components/BookDiscussionPage";
@@ -24,10 +25,11 @@ export default async function EditionPage({params,searchParams}){
      editionPanel={<PopularSample sample={sample}/>}/>;
  }
  const editions=await classicEditions(book.id);
- const edition=editions.find(e=>e.language===language);
- if(!edition)notFound();
  const query=await searchParams;
+ const edition=resolveEdition(editions,book.id,language,query.baski);
+ if(!edition)notFound();
+
  const credits=process.env.KEVSER_READER_RELATIONS==="enabled"&&process.env.KEVSER_EDITION_CREDITS==="enabled"
    ?await editionMembers(classicDb(),edition,book):{};
- return <BookDiscussionPage credits={credits} trialVotes={previewSealsOnly(process.env)} showMedia={process.env.VERCEL_ENV==="preview"} relations={process.env.KEVSER_READER_RELATIONS==="enabled"} editions={editions} key={edition.id} editionKey={edition.id} showTranslations={query.sekme==="ceviriler"} author={book.author} title={book.title} bookSlug={author+"-"+work} languageLabel={(languageNames[language]||language)+(edition.is_original?" · Özgün baskı":" · Çeviri")} editionPanel={<EditionPanel resume={query.islem==="kitaplik"} lang={lang} edition={edition} editions={editions}/>}/>;
+ return <BookDiscussionPage credits={credits} trialVotes={previewSealsOnly(process.env)} showMedia={process.env.VERCEL_ENV==="preview"} relations={process.env.KEVSER_READER_RELATIONS==="enabled"} editions={editions} key={edition.id} editionKey={edition.id} showTranslations={query.sekme==="ceviriler"} author={book.author} title={book.title} bookSlug={author+"-"+work} languageLabel={(languageNames[language]||language)+(edition.is_original?" · Özgün baskı":" · Çeviri")+editionDetail(editions,edition)} editionPanel={<EditionPanel resume={query.islem==="kitaplik"} lang={lang} edition={edition} editions={editions}/>}/>;
 }
