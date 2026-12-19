@@ -185,3 +185,7 @@ Büyütülen ana katkı ve yanıtta Oyla düğmesi, sayfayı kapatmadan yön ve 
 ## 19 Aralık 2026 · Yanıt formu
 Ana katkıda Yanıtlara git, Yanıtla ve Oyla işlemleri metnin başında bir araya getirildi. Büyütülen yanıtta da Yanıtla ile Oyla yan yana. Mevcut iki kişilik dizi kuralı korunur. Yazı, görüntü ve ses arasında geçişte başlık, açıklama ve dil ayrı tutulur. Gönderim yalnız ilgili sekmenin alanlarını sıfırlar.
 219 test geçti. Sırada ses ve görüntü kaydında izin reddi, iptal ve tarayıcı kaynaklarının bırakılması kontrolleri var.
+
+## 19 Aralık 2026 · Yanıtta kayıt iptali
+Kamera veya mikrofon izni beklenirken vazgeçilebilir. İzin geç verilirse gelen akış bırakılır. Kaydı iptal etmek onay ister. İptal veya hatadan sonra gelen bitiş olayı kısmi kayıtla önceki dosyayı değiştiremez.
+222 test geçti. Kaydedici ve aygıtlar benzetimle sınandı, fiziksel kamera ve mikrofon kullanılmadı. Sonraki kontrol ana katkıdaki medya kaydı ile yanıttaki davranışı karşılaştırmak.
