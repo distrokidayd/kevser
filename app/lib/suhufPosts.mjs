@@ -14,5 +14,12 @@ export function postOrder(items){
 }
 export function visitorItems(page,active){
  if(!page.visible||!page.tabs.includes(active))return [];
- return page.items.filter(i=>i.section===active&&!page.hidden?.includes(i.key)&&(active!=="posts"||i.published));
+ return page.items.filter(i=>i.section===active&&!page.hidden?.includes(i.key)&&(active!=="posts"||i.published)&&
+   (!i.network||(i.published&&page.tabs.includes(i.network))));
+}
+
+export function sharedTarget(page,hash){
+ if(!hash||!page.visible)return null;
+ const match=page.items.find(i=>"#"+i.section+"-"+i.key===hash);
+ return match&&visitorItems(page,match.section).includes(match)?match:null;
 }

@@ -8,7 +8,7 @@ import {videoId} from "../lib/suhufSources.mjs";
 import SuhufMedia from "./SuhufMedia";
 import SuhufSources from "./SuhufSources";
 import SuhufComposer from "./SuhufComposer";
-import {kinds,postOrder,visitorItems} from "../lib/suhufPosts.mjs";
+import {kinds,postOrder,visitorItems,sharedTarget} from "../lib/suhufPosts.mjs";
 import s from "./suhuf.module.css";
 const initial={font:"serif",motion:false,tint:null,handle:"",name:"",bio:"",two:true,theme:"paper",visible:false,tabs:["posts"],hidden:[],revision:0};
 const slots={avatar:"Profil fotoğrafı",cover:"Kapak görseli",wallpaper:"Arka plan"};
@@ -38,6 +38,7 @@ function Profile({handle}){
  const [tab,choose]=useState(null),[offline,trial]=useState(false),[busy,lock]=useState(false);
  const [pictures,put]=useState({}),[urls,show]=useState({}),[paused,pause]=useState(false);
  const [visitor,preview]=useState(false),[entry,write]=useState(null);
+ const [destination,jump]=useState(null);
  const edit=!handle&&!visitor;
  useEffect(()=>{
    const next=Object.fromEntries(Object.entries(pictures).map(([k,v])=>[k,URL.createObjectURL(v)]));
@@ -51,10 +52,6 @@ function Profile({handle}){
      if(!r.ok)throw Error(r.status===401?"Suhuf sayfanızı düzenlemek için giriş yapın.":r.status===404?"Bu sayfa görüntülenemiyor.":"Sayfa yüklenemedi.");
      const d=await r.json();
      if(!c.signal.aborted){
-       if(handle&&window.location.hash){
-         const target=d.items.find(i=>"#"+i.section+"-"+i.key===window.location.hash);
-         if(target){choose(target.section);expand(true)}
-       }
        trial(!!d.offline);
        set(handle?d:{...initial,...d.page,items:d.items||[]});
      }
@@ -62,11 +59,24 @@ function Profile({handle}){
    return ()=>c.abort();
  },[handle]);
  useEffect(()=>{
-   if(handle&&page&&all&&window.location.hash)document.getElementById(window.location.hash.slice(1))?.scrollIntoView({block:"center"});
- },[handle,page,all]);
+   if(!handle||!page)return;
+   function follow(){
+     const hash=window.location.hash;
+     const target=sharedTarget({...page,visible:true},hash);
+     jump(hash?{hash,found:!!target}:null);
+     choose(target?.section||null);
+     expand(!!target);
+   }
+   follow();
+   window.addEventListener("hashchange",follow);
+   return ()=>window.removeEventListener("hashchange",follow);
+ },[handle,page]);
+ useEffect(()=>{
+   if(destination?.found&&all)document.getElementById(destination.hash.slice(1))?.scrollIntoView({block:"center"});
+ },[destination,all]);
  if(!page)return <main className={s.page}><p>{status||"Suhuf hazırlanıyor…"}</p></main>;
  const active=page.tabs.includes(tab)?tab:page.tabs[0];
- const items=postOrder(edit?page.items.filter(i=>i.section===active&&(!i.network||page.tabs.includes(i.network))):visitorItems({...page,visible:handle?true:page.visible},active).filter(i=>!i.network||i.published&&page.tabs.includes(i.network)));
+ const items=postOrder(edit?page.items.filter(i=>i.section===active&&(!i.network||page.tabs.includes(i.network))):visitorItems({...page,visible:handle?true:page.visible},active));
  function update(change){set(prev=>({...prev,...change}));tell("")}
  function src(slot){
    if(!page[slot])return null;
@@ -145,7 +155,8 @@ function Profile({handle}){
      </fieldset>
    </details>}
    {edit&&<SuhufSources page={page} offline={offline} change={items=>update({items})}/>}
-   <nav>{page.tabs.map(k=><button key={k} disabled={!!entry} aria-pressed={active===k} onClick={()=>{choose(k);expand(false)}}>{tabs[k]}</button>)}</nav>
+   <nav>{page.tabs.map(k=><button key={k} disabled={!!entry} aria-pressed={active===k} onClick={()=>{if(handle&&window.location.hash)history.replaceState(history.state,"",location.pathname+location.search);jump(null);choose(k);expand(false)}}>{tabs[k]}</button>)}</nav>
+   {destination&&!destination.found&&<p role="status">Paylaşılan içerik şu anda görüntülenemiyor. Sayfanın açık bölümlerini inceleyebilirsiniz.</p>}
    {edit&&active==="posts"&&!entry&&<div className={s.bar}>
      <button disabled={busy||(!offline&&!page.revision)} onClick={()=>write({section:"posts",key:"p-"+crypto.randomUUID(),kind:"note",title:"",body:"",source:"",pinned:false,published:false,revision:0})}>＋ Gönderi oluştur</button>
      {!offline&&!page.revision&&<small> Önce sayfa ayarlarınızı kaydedin.</small>}

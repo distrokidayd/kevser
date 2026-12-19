@@ -153,3 +153,7 @@ Okur Alanı’nda büyütülen yanıtta ve her devam iletisinde Yazar ve Ayrınt
 ## 19 Aralık 2026 · Eski okur bağlantıları
 Suhuf etkin önizlemesinde ana katkı sahibinin açık hesabı doğrudan /@kullanıcı adresine gider. Eski okur adresinde katkının yayıma açık olduğu ve sayfanın görünür olduğu doğrulanır. Gizli veya erişilemeyen profillerde eski katkı dökümü gösterilmez. Suhuf kapalıyken eski akış korunur.
 205 test geçti. Sonraki kontrol Suhuf sekme ve tekil kayıt gizliliğinin sosyal paylaşım ve alıntılarda korunması.
+
+## 19 Aralık 2026 · Suhuf paylaşım bağlantıları
+Suhuf içindeki bağlantılar sayfa açıkken de ilgili sekmeye geçip paylaşılan kayda kaydırır. Aynı kaydın kaynak ve ana akış bağlantıları ayrılır. Ziyaretçi görünümü ile paylaşım hedefi aynı görünürlük denetimini kullanır. Gizlenen veya bulunamayan kayıt için içeriği açıklamayan bir bilgi verilir.
+208 test geçti. Sonraki iş sosyal kaynak bağlantılarını ve taslak onaylarını gözden geçirip kullanıcıya kurulum ve önizleme durumunu açıkça göstermek.
