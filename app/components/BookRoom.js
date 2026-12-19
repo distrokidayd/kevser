@@ -1,5 +1,6 @@
 "use client";
 import {useState,useRef,useEffect} from "react";
+import {localEventTimes,eventLabel} from "../lib/eventTime.mjs";
 import {SignInButton} from "@clerk/nextjs";
 import {eventPosition,restoreEvent,roomDraftKey,updateRoomDraft} from "../lib/roomHistory.mjs";
 import {roomSessionMatches} from "../lib/roomPrivacy.mjs";
@@ -16,6 +17,8 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
  const [drafts,setDrafts]=useState(()=>new Map());
  const draftKey=roomDraftKey(userId,book,kind,event?.id);
  const draft=drafts.get(draftKey)||{};
+ const instants=localEventTimes(draft.start);
+ const instant=instants.length===1?instants[0]:instants.find(t=>t===draft.instant);
  function edit(patch){setDrafts(old=>updateRoomDraft(old,draftKey,patch))}
  function field(name){
    return {name,disabled:busy,value:draft[name]||"",onChange:e=>edit({[name]:e.target.value})};
@@ -69,7 +72,10 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
    const form=e.currentTarget,data=new FormData(form);
    lock(true);warn("");
    try{
-     if(data.get("start"))data.set("start",new Date(data.get("start")).toISOString());
+     if(kind==="event"&&data.get("start")){
+       if(!instant){warn("Etkinlik saatini kontrol edin.");return}
+       data.set("start",instant);
+     }
      data.set("member",userId);data.set("book",book);data.set("kind",kind);
      if(event)data.set("event",event.id);
      if(kind==="event"&&draft.photo)data.set("photo",draft.photo);
@@ -117,14 +123,24 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
      <form onSubmit={send} key={query}>
        {kind==="event"&&<>
         <input {...field("title")} aria-label="Başlık" placeholder="Etkinlik başlığı" required/>
-        <input {...field("start")} aria-label="Tarih ve saat" type="datetime-local"/>
+        <label>Etkinlik zamanı · Yerel saat ({Intl.DateTimeFormat().resolvedOptions().timeZone})
+          <input {...field("start")} type="datetime-local" onChange={e=>edit({start:e.target.value,instant:""})}/>
+        </label>
+        {draft.start&&!instants.length&&<p role="alert">Bu tarih veya saat bulunduğunuz saat diliminde geçerli değil. Başka bir saat seçin.</p>}
+        {instants.length>1&&<label>Saat değişimi nedeniyle bu saat iki kez yaşanıyor.
+          <select {...field("instant")} required>
+            <option value="">Saat farkını seçin</option>
+            {instants.map(t=><option key={t} value={t}>{eventLabel(t)}</option>)}
+          </select>
+        </label>}
+        {instant&&<small>{eventLabel(instant)} · Okurlar kendi yerel saatlerinde görecek.</small>}
         <input {...field("venue")} aria-label="Yer" placeholder="Buluşma yeri"/>
         <label>Etkinlik görseli · En fazla 3 MiB<input disabled={busy} onChange={choosePhoto} type="file" accept="image/jpeg,image/png,image/webp"/></label>
         {draft.photo&&<div style={{overflowWrap:"anywhere"}}>{draft.photo.name} <button type="button" disabled={busy} onClick={()=>edit({photo:null})}>Görseli kaldır</button></div>}
         <input {...field("link")} aria-label="Bağlantı" type="url" placeholder="https://…"/>
        </>}
        <textarea {...field("body")} required placeholder={kind==="chat"?"Kitap grubuna yaz…":kind==="event"?"Duyurunu yaz…":"Yanıtını yaz…"} aria-label="Mesaj"/>
-       <button className={s.gold} disabled={busy}>Gönder</button>
+       <button className={s.gold} disabled={busy||!!draft.start&&!instant}>Gönder</button>
        {writing&&<button type="button" disabled={busy} onClick={()=>compose(false)}>Kapat</button>}
        {drafts.has(draftKey)&&<><button type="button" disabled={busy} onClick={()=>{
          if(window.confirm("Bu taslak silinsin mi?")){edit(null);warn("");compose(false)}
@@ -140,7 +156,7 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
      </details>:<strong>***</strong>}
      {m.has_image&&<img src={"/api/book-room?"+new URLSearchParams({book,image:m.id})} alt={m.title||"Etkinlik görseli"} loading="lazy" style={{width:"100%",borderRadius:9,marginTop:10}}/>}
      {m.title&&<h3>{m.title}</h3>}
-     {m.starts_at&&<div>{new Date(m.starts_at).toLocaleString("tr-TR")}</div>}
+     {m.starts_at&&<div>Etkinlik · <time style={{float:"none",fontSize:"inherit",color:"#efc477"}} dateTime={m.starts_at}>{eventLabel(m.starts_at)}</time></div>}
      {m.venue&&<b>{m.venue}</b>}
      <p dir="auto">{m.body}</p>
      {m.link&&<a href={m.link} target="_blank" rel="noopener noreferrer">Etkinlik bağlantısı ↗</a>}

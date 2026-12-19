@@ -1,3 +1,4 @@
+import {validEventInstant} from "../../lib/eventTime.mjs";
 import {roomFeed} from "../../lib/roomPrivacy.mjs";
 import {randomUUID} from "node:crypto";
 import {validId} from "../../lib/replyMedia.mjs";
@@ -49,6 +50,7 @@ export async function POST(req){
  if(input.kind==="event"){
    if(typeof input.title!=="string"||!input.title.trim())return json({},400);
    if(input.link){try{if(new URL(input.link).protocol!=="https:")return json({},400)}catch{return json({},400)}}
+   if(input.start!=null&&input.start!==""&&!validEventInstant(input.start))return json({error:"Etkinlik zamanı geçersiz."},400);
    Object.assign(args,{p_title:input.title,p_start:input.start||null,p_venue:input.venue||null,p_link:input.link||null});
  }
  const db=classicDb();

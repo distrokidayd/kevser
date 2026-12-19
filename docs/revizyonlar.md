@@ -397,3 +397,9 @@ Duyuru yanıtlarından dönen okur önceki liste sayfasına ve açtığı yanıt
 Sohbet, duyuru ve her etkinliğin yanıtı ayrı ayrı bellekte tutuluyor. Sekme ve geçmiş sayfası değişiminde, duyuru formunu kapatırken ve ağ hatalarında yazı ve seçilen görsel korunuyor. Başarılı gönderim yalnız ilgili taslağı temizliyor. Elle silme onay gerektiriyor. Sayfa yenilendiğinde taslaklar silinir, diske yazılmaz.
 
 276 test geçti. Taslakların kitap, üye ve etkinlik ayrımı ve tek taslağın temizlenmesi örnek verilerle denetlendi. Sırada etkinlik zamanı girişinde saat dilimi, geçersiz tarih ve farklı ülkelerdeki okurlar için yerel gösterimi incele.
+
+## 19 Aralık 2026 · Etkinliklerin yerel saati
+
+Etkinliği oluşturan üye tarayıcısının saat dilimini ve etkinlik saatini onay öncesinde görüyor. Saatlerin ileri alındığı gün geçersiz zaman engelleniyor, geri alındığı gün iki kez gerçekleşen saat için fark seçiliyor. Etkinlik UTC olarak gönderiliyor ve okurun yerel saatiyle gösteriliyor. Tarihsiz duyuru seçeneği korundu.
+
+278 test geçti. İstanbul, Berlin ve New York örnekleri, artık yıl ve saat değişimleri sınandı. Sırada 400 profil puanı eşiğini, duyuru oluşturma sırasında güncel hak kontrolünü ve sıfır puanla yanıt akışını denetle.
