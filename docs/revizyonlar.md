@@ -415,3 +415,7 @@ Etkinlik formu açıkken profil puanı 400'ün altına düşerse taslak ve görs
 Kitap grubunda veya duyuru yanıtlarında okur aşağı kaymışken yeni mesaj gelirse mevcut sayfa korunur. Üstteki “Yeni mesajlar” düğmesi son akışa döner. Sabitlenen sayfa da sunucudan yeniden okunduğundan ad ve profil görünürlüğü değişiklikleri uygulanır. Önceki ilk ileti son 50 kayıtta bulunamazsa güncel liste kullanılır.
 
 280 test geçti. 50 mesajlık sayfaya üç mesaj eklenmesi ve önceki ilk mesajın kaybolması sınandı. Sırada Suhuf sayfasında tekil gizlilik tercihlerinin sekmeler, öne çıkarılan gönderiler ve dış paylaşım bağlantılarında tutarlılığını kontrol et.
+
+## 19 Aralık 2026 · Suhuf ziyaretçi görünümü
+
+Sunucu artık ziyaretçiye göndermeden önce profil adresini ve görünür kayıtları yeniden denetliyor. Gizli katkının baskı sekmesindeki kopyası, sabitlenmiş taslaklar ve yalnız kaynak sekmesi için seçilen gönderilerin ana akış kopyaları ayıklanıyor. Paylaşım bağlantısı ve profil önizlemesi aynı görünürlük kuralını kullanıyor. 281 test geçti. Sırada tarayıcı geri dönüşlerinde güncel gizlilik ayarlarının korunması var.

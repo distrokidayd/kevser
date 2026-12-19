@@ -12,10 +12,30 @@ export function postInput(data){
 export function postOrder(items){
  return [...items].sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||Date.parse(b.added)-Date.parse(a.added));
 }
+function visibleRows(page){
+ const tabs=new Set(page.tabs),hidden=new Set(page.hidden);
+ return i=>{
+   if(!i||typeof i.key!=="string"||hidden.has(i.key)||!tabs.has(i.section))return false;
+   if(i.network)return i.published===true&&tabs.has(i.network)&&
+     (i.section===i.network?["only","both"].includes(i.placement):i.section==="posts"&&i.placement==="both");
+   return i.section!=="posts"||i.published===true;
+ };
+}
 export function visitorItems(page,active){
  if(!page.visible||!page.tabs.includes(active))return [];
- return page.items.filter(i=>i.section===active&&!page.hidden?.includes(i.key)&&(active!=="posts"||i.published)&&
-   (!i.network||(i.published&&page.tabs.includes(i.network))));
+ const visible=visibleRows(page);
+ return page.items.filter(i=>visible(i)&&i.section===active);
+}
+
+// suhuf_view selects only public pages and omits the visibility column.
+export function publicSuhufPage(data,handle){
+ if(!data||data.handle!==handle||("visible" in data&&data.visible!==true)||
+    !Array.isArray(data.tabs)||!Array.isArray(data.items)||
+    ("hidden" in data&&!Array.isArray(data.hidden)))return null;
+ const {name,bio,font,motion,tint,revision,theme,two,tabs,cover,avatar,wallpaper}=data;
+ return {handle,name,bio,font,motion,tint,revision,theme,two,tabs,visible:true,
+   cover:cover===true,avatar:avatar===true,wallpaper:wallpaper===true,
+   items:data.items.filter(visibleRows(data))};
 }
 
 export function sharedTarget(page,hash){

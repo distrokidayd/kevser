@@ -62,7 +62,7 @@ function Profile({handle}){
    if(!handle||!page)return;
    function follow(){
      const hash=window.location.hash;
-     const target=sharedTarget({...page,visible:true},hash);
+     const target=sharedTarget(page,hash);
      jump(hash?{hash,found:!!target}:null);
      choose(target?.section||null);
      expand(!!target);
@@ -76,7 +76,7 @@ function Profile({handle}){
  },[destination,all]);
  if(!page)return <main className={s.page}><p>{status||"Suhuf hazırlanıyor…"}</p></main>;
  const active=page.tabs.includes(tab)?tab:page.tabs[0];
- const items=postOrder(edit?page.items.filter(i=>i.section===active&&(!i.network||page.tabs.includes(i.network))):visitorItems({...page,visible:handle?true:page.visible},active));
+ const items=postOrder(edit?page.items.filter(i=>i.section===active&&(!i.network||page.tabs.includes(i.network))):visitorItems(page,active));
  function update(change){set(prev=>({...prev,...change}));tell("")}
  function src(slot){
    if(!page[slot])return null;

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {sharedTarget,visitorItems} from "../app/lib/suhufPosts.mjs";
-const post={section:"posts",key:"i-1",network:"youtube",published:true};
+import {publicSuhufPage,sharedTarget,visitorItems} from "../app/lib/suhufPosts.mjs";
+const post={section:"posts",key:"i-1",network:"youtube",placement:"both",published:true};
 const source={...post,section:"youtube"};
 const page={visible:true,tabs:["posts","youtube"],items:[post,source]};
 test("Shared links select the exact tab even when two copies share a key",()=>{
@@ -21,4 +21,20 @@ test("Hidden source, private page, individual hiding and pending approval block 
 test("Public contribution links do not need the independent post flag",()=>{
  const row={section:"comments",key:"c-1"};
  assert.equal(sharedTarget({visible:true,tabs:["comments"],items:[row]},"#comments-c-1"),row);
+});
+
+test("Public response omits owner fields, hidden aliases, pinned drafts and source-only feed copies",()=>{
+ const data={handle:"ada",member:"private",hidden:["c-1"],avatar:"private-path",
+   tabs:["posts","youtube","comments","printed"],items:[
+     {section:"comments",key:"c-1"},{section:"printed",key:"c-1"},
+     {section:"posts",key:"p-1",pinned:true,published:false},
+     {...post,placement:"only"},{...source,placement:"only"},
+     {section:"books",key:"b-1"}]};
+ const result=publicSuhufPage(data,"ada");
+ assert.deepEqual(result.items,[data.items[4]]);
+ assert.equal(result.avatar,false);
+ assert.equal("member" in result||"hidden" in result,false);
+ assert.equal(sharedTarget(result,"#youtube-i-1"),data.items[4]);
+ assert.equal(publicSuhufPage(data,"other"),null);
+ for(const visible of [false,null])assert.equal(publicSuhufPage({...data,visible},"ada"),null);
 });

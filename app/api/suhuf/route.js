@@ -1,3 +1,4 @@
+import {publicSuhufPage} from "../../lib/suhufPosts.mjs";
 import {randomUUID} from "node:crypto";
 import {matches} from "../../lib/publishMedia.mjs";
 import {mediaBucket} from "../../lib/readerMedia.mjs";
@@ -30,7 +31,9 @@ export async function GET(req){
  if(handle!==null){
    if(!/^[a-z0-9_]{3,32}$/.test(handle))return json({},404);
    const {data,error}=await db.rpc("suhuf_view",{p_handle:handle});
-   return error?json({},503):data?json(data):json({},404);
+   if(error)return json({},503);
+   const page=publicSuhufPage(data,handle);
+   return page?json(page):json({},404);
  }
  const {userId}=await auth();
  if(!userId)return json({},401);
