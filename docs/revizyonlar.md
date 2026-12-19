@@ -53,3 +53,9 @@ Sırada yazarın tek yanıt, seçili devamlar veya tüm diziyi baskıya önermes
 Yanit-v12 düzeninde iki sabit alan, profil dilinden başlangıç tercihi, 60 karakter başlık, 140 karakter açıklama ve 250 kelimelik sayfalar eklendi. Metinde uygulama kaynaklı karakter sınırı yok. 20261219_reply_fields.sql ilk yanıt ve devam alanlarını tek işlemde kaydeder. Tekrarlanan istekte değişmiş alanları reddeder. 176 Node testi, 29 dosyalı izole yeni kurulum ve yükseltme, yazı bölümleri testi geçti.
 
 Görüntü ve ses sekmeleri yerel dosya, tarayıcıda kayıt, oynatma ve indirme için hazırlandı. Gerçek cihazda kamera ve mikrofon denenmedi. Medya yükleme ve gönderim kapalı. Form taslağı yalnız bileşenin belleğinde kalır. Sırada kayıt sırasında kapanma ve sekme değişimi güvenliği, kullanıcı ve yanıt bazında taslak yedeği ve izole medya teslimi var. Ardından kitap sohbeti ve etkinlikler.
+
+## Yanıt taslağı ve kayıt güvenliği
+
+Üye, katkı ve ilk yanıt kimliğine göre ayrılan yazılı taslaklar yalnızca açık sekmede, üye kaydetmeyi seçtiğinde saklanır. Yeni içerik eski gönderim bitince silinmez. Taslak açma, üzerine yazma ve silme onaylıdır. Kayıt sürerken pencere kapatma ve biçim değişimi engellenir. Tarayıcı sekmesi kapatılırken uyarı istenir. Gerçek aygıtta denenmedi. 178 Node testi geçti.
+
+Sıradaki iş güvenli medya teslimi. app/api/contribution-media örneğini incele. Deneme depolaması olmadan gerçek yükleme açma. Medya geliştirmesi dış bağlantıya takılırsa izole sınamalardan sonra sohbet ve etkinlikler ile Suhuf işlerini ilerlet.

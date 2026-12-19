@@ -1,4 +1,6 @@
 "use client";
+import {useAuth} from "@clerk/nextjs";
+import {replyKey,replySnapshot,saveReply,readReply,forgetReply} from "../lib/replyBackup.mjs";
 import ReplyCapture from "./ReplyCapture";
 import {languageNames} from "../lib/classicLabels";
 import {languageCode} from "../lib/readingLanguage.mjs";
@@ -8,6 +10,9 @@ import s from "./discussionReply.module.css";
 import {useState,useRef} from "react";
 
 export default function DiscussionReply({contributionId,onSaved,rootId,allowed=true}){
+  const {userId}=useAuth();
+  const key=replyKey(userId,contributionId,rootId);
+  const [recording,setRecording]=useState(false),[backupNote,note]=useState("");
   const dialog=useRef(null);
   const requestId=useRef(null);
   const [text,setText]=useState("");
@@ -20,7 +25,30 @@ export default function DiscussionReply({contributionId,onSaved,rootId,allowed=t
   const language=fields.language||languageCode(readingLanguage,languageNames)||"tr";
   const pages=page===null?[]:replyPages(text);
   const kind=rootId?"Yanıta yanıt":"Yanıt";
-  function update(name,value){edit(prev=>({...prev,[name]:value}));requestId.current=null;setError("")}
+  function update(name,value){note("");edit(prev=>({...prev,[name]:value}));requestId.current=null;setError("")}
+  function backup(){
+    try{
+      if(sessionStorage.getItem(key)&&!window.confirm("Bu yanıta ait kayıtlı taslak değiştirilsin mi?"))return;
+      saveReply(sessionStorage,key,{text,...fields,language});
+      note("Yazı ve başlık bilgileri bu sekmeye kaydedildi. Sekme kapanınca taslak silinir.");
+    }catch{note("Taslak kaydedilemedi. Yazınızı kapatmadan önce kopyalayın.")}
+  }
+  function restore(){
+    try{
+      const draft=readReply(sessionStorage,key,languageNames);
+      if(!draft){note("Bu yanıt için kayıtlı taslak yok.");return}
+      if((text||fields.title||fields.summary||fields.language)&&!window.confirm("Formdaki yazı kayıtlı taslakla değiştirilsin mi?"))return;
+      const {text:body,...meta}=draft;
+      setText(body);edit(meta);setPage(null);setError("");requestId.current=null;note("Taslak açıldı.");
+    }catch{note("Taslak okunamadı. Formdaki yazı korunuyor.")}
+  }
+  function removeBackup(){
+    try{
+      const raw=sessionStorage.getItem(key);
+      if(!raw){note("Kayıtlı taslak yok.");return}
+      if(window.confirm("Bu yanıta ait taslak silinsin mi?"))note(forgetReply(sessionStorage,key,raw)?"Taslak silindi.":"Taslak değişti. Silinmedi.");
+    }catch{note("Taslak silinemedi.")}
+  }
   async function submit(event){
     event.preventDefault();
     if(mode!=="text"||loadingLanguage||!allowed||busy || !text.trim())return;
@@ -34,7 +62,8 @@ export default function DiscussionReply({contributionId,onSaved,rootId,allowed=t
       });
       const result=await response.json();
       if(!result.ok){setError(result.error);return}
-      setText("");edit({title:"",summary:"",language:""});setPage(null);
+      try{forgetReply(sessionStorage,key,replySnapshot(key,{text,...fields,language}))}catch{}
+      note("");setText("");edit({title:"",summary:"",language:""});setPage(null);
       requestId.current=null;
       try{
         await onSaved(result.thread_id);
@@ -46,13 +75,13 @@ export default function DiscussionReply({contributionId,onSaved,rootId,allowed=t
   return <>
     <button type="button" style={{background:"#244f96",color:"white",padding:"10px 14px",borderRadius:10,border:0,cursor:"pointer"}}
       onClick={()=>{setActive(true);dialog.current.showModal()}}>Yanıtla</button>
-    <dialog className={s.panel} ref={dialog} aria-label={kind} onCancel={e=>{if(busy)e.preventDefault()}}
+    <dialog className={s.panel} ref={dialog} aria-label={kind} onCancel={e=>{if(busy||recording)e.preventDefault()}}
       onClose={()=>{setActive(false);setPage(null)}}>
-      <header><strong>{kind}</strong><button type="button" disabled={busy} onClick={()=>dialog.current.close()}>Kapat ×</button></header>
+      <header><strong>{kind}</strong><button type="button" disabled={busy||recording} onClick={()=>dialog.current.close()}>Kapat ×</button></header>
       {!allowed?<p role="alert">Bu dizide yalnızca ilk yorum sahibi ve ilk yanıt sahibi yanıt verebilir.</p>:
       active&&<form onSubmit={submit}>
         <nav>{[["text","Yazı"],["video","Görüntü aktarımı"],["audio","Ses"]].map(([id,label])=>
-          <button key={id} disabled={busy} type="button" aria-pressed={mode===id} onClick={()=>{setMode(id);setPage(null);setError("")}}>{label}</button>)}</nav>
+          <button key={id} disabled={busy||recording} type="button" aria-pressed={mode===id} onClick={()=>{setMode(id);setPage(null);setError("")}}>{label}</button>)}</nav>
         <div className={s.columns}>
         <fieldset disabled={busy}>
           <label>Katkı türü<input readOnly value={kind}/></label>
@@ -64,11 +93,17 @@ export default function DiscussionReply({contributionId,onSaved,rootId,allowed=t
           </select></label>
         </fieldset>
         <section>
-        {mode!=="text"?<ReplyCapture key={mode} kind={mode} file={files[mode]} save={file=>keep(prev=>({...prev,[mode]:file}))}/>:
+        {mode!=="text"?<ReplyCapture key={mode} kind={mode} onRecording={setRecording} file={files[mode]} save={file=>keep(prev=>({...prev,[mode]:file}))}/>:
           page===null?<label>Yanıt metni<textarea dir="auto" rows={15} placeholder="Yanıtınızı yazın…" value={text} disabled={busy}
-            onChange={e=>{setText(e.target.value);requestId.current=null;setError("")}}/></label>:
+            onChange={e=>{note("");setText(e.target.value);requestId.current=null;setError("")}}/></label>:
           <article dir="auto"><h3>{fields.title}</h3><em>{fields.summary}</em><p style={{whiteSpace:"pre-wrap"}}>{pages[page]}</p>
           <button type="button" disabled={!page} onClick={()=>setPage(page-1)}>←</button> {page+1} / {pages.length} <button type="button" disabled={page+1>=pages.length} onClick={()=>setPage(page+1)}>→</button></article>}
+        {mode==="text"&&key&&<div style={{marginTop:10}}>
+          <button type="button" disabled={busy||loadingLanguage||!(text||fields.title||fields.summary)} onClick={backup}>Taslağı kaydet</button>
+          <button type="button" disabled={busy} onClick={restore}>Taslağı aç</button>
+          <button type="button" disabled={busy} onClick={removeBackup}>Taslağı sil</button>
+          <div role="status"><small>{backupNote||"Yazılı taslak yalnızca bu tarayıcı sekmesinde saklanır."}</small></div>
+        </div>}
         {error&&<p role="alert">{error}</p>}
         </section></div>
         {mode==="text"&&<footer><button type="button" disabled={busy||!text.trim()} onClick={()=>setPage(page===null?0:null)}>{page===null?"Önizle":"Düzenle"}</button>

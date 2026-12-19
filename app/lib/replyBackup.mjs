@@ -1,0 +1,30 @@
+export function replyKey(member,main,root){
+ if(!member||!main)return null;
+ return JSON.stringify(["kevser.reply.v1",member,main,root??null]);
+}
+export function replySnapshot(key,draft){
+ if(!key)throw Error("missing member");
+ const {text,title,summary,language}=draft;
+ return JSON.stringify({key,text,title,summary,language});
+}
+export function saveReply(store,key,draft){
+ const raw=replySnapshot(key,draft);
+ store.setItem(key,raw);
+ return raw;
+}
+export function readReply(store,key,languages){
+ if(!key)return null;
+ const raw=store.getItem(key);
+ if(!raw)return null;
+ const saved=JSON.parse(raw);
+ if(saved?.key!==key||typeof saved.text!=="string"||
+   typeof saved.title!=="string"||saved.title.length>60||
+   typeof saved.summary!=="string"||saved.summary.length>140||
+   typeof saved.language!=="string"||!Object.hasOwn(languages,saved.language))throw Error("invalid backup");
+ return {text:saved.text,title:saved.title,summary:saved.summary,language:saved.language};
+}
+export function forgetReply(store,key,expected){
+ if(!key||!expected||store.getItem(key)!==expected)return false;
+ store.removeItem(key);
+ return true;
+}
