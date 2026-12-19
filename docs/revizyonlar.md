@@ -165,3 +165,7 @@ Kaynak başına etkin anahtar, kayıtlı tercih, kaydedilmemiş değişiklik ve 
 ## 19 Aralık 2026 · Önizleme rehberi
 Yalnız önizlemede /tr/onizleme örnek oy, stüdyo, mühür ve inceleme yollarını toplar. Üye işlemleri için yalnız ayarların etkinlik durumunu açıklar, hizmet bağlantısını doğrulanmış saymaz. Hiçbir anahtar, üye veya sunucu adresi göstermez.
 212 test geçti. Sonraki kontrol ortak önizlemede oturum gerektirmeyen yolların erişimi ve ayrı deneme ortamı olmadan doğrulanamayan uçtan uca akışlar.
+
+## 19 Aralık 2026 · Nitelikli katkı denemesi
+/tr/oy-denemesi sayfasında 90 katkıdan 39’u eşiği karşılar. Son çalışmanın asıl puanı ile yanıt toplamı değiştirilebilir. Genel puanla aday olma, asıl puanla sıralama, eşitlik ve sonraki baskıya devreden nitelikli katkı sayısı ayrı örneklerle açıklanır. Oy, stüdyo, inceleme ve Suhuf önizleme yolları önceki sürümde HTTP 200 döndü.
+214 test ve bellek içindeki nitelikli seçim senaryosu geçti. Sırada ana sayfadaki Seçim Usulümüz metnini özellikle nitelikli katkı, yanıt çarpanı ve sonraki baskı sayıları açısından güncel kurallarla karşılaştırmak var. Çeviri aracı kurucunun ayrı projesidir.

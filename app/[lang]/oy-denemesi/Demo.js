@@ -2,6 +2,7 @@
 import {useState} from "react";
 import {VoteButtons} from "../../components/VoteDialog";
 import {newDay,balance,cast} from "../../lib/voteDemo.mjs";
+import {selectionDemo} from "../../lib/selectionDemo.mjs";
 import rounds from "../../lib/roundExamples.json";
 import {trialCopies,trialWeight} from "../../lib/sealPreview.mjs";
 
@@ -10,6 +11,27 @@ const examples=[
  ["rubailer","246","Rubailer","Yorum","Aynı rubainin iki çevirisinde son dizeyi yan yana okumak, sözcük seçiminin şiirin sesini nasıl değiştirdiğini gösteriyor."]
 ];
 const action={background:"#fffdf7",color:"#16473e",border:"1px solid #bdbaaa",borderRadius:9,padding:"10px 16px",cursor:"pointer"};
+function Qualification(){
+ const [main,changeMain]=useState(10),[net,changeNet]=useState(390);
+ const {sample,count,included,selected}=selectionDemo(main,net);
+ return <section style={{marginTop:32,padding:"18px 4%",background:"#103a40",color:"#fff9ec",borderRadius:16}}>
+   <h2 style={{fontFamily:"Georgia,serif"}}>90 katkıdan hangileri seçime girer?</h2>
+   <p>Bu örnekte 39 katkının asıl puanı 200, diğer 50 katkının puanı sıfır. Son katkının puanlarını değiştirin. Bu deneme günlük bakiyenizi etkilemez.</p>
+   <p>Asıl puan en az 200 veya genel puan en az 300 olursa katkı bir kez sayılır. Yanıtlar ayrı aday olmaz. Mühür yalnız ana katkıya verilen oyu dörtle çarpar.</p>
+   <label>Asıl puan · {main}<input style={{display:"block",width:"100%"}} type="range" min="0" max="400" value={main} onChange={e=>changeMain(Number(e.target.value))}/></label>
+   <label>Yanıtların toplam etkisi · {net}<input style={{display:"block",width:"100%"}} type="range" min="-100" max="400" value={net} onChange={e=>changeNet(Number(e.target.value))}/></label>
+   <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:14}}>
+    {[[10,289,"Eşiğin hemen altı"],[10,390,"Genel puanla aday"],[210,0,"Asıl puanla ilk 20"]].map(([m,n,label])=><button key={label} style={action} onClick={()=>{changeMain(m);changeNet(n)}}>{label}</button>)}
+   </div>
+   <div aria-live="polite">
+    <h3 style={{color:"#ffdb8c"}}>Asıl puan {sample.main} · Genel puan {sample.display}</h3>
+    <progress style={{width:"100%",accentColor:"#f6c775"}} aria-label="Nitelikli katkı" value={count} max={40}/>
+    <p>{count} / 40 nitelikli katkı · {!selected.length?"Seçim için bir nitelikli katkı daha gerekiyor.":included?"Örnek katkı ilk 20’ye girdi.":"Örnek katkı eşiğe sayıldı. Asıl puanı düşük olduğu için ilk 20’ye giremedi."}</p>
+   </div>
+   <p>Sıralamada yalnız asıl puan kullanılır. Eşitlikte yeni katkı öne geçer. Bu örnekte son katkı en yenisidir. Yanıtların net etkisi pozitif değilse genel puan alanında iki çizgi görünür.</p>
+ </section>
+}
+
 export default function Demo({selection}){
  const copies=trialCopies(selection);
  const [state,set]=useState(()=>newDay());
@@ -42,6 +64,7 @@ export default function Demo({selection}){
  <button style={action} onClick={()=>set(newDay())}>Oyları sıfırla</button>
  <a style={action} href="/tr/profile?sekme=kitaplik#muhur-ekle">Örnek mühürleri seç</a></div>
  <p>Örneğin bugün 50 olumlu puan verin. Ertesi gün aynı oyu önce 60’a çıkarın, sonra 40’a indirin. Yalnızca o gün harcadığınız 10 puan geri gelir.</p>
+ <Qualification/>
  <section id="baskilar" style={{marginTop:32,padding:"18px 4%",background:"white",borderRadius:16,border:"1px solid #ddd5c6"}}>
  <h2 style={{fontFamily:"Georgia,serif"}}>Sonraki baskıya kaç katkı girer?</h2>
  <p>Bu ayrı örnekte her baskı için gereken sayıya ulaşıldığında seçim yapılıyor. Yukarıdaki deneme oyları bu sayıları değiştirmez.</p>
@@ -49,13 +72,13 @@ export default function Demo({selection}){
  <button key={item.edition} aria-pressed={selected===i} onClick={()=>select(i)}
  style={selected===i?{...action,color:"white",background:"#143f37"}:action}>{item.edition}. baskı</button>)}</div>
  <div aria-live="polite">
- <h3>{round.threshold} benzersiz katkıdan {round.places} tanesi seçilir.</h3>
+ <h3>{round.threshold} nitelikli katkıdan asıl puanı en yüksek {round.places} çalışma değerlendirmeye alınır.</h3>
  {round.threshold%2===1&&<p>Yarısı 37,5 olduğu için sayı 38’e yuvarlanır.</p>}
  <div aria-hidden="true" style={{display:"flex",flexWrap:"wrap",gap:5,maxWidth:495}}>
  {Array.from({length:round.threshold},(_,i)=><span key={i} style={{width:15,height:15,borderRadius:3,background:i<round.places?"#16654f":i>=round.threshold-round.removed?"#963644":"#ecce83"}}/>)}</div>
  <p>Seçilen {round.places} · Bekleyen {round.threshold-round.places-round.removed} · Silinen {round.removed}</p>
- {round.removed>0&&<p>Seçilen 20 katkının ortalaması +800 puan. Bekleyen bir katkı +300 ve −1.100 puan aldığı için net puanı −800 olur. Silme sınırına ulaştığı için bu katkı silinir. Önceden belirlenen 60 katkılık eşik korunur.</p>}
- <p><strong>{round.edition+1}. baskı için eşik {round.nextThreshold} katkı.</strong> Bekleyen {round.threshold-round.places-round.removed} katkıya {round.remaining} yeni katkı eklenmesi gerekir.</p>
+ {round.removed>0&&<p>Seçilen 20 katkının ortalaması +800 puan. Bekleyen bir katkının asıl puanı +300 ve −1.100 oyla −800 olur. Yanıtlarının toplamı +1.100 olduğu için genel puanı 300’dür ve nitelikli sayılmıştır. Silme sınırına ulaştığı için bu katkı silinir. Önceden belirlenen 60 katkılık eşik korunur.</p>}
+ <p><strong>{round.edition+1}. baskı için eşik {round.nextThreshold} nitelikli katkı.</strong> Bekleyen {round.threshold-round.places-round.removed} katkıya {round.remaining} yeni nitelikli katkı eklenmesi gerekir.</p>
  </div></section>
  </div></main>
 }
