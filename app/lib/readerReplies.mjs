@@ -75,3 +75,15 @@ export function visibleReplies(rows,userId){
     return [];
   });
 }
+
+export function nominationSummary(rows,chosen,member){
+ let added=0,removed=0;
+ const recipients=new Set();
+ for(const row of rows){
+   const next=chosen.has(row.id);
+   if(next===!!row.author_nomination)continue;
+   if(next)added++;else removed++;
+   if(row.user_id&&row.user_id!==member)recipients.add(row.user_id);
+ }
+ return {added,removed,notify:recipients.size};
+}

@@ -3,7 +3,7 @@ import {classicDb} from "../../lib/classicServer";
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 
 export async function POST(request){
- const fail=(error,status)=>Response.json({ok:false,error},{status});
+ const fail=(error,status,refresh=false)=>Response.json({ok:false,error,refresh},{status});
  if(process.env.KEVSER_REPLY_AUTHOR!=="enabled"||previewSealsOnly(process.env))
    return fail("Bu ortamda yanıt gönderimi kapalı.",409);
  const {userId}=await auth();
@@ -16,7 +16,7 @@ export async function POST(request){
  const {error}=await classicDb().rpc("nominate_series",{p_member:userId,p_root:data.id,
    p_choices:data.choices.map(({id,revision,selected})=>({id,revision,selected}))});
  if(error?.code==="P1001")return fail("Yalnızca ana katkının sahibi, baskıdan önce öneri yapabilir.",403);
- if(error?.code==="P1002")return fail("Yanıt dizisi değişti. Sayfayı yenileyip seçimlerinizi kontrol edin.",409);
+ if(error?.code==="P1002")return fail("Yanıt dizisi değişti. Diziyi yenileyip seçimlerinizi kontrol edin.",409,true);
  if(error)return fail("İşlem tamamlanamadı.",409);
  return Response.json({ok:true});
 }

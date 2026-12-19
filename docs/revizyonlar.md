@@ -363,3 +363,8 @@ Bağlantı kesilirse, sunucu hatası olursa veya eski bakiye kullanılırsa oy i
 Asıl katkı ve yanıt dizisi puanları aynı görünür yanıt kümesinden hesaplanıyor. Eksik veya askıdaki köke bağlı devamlar ile yinelenen satırlar puanı artırmıyor. Silinmiş ilk yanıtın kimliği ve puanı çıkarılıyor. Kalan yanıtların genel puanı gösteriliyor ve kapalı diziye yeni yanıt eklenemediği açıklanıyor.
 
 270 test geçti. Sırada dizilerde baskıya önerme seçeneğinin tek yanıt ve bütün dizi ayrımını, yalnız ana katkı sahibinin yetkisini ve bildirim kaydını izole ortamda incele.
+## 19 Aralık 2026 · Yanıt dizisini baskıya önerme
+
+Ana katkı sahibi seçimleri kaydetmeden eklenecek ve geri çekilecek yanıt sayılarını ve bilgilendirilecek farklı üye sayısını görüyor. Kendi hesabı alıcı sayısına dahil değil. Başarılı işlem bilgisi dizi yenilendiğinde korunuyor. Dizi değişmiş veya ağ sonucu belirsizse yeni işlemden önce yalnız dizi yenilenebiliyor.
+
+271 test ve izole önizleme veritabanı testi geçti. Yetkisiz işlem, tüm diziyi ve tek yanıtı seçme, öneriyi geri çekme ve bildirim sayıları örnek kayıtlarda doğrulandı. Dış bildirim gönderilmedi. Sırada yayıncı incelemesinde önerilen yanıtların sırasını ve medya başlıklarını kontrol et.
