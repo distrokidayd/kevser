@@ -71,3 +71,9 @@ Sıradaki iş güvenli medya teslimi. app/api/contribution-media örneğini ince
 Sağ ortadaki sabit balondan kitap bazında Kitap Grubu ve Etkinlik / Duyuru açılır. Deneme dışı veri bağlantısı kapalıdır. KEVSER_BOOK_ROOMS ve ayrı test ortamı olmadığında açıklama görünür. 20261219_book_room.sql her kitaba ayrı oda, misafire maskeli kullanıcı, tarih, yer ve HTTPS bağlantılı duyuru, etkinlik yanıtları sağlar. Okurun kendi katkı ve yanıtlarından aldığı net puan profil puanıdır. Yalnız etkinlik açarken 400 puan aranır. Son 50 mesaj 15 saniyede bir yenilenir.
 
 180 Node testi ve 31 dosyalı iki izole kurulum geçti. 399 puan reddi, 400 kabulü, sıfır puanla yanıt, kitaplar arası geçişin engellenmesi ve misafir gizliliği sınandı. Sırada etkinlik görseli, eski mesajlara erişim ve izinli profil bağlantısı için merkezi Suhuf sayfası var. Önizleme veritabanı olmadan gerçek mesaj veya istek gönderme.
+
+## Etkinlik görselleri ve mesaj geçmişi
+
+20261219_event_images.sql ile etkinlikler için özel depolama bağlantısı ve oda geçmişine erişim eklendi. JPEG, PNG ve WebP için deneme sınırı 3 MiB. Görsel yüklemeden önce ve etkinlik açılırken 400 puan koşulu kontrol edilir. Görsel kimliği genel akışa verilmez. 50 kayıtlık sayfalarda aynı anda girilen 57 mesajı ve farklı bölümlerin ayrımını iki izole kurulumda doğruladık. 180 Node testi geçti. Gerçek depolama ve mesajlaşma kapalı kaldı.
+
+Sıradaki iş merkezi /@kullanıcı Suhuf sayfası. Önce middleware.js dil yönlendirmesini ve yazar bağlantılarını incele. Benzersiz kullanıcı adı, gizli profil ve görünür sekme kurallarını sunucuda denetle. Sohbette yalnız izinli kullanıcılar için Sayfasına git bağlantısı ekle. Örnek Suhuf.html ve docs/suhuf.md kararlarını kullan.

@@ -4,7 +4,7 @@ import {pathToFileURL} from "node:url";
 const dir=new URL("../supabase/migrations/",import.meta.url);
 export const readerUpdates=[
  "20261218_reply_author.sql","20261218_reply_vote.sql","20261218_vote_candles.sql",
- "20261219_unweighted_replies.sql","20261219_qualified_selection.sql","20261219_reply_series.sql","20261219_reply_nominations.sql","20261219_owner_removal.sql","20261219_reply_fields.sql","20261219_reply_media.sql","20261219_book_room.sql"
+ "20261219_unweighted_replies.sql","20261219_qualified_selection.sql","20261219_reply_series.sql","20261219_reply_nominations.sql","20261219_owner_removal.sql","20261219_reply_fields.sql","20261219_reply_media.sql","20261219_book_room.sql","20261219_event_images.sql"
 ];
 export function migrationSql(file){
  const sql=readFileSync(new URL(file,dir),"utf8");

@@ -9,8 +9,9 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
  const [open,toggle]=useState(false),[tab,change]=useState("chat"),[event,select]=useState(null);
  const [feed,setFeed]=useState(null),[error,warn]=useState(""),[tick,refresh]=useState(0);
  const [writing,compose]=useState(false),[busy,lock]=useState(false);
+ const [cursors,setCursors]=useState([]);
  const kind=event?"answer":tab;
- const query=new URLSearchParams({book,kind,event:event?.id||""}).toString();
+ const query=new URLSearchParams({book,kind,before:cursors.at(-1)||"",event:event?.id||""}).toString();
  useEffect(()=>{
    if(!open)return;
    const ctrl=new AbortController();
@@ -30,18 +31,20 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
    const timer=setInterval(()=>{if(!document.hidden)load()},15000);
    return ()=>{clearInterval(timer);ctrl.abort()};
  },[open,query,tick]);
- function go(next,item=null){change(next);select(item);compose(false);warn("");setFeed(null)}
+ function go(next,item=null){setCursors([]);change(next);select(item);compose(false);warn("");setFeed(null)}
  async function send(e){
    e.preventDefault();
    if(busy)return;
-   const form=e.currentTarget,data=Object.fromEntries(new FormData(form));
+   const form=e.currentTarget,data=new FormData(form);
    lock(true);warn("");
    try{
-     if(data.start)data.start=new Date(data.start).toISOString();
-     const res=await fetch("/api/book-room",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...data,kind,book,event:event?.id})});
+     if(data.get("start"))data.set("start",new Date(data.get("start")).toISOString());
+     data.set("book",book);data.set("kind",kind);
+     if(event)data.set("event",event.id);
+     const res=await fetch("/api/book-room",{method:"POST",body:data});
      const result=await res.json();
      if(!result.ok){warn(result.error||"Gönderilemedi.");return}
-     form.reset();compose(false);refresh(n=>n+1);
+     form.reset();setCursors([]);compose(false);refresh(n=>n+1);
    }catch{warn("Gönderim doğrulanamadı.")}
    finally{lock(false)}
  }
@@ -65,6 +68,7 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
         <input name="title" aria-label="Başlık" placeholder="Etkinlik başlığı" required/>
         <input name="start" aria-label="Tarih ve saat" type="datetime-local"/>
         <input name="venue" aria-label="Yer" placeholder="Buluşma yeri"/>
+        <label>Etkinlik görseli · En fazla 3 MiB<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"/></label>
         <input name="link" aria-label="Bağlantı" type="url" placeholder="https://…"/>
        </>}
        <textarea name="body" required placeholder={kind==="chat"?"Kitap grubuna yaz…":kind==="event"?"Duyurunu yaz…":"Yanıtını yaz…"} aria-label="Mesaj"/>
@@ -77,6 +81,7 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
      {current.signed?<details><summary>{m.name}</summary>
       <Controls target={m.member} name={m.name} kind="member" enabled={relations} userId={userId}/>
      </details>:<strong>***</strong>}
+     {m.has_image&&<img src={"/api/book-room?"+new URLSearchParams({book,image:m.id})} alt={m.title||"Etkinlik görseli"} loading="lazy" style={{width:"100%",borderRadius:9,marginTop:10}}/>}
      {m.title&&<h3>{m.title}</h3>}
      {m.starts_at&&<div>{new Date(m.starts_at).toLocaleString("tr-TR")}</div>}
      {m.venue&&<b>{m.venue}</b>}
@@ -84,6 +89,10 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
      {m.link&&<a href={m.link} target="_blank" rel="noopener noreferrer">Etkinlik bağlantısı ↗</a>}
      {kind==="event"&&<button disabled={busy} onClick={()=>go("event",m)}>{m.replies} yanıt →</button>}
     </article>)}
+    {(current.more||cursors.length>0)&&<nav aria-label="Sohbet geçmişi">
+      <button disabled={busy||!cursors.length} onClick={()=>{setCursors(prev=>prev.slice(0,-1));panel.current.scrollTop=0}}>← Daha yeni</button>
+      <button disabled={busy||!current.more} onClick={()=>{setCursors(prev=>[...prev,current.items.at(-1).id]);panel.current.scrollTop=0}}>Daha eski →</button>
+    </nav>}
    </>}
   </dialog>
  </>;
