@@ -2,6 +2,8 @@
 import {useState,useEffect} from "react";
 import {useAuth} from "@clerk/nextjs";
 import {tabs,shiftTab,pageInput} from "../lib/suhuf.mjs";
+import SuhufComposer from "./SuhufComposer";
+import {kinds,postOrder,visitorItems} from "../lib/suhufPosts.mjs";
 import s from "./suhuf.module.css";
 const initial={font:"serif",motion:false,tint:null,handle:"",name:"",bio:"",two:true,theme:"paper",visible:false,tabs:["posts"],hidden:[],revision:0};
 const slots={avatar:"Profil fotoğrafı",cover:"Kapak görseli",wallpaper:"Arka plan"};
@@ -30,7 +32,8 @@ function Profile({handle}){
  const [page,set]=useState(null),[status,tell]=useState(""),[all,expand]=useState(false);
  const [tab,choose]=useState(null),[offline,trial]=useState(false),[busy,lock]=useState(false);
  const [pictures,put]=useState({}),[urls,show]=useState({}),[paused,pause]=useState(false);
- const edit=!handle;
+ const [visitor,preview]=useState(false),[entry,write]=useState(null);
+ const edit=!handle&&!visitor;
  useEffect(()=>{
    const next=Object.fromEntries(Object.entries(pictures).map(([k,v])=>[k,URL.createObjectURL(v)]));
    show(next);
@@ -51,7 +54,7 @@ function Profile({handle}){
  },[handle]);
  if(!page)return <main className={s.page}><p>{status||"Suhuf hazırlanıyor…"}</p></main>;
  const active=page.tabs.includes(tab)?tab:page.tabs[0];
- const items=page.items.filter(i=>i.section===active&&(edit||!page.hidden?.includes(i.key)));
+ const items=postOrder(edit?page.items.filter(i=>i.section===active):visitorItems({...page,visible:handle?true:page.visible},active));
  function update(change){set(prev=>({...prev,...change}));tell("")}
  function src(slot){
    if(!page[slot])return null;
@@ -85,6 +88,8 @@ function Profile({handle}){
  }
  return <main className={s.page} data-theme={page.theme} data-font={page.font}>
    <div className={s.wall} aria-hidden="true" data-moving={page.motion&&!paused} style={{backgroundColor:page.tint||undefined,backgroundImage:src("wallpaper")?"url("+src("wallpaper")+")":undefined}}/>
+   {!handle&&<div className={s.bar}><button disabled={busy||!!entry} onClick={()=>{preview(!visitor);choose(null);expand(false)}}>{visitor?"Düzenleyiciye dön":"Ziyaretçi olarak gör"}</button></div>}
+   {visitor&&!page.visible?<div className={s.settings}>Sayfa gizli. Ziyaretçiler paylaşımlarınızı göremez.</div>:<>
    <header className={s.cover} style={src("cover")?{backgroundImage:"linear-gradient(95deg,#f6e5cb 3%,#f6e5cbd9 34%,transparent 90%),url("+src("cover")+")"}:{}}><div>
      {src("avatar")&&<img className={s.avatar} alt="" src={src("avatar")}/>} 
      <small>KEVSER　 /　 SUHUF</small>
@@ -96,7 +101,7 @@ function Profile({handle}){
    {edit&&<details className={s.settings} open>
      <summary>Sayfamı düzenle · {page.visible?"Herkese açık":"Gizli"}</summary>
      {offline&&<p>Görünüm denemesi · Değişiklikler kaydedilmez ve yayımlanmaz.</p>}
-     <fieldset disabled={busy}>
+     <fieldset disabled={busy||!!entry}>
       <label>Görünen ad<input maxLength={80} value={page.name} onChange={e=>update({name:e.target.value})}/></label>
       <label>Kullanıcı adı<input disabled={!!page.revision} maxLength={32} value={page.handle} placeholder="kollektif" onChange={e=>update({handle:e.target.value.toLowerCase()})}/></label>
       <label>Tema<select value={page.theme} onChange={e=>update({theme:e.target.value})}>
@@ -126,15 +131,24 @@ function Profile({handle}){
       <span role="status">{status}</span>
      </fieldset>
    </details>}
-   <nav>{page.tabs.map(k=><button key={k} aria-pressed={active===k} onClick={()=>{choose(k);expand(false)}}>{tabs[k]}</button>)}</nav>
+   <nav>{page.tabs.map(k=><button key={k} disabled={!!entry} aria-pressed={active===k} onClick={()=>{choose(k);expand(false)}}>{tabs[k]}</button>)}</nav>
+   {edit&&active==="posts"&&!entry&&<div className={s.bar}>
+     <button disabled={busy||(!offline&&!page.revision)} onClick={()=>write({section:"posts",key:"p-"+crypto.randomUUID(),kind:"note",title:"",body:"",source:"",pinned:false,published:false,revision:0})}>＋ Gönderi oluştur</button>
+     {!offline&&!page.revision&&<small> Önce sayfa ayarlarınızı kaydedin.</small>}
+   </div>}
+   {entry&&<SuhufComposer entry={entry} offline={offline} cancel={()=>write(null)} done={saved=>{
+     update({items:[saved,...page.items.filter(i=>i.key!==saved.key)]});write(null);expand(true);
+   }}/>}
    <div className={s.feed} data-two={page.two}>
     {(all?items:items.slice(0,6)).map(i=><article key={i.key}>
-     <small>{tabs[i.section]} {i.added&&" · "+new Date(i.added).toLocaleDateString("tr-TR")}</small>
-     <h2 dir="auto">{i.title}</h2><p dir="auto">{i.body}</p>
+     <small>{i.pinned?"★ Sabit · ":""}{i.section==="posts"&&!i.published?"Taslak · ":""}{kinds[i.kind]||tabs[i.section]} {i.added&&" · "+new Date(i.added).toLocaleDateString("tr-TR")}</small>
+     <h2 dir="auto">{i.title}</h2>{i.kind==="quote"?<blockquote dir="auto">{i.body}</blockquote>:<p dir="auto">{i.body}</p>}
+     {i.source&&<cite>{i.source}</cite>}
+     {edit&&i.section==="posts"&&<button disabled={busy||!!entry} onClick={()=>{write(i);window.scrollTo({top:0,behavior:"smooth"})}}>Düzenle</button>}
      {edit&&<label><input type="checkbox" disabled={busy} checked={page.hidden.includes(i.key)} onChange={e=>update({hidden:e.target.checked?[...page.hidden,i.key]:page.hidden.filter(k=>k!==i.key)})}/> Ziyaretçilerden gizle</label>}
     </article>)}
     {!items.length&&<p>{active?"Bu bölümde henüz paylaşım yok.":"Görünür sekme yok."}</p>}
     {!all&&items.length>6&&<button onClick={()=>expand(true)}>Tümünü göster</button>}
    </div>
- </main>;
+ </>}</main>;
 }

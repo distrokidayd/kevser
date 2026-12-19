@@ -1,0 +1,38 @@
+"use client";
+import {useState} from "react";
+import {kinds,postInput} from "../lib/suhufPosts.mjs";
+import s from "./suhuf.module.css";
+export default function SuhufComposer({entry,offline,done,cancel}){
+ const [draft,set]=useState(entry);
+ const [busy,lock]=useState(false),[error,warn]=useState("");
+ const update=change=>{set(prev=>({...prev,...change}));warn("")};
+ async function submit(published){
+   if(busy)return;
+   const input={...draft,published};
+   const fields=postInput(input);
+   if(!fields){warn("Metni doldurun. Makalede başlık, kitap alıntısında kaynak gereklidir.");return}
+   lock(true);
+   try{
+     let result={added:entry.added||new Date().toISOString(),revision:fields.revision};
+     if(!offline){
+       const res=await fetch("/api/suhuf-post",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(input)});
+       result=await res.json();
+       if(!res.ok)throw Error(result.error||"Gönderi kaydedilemedi.");
+     }
+     done({...input,...fields,...result});
+   }catch(e){warn(e.message)}finally{lock(false)}
+ }
+ return <section className={s.composer}>
+   <fieldset disabled={busy}><legend>{entry.revision?"Gönderiyi düzenle":"Yeni paylaşım"}</legend>
+    <div>{Object.entries(kinds).map(([k,label])=><button key={k} aria-pressed={k===draft.kind} onClick={()=>update({kind:k})}>{label}</button>)}</div>
+    <label>Başlık<input value={draft.title} onChange={e=>update({title:e.target.value})}/></label>
+    <label>{draft.kind==="quote"?"Alıntı":"Metin"}<textarea dir="auto" rows={8} value={draft.body} onChange={e=>update({body:e.target.value})}/></label>
+    <label>{draft.kind==="quote"?"Kitap, yazar ve sayfa":"Kaynak (isteğe bağlı)"}<input value={draft.source} onChange={e=>update({source:e.target.value})}/></label>
+    <label><input type="checkbox" checked={draft.pinned} onChange={e=>update({pinned:e.target.checked})}/> Üste sabitle</label>
+    <p role="status">{error||(offline?"Deneme · Bu paylaşım yalnızca bu sayfa açıkken görünür.":"Taslaklar ziyaretçilere gösterilmez.")}</p>
+    <button onClick={()=>submit(false)}>{draft.published?"Taslağa geri al":"Taslağı kaydet"}</button>
+    <button onClick={()=>submit(true)}>{offline?"Akışta dene":draft.published?"Güncelle":"Yayımla"}</button>
+    <button onClick={cancel}>Vazgeç</button>
+   </fieldset>
+ </section>
+}

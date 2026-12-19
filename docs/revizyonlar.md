@@ -89,3 +89,9 @@ Sıradaki iş profil sayfasından /tr/suhuf düzenleyicisine erişim, özel kapa
 Profil üzerinden Suhuf sayfamı düzenle bağlantısı açılır. Görünüm denemesinde avatar, kapak ve zemin ayrı ayrı seçilir. Üç yazı tipi, zemin rengi ve durdurulabilen hareketli ışıklar eklendi. Hareket azaltma tercihine uyulur. 20261219_suhuf_style.sql ile görünürlük özel görsellere de uygulanır. Depolama yalnız ayrı test ortamında kullanılabilir. Dosyalar tarayıcıda JPEG biçimine dönüştürülür ve 1 MiB ile sınırlanır. İmzalı bağlantılar 90 saniye geçerlidir.
 
 182 Node testi ve 34 dosyalı iki izole kurulum geçti. Gerçek depolama veya cihazla yükleme sınanmadı. Sırada Suhuf'ta özgün yazı, makale, kitap alıntısı, sabitleme ve ziyaretçi görünümü. Ardından görsel, video, ses, başka paylaşımı alıntılama ve IFTTT tercihlerini tamamla.
+
+## Suhuf bağımsız yazılar
+
+20261219_suhuf_posts.sql ile yazı, makale ve kaynaklı kitap alıntısı ayrı kaydedilir. Profil puanına ve kitap seçimine katılmaz. Taslak, yayımlama, güncelleme, sabitleme, tekil gizleme ve ziyaretçi görünümü eklendi. /tr/suhuf sayfasındaki görünüm denemesi bellekte çalışır. Gerçek yayın kapalıdır. Denemede ziyaretçi görünümünü sınamak için sayfa görünürlüğü açılır. Sunucu gizli sayfaları, sekmeleri, tekil kayıtları ve taslakları ziyaretçiye göndermez.
+
+184 Node testi ile 35 dosyalı temiz kurulum ve yükseltme sınaması geçti. Sırada özel depolamada Suhuf fotoğraf, video ve ses gönderileri, alıntılarken kaynak gizliliğini koruma ve paylaşım bağlantıları var. Ardından IFTTT bağlantı tercihleri ve taslak onayı.

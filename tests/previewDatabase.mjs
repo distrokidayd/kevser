@@ -340,5 +340,15 @@ await db.exec("insert into suhuf_pages(member,handle,display_name,visible,tabs) 
 const booksPage=await one("select suhuf_view('okur') v");
 assert.ok(booksPage.items.length>0);
 assert.ok(booksPage.items.every(r=>r.section==='books'&&!('seal_code' in r)));
+await db.exec("insert into suhuf_posts(member,kind,title,body,source,pinned,published) values ('speaker','note','','draft','',false,false),('speaker','article','Başlık','article','',false,true),('speaker','quote','','quote','Rubailer',true,true)");
+assert.equal(await page(),null);
+await db.exec("update suhuf_pages set visible=true where member='speaker'");
+assert.equal((await page()).items.some(i=>i.section==="posts"),false);
+await db.exec("update suhuf_pages set tabs=array['posts'] where member='speaker'");
+const posted=await page();
+assert.deepEqual(posted.items.map(i=>i.body),["quote","article"]);
+assert.equal((await one("select suhuf_post_list('speaker',true) v")).length,3);
+await db.query("update suhuf_pages set hidden=array[$1] where member='speaker'",[posted.items[0].key]);
+assert.deepEqual((await page()).items.map(i=>i.body),["article"]);
 await db.close();
 console.log((upgrade?"Incremental upgrade":order.length+" migrations")+"; 20 works, 22 editions, search, library, seal, comment and vote OK");

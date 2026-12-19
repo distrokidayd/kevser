@@ -27,3 +27,10 @@
 .settings .pictures input[type=color]{padding:2px;width:72px;height:36px}
 .cover button{color:var(--ink)}
 @media(max-width:560px){.cover>div{padding:30px 0}.cover h1,.cover p{text-shadow:0 0 8px #fff2df}}
+.bar,.composer{width:min(1100px,92%);margin:auto;padding:14px 0}
+.bar button,.composer button[aria-pressed=true]{background:#0b4644;color:#fff5d9}
+.composer fieldset{padding:24px;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+.composer label,.feed cite,.feed label{display:block;margin-block:12px}
+.composer input:not([type=checkbox]),.composer textarea{box-sizing:border-box;width:100%;background:var(--bg);color:inherit;padding:12px;font:inherit;border:1px solid var(--line);border-radius:8px}
+.feed blockquote{margin:14px 0;padding-inline-start:22px;border-inline-start:3px solid var(--accent);font-size:22px;white-space:pre-wrap}
+.feed cite{color:var(--accent)}
