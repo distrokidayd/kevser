@@ -333,6 +333,12 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                 <DiscussionReply mediaEnabled={replyMedia} key={JSON.stringify([row.id,root?.id,userId])} rootId={root?.id}
                   allowed={!root||row.user_id===userId||root.user_id===userId} contributionId={row.id} onSaved={loadThreads}/>:null}
               rows={allComments} loading={commentState} media={showMedia&&!trialVotes}
+              replyPeople={r=>!sample&&r.user_id&&!r.withdrawn&&r.status!=="suspended"&&<details style={{marginBlock:12}}>
+                <summary style={{cursor:"pointer",color:"#115954"}}>Yazar ve Ayrıntılar</summary>
+                <p>{r.root_reply_id?"Yanıta yanıt":"Yanıt"} · {r.media==="audio"?"Ses":r.media==="video"?"Görüntü aktarımı":"Yazı"} · {new Date(r.created_at).toLocaleString("tr-TR")}</p>
+                <ReaderPeople enabled={relations} key={r.user_id} name={r.profile?.name||"Kevser okuru"} person={r.user_id} trial={trialVotes}/>
+                {r.profile?.handle&&<a href={"/@"+encodeURIComponent(r.profile.handle)}>@{r.profile.handle} · Sayfasına git →</a>}
+              </details>}
               people={(row,name)=><ReaderPeople enabled={relations} key={userId||"guest"} name={name} person={row.user_id} author={author} credits={credits} edition={editions?.find(e=>e.id===editionKey)} source={!sample&&row.status!=="suspended"?row.id:null} trial={trialVotes}/>}
               openVote={id=>{setReturnId(id);setExpandedPanel("commentary")}}/>
           </>

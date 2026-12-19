@@ -145,3 +145,7 @@ Paragraftan vazgeçmek veya paragrafı ilk hâline getirmek, kaydedilmemiş kita
 ## 19 Aralık 2026 · Stüdyo sürüm araması
 Cihazdaki EPUB taslakları başlık, dosya adı ve baskı kimliğiyle aranabilir. Her baskının son sürümü veya açık baskının bütün sürümleri filtrelenebilir. Liste onar kayıt gösterir. Sürüm satırında sayfa, bölüm, tarih, son sürüm ve açık kopya bilgisi bulunur. Silme onayında hangi sürümün silineceği belirtilir.
 201 test geçti. Sonraki kontrol kullanıcı kararlarıyla çalışan önizlemeyi karşılaştırmak, özellikle yönetici eşikleri, Okur Alanı ve Suhuf bağlantılarında kalan eksikleri belirleyip gidermek.
+
+## 19 Aralık 2026 · Yanıt sahibi
+Okur Alanı’nda büyütülen yanıtta ve her devam iletisinde Yazar ve Ayrıntılar bölümü açılabilir. Mevcut takip ve arkadaşlık kontrolleri kullanılır. Ayrı test ortamında Suhuf etkinse oturum açmış okur, herkese açık sayfası olan yanıt sahibinin adına ve sayfasına ulaşabilir. Profil sorgusu başarısız olursa yanıtlar okunabilir kalır. Silinen yanıta bağlantı eklenmez.
+203 test geçti. Yönetim eşiklerinin seçim ve Okur Alanı bağlantıları incelendi. Sıradaki iş ana katkı sahiplerinin eski okur bağlantılarında da merkezi Suhuf ve gizlilik kurallarını denetlemek.

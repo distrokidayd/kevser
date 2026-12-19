@@ -1,3 +1,4 @@
+import {attachReplyPeople} from "../../lib/replyPeople.mjs";
 import {replyMediaEnabled} from "../../lib/replyMedia.mjs";
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 import {visibleReplies} from "../../lib/readerReplies.mjs";
@@ -60,13 +61,15 @@ export async function POST(req) {
     for(const thread of threads||[]){
       thread.discussion_replies=visibleReplies(thread.discussion_replies||[],userId);
     }
+    const visible=(threads||[]).filter(t=>!hidden.has(t.contribution_id));
+    if(process.env.VERCEL_ENV==='preview'&&!previewSealsOnly(process.env)&&process.env.KEVSER_SUHUF==='enabled')await attachReplyPeople(supabase,visible,userId);
     return Response.json({
       ok: true,
       replyMedia:!!userId&&replyMediaEnabled(process.env),
       ownerRemoval:!!userId&&process.env.KEVSER_OWNER_REMOVAL==="enabled"&&!previewSealsOnly(process.env),
       replyVotes:!!userId&&process.env.KEVSER_REPLY_VOTES==="enabled"&&!previewSealsOnly(process.env),
       authorReplies:!!userId&&process.env.KEVSER_REPLY_AUTHOR==="enabled"&&!previewSealsOnly(process.env),
-      data: (threads||[]).filter(t=>!hidden.has(t.contribution_id))
+      data: visible
     },{headers:{"Cache-Control":"private, no-store"}});
 
   } catch (err) {

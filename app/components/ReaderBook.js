@@ -24,7 +24,7 @@ function ReplyPlayer({item}){
  const Player=item.media==="audio"?"audio":"video";
  return <Player controls playsInline preload="none" style={{width:"100%",maxHeight:480}} src={"/api/reply-media?id="+encodeURIComponent(item.id)}/>;
 }
-export default function ReaderBook({title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,round,showTranslations,people,removeItem,replyForm,authorForm,replyVote,retryReplies}){
+export default function ReaderBook({title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,round,showTranslations,people,replyPeople,removeItem,replyForm,authorForm,replyVote,retryReplies}){
   const [windowState,move]=useState(null),[view,setView]=useState(null);
   const dialog=useRef(null),start=useRef(null),anchor=useRef(null);
   const total=rows.length;
@@ -143,6 +143,7 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
           <h2>{info(view.parent.row).heading}</h2>
           {file(view.parent.row)}<p>{view.parent.row.content}</p>
         </details>
+        {replyPeople?.(answer)}
         <small>{new Date(answer.created_at).toLocaleString("tr-TR")}{answer.score!=null&&" · "+(answer.score||"–")+" puan"}</small>
         {answer.title&&<h3 dir="auto">{answer.title}</h3>}{answer.summary&&<em dir="auto">{answer.summary}</em>}
         <p dir="auto" lang={answer.language} style={{whiteSpace:"pre-wrap"}}>{answer.content}</p>
@@ -156,6 +157,7 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
         {authorForm?.(view.parent.row,answer)}
         {answer.series.length>0&&<section><h3>Yanıt dizisi ({answer.series.length})</h3>
           {answer.series.map((child,index)=><article key={child.id} style={{borderLeft:"2px solid #d5af6b",paddingLeft:18,marginBlock:20}}>
+            {replyPeople?.(child)}
             <small>Yanıt {index+1} · {child.user_id===view.parent.row.user_id?"Yorum sahibi":"Yanıt sahibi"} · {new Date(child.created_at).toLocaleString("tr-TR")} · {child.score||"–"} puan</small>
             {child.title&&<h4 dir="auto">{child.title}</h4>}{child.summary&&<em dir="auto">{child.summary}</em>}
             <p dir="auto" lang={child.language} style={{whiteSpace:"pre-wrap"}}>{child.content}</p>
