@@ -48,3 +48,10 @@ export function studioShelf(catalog,editions){
  }
  return rows.sort((a,b)=>catalog.indexOf(sources.get(a.id))-catalog.indexOf(sources.get(b.id))||a.editionId.localeCompare(b.editionId));
 }
+
+export function extensionOffer(plan,now){
+ if(!plan||plan.extended)return null;
+ const next={...plan,extended:true};
+ const {end}=deadline(next,now);
+ return now<end?{next,end}:null;
+}

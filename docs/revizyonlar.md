@@ -427,3 +427,7 @@ Tarayıcı ziyaretçinin sayfasını geri dönüş için saklarken eski içerik 
 ## 19 Aralık 2026 · Suhuf paylaşım seçenekleri
 
 Cihaz paylaşım menüsünü açamıyorsa ziyaretçi WhatsApp, Facebook, X, Telegram veya Gmail seçebiliyor. Bağlantı profil adresini ve varsa gönderinin sekme konumunu içeriyor. Tarayıcıdaki diğer adres bilgileri taşınmıyor. Korumalı önizlemeye erişim değişmedi. Gerçek gönderim yapılmadan 283 test geçti. Sırada stüdyoda çalışma süresi, uzatma ve yerel çalışma planının korunmasıyla ilgili eksikleri denetlemek var.
+
+## 19 Aralık 2026 · Stüdyo ek süresi
+
+On beş günlük planın bitiş saati ve beş günlük uzatmanın getireceği son tarih gösteriliyor. Yirminci günün sonunda artık süresi geçmiş bir uzatma kaydedilemiyor. Tıklama anında süre yeniden denetleniyor. Plan ve EPUB taslakları korunuyor. 284 test geçti. Sırada raftan kaldırılan baskıya ait planın başka kitap açmadan tamamlanabilmesini denetlemek var.
