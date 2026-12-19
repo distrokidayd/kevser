@@ -34,3 +34,9 @@
 .composer input:not([type=checkbox]),.composer textarea{box-sizing:border-box;width:100%;background:var(--bg);color:inherit;padding:12px;font:inherit;border:1px solid var(--line);border-radius:8px}
 .feed blockquote{margin:14px 0;padding-inline-start:22px;border-inline-start:3px solid var(--accent);font-size:22px;white-space:pre-wrap}
 .feed cite{color:var(--accent)}
+.quoteDialog{width:min(780px,93vw);max-height:90dvh;margin:auto;padding:20px;box-sizing:border-box;background:var(--paper);color:var(--ink);border:1px solid var(--accent);border-radius:18px}
+.quoteDialog::backdrop{background:#021d29ba}
+.quoteDialog .composer{width:100%}
+.quoteDialog .composer fieldset{min-width:0}
+.feed article a{color:var(--accent)}
+.feed article:target{outline:3px solid var(--accent);outline-offset:4px}

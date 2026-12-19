@@ -10,7 +10,7 @@ export default function SuhufComposer({entry,offline,done,cancel}){
  const update=change=>{set(prev=>({...prev,...change}));warn("")};
  async function submit(published){
    if(busy)return;
-   const {localFile,...input}={...draft,published};
+   const {localFile,reference,...input}={...draft,published};
    if(input.media&&!input.body.trim())input.body={image:"Fotoğraf",video:"Görüntü aktarımı",audio:"Ses kaydı"}[input.media];
    const fields=postInput(input);
    if(!fields){warn("Metni doldurun. Makalede başlık, kitap alıntısında kaynak gereklidir.");return}
@@ -25,11 +25,12 @@ export default function SuhufComposer({entry,offline,done,cancel}){
        result=await res.json();
        if(!res.ok)throw Error(result.error||"Gönderi kaydedilemedi.");
      }
-     done({...input,...fields,...result,localFile:offline?localFile:null,removeMedia:false});
+     done({...input,reference,...fields,...result,localFile:offline?localFile:null,removeMedia:false});
    }catch(e){warn(e.message)}finally{lock(false)}
  }
  return <section className={s.composer}>
    <fieldset disabled={busy}><legend>{entry.revision?"Gönderiyi düzenle":"Yeni paylaşım"}</legend>
+    {draft.quoted&&<blockquote>{draft.reference?<><b>@{draft.reference.handle}</b><p dir="auto">{draft.reference.excerpt}{draft.reference.more?"…":""}</p></>:"Kaynak şu anda görüntülenemiyor."}</blockquote>}
     <div>{Object.entries(kinds).map(([k,label])=><button key={k} aria-pressed={k===draft.kind} onClick={()=>update({kind:k})}>{label}</button>)}</div>
     <label>Fotoğraf, görüntü aktarımı veya ses · En fazla 3 MiB
       <input type="file" accept={accepted} onChange={e=>{

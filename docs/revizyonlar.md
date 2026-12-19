@@ -101,3 +101,9 @@ Profil üzerinden Suhuf sayfamı düzenle bağlantısı açılır. Görünüm de
 20261219_suhuf_media.sql bağımsız gönderiye tek fotoğraf, ses veya görüntü eklemeyi, değiştirmeyi ve kaldırmayı destekler. /tr/suhuf denemesinde seçilen dosya tarayıcı belleğinde kalır. Ayrı deneme ortamında 3 MiB sınırı ve özel depolama uygulanır. İmzalı adres 120 saniye geçerlidir. Açık profilde paylaşım ve bağlantı kopyalama düğmeleri görünür. Tekil bağlantı açıldığında doğru sekme ve kart gösterilir. Dışarıya paylaşım yapılmadı.
 
 184 Node testi ve 36 dosyalı iki izole kurulum sınaması geçti. Gizli profil, gizli sekme, gizli gönderi ve taslak için medya kimliğinin ziyaretçiye dönmediği doğrulandı. Gerçek depolama, cihaz paylaşımı ve oynatma henüz sınanmadı. Sırada başka Suhuf gönderisini alıntılama, özgün paylaşımın görünürlüğünü değiştikçe yeniden denetleme ve üç seçenekli IFTTT aktarımı var.
+
+## Suhuf gönderisini alıntılama
+
+20261219_suhuf_quotes.sql yalnız kaynak kimliğini saklar. Açık bir gönderide Alıntıla ile ayrı pencerede yorum eklenebilir, taslağa alınabilir veya üyenin açık Suhuf sayfasına gönderilebilir. Kaynağın o anki görünürlüğü her sunucu okumasında denetlenir. Metin değiştiğinde alıntı da yenilenir. Gizlenmiş kaynakta kimlik, metin ve bağlantı dönmez. Önceden açık bir tarayıcı sekmesi yeni görünümü yenileme ile alır. Gerçek paylaşım yapılmadı.
+
+184 Node testi ve 37 dosyalı izole kurulum ile yükseltme geçti. Sırada docs/suhuf.md içindeki üç IFTTT tercihini kaynak bazında ayarlama, bağlantı iptali, yinelenen kayıtların önlenmesi ve taslak onayı var. Anahtarları kayıtlarda ve URL parametrelerinde gösterme. Ücretli API açma. Önce izole sınamalar yap.

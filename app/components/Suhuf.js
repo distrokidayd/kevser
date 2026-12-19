@@ -2,6 +2,7 @@
 import {useState,useEffect} from "react";
 import {useAuth} from "@clerk/nextjs";
 import {tabs,shiftTab,pageInput} from "../lib/suhuf.mjs";
+import SuhufQuote from "./SuhufQuote";
 import SuhufShare from "./SuhufShare";
 import SuhufMedia from "./SuhufMedia";
 import SuhufComposer from "./SuhufComposer";
@@ -153,6 +154,7 @@ function Profile({handle}){
     {(all?items:items.slice(0,6)).map(i=><article key={i.key} id={i.section+"-"+i.key}>
      <small>{i.pinned?"★ Sabit · ":""}{i.section==="posts"&&!i.published?"Taslak · ":""}{kinds[i.kind]||tabs[i.section]} {i.added&&" · "+new Date(i.added).toLocaleDateString("tr-TR")}</small>
      <h2 dir="auto">{i.title}</h2><SuhufMedia item={i}/>{i.kind==="quote"?<blockquote dir="auto">{i.body}</blockquote>:<p dir="auto">{i.body}</p>}
+     {i.section==="posts"&&<SuhufQuote page={page} item={i} allow={!!handle}/>}
      {handle&&<SuhufShare handle={page.handle} title={i.title||page.name} item={i}/>}
      {i.source&&<cite>{i.source}</cite>}
      {edit&&i.section==="posts"&&<button disabled={busy||!!entry} onClick={()=>{write(i);window.scrollTo({top:0,behavior:"smooth"})}}>Düzenle</button>}

@@ -35,6 +35,13 @@ export async function POST(req){
  const row=postInput(input);
  if(!row)return Response.json({}, {status:400});
  const id=input.key.slice(2),db=classicDb(),table=db.from("suhuf_posts");
+ if(input.quoteId!=null){
+   if(input.revision!==0||!validId(input.quoteId)||id===input.quoteId)return fail("Alıntılanacak gönderiyi kontrol edin.");
+   const owner=await db.from("suhuf_pages").select("visible,tabs").eq("member",userId).maybeSingle();
+   if(owner.error||!owner.data)return fail("Önce profilinizden Suhuf sayfanızı oluşturun.",409);
+   if(row.published&&(!owner.data.visible||!owner.data.tabs.includes("posts")))return fail("Sayfanız veya Suhuf sekmeniz gizli. Taslak olarak kaydedebilirsiniz.",409);
+   row.quoted_post=input.quoteId;
+ }
  let previous=null;
  if(input.revision){
    const prior=await db.from("suhuf_posts").select("media_object").eq("id",id).eq("member",userId).eq("revision",input.revision).maybeSingle();
@@ -57,7 +64,8 @@ export async function POST(req){
  const op=input.revision===0?table.insert({...row,id,member:userId}):
    table.update(row).eq("member",userId).eq("id",id).eq("revision",input.revision);
  const {error,data}=await op.select("revision,created_at,media_kind").maybeSingle();
- if(row.media_object&&(error?.code==="23505"||error?.code==="23503"||(!data&&!error)))await bucket.remove([row.media_object]);
+ if(row.media_object&&(error?.code==="P1501"||error?.code==="23505"||error?.code==="23503"||(!data&&!error)))await bucket.remove([row.media_object]);
+ if(error?.code==="P1501")return fail("Alıntıladığınız gönderi artık herkese açık değil.",409);
  if(error||!data)return Response.json({error:"İşlem doğrulanamadı. Kayıtları yenileyip kontrol edin."},{status:409});
  if(previous&&Object.hasOwn(row,"media_object"))await bucket.remove([previous]).catch(()=>{});
  return Response.json({revision:data.revision,added:data.created_at,media:data.media_kind});
