@@ -333,3 +333,8 @@ Profilde Katkı taslaklarım bölümüne kayıtlı uzun yazı sürümleri için 
 Katkı taslaklarında ses veya görüntü dosyası doğrudan indirilebilir. Yalnız kayıtlı dosya indirilir, açıklama ve diğer ortak alanlar dosyaya eklenmez. Seçilen üye, baskı, medya türü ve sürüm uyuşmazsa işlem durur. Sekme değişikliğiyle yenilenen dosya eski sürümün yerine indirilmez.
 
 263 test ve Chrome ile yerel medya denetimi geçti. Deneme dosyalarının içeriği, başka üye ve baskı, değiştirme ve silme sınandı. Sırada kısa yorum ve alıntıların kitaplıkta doğrudan yedeklenmesini, eski editörün dosya biçimiyle uyumluluğu denetle.
+## 19 Aralık 2026 · Kısa yorum ve alıntı yedekleri
+
+Kitaplıktan kısa yorumların seçilen sürümü de indirilebilir. Eski editörün JSON biçimi korundu. Yalnız alıntı, yalnız metin ve açıklamalı alıntı yeniden açılabiliyor. Farklı üye, farklı baskı veya silinmiş sürümden indirme engelleniyor.
+
+264 test geçti. Sırada Okur Alanı’nda kullanıcıya gösterilen puanlar ile baskı seçimi kurallarını tekrar karşılaştır. Ana katkı, yanıt ve devamlarının genel puan görünümü ile eksi yanıt toplamını özellikle incele.

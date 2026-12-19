@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {saveComment,commentDrafts,removeComment,commentIndex} from "../app/lib/commentDrafts.mjs";
+import {exportCommentVersion,saveComment,commentDrafts,removeComment,commentIndex} from "../app/lib/commentDrafts.mjs";
 import {contributionText} from "../app/lib/passageDraft.mjs";
 import {librarySearch} from "../app/lib/librarySearch.mjs";
 function storage(){
@@ -55,4 +55,19 @@ test("Bozuk, farklı sürümdeki veya yanlış alıntı içeren katkı dosyası 
    assert.throws(()=>readCommentFile(JSON.stringify({...valid,...change}),draft.edition));
  }
  assert.throws(()=>readCommentFile("!",draft.edition));
+});
+
+test("Kitaplıkta kısa yorum yedeği eski editörde alıntısıyla açılır",()=>{
+ const s=storage();
+ for(const row of [draft,{...draft,text:""},{...draft,passage:null}]){
+   const id=saveComment(s,"private-member",row);
+   const backup=()=>exportCommentVersion(s,"private-member",row.edition,id);
+   assert.deepEqual(readCommentFile(backup(),row.edition),row);
+   assert.ok(!backup().includes("private-member"));
+   assert.throws(()=>exportCommentVersion(s,"other",row.edition,id));
+   assert.throws(()=>exportCommentVersion(s,"private-member","1497-en-b",id));
+   assert.throws(()=>readCommentFile(backup(),"1497-grc"));
+   removeComment(s,"private-member",row.edition,id);
+   assert.throws(backup);
+ }
 });

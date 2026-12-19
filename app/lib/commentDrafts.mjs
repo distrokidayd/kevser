@@ -61,3 +61,12 @@ export function commentIndex(storage,member,catalog){
      section:d.passage?.section||d.text.slice(0,55)}]:[];
  });
 }
+
+export function exportCommentVersion(storage,member,edition,version){
+ if(!member||typeof version!=="string"||!/^[a-f0-9-]{36}$/.test(version))
+   throw Error("Üye veya sürüm bilgisi eksik.");
+ const saved=JSON.parse(storage.getItem(prefix(member)+version)??"null");
+ if(!Number.isFinite(saved?.time)||saved.edition!==edition)
+   throw Error("Bu baskıda kayıtlı sürüm bulunamadı.");
+ return commentFile(saved);
+}

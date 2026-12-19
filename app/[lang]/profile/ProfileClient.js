@@ -22,7 +22,7 @@ import {draftIndex} from "../../lib/translationShelf.mjs";
 import {mediaIndex,watchMediaIndex,mediaDownload} from "../../lib/mediaSlot.mjs";
 import {writtenIndex,exportWrittenVersion} from "../../lib/writtenDrafts.mjs";
 import sampleCatalog from "../../lib/popularSamples.json";
-import {commentIndex} from "../../lib/commentDrafts.mjs";
+import {commentIndex,exportCommentVersion} from "../../lib/commentDrafts.mjs";
 import useClassicLibrary from "../../components/useClassicLibrary";
 
 export default function ProfilePage(props) {
@@ -249,7 +249,7 @@ function MemberProfile({activeTab,section,targetId,showDemo,trialSeals,social}) 
               {showPopular&&<PopularLibrary shelf={popular} visible={results.popular}/>}
               <section id="katki-taslaklari" style={styles.card}>
                 <h2 style={styles.cardTitle}>Katkı taslaklarım ({results.comments.length})</h2>
-                <p style={styles.muted}>Bu tarayıcıda kaydettiğiniz sürümler. Yazı taslağına tıkladığınızda ilgili baskıda kayıtlı sürüm seçilir. Yazıda “Sürümü aç”, ses ve görüntüde “Taslağı aç” ile devam edebilirsiniz. Yazı sürümlerinin JSON yedeğini baskıyı açmadan indirebilirsiniz. Ses ve görüntü indirmelerinde yalnızca medya dosyası kaydedilir. Özel dosyalarınızı güvenli bir yerde saklayın.</p>
+                <p style={styles.muted}>Bu tarayıcıda kaydettiğiniz sürümler. Yazı taslağına tıkladığınızda ilgili baskıda kayıtlı sürüm seçilir. Yazıda “Sürümü aç”, ses ve görüntüde “Taslağı aç” ile devam edebilirsiniz. Yazı ve kısa yorum yedeklerini baskıyı açmadan indirebilirsiniz. Alıntılar kısa yorum dosyasına dahildir. JSON dosyasını aynı baskının ilgili yazı veya kısa yorum alanında açabilirsiniz. Ses ve görüntü indirmelerinde yalnızca medya dosyası kaydedilir. Özel dosyalarınızı güvenli bir yerde saklayın.</p>
                 {!comments&&<p role="alert">Yazı taslakları okunamadı.</p>}
                 {!media&&<p role="alert">Medya taslakları okunamadı.</p>}
                 {!results.comments.length?(!comments||!media)?null:
@@ -258,7 +258,7 @@ function MemberProfile({activeTab,section,targetId,showDemo,trialSeals,social}) 
                     <a href={editionSection(d.popularPath||pinEdition(workUrl(lang,d.id,d.language,d.edition),d.edition),"sekme=katkilar")+(d.mediaTab?"#medya-taslagi-"+d.mediaTab+"-":d.written?"#yazi-surumu-":"#katki-taslak-")+d.version}>
                       {d.title} · {languageNames[d.language]||d.language}<small style={{overflowWrap:"anywhere"}}>{editionLabel(d)}</small> · {d.kind} · {d.draftTitle&&<strong>{d.draftTitle} · </strong>}{d.section}
                     </a>{" "}<small>{d.time?new Date(d.time).toLocaleString("tr-TR"):""}</small>
-                    {d.written&&<WrittenBackup draft={d}/>}
+                    {!d.mediaTab&&<WrittenBackup draft={d}/>}
                     {d.mediaTab&&<MediaBackup draft={d} member={user?.id}/>}
                   </li>)}</ul>}
               </section>
@@ -408,22 +408,24 @@ function MediaBackup({draft,member}){
 }
 
 function WrittenBackup({draft}){
+  const label=draft.written?"Yazı yedeğini indir":"Kısa yorum yedeğini indir";
+  const exportVersion=draft.written?exportWrittenVersion:exportCommentVersion;
   const {user,isLoaded,isSignedIn}=useUser();
   const [error,setError]=useState(false);
   function download(){
     try{
-      const data=exportWrittenVersion(localStorage,user?.id,draft.edition,draft.version);
+      const data=exportVersion(localStorage,user?.id,draft.edition,draft.version);
       const link=document.createElement("a");
       const url=URL.createObjectURL(new Blob([data],{type:"application/json"}));
       link.href=url;
-      link.download="Kevser-yazi-"+draft.edition+"-"+draft.version+".json";
+      link.download=(draft.written?"Kevser-yazi-":"Kevser-katki-")+draft.edition+"-"+draft.version+".json";
       try{link.click()}finally{setTimeout(()=>URL.revokeObjectURL(url),30000)}
       setError(false);
     }catch{setError(true)}
   }
   return <> <button type="button" disabled={!isLoaded||!isSignedIn} onClick={download}
     style={{...styles.linkButton,color:"#11564e",marginBlock:4}}
-    aria-label={draft.title+" · "+draft.draftTitle+" · Yazı yedeğini indir"}>Yazı yedeğini indir</button>
+    aria-label={[draft.title,draft.draftTitle||draft.section,label].filter(Boolean).join(" · ")}>{label}</button>
     {error&&<span role="alert"> Bu sürüm indirilemedi. Kitaplığınızı yenileyip tekrar deneyin.</span>}</>;
 }
 
