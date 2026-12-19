@@ -71,3 +71,21 @@ export function watchSuhuf(handle,events,load,clear){
    events.removeEventListener("pageshow",show);
  };
 }
+
+export function suhufShareLinks(origin,handle,item){
+ const link=new URL("/@"+handle,new URL(origin).origin);
+ if(item)link.hash=item.section+"-"+item.key;
+ const url=link.href;
+ const targets=[
+   ["WhatsApp","https://wa.me/","text"],
+   ["Facebook","https://www.facebook.com/sharer/sharer.php","u"],
+   ["X","https://twitter.com/intent/tweet","url"],
+   ["Telegram","https://t.me/share/url","url"],
+   ["Gmail","https://mail.google.com/mail/?view=cm&fs=1","body"]
+ ].map(([label,address,key])=>{
+   const target=new URL(address);
+   target.searchParams.set(key,url);
+   return {label,href:target.href};
+ });
+ return {url,targets};
+}

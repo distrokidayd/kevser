@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {watchSuhuf,publicSuhufPage,sharedTarget,visitorItems} from "../app/lib/suhufPosts.mjs";
+import {suhufShareLinks,watchSuhuf,publicSuhufPage,sharedTarget,visitorItems} from "../app/lib/suhufPosts.mjs";
 const post={section:"posts",key:"i-1",network:"youtube",placement:"both",published:true};
 const source={...post,section:"youtube"};
 const page={visible:true,tabs:["posts","youtube"],items:[post,source]};
@@ -56,5 +56,21 @@ test("Back navigation discards public snapshots and refreshes visibility without
    stop();
    send("pageshow",true);
    assert.equal(requests.at(-1).aborted,true);
+ }
+});
+
+test("Share options carry only the canonical public profile or exact tab anchor",()=>{
+ const origin="https://example.test/path?secret=private#old";
+ for(const item of [null,post,source]){
+   const {url,targets}=suhufShareLinks(origin,"ada",item);
+   assert.equal(url,"https://example.test/@ada"+(item?"#"+item.section+"-i-1":""));
+   assert.equal(targets.length,5);
+   for(const {href} of targets){
+     const link=new URL(href);
+     assert.equal(link.protocol,"https:");
+     assert.equal(link.hash,"");
+     assert.ok([...link.searchParams.values()].includes(url));
+     assert.ok(!href.includes("private"));
+   }
  }
 });

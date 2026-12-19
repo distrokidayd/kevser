@@ -423,3 +423,7 @@ Sunucu artık ziyaretçiye göndermeden önce profil adresini ve görünür kay�
 ## 19 Aralık 2026 · Suhuf sayfasına geri dönüş
 
 Tarayıcı ziyaretçinin sayfasını geri dönüş için saklarken eski içerik temizleniyor. Geri dönüldüğünde görünürlük yeniden denetleniyor. Üyenin kendi düzenleme ekranı bu işlemin dışında kalıyor. Geri dönüş olaylarını taklit eden test dahil 282 test geçti. Sıradaki iş, cihazın paylaşım menüsü yoksa herkese açık Suhuf bağlantıları için doğrudan paylaşım seçenekleri sunmak.
+
+## 19 Aralık 2026 · Suhuf paylaşım seçenekleri
+
+Cihaz paylaşım menüsünü açamıyorsa ziyaretçi WhatsApp, Facebook, X, Telegram veya Gmail seçebiliyor. Bağlantı profil adresini ve varsa gönderinin sekme konumunu içeriyor. Tarayıcıdaki diğer adres bilgileri taşınmıyor. Korumalı önizlemeye erişim değişmedi. Gerçek gönderim yapılmadan 283 test geçti. Sırada stüdyoda çalışma süresi, uzatma ve yerel çalışma planının korunmasıyla ilgili eksikleri denetlemek var.
