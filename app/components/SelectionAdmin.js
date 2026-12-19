@@ -4,7 +4,7 @@ import {roundImpact} from "../lib/roundImpact.mjs";
 import ReaderMedia from "./ReaderMedia";
 
 const mediaNames={video:"Video",audio:"Ses kaydı",image:"Görsel"};
-function Candidate({entry,slug,mediaEnabled}){
+function Candidate({entry,slug,mediaEnabled,replyPlayback}){
   const media=Object.hasOwn(mediaNames,entry.type);
   return <details style={{marginBlock:10,overflowWrap:"anywhere"}}>
     <summary style={{cursor:"pointer"}}>
@@ -17,7 +17,13 @@ function Candidate({entry,slug,mediaEnabled}){
       <h4>Katkı sahibinin baskıya önerdiği yanıtlar ({entry.recommendedReplies.length})</h4>
       {entry.recommendedReplies.map(r=><article key={r.id} style={{borderLeft:"2px solid #bf9356",paddingLeft:12}}>
         <small>{r.author||"Üye"} · {r.root?"Devam":"İlk yanıt"} · {new Date(r.createdAt).toLocaleDateString("tr-TR")}</small>
-        <p dir="auto" style={{whiteSpace:"pre-wrap"}}>{r.content}</p>
+        {r.title&&<h5 dir="auto" lang={r.language||undefined}>{r.title}</h5>}
+        {r.summary&&<p dir="auto" lang={r.language||undefined}>{r.summary}</p>}
+        <p dir="auto" style={{whiteSpace:"pre-wrap"}} lang={r.language||undefined}>{r.content}</p>
+        {r.media&&(replyPlayback?
+          r.media==="audio"?<audio controls preload="none" style={{maxWidth:"100%"}} src={"/api/reply-media?id="+encodeURIComponent(r.id)}/>:
+          <video controls playsInline preload="none" style={{maxWidth:"100%",maxHeight:360}} src={"/api/reply-media?id="+encodeURIComponent(r.id)}/>:
+          <small>Bu ortamda yanıt medyası oynatılamıyor.</small>)}
         {r.legacyAnswer&&<p>Katkı sahibinin karşılığı · {r.legacyAnswer}</p>}
       </article>)}
     </section>}
@@ -110,7 +116,7 @@ export default function SelectionAdmin(){
         <strong>{data.books.find(book=>book.slug===data.selected)?.title} · Kaydedilmemiş barem denemesi</strong>
         <p>{impact.cutoff===null?"Otomatik silme uygulanmaz.":"Silme sınırı "+impact.cutoff.toLocaleString("tr-TR")+" puan."} Silinecek katkı sayısı kayıtlı baremle {r.flagged}, denemede {impact.excluded.length}.</p>
         <p>{impact.carried} katkı kalır. Sonraki eşik {r.nextThreshold} olarak korunur. {impact.needed} yeni katkı gerekir.</p>
-        {impact.excluded.length>0&&<details><summary>Etkilenen katkılar</summary>{impact.excluded.map(item=><Candidate key={item.id} entry={item} slug={data.selected} mediaEnabled={data.mediaEnabled}/>)}</details>}
+        {impact.excluded.length>0&&<details><summary>Etkilenen katkılar</summary>{impact.excluded.map(item=><Candidate key={item.id} entry={item} slug={data.selected} mediaEnabled={data.mediaEnabled} replyPlayback={data.replyPlayback}/>)}</details>}
       </aside>}
       {!data.readOnly&&<button disabled={busy||!changed}>Seçim ayarlarını kaydet</button>}
     </form>
@@ -136,9 +142,9 @@ export default function SelectionAdmin(){
       {r.remaining>0?<p>İlk {r.places} çalışmanın seçimi için {r.remaining} katkı daha gerekiyor.</p>:<>
         <p>Yayımlanmış katkılar ve adayların puan ortalaması {r.mean.toLocaleString("tr-TR")}. Sonraki eşik {r.nextThreshold}.</p>
         <p>{r.cutoff===null?"Bu turda otomatik silme uygulanmaz.":"Silme sınırı "+r.cutoff+" puan. Sınırda veya altında kalan "+r.flagged+" bekleyen katkı var."}</p>
-        <ol>{r.selected.map(row=><li key={row.id}><Candidate entry={row} slug={data.selected} mediaEnabled={data.mediaEnabled}/></li>)}</ol>
+        <ol>{r.selected.map(row=><li key={row.id}><Candidate entry={row} slug={data.selected} mediaEnabled={data.mediaEnabled} replyPlayback={data.replyPlayback}/></li>)}</ol>
         {r.excluded.length>0 && <details><summary>Seçimden çıkarılacak kayıtlar ({r.excluded.length})</summary>
-          {r.excluded.map(row=><Candidate key={row.id} entry={row} slug={data.selected} mediaEnabled={data.mediaEnabled}/>)}
+          {r.excluded.map(row=><Candidate key={row.id} entry={row} slug={data.selected} mediaEnabled={data.mediaEnabled} replyPlayback={data.replyPlayback}/>)}
         </details>}
         {!data.readOnly&&!changed&&<><p>Bu işlem yayımlanmış baskıyı Kevser’e kaydeder. Seçilen katkılar oylamadan çıkar ve sınırdaki kayıtlar arşivlenir.</p>
         <label><input type="checkbox" checked={confirmed} onChange={event=>setConfirmed(event.target.checked)}/> Bu listedeki katkılarla {r.edition}. baskının yayımlandığını doğruluyorum.</label>

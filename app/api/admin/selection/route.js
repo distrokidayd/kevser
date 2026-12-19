@@ -1,3 +1,4 @@
+import {replyMediaEnabled} from "../../../lib/replyMedia.mjs";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../../lib/classicServer";
 import {previewSealsOnly} from "../../../lib/sealPreview.mjs";
@@ -27,7 +28,7 @@ export async function GET(request){
     .eq("book_id",book.id).order("edition",{ascending:false}):{data:[]};
   const readOnly=previewSealsOnly(process.env);
   const mediaEnabled=process.env.VERCEL_ENV==="preview"&&!readOnly;
-  return Response.json({readOnly,mediaEnabled,policy,books:books.data,selected,round:round.data,history:history.error?null:history.data},
+  return Response.json({readOnly,mediaEnabled,replyPlayback:mediaEnabled&&replyMediaEnabled(process.env),policy,books:books.data,selected,round:round.data,history:history.error?null:history.data},
     {headers:{"Cache-Control":"private, no-store"}});
 }
 export async function POST(request){

@@ -368,3 +368,8 @@ Asıl katkı ve yanıt dizisi puanları aynı görünür yanıt kümesinden hesa
 Ana katkı sahibi seçimleri kaydetmeden eklenecek ve geri çekilecek yanıt sayılarını ve bilgilendirilecek farklı üye sayısını görüyor. Kendi hesabı alıcı sayısına dahil değil. Başarılı işlem bilgisi dizi yenilendiğinde korunuyor. Dizi değişmiş veya ağ sonucu belirsizse yeni işlemden önce yalnız dizi yenilenebiliyor.
 
 271 test ve izole önizleme veritabanı testi geçti. Yetkisiz işlem, tüm diziyi ve tek yanıtı seçme, öneriyi geri çekme ve bildirim sayıları örnek kayıtlarda doğrulandı. Dış bildirim gönderilmedi. Sırada yayıncı incelemesinde önerilen yanıtların sırasını ve medya başlıklarını kontrol et.
+## 19 Aralık 2026 · Baskı incelemesinde önerilen yanıtlar
+
+Önerilen diziler ilk yanıt tarihine, devamlar kendi tarihlerine göre sıralanır. Yönetim incelemesinde başlık, açıklama ve dil korunur. Ses ve görüntü yalnız oynatma izni olan test ortamında mevcut yanıt bağlantısıyla açılır. İnceleme sürümü medya veya başlık değiştiğinde yenilenir. Depolama adresi rapora eklenmez.
+
+271 test ve 41 geçişle sıfırdan kurulum ve yükseltme yalıtılmış veritabanında geçti. Medya alanları deneme verisiyle kontrol edildi, uzaktaki depolama ve veritabanı değiştirilmedi. Sırada inceleme ekranında birden fazla dizinin görsel ayrımını ve yalnız devamı önerilen yanıtların bağlamını kontrol et.

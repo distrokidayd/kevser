@@ -188,8 +188,18 @@ assert.equal(await notices(),1);
 await assert.rejects(nominate("writer",all),{code:"P1002"});
 assert.equal(await nominate("writer",await choices()),0);
 assert.equal(await notices(),1);
+await db.query("update discussion_replies set reply_title='Gül',reply_summary='Kısa not',reply_language='tr',media_kind='audio',media_object=gen_random_uuid(),media_digest=repeat('a',64) where id=$1",[child]);
 const full=await one("select review_book_round($1) v",[slug]);
 assert.equal(full.selected[0].recommendedReplies.length,3);
+{
+const picks=full.selected[0].recommendedReplies;
+assert.equal(picks[0].id,response);
+const clip=picks.find(r=>r.id===child);
+assert.deepEqual([clip.title,clip.summary,clip.language,clip.media],["Gül","Kısa not","tr","audio"]);
+assert.ok(!("media_object" in clip)&&!("media_digest" in clip));
+await db.query("update discussion_replies set reply_title=null,reply_summary=null,reply_language=null,media_kind=null,media_object=null,media_digest=null where id=$1",[child]);
+assert.notEqual((await one("select review_book_round($1) v",[slug])).version,full.version);
+}
 assert.equal(await nominate("writer",(await choices()).map(x=>({...x,selected:x.id===response}))),2);
 assert.equal(await notices(),2);
 await assert.rejects(one("select record_book_round($1,$2,'admin') v",[slug,full.version]),{code:"P1201"});
