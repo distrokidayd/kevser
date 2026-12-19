@@ -35,3 +35,9 @@ Sıradaki iş ilk yanıtta mühür şartını üyelikle değiştirmek ve her ilk
 20261219_reply_series.sql ile ilk yanıtı bir üye mühürsüz yazabilir. Devam iletilerini yalnızca ilk yanıt veya ana katkı sahibi yazabilir. Eski yazar karşılıkları korunur. İlk yanıtlar kendi puanına göre sıralanır. Devamlar ayrı aday olmaz, tarih sırasıyla gösterilir. Dizi kökü etkin değilse devam iletisi seçimde ve okuyucu görünümünde yer almaz. İzole yeni kurulum ve yükseltme sınamalarında mühürsüz üye, yabancı kullanıcı reddi, yinelenen istek, yanlış kök, baskı kilidi ve devam oyuyla 300 genel puan doğrulandı. 174 Node testi geçti.
 
 Sırada yazarın tek yanıt, seçili devamlar veya tüm diziyi baskıya önermesi ve bildirimler, ardından silme onayı ve yanıt penceresinin yazı, görüntü, ses biçimleri var. Eski ReplyAuthor alanını mevcut verileri koruyarak birleştir. Gerçek gönderim deneme ortamında kapalıdır.
+
+## Baskıya önerilen yanıtlar
+
+20261219_reply_nominations.sql ile katkı sahibi bir yanıtı, seçtiği devamları veya tüm mevcut diziyi tek işlemle önerebilir. Eski yazar karşılıkları korunur. Yeni karşılıklar Yanıtla üzerinden yazılır. Yalnız değişen öneriler için diğer yazarlara gruplu bildirim kaydı oluşturulur. Yeni yanıt eklenmişse veya karar değişmişse eski form reddedilir. Öneriler yönetici önizlemesinde yer alır ve değişiklik eski baskı onayını geçersiz kılar. Bu işlem baskıya otomatik ekleme yapmaz.
+
+İzole kuruluma ve yükseltmeye yetkisiz işlem, eski seçim, aynı kararı tekrar gönderme, geri alma, bildirim, seçim listesi ve baskı kilidi testleri eklendi. Gerçek üyelere bildirim gönderilmedi. Sırada sahibine özel silme onayı, dizinin korunması ve bağlı yanıt sahiplerine bildirim var. Yayımlanmış baskıları ve denetim kayıtlarını koru.

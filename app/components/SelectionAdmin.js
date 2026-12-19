@@ -13,6 +13,14 @@ function Candidate({entry,slug,mediaEnabled}){
     </summary>
     <p dir="auto" style={{whiteSpace:"pre-wrap"}}>{entry.content}</p>
     {media&&(mediaEnabled?<ReaderMedia entry={entry} slug={slug}/>:<p>Medya yalnız ayrı test ortamında açılabilir.</p>)}
+    {entry.recommendedReplies?.length>0&&<section>
+      <h4>Katkı sahibinin baskıya önerdiği yanıtlar ({entry.recommendedReplies.length})</h4>
+      {entry.recommendedReplies.map(r=><article key={r.id} style={{borderLeft:"2px solid #bf9356",paddingLeft:12}}>
+        <small>{r.author||"Üye"} · {r.root?"Devam":"İlk yanıt"} · {new Date(r.createdAt).toLocaleDateString("tr-TR")}</small>
+        <p dir="auto" style={{whiteSpace:"pre-wrap"}}>{r.content}</p>
+        {r.legacyAnswer&&<p>Katkı sahibinin karşılığı · {r.legacyAnswer}</p>}
+      </article>)}
+    </section>}
   </details>;
 }
 
