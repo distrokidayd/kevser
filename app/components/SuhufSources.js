@@ -1,6 +1,6 @@
 "use client";
 import {useState,useEffect} from "react";
-import {networks,modes} from "../lib/suhufSources.mjs";
+import {networks,modes,sourceItems,importTemplate} from "../lib/suhufSources.mjs";
 import s from "./suhuf.module.css";
 export default function SuhufSources({page,offline,change}){
  const [network,pick]=useState("youtube"),[links,set]=useState({}),[choices,choose]=useState({});
@@ -16,7 +16,9 @@ export default function SuhufSources({page,offline,change}){
    return ()=>ctrl.abort();
  },[offline,!!page.revision]);
  const mode=choices[network]||links[network]||"draft";
- const items=page.items.filter(i=>i.section===network&&i.network===network);
+ const [filter,filterBy]=useState("all");
+ const items=sourceItems(page.items,network,filter);
+ const pending=sourceItems(page.items,network,"draft").length;
  async function act(action,selection=mode,item=null){
    if(demo||busy)return;
    if((action==="revoke"||action==="connect"&&links[network])&&!window.confirm("Önceki aktarım anahtarı iptal edilsin mi?"))return;
@@ -54,14 +56,25 @@ export default function SuhufSources({page,offline,change}){
       <button onClick={()=>act("connect")}>{links[network]?"Anahtarı yenile":"Aktarım anahtarı oluştur"}</button>
       {links[network]&&<><button onClick={()=>act("mode")}>Tercihi kaydet</button><button onClick={()=>act("revoke")}>Bağlantıyı kes</button></>}
     </>}
+    <details style={{width:"100%"}}>
+      <summary>{networks[network]} aktarımını nasıl kurarım?</summary>
+      <p>Kendi IFTTT hesabınızda {networks[network]} paylaşımını tetikleyici olarak seçin. Webhooks işleminde POST ve application/json kullanın. X-Kevser-Key başlığına yalnızca bu kaynağın anahtarını koyun.</p>
+      <p>Örnekteki bağlantı, başlık ve metin alanlarını tetikleyicinin ilgili değerleriyle değiştirin. Kullanmadığınız başlık ve metni boş bırakabilirsiniz.</p>
+      <pre style={{whiteSpace:"pre-wrap"}}>{importTemplate(network)}</pre>
+      <p>review ile gelenler taslak olur. Sadece herkese açık gönderilerden oluşan kaynaklarda otomatik yayımlama için visibility değerini public yapın. Hedef sekmeyi sayfa ayarlarından görünür hâle getirin.</p>
+      <p>Bağlantıyı kesmek gelecek aktarımları durdurur. Önceki paylaşımları tek tek kaldırabilir veya sekmeyi gizleyebilirsiniz.</p>
+    </details>
     {secret&&<section>
       <p>Bu anahtar yalnızca bir kez gösterilir. Kendi IFTTT hesabınızda saklayın.</p>
       <label>POST adresi<input readOnly value={window.location.origin+"/api/suhuf-import"}/></label>
-      <label>Authorization başlığı<input readOnly type="password" autoComplete="off" value={"Bearer "+secret}/></label>
-      <button onClick={()=>navigator.clipboard.writeText("Bearer "+secret).then(()=>tell("Başlık kopyalandı."),()=>tell("Kopyalama izni yok."))}>Başlığı kopyala</button>
+      <label>X-Kevser-Key başlığı<input readOnly type="password" autoComplete="off" value={secret}/></label>
+      <button onClick={()=>navigator.clipboard.writeText(secret).then(()=>tell("Başlık kopyalandı."),()=>tell("Kopyalama izni yok."))}>Başlığı kopyala</button>
       <button onClick={()=>show("")}>Anahtarı gizle</button>
     </section>}
     <p role="status">{notice}</p>
+    <label>Aktarımlar<select value={filter} onChange={e=>filterBy(e.target.value)}>
+      <option value="all">Tümü</option><option value="draft">Onay bekleyenler ({pending})</option><option value="sent">Yayımlananlar</option>
+    </select></label>
     {items.map(i=><section key={i.key}><strong>{i.placement==="draft"?"Onay bekliyor":"Aktarıldı"} · {i.title}</strong>
       <p>{i.body}</p><a href={i.link} target="_blank" rel="noreferrer">Kaynağı aç</a>
       {Object.entries({...modes,draft:"Taslağa al",removed:"Kaldır"}).filter(([k])=>i.placement!==k).map(([k,label])=>

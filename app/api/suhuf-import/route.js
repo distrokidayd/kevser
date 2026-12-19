@@ -1,11 +1,10 @@
-import {createHash,randomBytes} from "node:crypto";
+import {randomBytes} from "node:crypto";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../lib/classicServer";
-import {previewSealsOnly} from "../../lib/sealPreview.mjs";
-import {networks,modes,importFields} from "../../lib/suhufSources.mjs";
-const enabled=()=>process.env.VERCEL_ENV==="preview"&&!previewSealsOnly(process.env)&&process.env.KEVSER_SUHUF==="enabled"&&process.env.KEVSER_SUHUF_IMPORT==="enabled";
+import {importEnabled,digest,readImport,receiveImport} from "../../lib/suhufInbound.mjs";
+import {networks,modes} from "../../lib/suhufSources.mjs";
+const enabled=()=>importEnabled(process.env);
 const json=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
-const digest=token=>createHash("sha256").update(token).digest("hex");
 export async function GET(){
  if(!enabled())return json({offline:true});
  const {userId}=await auth();
@@ -15,20 +14,15 @@ export async function GET(){
 }
 export async function POST(req){
  if(!enabled())return json({},403);
- const length=Number(req.headers.get("content-length"));
- if(!length||length>65536)return json({},413);
- const input=await req.json().catch(()=>null);
- if(!input)return json({},400);
- const bearer=req.headers.get("authorization")?.match(/^Bearer (ks_[A-Za-z0-9_-]{43})$/);
- if(bearer){
-   const fields=importFields(input);
-   if(!fields)return json({},400);
-   const {error}=await classicDb().rpc("receive_suhuf",{...fields,p_hash:digest(bearer[1])});
-   return error?json({},error.code==="P1602"?429:403):json({ok:true});
+ if(req.headers.has("x-kevser-key")){
+   const code=await receiveImport(req,process.env,classicDb);
+   return json(code===200?{ok:true}:{},code);
  }
  if(req.headers.get("origin")!==new URL(req.url).origin)return json({},403);
  const {userId}=await auth();
  if(!userId)return json({},401);
+ const {input,status}=await readImport(req);
+ if(status)return json({},status);
  const {action,mode,network,id}=input;
  if(typeof network!=="string"||!Object.hasOwn(networks,network))return json({},400);
  const db=classicDb();

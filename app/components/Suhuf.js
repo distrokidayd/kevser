@@ -4,6 +4,7 @@ import {useAuth} from "@clerk/nextjs";
 import {tabs,shiftTab,pageInput} from "../lib/suhuf.mjs";
 import SuhufQuote from "./SuhufQuote";
 import SuhufShare from "./SuhufShare";
+import {videoId} from "../lib/suhufSources.mjs";
 import SuhufMedia from "./SuhufMedia";
 import SuhufSources from "./SuhufSources";
 import SuhufComposer from "./SuhufComposer";
@@ -156,6 +157,8 @@ function Profile({handle}){
     {(all?items:items.slice(0,6)).map(i=><article key={i.key} id={i.section+"-"+i.key}>
      <small>{i.pinned?"★ Sabit · ":""}{(i.section==="posts"||i.network)&&!i.published?"Taslak · ":""}{kinds[i.kind]||tabs[i.section]} {i.added&&" · "+new Date(i.added).toLocaleDateString("tr-TR")}</small>
      <h2 dir="auto">{i.title}</h2><SuhufMedia item={i}/>{i.kind==="quote"?<blockquote dir="auto">{i.body}</blockquote>:<p dir="auto">{i.body}</p>}
+     {videoId(i.network,i.link)&&<iframe loading="lazy" title={i.title||"YouTube videosu"} style={{width:"100%",aspectRatio:"16 / 9",border:0,borderRadius:10}}
+       src={"https://www.youtube-nocookie.com/embed/"+videoId(i.network,i.link)} referrerPolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowFullScreen/>}
      {i.network&&<a href={i.link} target="_blank" rel="noreferrer">{tabs[i.network]} ↗</a>}
      {!i.network&&i.section==="posts"&&<SuhufQuote page={page} item={i} allow={!!handle}/>}
      {handle&&<SuhufShare handle={page.handle} title={i.title||page.name} item={i}/>}

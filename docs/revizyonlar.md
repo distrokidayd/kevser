@@ -110,6 +110,14 @@ Profil üzerinden Suhuf sayfamı düzenle bağlantısı açılır. Görünüm de
 
 ## IFTTT tercihleri
 
-Suhuf düzenleyicisinde X, YouTube, Facebook ve Reddit için yalnız kaynak, kaynak ve ana akış, önce taslak tercihleri var. 20261219_suhuf_imports.sql ve KEVSER_SUHUF_IMPORT yalnız ayrılmış test ortamına yöneliktir. Özel anahtar URL'de taşınmaz. Authorization başlığındaki Bearer değeri kaynağa göre tek kullanımlık gösterilir, sunucuda yalnız özeti saklanır. Anahtar iptali geçmiş kayıtları silmez. POST /api/suhuf-import gövdesinde network, link, title, body, externalId ve visibility alanları bulunur. Yalnız public işareti olan paylaşımlar otomatik yerleşebilir. İşaret üye otomasyonunun beyanıdır. Ağ tarafındaki gizlilik doğrulanamaz. Varsayılan taslaktır. Kaynak sekmesini gizlemek ana akıştan da kaldırır.
+Suhuf düzenleyicisinde X, YouTube, Facebook ve Reddit için yalnız kaynak, kaynak ve ana akış, önce taslak tercihleri var. 20261219_suhuf_imports.sql ve KEVSER_SUHUF_IMPORT yalnız ayrılmış test ortamına yöneliktir. Özel anahtar URL'de taşınmaz. X-Kevser-Key başlığındaki değer kaynağa göre tek kullanımlık gösterilir, sunucuda yalnız özeti saklanır. Anahtar iptali geçmiş kayıtları silmez. POST /api/suhuf-import gövdesinde network, link, title, body, externalId ve visibility alanları bulunur. Yalnız public işareti olan paylaşımlar otomatik yerleşebilir. İşaret üye otomasyonunun beyanıdır. Ağ tarafındaki gizlilik doğrulanamaz. Varsayılan taslaktır. Kaynak sekmesini gizlemek ana akıştan da kaldırır.
 
 185 Node testi ve 38 dosyalı iki izole kurulum sınaması geçti. Ücretli API, gerçek IFTTT bağlantısı ve dış paylaşım açılmadı. Sırada webhook isteklerinin Clerk ve korumalı önizleme ile uyumluluğunu izole sınama, seçili kaynağa göre kurulum örneği, taslak filtreleri ve desteklenen video gösterimi var. Ardından profil, mühür, katalog ve stüdyo eksikleri incelenecek.
+
+## Aktarım ve oynatıcı kontrolü
+
+Oturum açma bilgilerinden ayrı X-Kevser-Key başlığı kullanılır. Aktarım gövdesi uzunluk bilgisi olmadan da en fazla 65.536 bayt okunur. Kaynak seçimine göre JSON örneği, onay bekleyen ve yayımlanan kayıt filtreleri, doğrulanmış YouTube adresleri için gömülü oynatıcı eklendi. Eski anahtar örneğindeki Bearer öneki kullanılmamalıdır.
+
+187 Node testi geçti. İzole istek ve sahte veri katmanı ile anahtar ayrımı, deneme ortamı koruması, akış boyutu ve filtreler sınandı. Gerçek Clerk, Vercel erişim koruması ve IFTTT ile dış bağlantı denenmedi. Ücretli API veya harici hesap açılmadı.
+
+Sırada profil ve mühür akışını incele. Profil puanının üyeye görünmesi, bildirimlerin okunması, mühür ile kitap ekleme, katalogdan seçilen baskının doğru kitaplıkta görünmesi ve mevcut deneme akışları önceliklidir. Ardından stüdyo.

@@ -15,3 +15,25 @@ export function importFields(data){
  if(typeof id!=="string"||!id.trim()||id.length>512||id.includes("\0"))return null;
  return {p_network:network,p_link:url.href,p_title:title,p_body:body,p_external:id.trim(),p_public:visibility==="public"};
 }
+export function videoId(network,link){
+ if(network!=="youtube")return null;
+ let url;
+ try{url=new URL(link)}catch{return null}
+ if(url.protocol!=="https:"||url.username||url.password||url.port)return null;
+ const path=url.pathname.split("/");
+ let id;
+ if(url.hostname==="youtu.be"&&path.length===2)id=path[1];
+ if(["youtube.com","www.youtube.com","m.youtube.com"].includes(url.hostname)){
+   if(url.pathname==="/watch")id=url.searchParams.get("v");
+   else if(path.length===3&&["shorts","live","embed"].includes(path[1]))id=path[2];
+ }
+ return /^[a-zA-Z0-9_-]{11}$/.test(id||"")?id:null;
+}
+export function importTemplate(network){
+ if(!Object.hasOwn(networks,network))return "";
+ return JSON.stringify({network,link:"GÖNDERİ_BAĞLANTISI",title:"BAŞLIK",body:"METİN",visibility:"review"},null,2);
+}
+export function sourceItems(items,network,filter){
+ return items.filter(i=>i.section===network&&i.network===network&&
+   (filter==="all"||filter==="draft"&&i.placement==="draft"||filter==="sent"&&["both","only"].includes(i.placement)));
+}
