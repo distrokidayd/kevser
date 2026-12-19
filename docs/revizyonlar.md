@@ -189,3 +189,7 @@ Ana katkıda Yanıtlara git, Yanıtla ve Oyla işlemleri metnin başında bir ar
 ## 19 Aralık 2026 · Yanıtta kayıt iptali
 Kamera veya mikrofon izni beklenirken vazgeçilebilir. İzin geç verilirse gelen akış bırakılır. Kaydı iptal etmek onay ister. İptal veya hatadan sonra gelen bitiş olayı kısmi kayıtla önceki dosyayı değiştiremez.
 222 test geçti. Kaydedici ve aygıtlar benzetimle sınandı, fiziksel kamera ve mikrofon kullanılmadı. Sonraki kontrol ana katkıdaki medya kaydı ile yanıttaki davranışı karşılaştırmak.
+
+## 19 Aralık 2026 · Ana katkıya kayıt
+Dosya yüklemenin yanında görüntü ve ses kaydı eklenebilir. Kamera veya mikrofon yalnız düğmeye basınca açılır. Kaydı önce oynatma ve indirme, ardından katkıya ekleme veya silme seçenekleri vardır. Mevcut dosyanın üzerine geçiş onaylıdır. İptal ve hata durumlarında eski dosya değişmez. Önizleme kendiliğinden kayıt göndermez.
+222 test geçti. Fiziksel aygıtla kayıt sınanmadı. Sırada ana katkıda dosya türü, boyut ve önizleme uyumunu, özellikle sunum ve animasyon desteğini incelemek var.

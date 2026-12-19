@@ -6,6 +6,7 @@ import {VoteButtons} from "./VoteDialog";
 import {newDay,balance,cast} from "../lib/voteDemo.mjs";
 import s from "./mediaContribution.module.css";
 import {useAuth,SignInButton} from "@clerk/nextjs";
+import ReplyCapture from "./ReplyCapture";
 import SealReturn from "./SealReturn";
 
 function MediaVote(){
@@ -44,6 +45,8 @@ export default function MediaContribution({edition,title,language,hidden,trial=t
   const [posting,setPosting]=useState(false),[required,setRequired]=useState(false);
   const [message,setMessage]=useState("");
   useEffect(()=>{setRequired(false);setMessage("")},[userId]);
+  const [pending,setPending]=useState(null);
+  const [capture,setCapture]=useState(null),[recording,setRecording]=useState(false);
   const [file,setFile]=useState(null);
   const [caption,setCaption]=useState(null);
   const [section,setSection]=useState("");
@@ -70,7 +73,17 @@ export default function MediaContribution({edition,title,language,hidden,trial=t
   },[]);
   const url=useLocalSource(file),subtitles=useLocalSource(caption);
   const kind=mediaKind(file);
-  useEffect(()=>{if(hidden)player.current?.pause()},[hidden]);
+  useEffect(()=>{
+    if(hidden){player.current?.pause();setCapture(pending?.type?.split("/")[0]||null);setRecording(false)}
+  },[hidden,pending]);
+  function acceptRecording(next){
+    if((file||caption||description)&&!window.confirm("Yeni kayıt mevcut medya, altyazı ve yazılı dökümün yerine geçsin mi? Kitaptaki yer ve katkı açıklaması korunur."))return;
+    choose(next);setPending(null);
+    picker.current.value="";
+    if(subtitlePicker.current)subtitlePicker.current.value="";
+    setCapture(null);
+    tell("Kayıt hazır. Önizleyip taslağı indirebilirsiniz.");
+  }
   function choose(next){
     setMessage("");setRequired(false);
     tell("");setCaption(null);setCaptionError("");setDescription("");
@@ -121,11 +134,22 @@ export default function MediaContribution({edition,title,language,hidden,trial=t
   }
   function failed(){setError("Tarayıcı bu dosyayı açamadı. Başka bir dosya seçin.")}
   return <details ref={box} id="medya-katkisi" hidden={hidden} className={s.box}
-    onToggle={event=>{if(!event.currentTarget.open)player.current?.pause()}}>
-    <summary>{trial?"Video, ses veya görsel katkısını önizle":"Video, ses veya görsel katkısı ekle"}</summary>
+    onToggle={event=>{if(!event.currentTarget.open){player.current?.pause();setCapture(pending?.type?.split("/")[0]||null);setRecording(false)}}}>
+    <summary onClick={e=>{if(recording)e.preventDefault()}}>{trial?"Görüntü aktarımı, ses veya görsel katkısını önizle":"Görüntü aktarımı, ses veya görsel katkısı ekle"}</summary>
     <p>Taslağı indirerek aynı baskıda yeniden açabilirsiniz. Dosya medyanızı ve metinlerinizi içerir. Sunucuya gönderilmez ve günlük katkı hakkınızı kullanmaz.</p>
+    <fieldset disabled={busy||posting} style={{border:0,padding:0,marginBottom:14}}>
+      <legend>Medya kaynağı</legend>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+        {[[null,"Dosya yükle"],["video","Görüntü aktarımı"],["audio","Ses kaydı"]].map(([value,label])=>
+          <button type="button" key={label} disabled={recording||!!pending} aria-pressed={capture===value}
+            style={capture===value?{background:"#175347",color:"white"}:{}}
+            onClick={()=>{player.current?.pause();setCapture(value)}}>{label}</button>)}
+      </div>
+      {capture&&!hidden&&<ReplyCapture liveOnly key={capture} kind={capture} onRecording={setRecording} save={setPending} file={pending} mediaEnabled={!trial}/>}
+      {pending&&<div><button type="button" onClick={()=>acceptRecording(pending)}>Kaydı katkıya ekle</button>{" "}<button type="button" onClick={()=>{if(window.confirm("Yeni kayıt silinsin mi?"))setPending(null)}}>Yeni kaydı sil</button></div>}
+    </fieldset>
     <div className={s.grid}>
-      <fieldset disabled={busy||posting} style={{border:0,padding:0,margin:0,minWidth:0}}>
+      <fieldset disabled={busy||posting||!!capture} style={{border:0,padding:0,margin:0,minWidth:0}}>
         <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:12}}>
           <button type="button" onClick={()=>importer.current.click()}>Taslağı aç</button>
           <input hidden ref={importer} type="file" accept=".kevsermedya" onChange={restore}/>
@@ -134,7 +158,7 @@ export default function MediaContribution({edition,title,language,hidden,trial=t
         </div>
         <div role="status">{busy?"Taslak okunuyor…":notice}</div>
         {file&&<p>{file.name}{caption?" · Altyazı eklendi":""}</p>}
-        <label>Dosya seç<input type="file" ref={picker} accept={accepted}
+        <label hidden={!!capture}>Dosya seç<input type="file" ref={picker} accept={accepted}
           onChange={e=>{const next=e.target.files?.[0];if(next)choose(next)}}/></label>
         {error&&<p role="alert">{error}</p>}
         <label>Kitaptaki yeri<input placeholder="Bölüm, sayfa veya rubai numarası" value={section} onChange={e=>setSection(e.target.value)}/></label>

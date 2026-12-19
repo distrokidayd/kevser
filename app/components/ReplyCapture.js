@@ -3,9 +3,9 @@ import {useState,useRef,useEffect} from "react";
 import {captureReply,releaseInput} from "../lib/replyRecorder.mjs";
 import {accepted,mediaKind} from "../lib/localMedia.mjs";
 
-export default function ReplyCapture({kind,file,save,onRecording,mediaEnabled}){
+export default function ReplyCapture({kind,file,save,onRecording,mediaEnabled,liveOnly=false}){
  const video=kind==="video",live=useRef(null),rec=useRef(null),epoch=useRef(0);
- const [url,setUrl]=useState(""),[stream,setStream]=useState(null),[mode,setMode]=useState("file");
+ const [url,setUrl]=useState(""),[stream,setStream]=useState(null),[mode,setMode]=useState(liveOnly?"live":"file");
  const [waiting,wait]=useState(false);
  const [warning,warn]=useState(""),[recording,setRecording]=useState(false);
  useEffect(()=>{
@@ -57,16 +57,16 @@ export default function ReplyCapture({kind,file,save,onRecording,mediaEnabled}){
  }
  const Player=video?"video":"audio";
  return <section>
-   <div><button type="button" disabled={recording} aria-pressed={mode==="file"} onClick={()=>{cancel();setMode("file");warn("")}}>Dosya yükle</button>{" "}
-   <button type="button" aria-pressed={mode==="live"} onClick={()=>setMode("live")}>Canlı aktarım</button></div>
-   {mode==="file"?<label>{video?"MP4, WebM, MOV":"MP3, M4A, OGG, WAV, WebM"}
+   {!liveOnly&&<div><button type="button" disabled={recording} aria-pressed={mode==="file"} onClick={()=>{cancel();setMode("file");warn("")}}>Dosya yükle</button>{" "}
+   <button type="button" aria-pressed={mode==="live"} onClick={()=>setMode("live")}>Canlı aktarım</button></div>}
+   {liveOnly&&file?null:mode==="file"?<label>{video?"MP4, WebM, MOV":"MP3, M4A, OGG, WAV, WebM"}
      <input type="file" accept={accepted.split(",").filter(v=>v.startsWith(kind+"/")).join(",")} onChange={e=>{
        const choice=e.target.files?.[0];
        if(!choice)return;
        if(mediaKind(choice)!==kind){warn("Desteklenen biçimde bir dosya seçin.");return}
        save(choice);warn("");
      }}/></label>:waiting?<button type="button" onClick={cancel}>İzin bekleniyor · Vazgeç</button>:!stream?<button type="button" onClick={start}>{video?"Kamerayı aç":"Mikrofonu aç"}</button>:
-     <><Player muted playsInline autoPlay ref={live}/>
+     <><Player style={{maxWidth:"100%"}} muted playsInline autoPlay ref={live}/>
        <button type="button" onClick={()=>{if(!recording)record();else rec.current?.stop()}}>{recording?"Kaydı bitir":"Kayda başla"}</button>
        <button type="button" onClick={()=>{if(!recording||window.confirm("Bu kayıttan vazgeçilsin mi?"))cancel()}}>{recording?"Kaydı iptal et":"Aygıtı kapat"}</button></>}
    {recording&&<p role="status">Kayıt sürüyor. Sekme değiştirmek veya kapatmak için önce kaydı bitirin.</p>}
