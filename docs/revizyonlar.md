@@ -323,3 +323,8 @@ Klasiklerde giriş dönüşü ve kitaplıktaki baskı bağlantısı varsayılan 
 Mühürlü nüsha ile kişisel yorum, çeviri ve medya taslaklarının bağlantıları varsayılan baskıyı da açıkça seçiyor. Aynı eser ve dile ait geçerli biçimdeki bir baskı kodu artık listede yoksa kitaplığa dönüş ve mevcut baskılara ayrı bağlantılar gösteriliyor. Başka baskıya otomatik aktarım yapılmıyor. Hatalı veya başka eserle ilişkili kodlar için mevcut bulunamadı davranışı korunuyor.
 
 262 test geçti. Sırada katalogdan kaldırılan baskılarda kişisel yazı taslağını kitaplıktan doğrudan dışa aktarma seçeneğini incele. Yalnız ilgili üyenin kendi yerel sürümüne izin ver.
+## 19 Aralık 2026 · Kitaplıktan yazı yedeği
+
+Profilde Katkı taslaklarım bölümüne kayıtlı uzun yazı sürümleri için doğrudan JSON indirme eklendi. Baskı sayfası erişilemez olsa bile listede görünen sürüm indirilebilir. Yedek yalnız oturum sahibinin ilgili tarayıcıdaki seçili baskı ve sürümünü okur. Bağlı baskı kodları korunur, içe aktarmada güncel seçenekler yeniden denetlenir.
+
+263 test geçti. Uzun metin, farklı üye, aynı baskının başka sürümü ve artık mevcut olmayan bağlantı sınandı. Sırada kayıtlı görüntü ve ses dosyalarını kitaplıkta açmadan indirme, değişmiş veya silinmiş sürümü indirmeme denetimleri var.

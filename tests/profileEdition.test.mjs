@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {matchesBookEdition,pinEdition,editionSection,editionSuffix} from "../app/lib/editionReturn.mjs";
-import {saveWritten,writtenIndex} from "../app/lib/writtenDrafts.mjs";
+import {saveWritten,writtenIndex,exportWrittenVersion,importWritten} from "../app/lib/writtenDrafts.mjs";
 import {saveVersion,draftIndex,blank} from "../app/lib/translationShelf.mjs";
 import {mediaEntry,slotKey} from "../app/lib/mediaSlot.mjs";
 const catalog=[{id:"246",title:"Rubailer",edition:"https://example.org/record"}];
@@ -31,4 +31,18 @@ test("Yalnız aynı eser ve dilin geçerli baskı koduna alternatif sunulur",()=
  for(const id of ["246-tr","246-tr-a","246-tr-b-2"])assert.ok(matchesBookEdition("246","tr",id));
  for(const id of ["246-trx","246-en","99-tr","246-tr-","246-tr-?","",null,["246-tr"]])
    assert.equal(matchesBookEdition("246","tr",id),false);
+});
+test("Kitaplıktan yedekleme yalnız seçilen üye, baskı ve sürümü okur",()=>{
+ const map=new Map();
+ const s={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};
+ const draft={kind:"Şerh",title:"Gül",otherKind:"",language:"Türkçe",summary:"",scope:"all",ranges:[],section:"",links:["246-fa"],body:"Gül ".repeat(3000)};
+ const version=saveWritten(s,"private-member","246-tr",draft,["246-fa"]);
+ saveWritten(s,"private-member","246-tr",{...draft,body:"Başka bir sürüm"},[]);
+ const raw=exportWrittenVersion(s,"private-member","246-tr",version);
+ assert.deepEqual(JSON.parse(raw).draft,draft);
+ assert.ok(!raw.includes("private-member"));
+ for(const args of [["other","246-tr",version],["private-member","246-en",version],["private-member","246-tr","bad"]])
+   assert.throws(()=>exportWrittenVersion(s,...args));
+ assert.throws(()=>importWritten(s,"private-member","246-tr",raw,[]));
+ assert.equal(map.size,2);
 });

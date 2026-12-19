@@ -136,3 +136,12 @@ export function importWritten(storage,member,edition,raw,allowed){
     throw Error("Bağlı baskılardan biri bu kitabın seçeneklerinde yok. Dosyanız değiştirilmedi.");
   return saveWritten(storage,member,edition,draft,allowed);
 }
+
+// Back up the exact saved snapshot, including links no longer in the catalog.
+// Import still checks every linked edition against the current book.
+export function exportWrittenVersion(storage,member,edition,version){
+  if(typeof version!=="string"||!versionPattern.test(version))throw Error("Geçersiz sürüm.");
+  const row=JSON.parse(storage.getItem(prefix(member,edition)+version));
+  if(!Number.isFinite(row?.time))throw Error("Sürüm bulunamadı.");
+  return exportWritten(edition,row);
+}
