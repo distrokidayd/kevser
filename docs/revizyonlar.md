@@ -181,3 +181,7 @@ Yanıt büyütülünce ana metin kapalı kalır. Asıl ve genel puanlar ile doğ
 ## 19 Aralık 2026 · Oy penceresi
 Büyütülen ana katkı ve yanıtta Oyla düğmesi, sayfayı kapatmadan yön ve puan seçimini açar. Kitap adı, ilgili kayıt puanı, çarpan ve günlük iki bakiye ayrı gösterilir. Yön değiştirilirken mevcut oyun değeri korunur. Geçersiz veya boş puanda onay kapalı kalır.
 217 test ve izole mühür hakları senaryosu geçti. İki oturumla gerçek kayıt denemesi ayrı veritabanı bekliyor. Sonraki iş aynı görünümde yanıt formu ve katılım izinlerini denetlemek.
+
+## 19 Aralık 2026 · Yanıt formu
+Ana katkıda Yanıtlara git, Yanıtla ve Oyla işlemleri metnin başında bir araya getirildi. Büyütülen yanıtta da Yanıtla ile Oyla yan yana. Mevcut iki kişilik dizi kuralı korunur. Yazı, görüntü ve ses arasında geçişte başlık, açıklama ve dil ayrı tutulur. Gönderim yalnız ilgili sekmenin alanlarını sıfırlar.
+219 test geçti. Sırada ses ve görüntü kaydında izin reddi, iptal ve tarayıcı kaynaklarının bırakılması kontrolleri var.

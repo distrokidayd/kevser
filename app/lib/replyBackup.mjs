@@ -28,3 +28,12 @@ export function forgetReply(store,key,expected){
  store.removeItem(key);
  return true;
 }
+
+export function replyMetadata(drafts,mode){
+ return drafts[mode]??{title:"",summary:"",language:""};
+}
+export function editReplyMetadata(drafts,mode,change){
+ const previous=replyMetadata(drafts,mode);
+ const next=typeof change==="function"?change(previous):change;
+ return {...drafts,[mode]:next};
+}

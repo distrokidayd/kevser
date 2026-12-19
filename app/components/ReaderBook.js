@@ -157,11 +157,11 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
         {replyBadges(answer)}
         {answer.title&&<h3 dir="auto">{answer.title}</h3>}{answer.summary&&<em dir="auto">{answer.summary}</em>}
         <p dir="auto" lang={answer.language} style={{whiteSpace:"pre-wrap"}}>{answer.content}</p>
-        {replyForm?.(view.parent.row,answer)}
+        <div className={s.line}>{replyForm?.(view.parent.row,answer)} {replyVote?.(view.parent.row,answer)}</div>
         <ReplyPlayer item={answer}/>
         {answer.author_answer&&<><h3>Katkı sahibinin karşılığı</h3><p>{answer.author_answer}</p></>}
         {answer.author_nomination&&<p>Katkı sahibi bu yanıtı sonraki baskıya önerdi.</p>}
-        {replyVote?.(view.parent.row,answer)} {removeItem?.(view.parent.row,answer,close)}
+        {removeItem?.(view.parent.row,answer,close)}
         {retryReplies&&<p role="alert">Güncel puan yüklenemedi. <button onClick={retryReplies}>Tekrar dene</button></p>}
         {authorForm?.(view.parent.row,answer)}
         {answer.series.length>0&&<section><h3>Yanıt dizisi ({answer.series.length})</h3>
@@ -186,11 +186,14 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
         <p>{info(row).name} · {info(row).kind}</p>
         {row.section&&<p>{sectionLabel(row.section)} · Kaynak baskı {row.origin}</p>}
         {row.summary&&<p><i>{row.summary}</i></p>}
-        <button onClick={()=>anchor.current.scrollIntoView()}>Yanıtlara git ↓</button> {mainVote?.(row)}
+        <div style={{display:"flex",flexWrap:"wrap",gap:10,alignItems:"center"}}>
+          <button onClick={()=>anchor.current.scrollIntoView()}>Yanıtlara git ↓</button>
+          {replyForm?.(row)} {mainVote?.(row)}
+        </div>
         <div className={s.read}>{file(row)}{sample?<p>{row.content}</p>:<TranslatedContent contribution={row}/>}</div>
         <h2 ref={anchor}>Yanıtlar ({replies(row).length})</h2>
         {retryReplies&&<p role="alert">Yanıtlar yüklenemedi. <button onClick={retryReplies}>Tekrar dene</button></p>}
-        {replyForm?.(row)} {removeItem?.(row,null,close)}
+        {removeItem?.(row,null,close)}
         {replies(row).map(r=><article key={r.id} style={{maxWidth:870,margin:"20px auto",borderTop:"1px solid #dac9ab",paddingTop:15,overflowWrap:"anywhere"}}>
           <small>{new Date(r.created_at).toLocaleString("tr-TR")}</small>
           {replyBadges(r)}

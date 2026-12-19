@@ -1,6 +1,6 @@
 "use client";
 import {useAuth} from "@clerk/nextjs";
-import {replyKey,replySnapshot,saveReply,readReply,forgetReply} from "../lib/replyBackup.mjs";
+import {replyMetadata,editReplyMetadata,replyKey,replySnapshot,saveReply,readReply,forgetReply} from "../lib/replyBackup.mjs";
 import ReplyCapture from "./ReplyCapture";
 import {languageNames} from "../lib/classicLabels";
 import {languageCode} from "../lib/readingLanguage.mjs";
@@ -19,8 +19,10 @@ export default function DiscussionReply({contributionId,onSaved,rootId,allowed=t
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const {readingLanguage,loadingLanguage}=useLanguage();
-  const [fields,edit]=useState({title:"",summary:"",language:""});
+  const [drafts,setDrafts]=useState({});
   const [active,setActive]=useState(false),[mode,setMode]=useState("text"),[page,setPage]=useState(null);
+  const fields=replyMetadata(drafts,mode);
+  function edit(change){setDrafts(prev=>editReplyMetadata(prev,mode,change))}
   const [files,keep]=useState({});
   const language=fields.language||languageCode(readingLanguage,languageNames)||"tr";
   const pages=page===null?[]:replyPages(text);
@@ -63,7 +65,7 @@ export default function DiscussionReply({contributionId,onSaved,rootId,allowed=t
       const res=await fetch("/api/reply-media",{method:"POST",headers:{"x-kevser-media":"reply"},body:form});
       const result=await res.json();
       if(!result.ok){setError(result.error);return}
-      requestId.current=null;keep(prev=>({...prev,[mode]:null}));
+      requestId.current=null;keep(prev=>({...prev,[mode]:null}));edit(null);
       try{await onSaved(result.thread_id);dialog.current?.close()}
       catch{setError("Kaydedildi. Listeyi yenileyin.")}
     }catch{setError("Kayıt doğrulanamadı. Yanıtları kontrol edin.")}
