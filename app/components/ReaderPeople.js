@@ -6,7 +6,7 @@ import {useAuth,SignInButton} from "@clerk/nextjs";
 import {readerPeople} from "../lib/readerPeople.mjs";
 import {trialKey} from "../lib/socialInbox.mjs";
 
-function Controls({target,kind,trial,userId,enabled,name}){
+export function Controls({target,kind,trial,userId,enabled,name}){
  const key=trialKey(userId,kind,target);
  const [state,set]=useState(null),[busy,lock]=useState(false),[error,warn]=useState(false);
  const member=kind==="member";

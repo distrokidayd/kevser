@@ -11,6 +11,7 @@ import ReaderBook from "./ReaderBook";
 import ReaderPeople from "./ReaderPeople";
 import ContributionDesk from "./ContributionDesk";
 import RemoveReaderItem from "./RemoveReaderItem";
+import BookRoom from "./BookRoom";
 import DiscussionReply from "./DiscussionReply";
 import BookSections from "./BookSections";
 import SampleContributions from "./SampleContributions";
@@ -307,6 +308,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
 
   return (
     <main style={styles.page}>
+      {!isFullscreen&&<BookRoom key={JSON.stringify([userId,bookSlug])} {...{bookSlug,title,author,userId,relations}}/>}
       <section style={styles.container}>
         {!isFullscreen && (
           <>

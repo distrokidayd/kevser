@@ -65,3 +65,9 @@ Sıradaki iş güvenli medya teslimi. app/api/contribution-media örneğini ince
 20261219_reply_media.sql, ses ve görüntü dosyasını yanıtla aynı işlemde ilişkilendirir. Deneme sunucusunda KEVSER_REPLY_MEDIA ve ayrı test veritabanı birlikte gereklidir. Bu ayarlar açılmadı. Mevcut özel dosya alanı kullanılır. Deneme sınırı 3 MiB. Oynatma isteğinde katkı ve yanıt durumu denetlenir. Daha önce imzalanan adresin ömrü 120 saniyedir. Yanıt önerisini inceleyen yayıncı ekranına medya oynatıcı bağlanması ve belirsiz yüklemelerin denetimi ileride yapılmalı.
 
 180 Node testi, iki izole kurulum ve yazı bölümleri sınaması geçti. Depolama taklidi ve geçici veritabanı kullanıldı. Gerçek dosya gönderilmedi. Sıradaki iş Etkinlik.html örneğindeki kitaba bağlı sohbet paneli ve 400 profil puanı şartlı etkinlikler. Dış bağlantıya ihtiyaç duymadan ilerle, sonraki aşama Suhuf.
+
+## Kitap grubu ve etkinlikler
+
+Sağ ortadaki sabit balondan kitap bazında Kitap Grubu ve Etkinlik / Duyuru açılır. Deneme dışı veri bağlantısı kapalıdır. KEVSER_BOOK_ROOMS ve ayrı test ortamı olmadığında açıklama görünür. 20261219_book_room.sql her kitaba ayrı oda, misafire maskeli kullanıcı, tarih, yer ve HTTPS bağlantılı duyuru, etkinlik yanıtları sağlar. Okurun kendi katkı ve yanıtlarından aldığı net puan profil puanıdır. Yalnız etkinlik açarken 400 puan aranır. Son 50 mesaj 15 saniyede bir yenilenir.
+
+180 Node testi ve 31 dosyalı iki izole kurulum geçti. 399 puan reddi, 400 kabulü, sıfır puanla yanıt, kitaplar arası geçişin engellenmesi ve misafir gizliliği sınandı. Sırada etkinlik görseli, eski mesajlara erişim ve izinli profil bağlantısı için merkezi Suhuf sayfası var. Önizleme veritabanı olmadan gerçek mesaj veya istek gönderme.
