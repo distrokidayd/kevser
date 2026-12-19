@@ -3,6 +3,9 @@ import {guide} from "../../lib/previewGuide.mjs";
 export const dynamic="force-dynamic";
 export const metadata={title:"Önizleme rehberi · Kevser",robots:{index:false,follow:false}};
 const tours=[
+ ["Okur Alanı","Kitapları sıralayın, bir yazar arayın ve bir kitabın katkı sayfasını açın.","books"],
+ ["Popüler kitap örneği","Kıyıda Bir Ev’in örnek sayfalarını okuyun. Kaldığınız yer bu sekmede saklanır.","books/ekin-tuna/kiyida-bir-ev/tr#ornek-metin"],
+ ["Yayıncı başvurusu","Başvuru formunu örnek bilgilerle inceleyin. Bu deneme gerçek bir başvuru göndermez.","basvuru-denemesi"],
  ["Oy denemesi","Devlet’e ait örnek mühürle 70 puan verin. Katkı 280 puan kazanırken günlük olumlu bakiyenizde 30 puan kalır.","oy-denemesi"],
  ["Yayıncı stüdyosu","Örnek EPUB açın, bir paragrafı düzenleyin ve kopyasını indirin. Misafir planı yalnızca bu sekmede kalır.","studyo-onizleme"],
  ["Mühür ve kitaplık","Mühür denemesinde aynı eserin farklı baskılarını seçip kitap sayfalarını karşılaştırın.","profile?sekme=kitaplik#muhur-ekle"],
@@ -25,8 +28,8 @@ export default async function Preview({params}){
    <section style={{background:"#082937",color:"#fff7e3",padding:"clamp(16px,4vw,36px)",borderRadius:18}}>
     <h2>Üye işlemleri</h2>
     <p>{state.isolated?"Ayrı deneme ortamı tanımlı. İşlemleri deneme hesabıyla kontrol edin.":"Ayrı test veritabanı tanımlı değil. Ortak önizlemede üye kayıtları değiştirilemez."}</p>
-    {state.features.map(([label,on])=><div key={label} style={{borderTop:"1px solid #43616a",paddingBlock:12,display:"flex",flexWrap:"wrap",justifyContent:"space-between",gap:8}}><span>{label}</span><strong style={{color:on?"#88e9c8":"#f5c878"}}>{on?"Denemeye açık":"Kapalı"}</strong></div>)}
-    <p>Bu liste yapılandırmayı gösterir. Hesap bağlantısı ve kayıt işlemleri ayrıca sınanmalıdır.</p>
+    {state.features.map(([label,on])=><div key={label} style={{borderTop:"1px solid #43616a",paddingBlock:12,display:"flex",flexWrap:"wrap",justifyContent:"space-between",gap:8}}><span>{label}</span><strong style={{color:on?"#88e9c8":"#f5c878"}}>{on?"Yapılandırıldı":"Kapalı"}</strong></div>)}
+    <p>Bu liste önizlemedeki ayarları gösterir. Kayıt işlemleri ayrıca sınanmalıdır. Bazı işlemler yetkili hesap, mühür veya yayımlanmış sözleşme gerektirir.</p>
     <a style={{color:"#ffdc92"}} href="/tr/suhuf">Suhuf sayfam →</a>
    </section>
   </div>

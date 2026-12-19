@@ -439,3 +439,7 @@ Raf boşken de yayınevi kullanıcısı baskı kodunu görüp onaylayarak çalı
 ## 19 Aralık 2026 · Stüdyoda sekmeler arası sürüm geçmişi
 
 Stüdyoya geri dönüldüğünde sürüm listesi yeniden okunuyor. Başka bir sekmede silinen açık sürüm masada tutuluyor ve kaydedilmemiş olarak işaretleniyor. Geciken liste yanıtları daha yeni bir kaydı geçersiz kılamıyor. 286 test geçti. Sırada onaylı kapsam ile önizlemede gerçekten açılabilen özelliklerin karşılaştırılması ve izole veritabanı gerektiren adımların belirlenmesi var.
+
+## 19 Aralık 2026 · Önizleme rehberi ve kayıt kontrolleri
+
+/tr/onizleme sayfasına Okur Alanı, örnek okuma ve yayıncı başvurusu bağlantıları eklendi. Yazılı katkılar, oy geçmişi, baskıdaki üye profilleri ve yayıncı işlemleri için altı eksik ayar gösteriliyor. Yapılandırma durumu oturum açılarak sınanmış işlem anlamına gelmez. 287 test ve bellek içindeki iki ayrı kurulum denemesi geçti. Sıfırdan ve yükseltilmiş şemalarda 20 eser, 22 baskı, arama, kitaplık, mühür, yorum ve oy denetlendi. Sırada korumalı önizleme için ayrı bir test projesi bulunup bulunmadığını ayarlara dokunmadan doğrulamak ve kalan kullanıcı kararlarını bildirmek var.

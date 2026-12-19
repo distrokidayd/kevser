@@ -7,6 +7,12 @@ export function guide(env){
  const isolated=!previewSealsOnly(env);
  const enabled=key=>isolated&&env[key]==="enabled";
  return {isolated,features:[
+   ["Yazılı katkı ve baskı bağlantıları",enabled("KEVSER_WRITTEN_V2")],
+   ["Günlük oy geçmişi",enabled("KEVSER_VOTE_HISTORY")],
+   ["Baskıdaki yazar ve çevirmen profilleri",enabled("KEVSER_READER_RELATIONS")&&enabled("KEVSER_EDITION_CREDITS")],
+   ["Yayıncı başvuru kaydı",enabled("KEVSER_PUBLISHER_APPLY")],
+   ["Yayıncı sözleşmesi düzenleme",enabled("KEVSER_PUBLISHER_AGREEMENT")],
+   ["Yayıncı başvurusu ve şikâyet inceleme",enabled("KEVSER_PUBLISHER_REVIEW")],
    ["Yanıt oylaması",enabled("KEVSER_REPLY_VOTES")],
    ["Yanıt dizileri ve baskıya önerme",enabled("KEVSER_REPLY_AUTHOR")],
    ["Sesli ve görüntülü yanıt",replyMediaEnabled(env)],

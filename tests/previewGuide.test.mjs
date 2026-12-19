@@ -13,3 +13,14 @@ test("Import needs both switches, guide exposes no deployment identifiers",()=>{
  assert.equal(status.features.at(-1)[1],true);
  assert.equal(JSON.stringify(status).includes(ref),false);
 });
+
+test("Edition profiles require relations and no member feature is offered on a shared database",()=>{
+ const switches={...env,KEVSER_EDITION_CREDITS:"enabled",KEVSER_PUBLISHER_REVIEW:"enabled",
+   KEVSER_PUBLISHER_APPLY:"enabled",KEVSER_PUBLISHER_AGREEMENT:"enabled",KEVSER_WRITTEN_V2:"enabled",KEVSER_VOTE_HISTORY:"enabled"};
+ const credits=e=>guide(e).features.find(([label])=>label.includes("çevirmen"))[1];
+ assert.equal(credits(switches),false);
+ const full={...switches,KEVSER_READER_RELATIONS:"enabled"};
+ assert.equal(credits(full),true);
+ assert.equal(guide(full).features.slice(0,6).every(([,on])=>on),true);
+ assert.equal(guide({...full,NEXT_PUBLIC_SUPABASE_URL:""}).features.some(([,on])=>on),false);
+});
