@@ -37,3 +37,17 @@ export function sourceItems(items,network,filter){
  return items.filter(i=>i.section===network&&i.network===network&&
    (filter==="all"||filter==="draft"&&i.placement==="draft"||filter==="sent"&&["both","only"].includes(i.placement)));
 }
+
+export function mergeImports(current,incoming,network){
+ const fromSource=i=>i.network===network&&(i.section===network||i.section==="posts");
+ return [...incoming.filter(fromSource),...current.filter(i=>!fromSource(i))];
+}
+export function changeImport(current,item,placement){
+ const rest=current.filter(i=>i.key!==item.key||i.network!==item.network);
+ if(placement!=="removed"){
+   const next={...item,placement,published:placement!=="draft"};
+   rest.push(next);
+   if(placement==="both")rest.push({...next,section:"posts"});
+ }
+ return rest;
+}

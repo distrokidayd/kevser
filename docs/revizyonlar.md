@@ -157,3 +157,7 @@ Suhuf etkin önizlemesinde ana katkı sahibinin açık hesabı doğrudan /@kulla
 ## 19 Aralık 2026 · Suhuf paylaşım bağlantıları
 Suhuf içindeki bağlantılar sayfa açıkken de ilgili sekmeye geçip paylaşılan kayda kaydırır. Aynı kaydın kaynak ve ana akış bağlantıları ayrılır. Ziyaretçi görünümü ile paylaşım hedefi aynı görünürlük denetimini kullanır. Gizlenen veya bulunamayan kayıt için içeriği açıklamayan bir bilgi verilir.
 208 test geçti. Sonraki iş sosyal kaynak bağlantılarını ve taslak onaylarını gözden geçirip kullanıcıya kurulum ve önizleme durumunu açıkça göstermek.
+
+## 19 Aralık 2026 · Suhuf kaynak yönetimi
+Kaynak başına etkin anahtar, kayıtlı tercih, kaydedilmemiş değişiklik ve gizlilik durumu gösterilir. Aktarımları yenile seçili kaynağın kayıtlarını güncellerken diğer kaynakları ve yerel düzenlemeleri korur. Başka bir sekmede yayın durumu değişmiş bir kayıtta eski işlem reddedilir. Anahtarın etkin olması dış servisin kurulduğunu göstermez.
+210 test ve izole veritabanı kurulumu geçti. Gerçek hesap bağlanmadı. Sıradaki kontrol önizlemede hangi işlevlerin ayrı veritabanı ve özellik ayarları beklediğini, hangilerinin ziyaretçi olarak sınanabildiğini belirleyip kalan gerçek engelleri belgelemek.

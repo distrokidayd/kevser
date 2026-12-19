@@ -27,9 +27,9 @@ export async function POST(req){
  if(typeof network!=="string"||!Object.hasOwn(networks,network))return json({},400);
  const db=classicDb();
  if(action==="placement"){
-   if(!["removed","only","both","draft"].includes(mode)||typeof id!=="string")return json({},400);
+   if(typeof input.previous!=="string"||!Object.hasOwn(modes,input.previous)||!["removed","only","both","draft"].includes(mode)||typeof id!=="string")return json({},400);
    const q=await db.from("suhuf_imports").update({placement:mode}).eq("member",userId).eq("network",network)
-     .eq("id",id).neq("placement","removed").select("id").maybeSingle();
+     .eq("id",id).eq("placement",input.previous).select("id").maybeSingle();
    return q.error||!q.data?json({},409):json({ok:true});
  }
  if(typeof mode!=="string"||!Object.hasOwn(modes,mode))return json({},400);

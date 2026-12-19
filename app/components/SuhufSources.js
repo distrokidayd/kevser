@@ -1,6 +1,6 @@
 "use client";
 import {useState,useEffect} from "react";
-import {networks,modes,sourceItems,importTemplate} from "../lib/suhufSources.mjs";
+import {networks,modes,sourceItems,importTemplate,mergeImports,changeImport} from "../lib/suhufSources.mjs";
 import s from "./suhuf.module.css";
 export default function SuhufSources({page,offline,change}){
  const [network,pick]=useState("youtube"),[links,set]=useState({}),[choices,choose]=useState({});
@@ -19,6 +19,19 @@ export default function SuhufSources({page,offline,change}){
  const [filter,filterBy]=useState("all");
  const items=sourceItems(page.items,network,filter);
  const pending=sourceItems(page.items,network,"draft").length;
+ async function refresh(){
+   if(demo||busy)return;
+   lock(true);tell("");
+   try{
+     const response=await fetch("/api/suhuf",{cache:"no-store"});
+     if(!response.ok)throw Error();
+     const data=await response.json();
+     if(!Array.isArray(data.items)||data.page?.handle!==page.handle)throw Error();
+     change(current=>mergeImports(current,data.items,network));
+     tell(networks[network]+" aktarımları güncellendi.");
+   }catch{tell("Aktarımlar yenilenemedi. Mevcut kayıtlar korundu.")}
+   finally{lock(false)}
+ }
  async function act(action,selection=mode,item=null){
    if(demo||busy)return;
    if((action==="revoke"||action==="connect"&&links[network])&&!window.confirm("Önceki aktarım anahtarı iptal edilsin mi?"))return;
@@ -26,16 +39,12 @@ export default function SuhufSources({page,offline,change}){
    lock(true);show("");tell("");
    try{
      const res=await fetch("/api/suhuf-import",{method:"POST",headers:{"Content-Type":"application/json"},
-       body:JSON.stringify({network,action,mode:selection,id:item?.key.slice(2)})});
+       body:JSON.stringify({network,action,mode:selection,previous:item?.placement,id:item?.key.slice(2)})});
      const d=await res.json();
+     if(item&&res.status===409){tell("Kayıt değişmiş olabilir. Aktarımları yenileyip tekrar kontrol edin.");return}
      if(!res.ok)throw Error();
      if(item){
-       const rest=page.items.filter(i=>i.key!==item.key);
-       if(selection!=="removed"){
-         const next={...item,placement:selection,published:selection!=="draft"};
-         rest.push(next);if(selection==="both")rest.push({...next,section:"posts"});
-       }
-       change(rest);
+       change(current=>changeImport(current,item,selection));
      }else{
        set(prev=>({...prev,[network]:action==="revoke"?null:selection}));
        if(d.token)show(d.token);
@@ -51,6 +60,9 @@ export default function SuhufSources({page,offline,change}){
       {Object.entries(networks).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
     <label>Yeni paylaşımlar<select value={mode} onChange={e=>choose({...choices,[network]:e.target.value})}>
       {Object.entries(modes).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+    {!demo&&<p>{links[network]?"Aktarım anahtarı etkin. Kayıtlı tercih · "+modes[links[network]]:"Bu kaynak için etkin aktarım anahtarı yok."}
+      {links[network]&&links[network]!==mode&&" Yeni tercih henüz kaydedilmedi."}</p>}
+    {!page.visible&&<small>Suhuf sayfanız gizli. Ziyaretçiler bu paylaşımları göremez.</small>}
     {!page.tabs.includes(network)&&<small>Kaynak sekmesi gizli. İçerikler ana akışta da gizlenir.</small>}
     {demo?<p>Tercih önizlemesi · Bağlantı kurulmaz ve ayarlar kaydedilmez.</p>:<>
       <button onClick={()=>act("connect")}>{links[network]?"Anahtarı yenile":"Aktarım anahtarı oluştur"}</button>
@@ -72,9 +84,11 @@ export default function SuhufSources({page,offline,change}){
       <button onClick={()=>show("")}>Anahtarı gizle</button>
     </section>}
     <p role="status">{notice}</p>
+    {!demo&&<button type="button" onClick={refresh}>Aktarımları yenile</button>}
     <label>Aktarımlar<select value={filter} onChange={e=>filterBy(e.target.value)}>
       <option value="all">Tümü</option><option value="draft">Onay bekleyenler ({pending})</option><option value="sent">Yayımlananlar</option>
     </select></label>
+    {!demo&&!items.length&&<p>Bu seçimde gösterilecek aktarım yok.</p>}
     {items.map(i=><section key={i.key}><strong>{i.placement==="draft"?"Onay bekliyor":"Aktarıldı"} · {i.title}</strong>
       <p>{i.body}</p><a href={i.link} target="_blank" rel="noreferrer">Kaynağı aç</a>
       {Object.entries({...modes,draft:"Taslağa al",removed:"Kaldır"}).filter(([k])=>i.placement!==k).map(([k,label])=>
