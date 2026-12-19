@@ -403,3 +403,9 @@ Sohbet, duyuru ve her etkinliğin yanıtı ayrı ayrı bellekte tutuluyor. Sekme
 Etkinliği oluşturan üye tarayıcısının saat dilimini ve etkinlik saatini onay öncesinde görüyor. Saatlerin ileri alındığı gün geçersiz zaman engelleniyor, geri alındığı gün iki kez gerçekleşen saat için fark seçiliyor. Etkinlik UTC olarak gönderiliyor ve okurun yerel saatiyle gösteriliyor. Tarihsiz duyuru seçeneği korundu.
 
 278 test geçti. İstanbul, Berlin ve New York örnekleri, artık yıl ve saat değişimleri sınandı. Sırada 400 profil puanı eşiğini, duyuru oluşturma sırasında güncel hak kontrolünü ve sıfır puanla yanıt akışını denetle.
+
+## 19 Aralık 2026 · Etkinlik yazarken profil puanı
+
+Etkinlik formu açıkken profil puanı 400'ün altına düşerse taslak ve görsel korunuyor, gönderim duruyor. Üye eksik puanını görebiliyor ve güncel puanı yeniden isteyebiliyor. Sunucu hak değişikliği bildirdiğinde bakiye otomatik kontrol ediliyor. Sohbet ve etkinlik yanıtlarına puan eşiği uygulanmıyor.
+
+279 test ve izole PGlite kurulumu geçti. 399, 400 ve geçersiz puan ile sıfır puanlı üyenin yanıt hakkı kontrol edildi. Sırada kitap sohbetinde yeni gelen mesajların uzun listede okuma konumunu etkilemesini incele.

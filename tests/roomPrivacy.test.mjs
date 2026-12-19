@@ -21,3 +21,11 @@ test("Üye adı görür, profil bağlantısı yalnız açık sayfada gösterilir
    assert.ok(!("handle" in row)&&!("image_object" in row));
  }
 });
+
+import {roomScoreWarning} from "../app/lib/roomPrivacy.mjs";
+test("Duyuru için güncel 400 puan gerekir, sıfır puanlı üye yanıt verebilir",()=>{
+ for(const value of [400,401])assert.equal(roomScoreWarning("event",value),"");
+ for(const value of [399,0,-1,null,undefined,"400",Infinity])assert.match(roomScoreWarning("event",value),/400 profil puanı/);
+ assert.match(roomScoreWarning("event",399),/Eksik puan 1\./);
+ for(const kind of ["answer","chat"])assert.equal(roomScoreWarning(kind,0),"");
+});

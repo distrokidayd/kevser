@@ -14,3 +14,9 @@ export async function roomFeed(data,member,profiles){
 export function roomSessionMatches(data,member){
  return !data.signed||!!member&&data.viewer===member;
 }
+
+export function roomScoreWarning(kind,score){
+ if(kind!=="event")return "";
+ if(!Number.isSafeInteger(score))return "Profil puanı doğrulanamadı. Etkinlik için en az 400 profil puanı gerekiyor.";
+ return score>=400?"":"Etkinlik oluşturmak için en az 400 profil puanı gerekiyor. Puanınız "+score+". Eksik puan "+(400-score)+". Etkinliklere yanıt verebilirsiniz.";
+}

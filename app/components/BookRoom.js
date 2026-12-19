@@ -3,7 +3,7 @@ import {useState,useRef,useEffect} from "react";
 import {localEventTimes,eventLabel} from "../lib/eventTime.mjs";
 import {SignInButton} from "@clerk/nextjs";
 import {eventPosition,restoreEvent,roomDraftKey,updateRoomDraft} from "../lib/roomHistory.mjs";
-import {roomSessionMatches} from "../lib/roomPrivacy.mjs";
+import {roomSessionMatches,roomScoreWarning} from "../lib/roomPrivacy.mjs";
 import {Controls} from "./ReaderPeople";
 import s from "./bookRoom.module.css";
 
@@ -11,6 +11,7 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
  const panel=useRef(null);
  const [open,toggle]=useState(false),[tab,change]=useState("chat"),[event,select]=useState(null);
  const [feed,setFeed]=useState(null),[error,warn]=useState(""),[tick,refresh]=useState(0);
+ const [showScore,explainScore]=useState(false);
  const [writing,compose]=useState(false),[busy,lock]=useState(false);
  const [cursors,setCursors]=useState([]);
  const kind=event?"answer":tab;
@@ -64,11 +65,11 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
    if(!item)origin.current=null;
    panel.current.scrollTop=0;
    setCursors(back?.cursors||[]);change(next);select(item?{id:item.id,title:item.title}:null);
-   compose(false);warn("");setFeed(null)
+   explainScore(false);compose(false);warn("");setFeed(null)
  }
  async function send(e){
    e.preventDefault();
-   if(busy)return;
+   if(busy||scoreWarning)return;
    const form=e.currentTarget,data=new FormData(form);
    lock(true);warn("");
    try{
@@ -81,12 +82,20 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
      if(kind==="event"&&draft.photo)data.set("photo",draft.photo);
      const res=await fetch("/api/book-room",{method:"POST",body:data});
      const result=await res.json();
-     if(!result.ok){warn(result.error||"Gönderilemedi.");return}
+     if(!result.ok){
+       if(result.refreshScore){
+         setFeed(old=>old?{...old,score:null}:old);
+         refresh(n=>n+1);
+         warn("Etkinlik gönderilmedi. Taslağınız korundu.");
+       }else warn(result.error||"Gönderilemedi.");
+       return;
+     }
      edit(null);setCursors([]);compose(false);refresh(n=>n+1);
    }catch{warn("Gönderim doğrulanamadı. Taslağınız burada duruyor. Tekrar göndermeden önce listeyi kontrol edin.")}
    finally{lock(false)}
  }
  const current=feed?.query===query?feed:null;
+ const scoreWarning=roomScoreWarning(kind,current?.score);
  useEffect(()=>{
    if(!open||!current||!returning.current||kind!=="event")return;
    const position=returning.current;
@@ -116,10 +125,14 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
    <nav>{["chat","event"].map(t=><button disabled={busy} key={t} onClick={()=>go(t)} aria-pressed={t===tab}>{t==="chat"?"Kitap Grubu":"Etkinlik / Duyuru"}</button>)}</nav>
    {event&&<button disabled={busy} onClick={()=>go("event")}>← Duyurulara dön · {event.title}</button>}
    {error&&<p role="alert">{error}</p>}
+   {current?.signed&&kind==="event"&&(writing||showScore)&&<div aria-live="polite">
+     {scoreWarning?<p role="alert">{scoreWarning} <button type="button" onClick={()=>refresh(n=>n+1)}>Puanı yenile</button></p>:
+       <p>Profil puanınız {current.score} · Etkinlik oluşturabilirsiniz.</p>}
+   </div>}
    {!current?!error&&<p>Yükleniyor…</p>:<>
     {current.offline?<p>Önizleme · {tab==="chat"?"Bu kitap için sohbet henüz açılmadı.":"Etkinlik oluşturmak için 400 profil puanı gerekir. Tüm üyeler etkinliklere yanıt verebilir."}</p>:
      !current.signed?<SignInButton mode="modal"><button>Sohbete katılmak için giriş yap</button></SignInButton>:
-     kind==="event"&&!writing?<button className={s.gold} onClick={()=>current.score<400?warn("Etkinlik oluşturmak için en az 400 profil puanı gerekiyor. Puanınız "+current.score+". Eksik puan "+(400-current.score)+"."):compose(true)}>{drafts.has(draftKey)?"Etkinlik taslağına dön":"＋ Etkinlik oluştur"}</button>:
+     kind==="event"&&!writing?<button className={s.gold} onClick={()=>{warn("");explainScore(true);if(!scoreWarning||drafts.has(draftKey))compose(true)}}>{drafts.has(draftKey)?"Etkinlik taslağına dön":"＋ Etkinlik oluştur"}</button>:
      <form onSubmit={send} key={query}>
        {kind==="event"&&<>
         <input {...field("title")} aria-label="Başlık" placeholder="Etkinlik başlığı" required/>
@@ -140,7 +153,7 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
         <input {...field("link")} aria-label="Bağlantı" type="url" placeholder="https://…"/>
        </>}
        <textarea {...field("body")} required placeholder={kind==="chat"?"Kitap grubuna yaz…":kind==="event"?"Duyurunu yaz…":"Yanıtını yaz…"} aria-label="Mesaj"/>
-       <button className={s.gold} disabled={busy||!!draft.start&&!instant}>Gönder</button>
+       <button className={s.gold} disabled={busy||!!scoreWarning||!!draft.start&&!instant}>Gönder</button>
        {writing&&<button type="button" disabled={busy} onClick={()=>compose(false)}>Kapat</button>}
        {drafts.has(draftKey)&&<><button type="button" disabled={busy} onClick={()=>{
          if(window.confirm("Bu taslak silinsin mi?")){edit(null);warn("");compose(false)}

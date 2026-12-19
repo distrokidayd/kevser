@@ -1,5 +1,5 @@
 import {validEventInstant} from "../../lib/eventTime.mjs";
-import {roomFeed} from "../../lib/roomPrivacy.mjs";
+import {roomFeed,roomScoreWarning} from "../../lib/roomPrivacy.mjs";
 import {randomUUID} from "node:crypto";
 import {validId} from "../../lib/replyMedia.mjs";
 import {mediaBucket} from "../../lib/readerMedia.mjs";
@@ -61,7 +61,8 @@ export async function POST(req){
      return json({error:"JPEG, PNG veya WebP seçin."},400);
    if(photo.size>3*1024*1024)return json({error:"Görsel 3 MiB sınırını aşıyor."},413);
    const score=await db.rpc("reader_profile_score",{p_member:userId});
-   if(score.error||!(Number(score.data)>=400))return json({error:"400 profil puanı doğrulanamadı."},403);
+   const warning=roomScoreWarning(input.kind,score.error?null:score.data);
+   if(warning)return json({error:warning,refreshScore:true},403);
    const bytes=Buffer.from(await photo.arrayBuffer());
    if(!matches(bytes,photo.type))return json({error:"Görsel biçimi doğrulanamadı."},415);
    bucket=db.storage.from(mediaBucket);object=randomUUID();
@@ -73,6 +74,6 @@ export async function POST(req){
    p_venue:args.p_venue,p_link:args.p_link,p_image:object
  }):await db.rpc("post_to_room",{...args,p_body:input.body});
  if(error&&object&&["P1401","P1402","23514","22007","22008"].includes(error.code))await bucket.remove([object]);
- if(error)return json({error:error.code==="P1402"?"En az 400 profil puanı gerekiyor.":"Gönderi kaydedilemedi."},409);
+ if(error)return json({refreshScore:error.code==="P1402",error:error.code==="P1402"?"En az 400 profil puanı gerekiyor.":"Gönderi kaydedilemedi."},409);
  return json({ok:true});
 }
