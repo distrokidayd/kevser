@@ -40,3 +40,8 @@ export function editionDetail(rows,row){
 export function editionSection(path,suffix){
  return path+(path.includes("?")?"&":"?")+suffix.replace(/^\?/,"");
 }
+
+export function matchesBookEdition(work,language,id){
+ return typeof id==="string"&&/^\d+-[a-z]{2,3}(?:-[a-z0-9]{1,32})*$/.test(id)&&
+   (id===work+"-"+language||id.startsWith(work+"-"+language+"-"));
+}

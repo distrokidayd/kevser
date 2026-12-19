@@ -318,3 +318,8 @@ Deneme rafında eksik veya geçersiz fiyat artık ücretsiz edinime dönüşmüy
 Klasiklerde giriş dönüşü ve kitaplıktaki baskı bağlantısı varsayılan çevirinin de kimliğini taşır. Seçili çeviri kaldırılırsa aynı dilin başka çevirisine sessiz geçiş yapılmaz. Eski genel kitap adresleri korunur. Testlerde iki Türkçe çeviri, İngilizce arayüz, yinelenen bağlantı oluşturma ve katalogdan kaldırılma denetlendi. Gerçek oturum açılmadı.
 
 261 test geçti. Sırada mühürlü nüsha ve kişisel taslak bağlantılarında aynı korumayı ve kayıtlı baskı bulunamadığında kullanıcıya sunulan seçenekleri incele.
+## 19 Aralık 2026 · Kişisel bağlantılar ve bulunamayan baskılar
+
+Mühürlü nüsha ile kişisel yorum, çeviri ve medya taslaklarının bağlantıları varsayılan baskıyı da açıkça seçiyor. Aynı eser ve dile ait geçerli biçimdeki bir baskı kodu artık listede yoksa kitaplığa dönüş ve mevcut baskılara ayrı bağlantılar gösteriliyor. Başka baskıya otomatik aktarım yapılmıyor. Hatalı veya başka eserle ilişkili kodlar için mevcut bulunamadı davranışı korunuyor.
+
+262 test geçti. Sırada katalogdan kaldırılan baskılarda kişisel yazı taslağını kitaplıktan doğrudan dışa aktarma seçeneğini incele. Yalnız ilgili üyenin kendi yerel sürümüne izin ver.

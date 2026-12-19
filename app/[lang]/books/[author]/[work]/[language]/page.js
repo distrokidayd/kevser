@@ -1,10 +1,10 @@
-import {resolveEdition,editionDetail} from "../../../../../lib/editionReturn.mjs";
+import {matchesBookEdition,pinEdition,resolveEdition,editionDetail} from "../../../../../lib/editionReturn.mjs";
 import {notFound} from "next/navigation";
 import {previewSealsOnly} from "../../../../../lib/sealPreview.mjs";
 import BookDiscussionPage from "../../../../../components/BookDiscussionPage";
 import EditionPanel from "../../../../../components/EditionPanel";
 import books from "../../../../../lib/klasikler.json";
-import {workPaths,languageNames} from "../../../../../lib/classicLabels";
+import {workUrl,workPaths,languageNames} from "../../../../../lib/classicLabels";
 import {editionMembers} from "../../../../../lib/editionMembers.mjs";
 import {classicDb,classicEditions} from "../../../../../lib/classicServer";
 import samples from "../../../../../lib/popularSamples.json";
@@ -27,7 +27,22 @@ export default async function EditionPage({params,searchParams}){
  const editions=await classicEditions(book.id);
  const query=await searchParams;
  const edition=resolveEdition(editions,book.id,language,query.baski);
- if(!edition)notFound();
+ if(!edition){
+   if(!matchesBookEdition(book.id,language,query.baski))notFound();
+   return <main style={{maxWidth:680,margin:"8vh auto",padding:"clamp(20px,5vw,48px)",background:"#fff9ed",color:"#102e3e",borderRadius:18,overflowWrap:"anywhere"}}>
+     <p>{book.author} · {book.title}</p>
+     <h1>Bu baskıya şu anda ulaşılamıyor</h1>
+     <p>Baskı kodu <bdi>{query.baski}</bdi></p>
+     <p>Bu baskıya ait taslaklar başka bir baskıya aktarılmadı. Aynı tarayıcıda kitaplığınıza dönüp daha sonra yeniden deneyebilirsiniz.</p>
+     <a href={"/"+encodeURIComponent(lang)+"/profile?sekme=kitaplik"}>Kitaplığıma dön</a>
+     {!!editions.length&&<><h2>Diğer baskılar</h2>
+       <ul>{editions.map(ed=><li key={ed.id} style={{marginBlock:12}}>
+         <a href={pinEdition(workUrl(lang,book.id,ed.language,ed.id),ed.id)}>
+           {languageNames[ed.language]||ed.language} · {ed.is_original?"Özgün baskı":"Çeviri"} · {ed.id}
+         </a>
+       </li>)}</ul></>}
+   </main>;
+ }
 
  const credits=process.env.KEVSER_READER_RELATIONS==="enabled"&&process.env.KEVSER_EDITION_CREDITS==="enabled"
    ?await editionMembers(classicDb(),edition,book):{};

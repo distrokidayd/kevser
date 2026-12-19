@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {editionSection,editionSuffix} from "../app/lib/editionReturn.mjs";
+import {matchesBookEdition,pinEdition,editionSection,editionSuffix} from "../app/lib/editionReturn.mjs";
 import {saveWritten,writtenIndex} from "../app/lib/writtenDrafts.mjs";
 import {saveVersion,draftIndex,blank} from "../app/lib/translationShelf.mjs";
 import {mediaEntry,slotKey} from "../app/lib/mediaSlot.mjs";
@@ -21,9 +21,14 @@ test("Profile retains the separate edition across written, audio and translation
 test("Copy and draft links retain the tab and fragment alongside the edition",()=>{
  for(const id of ["246-tr","246-tr-b"]){
    const path="/tr/books/omerhayyam/rubailer/tr"+editionSuffix("246","tr",id);
-   const url=new URL(editionSection(path,"?sekme=ceviriler#taslak-1"),"https://example.org");
-   assert.equal(url.searchParams.get("baski"),id==="246-tr"?null:id);
+   const url=new URL(editionSection(pinEdition(path,id),"?sekme=ceviriler#taslak-1"),"https://example.org");
+   assert.equal(url.searchParams.get("baski"),id);
    assert.equal(url.searchParams.get("sekme"),"ceviriler");
    assert.equal(url.hash,"#taslak-1");
  }
+});
+test("Yalnız aynı eser ve dilin geçerli baskı koduna alternatif sunulur",()=>{
+ for(const id of ["246-tr","246-tr-a","246-tr-b-2"])assert.ok(matchesBookEdition("246","tr",id));
+ for(const id of ["246-trx","246-en","99-tr","246-tr-","246-tr-?","",null,["246-tr"]])
+   assert.equal(matchesBookEdition("246","tr",id),false);
 });
