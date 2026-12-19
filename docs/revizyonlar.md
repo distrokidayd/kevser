@@ -121,3 +121,7 @@ Oturum açma bilgilerinden ayrı X-Kevser-Key başlığı kullanılır. Aktarım
 187 Node testi geçti. İzole istek ve sahte veri katmanı ile anahtar ayrımı, deneme ortamı koruması, akış boyutu ve filtreler sınandı. Gerçek Clerk, Vercel erişim koruması ve IFTTT ile dış bağlantı denenmedi. Ücretli API veya harici hesap açılmadı.
 
 Sırada profil ve mühür akışını incele. Profil puanının üyeye görünmesi, bildirimlerin okunması, mühür ile kitap ekleme, katalogdan seçilen baskının doğru kitaplıkta görünmesi ve mevcut deneme akışları önceliklidir. Ardından stüdyo.
+
+## 19 Aralık 2026 · Profil puanı
+Üyenin kendi profil menüsünde etkinliklerle aynı hesap kullanılıyor. 400 puana kalan miktar, yenileme ve puanın günlük oy hakkından farkı gösterilir. Yalnız oturum sahibi kendi toplamını okuyabilir. Ayrı deneme veritabanı bağlı değilse sayı gösterilmez. Bildirim kutusunda okuma ve okundu işaretleme üye kimliğiyle sınırlandırılmış durumda.
+190 test, bellekte temiz kurulum, yükseltme ve yazılı bölüm denetimleri geçti. Sırada mühürle edinme ve kitaplıkta baskı eşleştirmesinin kontrolü var.

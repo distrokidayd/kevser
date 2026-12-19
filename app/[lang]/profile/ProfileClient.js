@@ -12,6 +12,7 @@ import {useParams,useRouter} from "next/navigation";
 import {ClassicLibrary} from "../../components/ClassicShelf";
 import ReportReview from "../../components/ReportReview";
 import SocialInbox from "../../components/SocialInbox";
+import ProfileScore from "../../components/ProfileScore";
 import MemberInbox from "../../components/MemberInbox";
 import {languageNames,workUrl,workPaths} from "../../lib/classicLabels";
 import catalog from "../../lib/klasikler.json";
@@ -201,6 +202,7 @@ function MemberProfile({activeTab,section,targetId,showDemo,trialSeals,social}) 
 
       <section style={styles.layout}>
         <aside style={styles.sidebar}>
+          {isSignedIn && user?.id && <ProfileScore key={user.id}/>}
           <div style={styles.sideTitle}>Profil Menüsü</div>
 
           <SideButton active={activeTab === "messages"} onClick={() => setActiveTab("messages")}>
