@@ -70,7 +70,7 @@ export default function ContributionDesk({editionKey,editions,title,languageLabe
          const found=target&&list.some(row=>row.version===target);
          respond({list,mediaTarget:!saved&&mediaTarget(location.hash),version:saved||(found?target:null),fromProfile:!!target,
            message:saved?"Yeni sürüm bu tarayıcıya kaydedildi.":!target?"":found?
-             "Profildeki sürüm seçildi. Yazıya devam etmek için Sürümü aç düğmesine basın.":
+             "Kayıtlı sürüm seçildi. Yazıya devam etmek için Sürümü aç düğmesine basın.":
              "Bu sürüm, oturumunuz ve bu baskı için bu tarayıcıda bulunamadı."});
        }
      }catch{

@@ -278,3 +278,7 @@ Sonraki iş seçimde yanıt puanlarının askıya alınmış ve silinmiş kökle
 İzole önizleme kurulum ve yükseltme betikleri artık writtenSections.sql içeriğini işlem içinde hazırlıyor. Bu iki betikten sonra ayrıca çalıştırılmamalı. Eski şemayı yükseltme betiği önceden kurulmuş yazılı katkı tablosunu değiştirmeden durur. Uzak bağlantı veya özellik etkinleştirme yapılmadı.
 280 asıl puan ve 20 devam puanı olan örnekte genel eşik 300 iken askıya alınan kökün devamları hem karttan hem seçimden çıkarıldı. Kök yazarınca geri çekildiğinde görünür devamlar her iki hesapta da korundu. 254 test, izole temiz kurulum, yükseltme ve yazılı katkı testleri geçti.
 Sırada yeni yazı formuyla eski katkı editörünün birlikte görünmesi ve uzun metin sınırları denetlenecek. Eski taslak ve alıntılara erişim korunmalı.
+
+## 19 Aralık 2026 · Eski taslaktan uzun yazıya
+Üye, eski kısa yorum alanındaki yazı ve alıntıyı yeni yazı formuna ayrı sürüm olarak kopyalayabilir. Seçili sürümü açıp başlık ve dilini kontrol ederek devam eder. Eski alandaki 5.000 karakter sınırı korunuyor. Kopyada alıntı ve bölüm bilgisiyle bu sınırı aşan metinler de kesilmiyor. Makale türü Diğer altında korunuyor. 256 test geçti.
+Sırada yeni yazı formunda uzun metnin kopyalanması ve taslakların açılması sırasında kaydedilmemiş bilgilerin korunmasını, özellikle medya kaydı açıkken gelen sürüm bağlantılarını denetlemek var.

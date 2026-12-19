@@ -11,6 +11,7 @@ import {canShowReplyForm} from "../lib/readerReplies.mjs";
 import ReplyAuthor from "./ReplyAuthor";
 import ReaderBook from "./ReaderBook";
 import ReaderPeople from "./ReaderPeople";
+import {copyToWritten} from "../lib/legacyWritten.mjs";
 import ContributionDesk from "./ContributionDesk";
 import RemoveReaderItem from "./RemoveReaderItem";
 import BookRoom from "./BookRoom";
@@ -108,6 +109,15 @@ export default function BookPage({sample, credits, editions, relations=false, ti
   const [appealMessage, setAppealMessage] = useState("");
 
   const [sending,setSending]=useState(false), [sendStatus,setSendStatus]=useState("");
+  function transferDraft(){
+    if(!isLoaded||!userId||switched||sending)return;
+    try{
+      const version=copyToWritten(localStorage,userId,editionKey,{kind,text:commentText,passage});
+      setExpandedPanel(null);
+      setSendStatus("Yazı ayrı bir sürüme kopyalandı. Asıl taslak korunuyor.");
+      location.hash="yazi-surumu-"+version;
+    }catch{setSendStatus("Taslak kopyalanamadı. Yazınız burada korunuyor.")}
+  }
   const maxChars = 5000;
   const isFullscreen =
     expandedPanel === "commentary" || expandedPanel === "discussion";
@@ -523,8 +533,8 @@ export default function BookPage({sample, credits, editions, relations=false, ti
 
               <div id="katki-yaz" hidden={!!switched||!!owner&&!isLoaded} style={styles.writeBox}>
                 <div style={styles.writeTop}>
-                  <strong>Şerh / Tahlil / Yorum Yaz</strong>
-                  <span>Kalan karakter: {maxChars - content.length}</span>
+                  <strong>Kısa yorum ve eski taslaklar</strong>
+                  <span>{content.length} / {maxChars}</span>
                 </div>
                   <label>{passage?"Katkı türü":"Taslak türü"} <select disabled={sending} value={kind} onChange={e=>setKind(e.target.value)}>
                     {kinds.map(k=><option key={k}>{k}</option>)}
@@ -558,7 +568,12 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                 {isLoaded&&userId&&!switched&&<CommentDrafts key={userId+":"+editionKey} member={userId} busy={sending}
                   draft={{edition:editionKey,text:commentText,passage,kind}}
                   restore={row=>{setCommentText(row.text);setPassage(row.passage);setKind(row.kind);setSendStatus("");setNeedsSeal(false)}}/>}
-                <p role="status">{content.length>maxChars?"Metni veya alıntıyı kısaltın.":sendStatus}</p>
+                {isLoaded&&userId&&!switched&&<>
+                  <p>Uzun yazılar için metninizi ve varsa alıntıyı sayfalı yazı formuna kopyalayabilirsiniz. Mevcut taslak değişmez.</p>
+                  <button type="button" style={styles.blackButton} disabled={sending||(!commentText.trim()&&!passage?.quote?.trim())} onClick={transferDraft}>Yazı formuna kopyala</button>
+                </>}
+                {content.length>maxChars&&<p>Kısa yorum alanının sınırı aşıldı. Uzun yazı formundan devam edebilirsiniz.</p>}
+                <p role="status">{sendStatus}</p>
                 {trialVotes ? <p>Önizlemede katkı ve yanıt gönderimi kapalı. Taslağınızı indirip başka bir cihazda aynı baskıda açabilirsiniz.</p> : isLoaded && !isSignedIn ? <SignInButton mode="modal">
                   <button style={styles.blackButton}>Katkı göndermek için giriş yap</button>
                 </SignInButton> : <>
