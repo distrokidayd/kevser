@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {downloadStudioFile,exportStudioDraft,latestStudioDraft,saveStudioDraft,readStudioDraft,deleteStudioDraft,studioIndex} from "../lib/studioDrafts.mjs";
+import {studioEdition,studioFilename,downloadStudioFile,exportStudioDraft,latestStudioDraft,saveStudioDraft,readStudioDraft,deleteStudioDraft,studioIndex} from "../lib/studioDrafts.mjs";
 import {paragraphChanged,discardParagraph,hasStudioChanges} from "../lib/studioEdit.mjs";
 import {studioVersions} from "../lib/studioVersions.mjs";
 import s from "./studio.module.css";
@@ -37,7 +37,7 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
    setBusy(true);
    try{
      if(await exportStudioDraft(member,row,()=>serial===loader.current))
-       setMessage("Sürümün indirilmesi başlatıldı. "+row.filename+" · "+new Date(row.time).toLocaleString("tr-TR"));
+       setMessage("Sürümün indirilmesi başlatıldı. "+studioFilename(row)+" · "+new Date(row.time).toLocaleString("tr-TR"));
    }catch{
      if(serial===loader.current){
        reload(n=>n+1);
@@ -71,7 +71,7 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
      const content=await next.chapter(chapter);
      if(serial!==loader.current)return;
      opened.current=meta?.version;
-     identify(meta?.edition||(request.record?request.record.id+"-"+request.record.language:"file-"+crypto.randomUUID()));
+     identify(meta?.edition||(request.record?studioEdition(request.record):"file-"+crypto.randomUUID()));
      savedTitle.current=next.title;setBook(next);setTitle(next.title);setIndex(chapter);setBlocks(content);setPage(Math.min(meta?.page||0,Math.max(0,Math.ceil(content.length/24)-1)));setSelected(null);dirtyRef.current=applied.current=false;setMessage("");
    }catch(e){if(serial===loader.current)setMessage(e.message||"EPUB açılamadı.")}
    finally{if(serial===loader.current)setBusy(false)}
@@ -87,10 +87,10 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
  function select(i){setSelected(i);setValues(blocks[i].parts.map(p=>p.value))}
  function cancel(){if(discardParagraph(blocks[selected].parts,values,hasStudioChanges(savedTitle.current,title,applied.current),dirtyRef,question=>window.confirm(question)))setSelected(null)}
  function apply(){if(!paragraphChanged(blocks[selected].parts,values)){setSelected(null);return}blocks[selected].parts.forEach((p,i)=>p.set(values[i]));dirtyRef.current=applied.current=true;setSelected(null);update(revision+1);setMessage("Düzeltme baskı kopyasına işlendi.")}
- async function download(){const serial=loader.current;try{setBusy(true);const blob=await book.output(title);if(serial!==loader.current)return;downloadStudioFile(blob,book.filename.replace(/\.epub$/i,"")+"-duzenlenmis.epub");setMessage("İndirme başlatıldı. Çalışma masasından ayrılmadan önce dosyayı kontrol edin.")}catch(e){if(serial===loader.current)setMessage(e.message)}finally{if(serial===loader.current)setBusy(false)}}
+ async function download(){const serial=loader.current;try{setBusy(true);const blob=await book.output(title);if(serial!==loader.current)return;downloadStudioFile(blob,studioFilename({filename:book.filename,edition}));setMessage("İndirme başlatıldı. Çalışma masasından ayrılmadan önce dosyayı kontrol edin.")}catch(e){if(serial===loader.current)setMessage(e.message)}finally{if(serial===loader.current)setBusy(false)}}
  return <section className={s.panel}><div className={s.row}><h2>EPUB çalışma masası</h2><label className={s.secondary}>Dosya aç<input type="file" accept=".epub,application/epub+zip" className={s.file} disabled={busy||selected!==null} onChange={e=>{const file=e.target.files[0];e.target.value="";if(file)choose({file})}}/></label></div>
  {choice&&<div role="group" aria-label="Kitap sürümünü seç">
-   <h3>{choice.record.title} · {choice.record.language}</h3>
+   <h3>{choice.record.title} · {studioEdition(choice.record)}</h3>
    {choice.row?<><p>Bu tarayıcıdaki son taslağınız <strong>{choice.row.title}</strong> · Bölüm {choice.row.chapter+1} · {new Date(choice.row.time).toLocaleString("tr-TR")}</p>
    <button className={s.primary} onClick={()=>load(()=>readStudioDraft(member,choice.row))}>Son taslaktan devam et</button></>:<p>Yerel taslaklar kontrol edilemedi. Katalog dosyasını açabilir veya daha sonra tekrar deneyebilirsiniz.</p>}
    {" "}<button className={s.secondary} onClick={()=>load(choice.original)}>Özgün EPUB’u aç</button>
@@ -124,6 +124,7 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
  {!book?<p>Katalogdan bir eser seçebilir veya bilgisayarından EPUB açabilirsin. Özgün dosya korunur. Giriş yaptıysan ayrıca bu tarayıcıda sürüm saklayabilirsin.</p>:<>
  {dirtyRef.current&&<p role="status">{selected!==null&&paragraphChanged(blocks[selected].parts,values)?"Paragraf düzenlemesini kaydetmeden önce uygula.":member?"Kaydedilmemiş değişiklikler var. Yeni sürüm kaydet veya EPUB kopyasını indir.":"Değişikliklerini saklamak için EPUB kopyasını indir."}</p>}
  {!title.trim()&&<p role="alert">Kitap adı boş olamaz.</p>}
+ {edition&&!edition.startsWith("file-")&&<p>Baskı kodu <strong>{edition}</strong></p>}
  <label>Kitap adı<input value={title} disabled={busy} onChange={e=>{setTitle(e.target.value);dirtyRef.current=hasStudioChanges(savedTitle.current,e.target.value,applied.current,selected===null?null:blocks[selected].parts,values)}}/></label>
  <div className={s.controls}><label>Bölüm<select value={index} disabled={busy||selected!==null} onChange={e=>go(+e.target.value)}>{book.chapters.map((c,i)=><option key={i} value={i}>{i+1} · {c.label}</option>)}</select></label><button className={s.primary} disabled={busy||selected!==null||!title.trim()} onClick={download}>EPUB kopyasını indir</button></div>
  {member&&<button className={s.secondary} disabled={!title.trim()||busy||selected!==null} onClick={save}>Yeni sürüm kaydet</button>}

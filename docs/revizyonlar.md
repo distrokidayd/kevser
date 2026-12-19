@@ -245,3 +245,7 @@ Sırada yönetici panelinde aynı baskının başka sekmede güncellenmesi halin
 ## 19 Aralık 2026 · Açık katalog taslağında değişiklik uyarısı
 Kayıt veya silme sonrası diğer açık yönetim ekranları yalnızca yenileme sinyali alır. İlgili üye ve baskı sürümü değişmişse form korunur ve güncel durumu yükleme seçeneği gösterilir. Kaydedilmemiş bilgilerin değiştirilmesi için onay istenir. Sekmeye dönüşte de sürüm kontrol edilir. 240 birim testi ve Chrome'daki taslak bildirim, sürüm, üye ayrımı ve silme kontrolleri geçti.
 Sırada stüdyo rafında aynı eserin farklı çevirileri için çalışma dosyasının, sürüm geçmişinin ve indirme adının doğru baskıyı izleyip izlemediğini denetlemek var.
+
+## 19 Aralık 2026 · Stüdyoda baskı ve sürüm ayrımı
+Çalışma masası baskı kodunu gösteriyor. Katalogdan gelen açık baskı kimliği taslak aramada öncelikli. Kaydedilen EPUB sürümünün indirme adı baskı ve kısa sürüm kodunu taşıyor. Dosya içeriği korunuyor. 242 test ve geçici Chrome profilindeki EPUB düzenleme, dışa aktarma, aynı dilde iki çeviri ve geri yükleme denemesi geçti.
+Stüdyo rafı hâlen yerel EPUB listesiyle sınırlı. Sonraki adım rafın gerçek erişilebilir baskıları ve doğru kaynak dosyasını nasıl seçeceğini incelemek. Özel ve harici kaynaklar yerel katalog dosyası gibi açılmamalı.

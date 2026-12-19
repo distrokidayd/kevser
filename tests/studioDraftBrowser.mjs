@@ -44,6 +44,9 @@ try{
  check((await studioIndex(owner)).length===2,"delete one version");
  check(await (await readStudioDraft(owner,second)).file.text()==="original-two","other version");
  check(await (await readStudioDraft(owner,other)).file.text()==="original-three","other edition");
+ const extra=await save("parallel","246-en-b");
+ check((await latestStudioDraft(owner,{...record,editionId:"246-en-b"})).version===extra.version,"parallel edition");
+ check((await latestStudioDraft(owner,record)).version===second.version,"default edition unchanged");
  const zip=new JSZip();
  zip.file("mimetype",source.type);
  zip.file("META-INF/container.xml",'<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container" version="1.0"><rootfiles><rootfile full-path="OPS/package.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');
@@ -77,7 +80,7 @@ try{
    check(!await exportStudioDraft(owner,row,()=>false),"abandoned download");
    check(links.length===0,"no unintended downloads");
    await exportStudioDraft(owner,{...row,filename:"wrong.epub"},()=>true);
-   check(links.length===1&&links[0].name===original.name,"stored name");
+   check(links.length===1&&links[0].name==="deneme-246-en-surum-"+row.version.slice(0,8)+".epub","edition and stored version name");
    const exported=await (await fetch(links[0].url)).blob();
    const saved=await readStudioDraft(owner,row);
    const bytes=new Uint8Array(await saved.file.arrayBuffer());

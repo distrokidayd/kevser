@@ -54,9 +54,25 @@ export function deleteStudioDraft(member,{edition,version}){
    index.delete(key);books.delete(key);return ()=>true;
  });
 }
+export function studioEdition(record){
+ const base=record.id+"-"+record.language;
+ if(record.editionId==null||record.editionId===base)return base;
+ if(typeof record.editionId!=="string"||!record.editionId.startsWith(base+"-")||
+   !/^(?:-[a-z0-9]{1,32})+$/.test(record.editionId.slice(base.length)))throw Error("Baskı kodu uyuşmuyor.");
+ return record.editionId;
+}
+
+export function studioFilename({filename,edition,version}){
+ const clean=s=>s.replace(/[\\/:*?"<>|\x00-\x1f]/g,"-");
+ const base=Array.from(clean(filename.replace(/\.epub$/i,""))).slice(0,80).join("").trim()||"Kevser";
+ const suffix=edition.startsWith("file-")?"":clean(edition);
+ const stem=suffix&&base!==suffix?(suffix.startsWith(base+"-")?suffix:base+"-"+suffix):base;
+ return stem+"-"+(version?"surum-"+clean(version).slice(0,8):"duzenlenmis")+".epub";
+}
+
 export async function latestStudioDraft(member,record){
  if(!member||!record?.id||!record.language)return null;
- const edition=record.id+"-"+record.language;
+ const edition=studioEdition(record);
  return (await studioIndex(member)).find(row=>row.edition===edition)||null;
 }
 export function downloadStudioFile(blob,filename){
@@ -71,6 +87,6 @@ export function downloadStudioFile(blob,filename){
 export async function exportStudioDraft(member,row,stillActive){
  const {file,meta}=await readStudioDraft(member,row);
  if(!stillActive())return false;
- downloadStudioFile(file,meta.filename);
+ downloadStudioFile(file,studioFilename(meta));
  return true;
 }
