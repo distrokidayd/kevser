@@ -35,3 +35,17 @@ export function groupSeries(rows){
   for(const group of groups.values())group.series.sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)||String(a.id).localeCompare(String(b.id)));
   return [...groups.values()];
 }
+
+// An empty root retains only the thread position. Never return its former content or owner.
+export function visibleReplies(rows,userId){
+  const roots=new Set(rows.filter(r=>!r.root_reply_id&&["active","withdrawn",undefined].includes(r.status)).map(r=>r.id));
+  const continued=new Set(rows.filter(r=>r.root_reply_id&&r.status==="active").map(r=>r.root_reply_id));
+  return rows.flatMap(row=>{
+    if(row.root_reply_id&&!roots.has(row.root_reply_id))return [];
+    if(row.status==="withdrawn"&&!row.root_reply_id&&continued.has(row.id)){
+      return [{id:row.id,created_at:row.created_at,withdrawn:true,content:"Bu yanıt sahibi tarafından silindi."}];
+    }
+    if(row.status===undefined||row.status==="active"||(userId&&row.user_id===userId&&row.status==="suspended"))return [publicReply(row)];
+    return [];
+  });
+}

@@ -1,5 +1,5 @@
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
-import {publicReply} from "../../lib/readerReplies.mjs";
+import {visibleReplies} from "../../lib/readerReplies.mjs";
 import { createClient } from "@supabase/supabase-js";
 import {auth} from "@clerk/nextjs/server";
 
@@ -57,14 +57,11 @@ export async function POST(req) {
     }
     const {userId}=await auth();
     for(const thread of threads||[]){
-      const roots=new Set((thread.discussion_replies||[]).filter(r=>!r.root_reply_id&&r.status==="active").map(r=>r.id));
-      thread.discussion_replies=(thread.discussion_replies||[])
-        .filter(row=>!row.root_reply_id||roots.has(row.root_reply_id))
-        .filter(row=>row.status===undefined||row.status==="active"||(userId&&row.user_id===userId&&row.status==="suspended"))
-        .map(publicReply);
+      thread.discussion_replies=visibleReplies(thread.discussion_replies||[],userId);
     }
     return Response.json({
       ok: true,
+      ownerRemoval:!!userId&&process.env.KEVSER_OWNER_REMOVAL==="enabled"&&!previewSealsOnly(process.env),
       replyVotes:!!userId&&process.env.KEVSER_REPLY_VOTES==="enabled"&&!previewSealsOnly(process.env),
       authorReplies:!!userId&&process.env.KEVSER_REPLY_AUTHOR==="enabled"&&!previewSealsOnly(process.env),
       data: (threads||[]).filter(t=>!hidden.has(t.contribution_id))

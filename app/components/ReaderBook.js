@@ -19,7 +19,7 @@ export function Cover({title,author,number,tone}){
   </span>
 }
 
-export default function ReaderBook({title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,round,showTranslations,people,replyForm,authorForm,replyVote,retryReplies}){
+export default function ReaderBook({title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,round,showTranslations,people,removeItem,replyForm,authorForm,replyVote,retryReplies}){
   const [windowState,move]=useState(null),[view,setView]=useState(null);
   const dialog=useRef(null),start=useRef(null),anchor=useRef(null);
   const total=rows.length;
@@ -144,14 +144,14 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
         {replyForm?.(view.parent.row,answer)}
         {answer.author_answer&&<><h3>Katkı sahibinin karşılığı</h3><p>{answer.author_answer}</p></>}
         {answer.author_nomination&&<p>Katkı sahibi bu yanıtı sonraki baskıya önerdi.</p>}
-        {replyVote?.(view.parent.row,answer)}
+        {replyVote?.(view.parent.row,answer)} {removeItem?.(view.parent.row,answer,close)}
         {retryReplies&&<p role="alert">Güncel puan yüklenemedi. <button onClick={retryReplies}>Tekrar dene</button></p>}
         {authorForm?.(view.parent.row,answer)}
         {answer.series.length>0&&<section><h3>Yanıt dizisi ({answer.series.length})</h3>
           {answer.series.map((child,index)=><article key={child.id} style={{borderLeft:"2px solid #d5af6b",paddingLeft:18,marginBlock:20}}>
             <small>Yanıt {index+1} · {child.user_id===view.parent.row.user_id?"Yorum sahibi":"Yanıt sahibi"} · {new Date(child.created_at).toLocaleString("tr-TR")} · {child.score||"–"} puan</small>
             <p style={{whiteSpace:"pre-wrap"}}>{child.content}</p>
-            {replyForm?.(view.parent.row,answer)} {replyVote?.(view.parent.row,child)}
+            {replyForm?.(view.parent.row,answer)} {replyVote?.(view.parent.row,child)} {removeItem?.(view.parent.row,child,close)}
           </article>)}
         </section>}
       </article>}
@@ -170,7 +170,7 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
         <div className={s.read}>{file(row)}{sample?<p>{row.content}</p>:<TranslatedContent contribution={row}/>}</div>
         <h2 ref={anchor}>Yanıtlar ({replies(row).length})</h2>
         {retryReplies&&<p role="alert">Yanıtlar yüklenemedi. <button onClick={retryReplies}>Tekrar dene</button></p>}
-        {replyForm?.(row)}
+        {replyForm?.(row)} {removeItem?.(row,null,close)}
         {replies(row).map(r=><article key={r.id} style={{maxWidth:870,margin:"20px auto",borderTop:"1px solid #dac9ab",paddingTop:15,overflowWrap:"anywhere"}}>
           <small>{new Date(r.created_at).toLocaleString("tr-TR")}{r.score!=null&&" · "+(r.score||"–")+" puan"}</small>
           <p>{r.content?.slice(0,180)}{r.content?.length>180?"…":""}</p>

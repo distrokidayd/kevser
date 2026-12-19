@@ -10,6 +10,7 @@ import ReplyAuthor from "./ReplyAuthor";
 import ReaderBook from "./ReaderBook";
 import ReaderPeople from "./ReaderPeople";
 import ContributionDesk from "./ContributionDesk";
+import RemoveReaderItem from "./RemoveReaderItem";
 import DiscussionReply from "./DiscussionReply";
 import BookSections from "./BookSections";
 import SampleContributions from "./SampleContributions";
@@ -32,6 +33,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
   const [expandedPanel, setExpandedPanel] = useState(null);
   const [comments, setComments] = useState([]);
   const [commentState,setCommentState]=useState(sample?"ready":"loading");
+  const [removal,allowRemoval]=useState(false);
   const [replyVotes,allowReplyVotes]=useState(false);
   const [authorReplies,allowAuthor]=useState(false);
   const threadSequence=useRef(0);
@@ -158,6 +160,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
 
     if(sequence!==threadSequence.current)return;
     if(!data.ok||!Array.isArray(data.data))throw Error("Yanıtlar yüklenemedi.");
+    allowRemoval(data.ownerRemoval===true);
     allowReplyVotes(data.replyVotes===true);
     allowAuthor(data.authorReplies===true);
     setThreads(data.data);
@@ -306,6 +309,15 @@ export default function BookPage({sample, credits, editions, relations=false, ti
         {!isFullscreen && (
           <>
             <ReaderBook key={JSON.stringify([bookSlug,editionKey,userId])} {...{title,author,bookSlug,languageLabel,editionPanel,sample,published,issues,threads,showTranslations,round}}
+              removeItem={(row,r,close)=>removal&&(r||row).user_id===userId&&
+                canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
+                <RemoveReaderItem key={JSON.stringify([userId,row.id,r?.id])} main={row.id} reply={r?.id??null} onRemoved={()=>{
+                  close();
+                  if(!r)setComments(list=>list.filter(entry=>entry.id!==row.id));
+                  setThreads([]);
+                  loadThreads().catch(()=>{});
+                  loadComments();
+                }}/>:null}
               replyVote={(row,r)=>replyVotes&&Number.isSafeInteger(r.score)&&
                 canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
                 <VoteDialog reply id={r.id} onSaved={()=>loadThreads().catch(()=>{})}/>:null}
@@ -313,7 +325,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                 canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
                 <ReplyAuthor key={r.id} reply={r} onSaved={loadThreads}/>:null}
               retryReplies={threadError?()=>loadThreads().catch(()=>{}):null}
-              replyForm={(row,root)=>canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
+              replyForm={(row,root)=>!root?.withdrawn&&canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
                 <DiscussionReply key={JSON.stringify([row.id,root?.id,userId])} rootId={root?.id}
                   allowed={!root||row.user_id===userId||root.user_id===userId} contributionId={row.id} onSaved={loadThreads}/>:null}
               rows={allComments} loading={commentState} media={showMedia&&!trialVotes}

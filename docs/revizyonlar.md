@@ -41,3 +41,9 @@ Sırada yazarın tek yanıt, seçili devamlar veya tüm diziyi baskıya önermes
 20261219_reply_nominations.sql ile katkı sahibi bir yanıtı, seçtiği devamları veya tüm mevcut diziyi tek işlemle önerebilir. Eski yazar karşılıkları korunur. Yeni karşılıklar Yanıtla üzerinden yazılır. Yalnız değişen öneriler için diğer yazarlara gruplu bildirim kaydı oluşturulur. Yeni yanıt eklenmişse veya karar değişmişse eski form reddedilir. Öneriler yönetici önizlemesinde yer alır ve değişiklik eski baskı onayını geçersiz kılar. Bu işlem baskıya otomatik ekleme yapmaz.
 
 İzole kuruluma ve yükseltmeye yetkisiz işlem, eski seçim, aynı kararı tekrar gönderme, geri alma, bildirim, seçim listesi ve baskı kilidi testleri eklendi. Gerçek üyelere bildirim gönderilmedi. Sırada sahibine özel silme onayı, dizinin korunması ve bağlı yanıt sahiplerine bildirim var. Yayımlanmış baskıları ve denetim kayıtlarını koru.
+
+## İçeriği sahibi tarafından kaldırma
+
+20261219_owner_removal.sql ve KEVSER_OWNER_REMOVAL seçeneği ile yalnızca sahibine Sil görünür. Hayır ile vazgeçilebilir. Evet onayı, sahiplik ve baskı kilidi sunucuda denetlenir. Ana katkı kaldırıldığında bağlı yanıtlar görünümden çıkar, kalan her yanıt sahibine tek bildirim kaydı ayrılır. Tek bir yanıt kaldırıldığında diğer iletiler korunur. Kök için sadece devam iletileri varsa anonim bir yer tutucu döner. Denetim amacıyla veritabanındaki içerikler fiziksel olarak silinmez. Kaldırılmış köke yeni yanıt yazılamaz.
+
+175 Node testi, 28 dosyalı izole kurulum ve yükseltme geçti. Üretim ayarları değiştirilmedi ve gerçek bildirim gönderilmedi. Sırada yanıt penceresinde Yazı, Görüntü aktarımı ve Ses seçenekleri, kilitli tür ve bölüm, profil dili, yazı önizlemesi ve güvenli taslaklar var. Yanit-v12.html örneğini kullan. Sonra kitap sohbeti ve etkinliklere geç.
