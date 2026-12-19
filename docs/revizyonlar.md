@@ -379,3 +379,9 @@ Ana katkı sahibi seçimleri kaydetmeden eklenecek ve geri çekilecek yanıt say
 Önerilen yanıtlar dizi başına ayrı kutularda, dizi numarası ve seçilen yanıt sayısıyla gösterilir. İlk yanıt seçilmediyse yalnız devamların önerildiği açıklanır. Seçilmemiş içerik çağrılmaz. Dizilerin ve devamların inceleme sırası korunur.
 
 272 test geçti. Sırada kitap grubu ve etkinlik duyurularında oturumsuz okurun kullanıcı adlarını ve profil bağlantılarını göremediğini, üyenin ise kendi görünürlük tercihlerinin korunduğunu denetle.
+
+## 19 Aralık 2026 · Kitap grubu ve duyuru gizliliği
+
+Misafir akışında isimler sunucu yanıtında da maskeleniyor. Üye kimliği, profil bağlantısı ve profil puanı misafire iletilmiyor. Üyeler için yalnız görünürlüğü doğrulanmış Suhuf bağlantıları ekleniyor. Oturum uyuşmazsa akış gösterilmiyor ve önceki hesap adına gönderim engelleniyor. Pencere kapandığında eski mesaj listesi temizleniyor.
+
+274 test geçti. Kapalı sayfa, profil bilgisine erişilememe ve kullanıcı değişikliği örnek verilerle denetlendi. Sırada etkinlik yanıtlarından geri dönünce önceki duyuru sayfasının ve kaydırma konumunun korunmasını ele al.

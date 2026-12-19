@@ -1,6 +1,7 @@
 "use client";
 import {useState,useRef,useEffect} from "react";
 import {SignInButton} from "@clerk/nextjs";
+import {roomSessionMatches} from "../lib/roomPrivacy.mjs";
 import {Controls} from "./ReaderPeople";
 import s from "./bookRoom.module.css";
 
@@ -23,14 +24,17 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
        const res=await fetch("/api/book-room?"+query,{signal:ctrl.signal,cache:"no-store"});
        if(!res.ok)throw Error();
        const data=await res.json();
-       if(!ctrl.signal.aborted)setFeed({...data,query});
+       if(ctrl.signal.aborted)return;
+       if(!roomSessionMatches(data,userId)){setFeed(null);warn("Oturum değişti. Sayfayı yenileyin.");return}
+       setFeed({...data,query});
+       warn(old=>old==="Sohbet yüklenemedi."?"":old);
      }catch{if(!ctrl.signal.aborted)warn("Sohbet yüklenemedi.")}
      finally{pending=false}
    }
    load();
    const timer=setInterval(()=>{if(!document.hidden)load()},15000);
    return ()=>{clearInterval(timer);ctrl.abort()};
- },[open,query,tick]);
+ },[open,query,tick,userId]);
  function go(next,item=null){setCursors([]);change(next);select(item);compose(false);warn("");setFeed(null)}
  async function send(e){
    e.preventDefault();
@@ -39,7 +43,7 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
    lock(true);warn("");
    try{
      if(data.get("start"))data.set("start",new Date(data.get("start")).toISOString());
-     data.set("book",book);data.set("kind",kind);
+     data.set("member",userId);data.set("book",book);data.set("kind",kind);
      if(event)data.set("event",event.id);
      const res=await fetch("/api/book-room",{method:"POST",body:data});
      const result=await res.json();
@@ -54,7 +58,7 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 17 2 22l6-2a10 9 0 1 0-4-3Z"/><path d="M7 11h2m2 0h2m2 0h2"/></svg>
    <span>{author}<br/>{title}</span>
   </button>
-  <dialog ref={panel} className={s.panel} aria-label={title+" kitap grubu"} onClose={()=>toggle(false)}>
+  <dialog ref={panel} className={s.panel} aria-label={title+" kitap grubu"} onClose={()=>{toggle(false);setFeed(prev=>prev?{...prev,items:[],more:false}:null)}}>
    <header><div>{author} / {title}</div><button aria-label="Kapat" onClick={()=>panel.current.close()}>×</button></header>
    <nav>{["chat","event"].map(t=><button disabled={busy} key={t} onClick={()=>go(t)} aria-pressed={t===tab}>{t==="chat"?"Kitap Grubu":"Etkinlik / Duyuru"}</button>)}</nav>
    {event&&<button disabled={busy} onClick={()=>go("event")}>← {event.title} · Yanıtlar</button>}

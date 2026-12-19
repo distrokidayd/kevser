@@ -1,3 +1,4 @@
+import {roomFeed} from "../../lib/roomPrivacy.mjs";
 import {randomUUID} from "node:crypto";
 import {validId} from "../../lib/replyMedia.mjs";
 import {mediaBucket} from "../../lib/readerMedia.mjs";
@@ -32,12 +33,7 @@ export async function GET(req){
  if(!args)return json({},400);
  const {data,error}=await classicDb().rpc("room_page",{...args,p_before:input.before||null});
  if(error)return json({},503);
- if(data.signed&&process.env.KEVSER_SUHUF==="enabled"&&data.items.length){
-   const lookup=await classicDb().from("suhuf_pages").select("member,handle").eq("visible",true).in("member",[...new Set(data.items.map(m=>m.member))]);
-   const handles=new Map((lookup.data||[]).map(row=>[row.member,row.handle]));
-   for(const m of data.items)m.handle=handles.get(m.member);
- }
- return json(data);
+ return json(await roomFeed(data,args.p_member,process.env.KEVSER_SUHUF==="enabled"?classicDb():null));
 }
 export async function POST(req){
  if(!enabled()||req.headers.get("origin")!==new URL(req.url).origin)return json({},403);
@@ -47,6 +43,7 @@ export async function POST(req){
  const multipart=req.headers.get("content-type")?.startsWith("multipart/form-data");
  const fields=multipart?await req.formData().catch(()=>null):null;
  const input=fields?Object.fromEntries(fields):await req.json().catch(()=>null);
+ if(input?.member!==userId)return json({error:"Oturum değişti. Sayfayı yenileyin."},409);
  const args=params(input||{},userId);
  if(!args||typeof input.body!=="string"||!input.body.trim())return json({},400);
  if(input.kind==="event"){
