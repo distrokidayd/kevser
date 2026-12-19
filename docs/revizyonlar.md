@@ -23,3 +23,9 @@ Her kitabın sağ ortasında sabit sohbet balonu açılır. İlk sekme Kitap Gru
 20261219_qualified_selection.sql, 20261219_unweighted_replies.sql sonrasında uygulanır. Sunucu nitelikli adayları sayar ve sadece asıl puanla sıralar. Yönetimde iki eşik ayrı kaydedilir. Eski şemada alanlar bilgilendirme amaçlı kilitli kalır. İzole qualifiedSelection.mjs testi 90 katkıdan 40 aday, 20 seçim, aynı puanda yeniye öncelik, askıdaki yanıt, eski onayın reddi, olumsuz katkıların denetimi ve 60 eşiğini sınar. Üretime uygulanmadı.
 
 Sırada scripts/previewFresh.mjs ve yeni şema kurulum sırası, bir bütün olarak izole test, ardından yanıt dizileri var. Silme önizlemesinde niteliksiz kayıtların devreden sayıyı azaltmadığını koru.
+
+## Birleşik önizleme sınaması
+
+Yeni kurulum ve eski Aralık deneme veritabanından yükseltme artık aynı sırada 25 dosyanın tamamını içeriyor. Oy geçmişi için kendi işlemini açan dosya, birleşik kurulum sırasında dış işlemi erken kapatmıyor. İki izole kurulumda da 20 eser, 22 baskı, mühürlü oy, ortak bakiye ve 280 asıl + 20 yanıt ile 300 genel puan doğrulandı. writtenSections sınaması da geçti.
+
+Sıradaki iş ilk yanıtta mühür şartını üyelikle değiştirmek ve her ilk yanıtı ayrı bir dizinin kökü yapmak. join_book_discussion, reply-discussion ve start-discussion yollarını birlikte incele. Dizinin devamını ana yorum ve ilk yanıt sahibiyle sınırla. Mevcut author_answer ve author_nomination kayıtlarını koru. Yeni SQL dosyasını readerUpdates dizisine ekle ve iki kurulum testini tekrarla.

@@ -9,7 +9,7 @@ const modulePath=process.argv.slice(2).find(arg=>!arg.startsWith("--"));
 const {PGlite}=await import(modulePath?pathToFileURL(modulePath).href:"@electric-sql/pglite");
 const db=new PGlite();
 const dir=new URL("../supabase/migrations/",import.meta.url);
-import {baseline,order,freshPreview} from "../scripts/previewFresh.mjs";
+import {baseline,order,freshPreview,readerUpdates} from "../scripts/previewFresh.mjs";
 assert.deepEqual([...order].sort(),readdirSync(dir).filter(n=>n.endsWith(".sql")).sort());
 await db.exec(`
 create role anon;create role authenticated;create role service_role bypassrls;
@@ -24,6 +24,7 @@ if(!upgrade){
  await db.exec("rollback");
 }else await db.exec("begin;"+baseline+"commit;");
 if(upgrade)for(const file of order){
+ if(readerUpdates.includes(file))continue;
  let sql=readFileSync(new URL(file,dir),"utf8");
  if(upgrade){
    if(/_(target_seal|active_book_seals|media_entry|publisher_review|appeal_resolution|submit_publisher|review_application)\.sql$/.test(file))continue;
@@ -138,6 +139,19 @@ for(const [who,target] of [["writer",video],["reader",audio],["reader",image]]){
  assert.equal((await one("select book_vote($1,$2,10,book_vote($1,$2)) v",[who,target])).score,40);
 }
 await db.query("insert into contributions(user_id,book_id,type,content) select 'writer',$1,'commentary',n::text from generate_series(1,35) n",[ed.book_id]);
+const initial=await one("select book_selection_progress($1) v",[slug]);
+assert.equal(initial.minimumMain,200);
+assert.equal(initial.minimumOverall,300);
+assert.equal(initial.waiting,1);
+const response=await one("select id v from discussion_replies where user_id='reader'");
+await assert.rejects(one("select reply_vote('reader',$1,20,reply_vote('reader',$1)) v",[response]),{code:"P1103"});
+assert.equal((await one("select reply_vote('writer',$1,20,reply_vote('writer',$1)) v",[response])).score,20);
+await db.exec("update selection_policy set minimum_main=301");
+assert.equal((await one("select book_selection_progress($1) v",[slug])).waiting,1);
+await db.exec("update selection_policy set minimum_overall=301");
+assert.equal((await one("select book_selection_progress($1) v",[slug])).waiting,0);
+// Test all 40 legacy entries under a deliberately permissive local policy.
+await db.exec("update selection_policy set minimum_main=0,minimum_overall=300");
 const round=await one("select review_book_round($1) v",[slug]);
 assert.equal(round.waiting,40);
 assert.equal(round.selected[0].id,peer);

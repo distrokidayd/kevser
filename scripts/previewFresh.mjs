@@ -2,12 +2,21 @@
 import {readFileSync} from "node:fs";
 import {pathToFileURL} from "node:url";
 const dir=new URL("../supabase/migrations/",import.meta.url);
+export const readerUpdates=[
+ "20261218_reply_author.sql","20261218_reply_vote.sql","20261218_vote_candles.sql",
+ "20261219_unweighted_replies.sql","20261219_qualified_selection.sql"
+];
+export function migrationSql(file){
+ const sql=readFileSync(new URL(file,dir),"utf8");
+ // The standalone candle migration is wrapped by the installation transaction.
+ return file==="20261218_vote_candles.sql"?sql.replace(/^begin;\r?$/m,"").replace(/^commit;\r?$/m,""):sql;
+}
 export const order=["20261204_classic_library",...[
  "classic_book_ids","claim_book_seal","target_seal","active_book_seals","media_entry",
  "rank_book_comments","book_selection_progress","book_comment_sections","preview_round","record_round",
  "book_vote","guard_selection_vote","submit_book_comment","suggest_translation","discussion_reply",
  "publisher_review","appeal_resolution","submit_publisher","review_application"
-].map(n=>"20261215_"+n)].map(n=>n+".sql");
+].map(n=>"20261215_"+n)].map(n=>n+".sql").concat(readerUpdates);
 
 export const baseline=`
 set local search_path = public, pg_catalog;
@@ -47,6 +56,6 @@ end $$;
 `;
 
 export function freshPreview(){
- return ["begin;",baseline,...order.map(file=>readFileSync(new URL(file,dir),"utf8")),"commit;"].join("\n");
+ return ["begin;",baseline,...order.map(migrationSql),"commit;"].join("\n");
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)process.stdout.write(freshPreview());

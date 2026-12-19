@@ -2,6 +2,7 @@
 // Does not connect to any database.
 import {readFileSync} from "node:fs";
 import {pathToFileURL} from "node:url";
+import {readerUpdates,migrationSql} from "./previewFresh.mjs";
 const read=name=>readFileSync(new URL("../supabase/migrations/20261215_"+name+".sql",import.meta.url),"utf8");
 export function functionsOnly(name){
  const sql=read(name);
@@ -28,6 +29,7 @@ export function previewUpgrade(){
   functionsOnly("claim_book_seal"),
   ...setup.map(read),
   ...functions.map(functionsOnly),
+  ...readerUpdates.map(migrationSql),
   "commit;"
  ].join("\n");
 }
