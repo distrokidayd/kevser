@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import {readFileSync} from "node:fs";
 import {pathToFileURL} from "node:url";
 import {freshPreview} from "../scripts/previewFresh.mjs";
 import {writtenSubmission,sectionLabel,sectionForEdition} from "../app/lib/writtenDrafts.mjs";
@@ -15,7 +14,7 @@ assert.equal(sectionForEdition({origin:"246-fa",linked:[]},"246-en"),false);
 assert.equal(sectionForEdition({origin:"246-fa",linked:["246-en"]},"246-en"),true);
 await db.exec("create role anon;create role authenticated;create role service_role bypassrls;create schema storage;create table storage.buckets(id text primary key,name text,public boolean)");
 await db.exec(freshPreview());
-await db.exec(readFileSync(new URL("../supabase/staging/writtenSections.sql",import.meta.url),"utf8"));
+
 await db.exec(`insert into profiles(id) values('reader'),('other');
 insert into seal_codes(code,book_id,product_number,language_code) select 'seal',book_id,id,language from classic_editions where id='246-fa';
 select claim_target_seal('reader','seal','omerhayyam-rubailer');`);

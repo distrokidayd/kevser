@@ -273,3 +273,8 @@ Yönetici tarafında puan eşikleri, yayıncı tarafında EPUB stüdyosu mevcut.
 ## 19 Aralık 2026 · Bağlı katkıların puanları
 Bağlı baskıdaki kartlara yanıt metni ve üye kimliği taşımadan yanıt dizisi sayısı ve genel puan aktarımı hazırlandı. Yanıtlar ve devamları çarpansız ve bir kez sayılıyor. Askıya alınan yanıt dizileri gizli. Özet yoksa kaynak baskı bağlantısı korunuyor. 254 test, izole kurulum ve yükseltme (40 değişiklik) ve yazılı katkı denemesi geçti. Uzak veritabanında işlem yapılmadı.
 Sonraki iş seçimde yanıt puanlarının askıya alınmış ve silinmiş kökler için kart ile aynı kurala göre hesaplandığını doğrulamak. Yazılı katkı desteği hâlen ayrı staging betiğinde, test ortamının temiz kurulumuna alınmasını incele.
+
+## 19 Aralık 2026 · Yazılı katkı kurulumu ve seçim kontrolü
+İzole önizleme kurulum ve yükseltme betikleri artık writtenSections.sql içeriğini işlem içinde hazırlıyor. Bu iki betikten sonra ayrıca çalıştırılmamalı. Eski şemayı yükseltme betiği önceden kurulmuş yazılı katkı tablosunu değiştirmeden durur. Uzak bağlantı veya özellik etkinleştirme yapılmadı.
+280 asıl puan ve 20 devam puanı olan örnekte genel eşik 300 iken askıya alınan kökün devamları hem karttan hem seçimden çıkarıldı. Kök yazarınca geri çekildiğinde görünür devamlar her iki hesapta da korundu. 254 test, izole temiz kurulum, yükseltme ve yazılı katkı testleri geçti.
+Sırada yeni yazı formuyla eski katkı editörünün birlikte görünmesi ve uzun metin sınırları denetlenecek. Eski taslak ve alıntılara erişim korunmalı.
