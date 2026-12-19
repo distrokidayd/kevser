@@ -201,3 +201,7 @@ Ana katkıda yerel GIF ve PPTX dosyaları seçilip Kevser medya taslağına ekle
 ## 19 Aralık 2026 · Sunumdaki slayt sırası
 PowerPoint metin önizlemesi sunumdaki sırayı izliyor. Liste dışı dosyalar gösterilmiyor. Eksik ve harici slayt bağlantılarında önizleme duruyor. 225 test geçti. Chrome'da yerel bir örnekle ters sıralama, kullanılmayan slayt, metin parçaları ve geçersiz bağlantılar doğrulandı. Gerçek kullanıcı belgeleri kullanılmadı.
 Sırada yazılı katkı önizlemesinde uzun metinlerin sayfalama ve metin bütünlüğünü kontrol etmek var.
+
+## 19 Aralık 2026 · Uzun katkıların son kontrolü
+Gönderim öncesi onay ekranı, yazı editöründeki gibi sayfa başına 180 kelime gösteriyor. Gönderilen taslak bütün kalıyor. Yanıt önizlemesinde de sayfa değiştiğinde metin baştan okunuyor. 12.000 kelimeye kadar çok dilli örneklerde boşluklar ve satır sonları korundu. 226 test geçti.
+Sırada katkı formunda kitap bağlama seçeneklerini denetlemek var. Bir eserin aynı dildeki iki ayrı çevirisinin karışıp karışmadığını ve yanıt ile medya alanlarında bağlama yapılmadığını kontrol et.

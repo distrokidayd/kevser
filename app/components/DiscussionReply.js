@@ -118,8 +118,8 @@ export default function DiscussionReply({contributionId,onSaved,rootId,allowed=t
         {mode!=="text"?<fieldset disabled={busy}><ReplyCapture mediaEnabled={mediaEnabled} key={mode} kind={mode} onRecording={setRecording} file={files[mode]} save={file=>{requestId.current=null;keep(prev=>({...prev,[mode]:file}))}}/></fieldset>:
           page===null?<label>Yanıt metni<textarea dir="auto" rows={15} placeholder="Yanıtınızı yazın…" value={text} disabled={busy}
             onChange={e=>{note("");setText(e.target.value);requestId.current=null;setError("")}}/></label>:
-          <article dir="auto"><h3>{fields.title}</h3><em>{fields.summary}</em><p style={{whiteSpace:"pre-wrap"}}>{pages[page]}</p>
-          <button type="button" disabled={!page} onClick={()=>setPage(page-1)}>←</button> {page+1} / {pages.length} <button type="button" disabled={page+1>=pages.length} onClick={()=>setPage(page+1)}>→</button></article>}
+          <article dir="auto"><h3>{fields.title}</h3><em>{fields.summary}</em><p key={page} tabIndex={0} style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",overflowY:"auto",maxHeight:"40dvh"}}>{pages[page]}</p>
+          <button type="button" aria-label="Önceki sayfa" disabled={!page} onClick={()=>setPage(page-1)}>←</button> <span aria-live="polite">{page+1} / {pages.length}</span> <button type="button" aria-label="Sonraki sayfa" disabled={page+1>=pages.length} onClick={()=>setPage(page+1)}>→</button></article>}
         {mode==="text"&&key&&<div style={{marginTop:10}}>
           <button type="button" disabled={busy||loadingLanguage||!(text||fields.title||fields.summary)} onClick={backup}>Taslağı kaydet</button>
           <button type="button" disabled={busy} onClick={restore}>Taslağı aç</button>
