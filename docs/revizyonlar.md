@@ -177,3 +177,7 @@ Seçim Usulümüz bölümünde genel ve asıl puanın ayrımı, yalnız asıl pu
 ## 19 Aralık 2026 · Yanıt puanları
 Yanıt büyütülünce ana metin kapalı kalır. Asıl ve genel puanlar ile doğrudan yanıt ve yanıt dizisi toplamı ayrı gösterilir. Sıfır yanıt puanı çizgiyle, yenileme hatası üç noktayla ayrılır. Kitabın açık kartında ana puan güncel listeden okunur.
 216 test geçti. Örnek 1.280 + 5 + 2, negatif yanıt toplamı ve silinen ilk yanıt sınandı. Sırada katkı ve yanıt oylama pencerelerinde gösterilen güncel puan, bakiye ve mühür bilgilerinin denetlenmesi var.
+
+## 19 Aralık 2026 · Oy penceresi
+Büyütülen ana katkı ve yanıtta Oyla düğmesi, sayfayı kapatmadan yön ve puan seçimini açar. Kitap adı, ilgili kayıt puanı, çarpan ve günlük iki bakiye ayrı gösterilir. Yön değiştirilirken mevcut oyun değeri korunur. Geçersiz veya boş puanda onay kapalı kalır.
+217 test ve izole mühür hakları senaryosu geçti. İki oturumla gerçek kayıt denemesi ayrı veritabanı bekliyor. Sonraki iş aynı görünümde yanıt formu ve katılım izinlerini denetlemek.

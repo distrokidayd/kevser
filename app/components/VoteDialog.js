@@ -1,15 +1,15 @@
 "use client";
 import {useRef,useState} from "react";
-import {votePreview,voteLimit,readPoints} from "../lib/votePreview.mjs";
+import {votePreview,voteLimit,readPoints,voteContext} from "../lib/votePreview.mjs";
 import {voteReturnPath} from "../lib/voteReturn.mjs";
 import {useAuth,useClerk} from "@clerk/nextjs";
 
-export default function VoteDialog({id,onSaved,reply=false}){
+export default function VoteDialog({id,onSaved,reply=false,title,total,compact=false}){
   const {isLoaded,isSignedIn,userId}=useAuth();
   const {openSignIn}=useClerk();
-  return <VoteButtons reply={reply} key={JSON.stringify([id,userId])} member={userId} id={id} onSaved={onSaved} isLoaded={isLoaded} isSignedIn={isSignedIn} openSignIn={openSignIn}/>;
+  return <VoteButtons title={title} total={total} compact={compact} reply={reply} key={JSON.stringify([id,userId])} member={userId} id={id} onSaved={onSaved} isLoaded={isLoaded} isSignedIn={isSignedIn} openSignIn={openSignIn}/>;
 }
-export function VoteButtons({id,onSaved,isLoaded,isSignedIn,openSignIn,simulate,member,reply=false}){
+export function VoteButtons({id,onSaved,isLoaded,isSignedIn,openSignIn,simulate,member,reply=false,title,total,compact=false}){
   const dialog=useRef(null);
   const [direction,setDirection]=useState(1);
   const [input,setPoints]=useState("1");
@@ -66,17 +66,22 @@ export function VoteButtons({id,onSaved,isLoaded,isSignedIn,openSignIn,simulate,
   }
   const limit=balance && voteLimit(balance,direction);
   const preview=balance && points!==null && votePreview(balance,direction,points);
+  const context=voteContext(reply,total,balance?.factor);
   const yes=reply?"Yanıta olumlu puan ver":"Sonraki baskıda olsun";
   const no=reply?"Yanıta olumsuz puan ver":"Sonraki baskıda olmasın";
   const label=direction>0?yes:no;
   const button={border:0,borderRadius:12,padding:"10px 14px",color:"white",cursor:"pointer"};
   return <>
+    {compact?<button disabled={!isLoaded||busy} style={{...button,background:"#892d3e"}} onClick={()=>open(1)}>Oyla</button>:<>
     <button disabled={(!simulate&&!isLoaded)||busy} style={{...button,background:"#155844"}} onClick={()=>open(1)}>{yes}</button>
-    <button disabled={(!simulate&&!isLoaded)||busy} style={{...button,background:"#892d3e"}} onClick={()=>open(-1)}>{no}</button>
+    <button disabled={(!simulate&&!isLoaded)||busy} style={{...button,background:"#892d3e"}} onClick={()=>open(-1)}>{no}</button></>}
     <dialog ref={dialog} aria-label={label} style={{border:0,borderRadius:18,padding:24,width:"min(390px,94vw)",boxSizing:"border-box",color:"#193b37"}}>
       <h3>{simulate?"Deneme · ":""}{label}</h3>
-      {reply&&<p>Bu oy yanıtın sırasını etkiler. Puanlar günlük ortak bakiyenizden düşer.</p>}
+      {title&&<p style={{overflowWrap:"anywhere"}}><strong>{title}</strong><br/>{context.label} · {context.score}</p>}
+      {compact&&<div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{[1,-1].map(sign=><button key={sign} disabled={busy||!balance} aria-pressed={direction===sign} style={{...button,background:direction===sign?(sign===1?"#155844":"#892d3e"):"#e3e8e8",color:direction===sign?"white":"#143b39"}} onClick={()=>{if(direction!==sign){setDirection(sign);setPoints(String(Math.sign(balance?.previous)===sign?Math.abs(balance.previous):1));setMessage("")}}}>{sign===1?yes:no}</button>)}</div>}
+      {reply&&<p>Yanıt puanları da günlük ortak bakiyenizden düşer.</p>}
       {balance && <>
+        <p>{context.weight}</p>
         <p>Kalan hak · {balance.positive} olumlu · {balance.negative} olumsuz</p>
         {balance.previous!==0 && <p>Mevcut oyunuz {balance.previous}</p>}
         <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
@@ -101,7 +106,7 @@ export function VoteButtons({id,onSaved,isLoaded,isSignedIn,openSignIn,simulate,
             ? "Bu yönde en fazla "+limit+" puan verebilirsiniz."
             : "Bu yönde bugün kullanabileceğiniz puan kalmadı."}
         </div>
-        <button disabled={busy||!preview.allowed} onClick={confirm}>Oyu onayla</button>{" "}
+        <button disabled={busy||!preview?.allowed} onClick={confirm}>Oyu onayla</button>{" "}
       </>}
       <button onClick={()=>dialog.current.close()}>Kapat</button>
       <div role="status">{busy?"İşleniyor…":message}</div>

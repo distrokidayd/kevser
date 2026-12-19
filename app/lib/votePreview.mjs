@@ -21,3 +21,11 @@ export function votePreview(balance, direction, points) {
       Math.abs(direction) === 1 && Math.min(afterPositive, afterNegative) >= 0
   };
 }
+
+export function voteContext(reply,total,factor){
+ return {
+   score:Number.isSafeInteger(total)?total.toLocaleString("tr-TR"):"—",
+   label:reply?"Yanıt puanı":"Asıl yorum puanı",
+   weight:reply?"Yanıt oyları mühürden bağımsız olarak ×1 sayılır.":factor===4?"Bu kitaptaki mühürlü oyunuz ×4 sayılır.":"Bu oy için mühür çarpanı uygulanmıyor (×1)."
+ };
+}

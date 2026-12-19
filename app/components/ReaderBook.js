@@ -24,7 +24,7 @@ function ReplyPlayer({item}){
  const Player=item.media==="audio"?"audio":"video";
  return <Player controls playsInline preload="none" style={{width:"100%",maxHeight:480}} src={"/api/reply-media?id="+encodeURIComponent(item.id)}/>;
 }
-export default function ReaderBook({title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,round,showTranslations,people,replyPeople,removeItem,replyForm,authorForm,replyVote,retryReplies}){
+export default function ReaderBook({title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,mainVote,round,showTranslations,people,replyPeople,removeItem,replyForm,authorForm,replyVote,retryReplies}){
   const [windowState,move]=useState(null),[view,setView]=useState(null);
   const dialog=useRef(null),start=useRef(null),anchor=useRef(null);
   const total=rows.length;
@@ -186,7 +186,7 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
         <p>{info(row).name} · {info(row).kind}</p>
         {row.section&&<p>{sectionLabel(row.section)} · Kaynak baskı {row.origin}</p>}
         {row.summary&&<p><i>{row.summary}</i></p>}
-        <button onClick={()=>anchor.current.scrollIntoView()}>Yanıtlara git ↓</button>
+        <button onClick={()=>anchor.current.scrollIntoView()}>Yanıtlara git ↓</button> {mainVote?.(row)}
         <div className={s.read}>{file(row)}{sample?<p>{row.content}</p>:<TranslatedContent contribution={row}/>}</div>
         <h2 ref={anchor}>Yanıtlar ({replies(row).length})</h2>
         {retryReplies&&<p role="alert">Yanıtlar yüklenemedi. <button onClick={retryReplies}>Tekrar dene</button></p>}
