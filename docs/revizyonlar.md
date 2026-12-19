@@ -313,3 +313,8 @@ Klasik rafında, doğrulanmış mühürlü nüshada, yazı, medya ve çeviri tas
 Deneme rafında eksik veya geçersiz fiyat artık ücretsiz edinime dönüşmüyor. Açık katalog ile kitaplıktan gelen fiyat farklıysa yalnız ilgili baskıda ekleme duruyor ve fiyat yenileme seçeneği çıkıyor. Edinilmiş nüshalar korunuyor. Pencereye dönüldüğünde kitaplık yeniden okunuyor. Karşılaştırma kitaplık yanıtındaki baskıları kapsıyor. Ödeme işlemi eklenmedi.
 
 260 test geçti. Sırada katalogda dil ve baskı seçimiyle girişten dönüşte aynı baskının korunmasını, kitaplıkta aynı dilde birden fazla çeviriye geçişi kontrol et.
+## 19 Aralık 2026 · Girişte seçilen çeviriyi koruma
+
+Klasiklerde giriş dönüşü ve kitaplıktaki baskı bağlantısı varsayılan çevirinin de kimliğini taşır. Seçili çeviri kaldırılırsa aynı dilin başka çevirisine sessiz geçiş yapılmaz. Eski genel kitap adresleri korunur. Testlerde iki Türkçe çeviri, İngilizce arayüz, yinelenen bağlantı oluşturma ve katalogdan kaldırılma denetlendi. Gerçek oturum açılmadı.
+
+261 test geçti. Sırada mühürlü nüsha ve kişisel taslak bağlantılarında aynı korumayı ve kayıtlı baskı bulunamadığında kullanıcıya sunulan seçenekleri incele.

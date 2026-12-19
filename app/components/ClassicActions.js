@@ -3,7 +3,7 @@ import {classicState,stalePrice} from "../lib/classicTrial.mjs";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
 import { useAuth, SignInButton } from "@clerk/nextjs";
-import {editionReturn,selectionMessage} from "../lib/editionReturn.mjs";
+import {pinEdition,editionReturn,selectionMessage} from "../lib/editionReturn.mjs";
 import { useState } from "react";
 import { priceText,workUrl } from "../lib/classicLabels";
 import s from "./classicShelf.module.css";
@@ -13,7 +13,7 @@ export default function ClassicActions({edition,lang,library,detail=false,resume
   const status=library.statuses[edition.id];
   const {isSignedIn,isLoaded,userId}=useAuth();
   const path=workUrl(lang,edition.work_id,edition.language,edition.id);
-  const back=editionReturn(path);
+  const back=editionReturn(pinEdition(path,edition.id));
   const [busy,setBusy]=useState(false),[error,setError]=useState("");
   const {paid,owned,pending,newlyFree,readable,known}=classicState(edition,status);
   const changed=!owned&&stalePrice(edition,library.prices);

@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {editionReturn,selectionMessage} from "../app/lib/editionReturn.mjs";
+import {pinEdition,resolveEdition,editionReturn,selectionMessage} from "../app/lib/editionReturn.mjs";
 import {mergeTrial} from "../app/lib/classicTrial.mjs";
 
 test("Devlet için oturum dönüşünde arayüz ve baskı dilleri ayrı kalır",()=>{
@@ -22,4 +22,21 @@ test("Giriş kendi başına bir baskı eklemez, bekleyen baskı tekrar istenmez"
   }
   assert.match(selectionMessage({loading:true}),/kontrol ediliyor/);
   assert.match(selectionMessage({error:true}),/kontrol edilemedi/);
+});
+
+test("Giriş ve kitaplık bağlantısı kaldırılmış varsayılan çevirinin yerine diğerini seçmez",()=>{
+  const rows=["246-tr","246-tr-b"].map(id=>({id,work_id:"246",language:"tr"}));
+  for(const row of rows){
+    const base="/en/books/omerhayyam/rubailer/tr";
+    const path=pinEdition(base+"?sekme=katkilar",row.id);
+    const url=new URL(editionReturn(pinEdition(path,row.id)),"https://example.test");
+    assert.equal(url.pathname,base);
+    assert.equal(url.hash,"#baski-secimi");
+    assert.equal(url.searchParams.get("sekme"),"katkilar");
+    assert.equal(url.searchParams.get("islem"),"kitaplik");
+    assert.deepEqual(url.searchParams.getAll("baski"),[row.id]);
+    const selected=url.searchParams.get("baski");
+    assert.equal(resolveEdition(rows,"246","tr",selected),row);
+    assert.equal(resolveEdition(rows.filter(item=>item!==row),"246","tr",selected),undefined);
+  }
 });

@@ -1,3 +1,12 @@
+// Keep a specific selection even if the default translation changes during sign-in.
+export function pinEdition(path,id){
+  if(!id)return path;
+  const [base,query]=path.split("?");
+  const params=new URLSearchParams(query);
+  params.set("baski",id);
+  return base+"?"+params.toString();
+}
+
 export function editionReturn(path){
   return path+(path.includes("?")?"&":"?")+"islem=kitaplik#baski-secimi";
 }
