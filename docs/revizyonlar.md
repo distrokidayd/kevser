@@ -95,3 +95,9 @@ Profil üzerinden Suhuf sayfamı düzenle bağlantısı açılır. Görünüm de
 20261219_suhuf_posts.sql ile yazı, makale ve kaynaklı kitap alıntısı ayrı kaydedilir. Profil puanına ve kitap seçimine katılmaz. Taslak, yayımlama, güncelleme, sabitleme, tekil gizleme ve ziyaretçi görünümü eklendi. /tr/suhuf sayfasındaki görünüm denemesi bellekte çalışır. Gerçek yayın kapalıdır. Denemede ziyaretçi görünümünü sınamak için sayfa görünürlüğü açılır. Sunucu gizli sayfaları, sekmeleri, tekil kayıtları ve taslakları ziyaretçiye göndermez.
 
 184 Node testi ile 35 dosyalı temiz kurulum ve yükseltme sınaması geçti. Sırada özel depolamada Suhuf fotoğraf, video ve ses gönderileri, alıntılarken kaynak gizliliğini koruma ve paylaşım bağlantıları var. Ardından IFTTT bağlantı tercihleri ve taslak onayı.
+
+## Suhuf medya ve paylaşım
+
+20261219_suhuf_media.sql bağımsız gönderiye tek fotoğraf, ses veya görüntü eklemeyi, değiştirmeyi ve kaldırmayı destekler. /tr/suhuf denemesinde seçilen dosya tarayıcı belleğinde kalır. Ayrı deneme ortamında 3 MiB sınırı ve özel depolama uygulanır. İmzalı adres 120 saniye geçerlidir. Açık profilde paylaşım ve bağlantı kopyalama düğmeleri görünür. Tekil bağlantı açıldığında doğru sekme ve kart gösterilir. Dışarıya paylaşım yapılmadı.
+
+184 Node testi ve 36 dosyalı iki izole kurulum sınaması geçti. Gizli profil, gizli sekme, gizli gönderi ve taslak için medya kimliğinin ziyaretçiye dönmediği doğrulandı. Gerçek depolama, cihaz paylaşımı ve oynatma henüz sınanmadı. Sırada başka Suhuf gönderisini alıntılama, özgün paylaşımın görünürlüğünü değiştikçe yeniden denetleme ve üç seçenekli IFTTT aktarımı var.

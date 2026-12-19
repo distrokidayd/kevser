@@ -1,6 +1,8 @@
 "use client";
 import {useState} from "react";
 import {kinds,postInput} from "../lib/suhufPosts.mjs";
+import SuhufMedia from "./SuhufMedia";
+import {accepted,mediaKind} from "../lib/localMedia.mjs";
 import s from "./suhuf.module.css";
 export default function SuhufComposer({entry,offline,done,cancel}){
  const [draft,set]=useState(entry);
@@ -8,23 +10,38 @@ export default function SuhufComposer({entry,offline,done,cancel}){
  const update=change=>{set(prev=>({...prev,...change}));warn("")};
  async function submit(published){
    if(busy)return;
-   const input={...draft,published};
+   const {localFile,...input}={...draft,published};
+   if(input.media&&!input.body.trim())input.body={image:"Fotoğraf",video:"Görüntü aktarımı",audio:"Ses kaydı"}[input.media];
    const fields=postInput(input);
    if(!fields){warn("Metni doldurun. Makalede başlık, kitap alıntısında kaynak gereklidir.");return}
    lock(true);
    try{
      let result={added:entry.added||new Date().toISOString(),revision:fields.revision};
      if(!offline){
-       const res=await fetch("/api/suhuf-post",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(input)});
+       const form=new FormData();
+       form.set("post",JSON.stringify(input));
+       if(localFile)form.set("file",localFile);
+       const res=await fetch("/api/suhuf-post",{method:"POST",body:form});
        result=await res.json();
        if(!res.ok)throw Error(result.error||"Gönderi kaydedilemedi.");
      }
-     done({...input,...fields,...result});
+     done({...input,...fields,...result,localFile:offline?localFile:null,removeMedia:false});
    }catch(e){warn(e.message)}finally{lock(false)}
  }
  return <section className={s.composer}>
    <fieldset disabled={busy}><legend>{entry.revision?"Gönderiyi düzenle":"Yeni paylaşım"}</legend>
     <div>{Object.entries(kinds).map(([k,label])=><button key={k} aria-pressed={k===draft.kind} onClick={()=>update({kind:k})}>{label}</button>)}</div>
+    <label>Fotoğraf, görüntü aktarımı veya ses · En fazla 3 MiB
+      <input type="file" accept={accepted} onChange={e=>{
+        const file=e.target.files?.[0];e.target.value="";
+        if(!file)return;
+        const kind=mediaKind(file);
+        if(!kind||file.size>3*1024*1024){warn("Desteklenen biçimde, en fazla 3 MiB dosya seçin.");return}
+        update({media:kind,localFile:file,removeMedia:false});
+      }}/>
+    </label>
+    <SuhufMedia item={draft}/>
+    {draft.media&&<button onClick={()=>update({localFile:null,media:null,removeMedia:true})}>Medyayı kaldır</button>}
     <label>Başlık<input value={draft.title} onChange={e=>update({title:e.target.value})}/></label>
     <label>{draft.kind==="quote"?"Alıntı":"Metin"}<textarea dir="auto" rows={8} value={draft.body} onChange={e=>update({body:e.target.value})}/></label>
     <label>{draft.kind==="quote"?"Kitap, yazar ve sayfa":"Kaynak (isteğe bağlı)"}<input value={draft.source} onChange={e=>update({source:e.target.value})}/></label>

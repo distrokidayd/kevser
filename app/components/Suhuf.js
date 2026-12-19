@@ -2,6 +2,8 @@
 import {useState,useEffect} from "react";
 import {useAuth} from "@clerk/nextjs";
 import {tabs,shiftTab,pageInput} from "../lib/suhuf.mjs";
+import SuhufShare from "./SuhufShare";
+import SuhufMedia from "./SuhufMedia";
 import SuhufComposer from "./SuhufComposer";
 import {kinds,postOrder,visitorItems} from "../lib/suhufPosts.mjs";
 import s from "./suhuf.module.css";
@@ -46,12 +48,19 @@ function Profile({handle}){
      if(!r.ok)throw Error(r.status===401?"Suhuf sayfanızı düzenlemek için giriş yapın.":r.status===404?"Bu sayfa görüntülenemiyor.":"Sayfa yüklenemedi.");
      const d=await r.json();
      if(!c.signal.aborted){
+       if(handle&&window.location.hash){
+         const target=d.items.find(i=>"#"+i.section+"-"+i.key===window.location.hash);
+         if(target){choose(target.section);expand(true)}
+       }
        trial(!!d.offline);
        set(handle?d:{...initial,...d.page,items:d.items||[]});
      }
    }).catch(e=>{if(!c.signal.aborted)tell(e.message)});
    return ()=>c.abort();
  },[handle]);
+ useEffect(()=>{
+   if(handle&&page&&all&&window.location.hash)document.getElementById(window.location.hash.slice(1))?.scrollIntoView({block:"center"});
+ },[handle,page,all]);
  if(!page)return <main className={s.page}><p>{status||"Suhuf hazırlanıyor…"}</p></main>;
  const active=page.tabs.includes(tab)?tab:page.tabs[0];
  const items=postOrder(edit?page.items.filter(i=>i.section===active):visitorItems({...page,visible:handle?true:page.visible},active));
@@ -96,6 +105,7 @@ function Profile({handle}){
      <h1>{page.name||"Suhuf sayfam"}</h1>
      <strong>@{page.handle||"kullanıcı"}</strong>
      <p>{page.bio}</p>
+     {handle&&<SuhufShare handle={page.handle} title={page.name}/>}
      {page.motion&&<button onClick={()=>pause(!paused)}>{paused?"Hareketi başlat":"Hareketi durdur"}</button>}
    </div></header>
    {edit&&<details className={s.settings} open>
@@ -140,9 +150,10 @@ function Profile({handle}){
      update({items:[saved,...page.items.filter(i=>i.key!==saved.key)]});write(null);expand(true);
    }}/>}
    <div className={s.feed} data-two={page.two}>
-    {(all?items:items.slice(0,6)).map(i=><article key={i.key}>
+    {(all?items:items.slice(0,6)).map(i=><article key={i.key} id={i.section+"-"+i.key}>
      <small>{i.pinned?"★ Sabit · ":""}{i.section==="posts"&&!i.published?"Taslak · ":""}{kinds[i.kind]||tabs[i.section]} {i.added&&" · "+new Date(i.added).toLocaleDateString("tr-TR")}</small>
-     <h2 dir="auto">{i.title}</h2>{i.kind==="quote"?<blockquote dir="auto">{i.body}</blockquote>:<p dir="auto">{i.body}</p>}
+     <h2 dir="auto">{i.title}</h2><SuhufMedia item={i}/>{i.kind==="quote"?<blockquote dir="auto">{i.body}</blockquote>:<p dir="auto">{i.body}</p>}
+     {handle&&<SuhufShare handle={page.handle} title={i.title||page.name} item={i}/>}
      {i.source&&<cite>{i.source}</cite>}
      {edit&&i.section==="posts"&&<button disabled={busy||!!entry} onClick={()=>{write(i);window.scrollTo({top:0,behavior:"smooth"})}}>Düzenle</button>}
      {edit&&<label><input type="checkbox" disabled={busy} checked={page.hidden.includes(i.key)} onChange={e=>update({hidden:e.target.checked?[...page.hidden,i.key]:page.hidden.filter(k=>k!==i.key)})}/> Ziyaretçilerden gizle</label>}
