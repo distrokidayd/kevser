@@ -23,11 +23,15 @@ const send=async(member='reader',links=fields.p_linked,content=draft.body,title=
 await assert.rejects(send('other'),/seal required/);
 await assert.rejects(send('reader',['1497-en']),/edition mismatch/);
 await assert.rejects(send('reader',['246-fa']),/edition mismatch/);
-const id=await send();
-assert.equal(await send(),id);
+await db.exec(`insert into classic_editions(id,work_id,language,is_original,source_kind,source_ref,book_id)
+ select '246-en-b',work_id,language,false,'private','second.epub',book_id from classic_editions where id='246-en'`);
+const id=await send('reader',['246-en-b']);
+assert.equal(await send('reader',['246-en-b']),id);
 await assert.rejects(send('reader',[],draft.body,'Başka'),/duplicate/);
 const {rows}=await db.query("select length(content) n,section,title,linked from contributions c join written_sections w on w.contribution_id=c.id where c.id=$1",[id]);
 assert.equal(rows[0].n,15000);
+assert.deepEqual(rows[0].linked,["246-en-b"]);
+assert.equal(sectionForEdition({origin:"246-fa",linked:rows[0].linked},"246-en"),false);
 assert.deepEqual(rows[0].section,fields.p_section);
 await db.exec(`insert into seal_codes(code,book_id,product_number,language_code) select 'devlet',book_id,id,language from classic_editions where id='1497-en';
 select claim_target_seal('reader','devlet','platon-devlet');`);

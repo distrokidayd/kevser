@@ -403,5 +403,23 @@ await db.exec("update suhuf_pages set tabs=array['posts'] where member='speaker'
 assert.equal((await imported()).length,0);
 await db.exec("update suhuf_sources set secret_hash=null");
 await assert.rejects(incoming("revoked"),{code:"P1601"});
+// Two translations of one work remain separate purchases and seal targets.
+await db.exec("reset role");
+await db.exec(`
+ insert into classic_editions(id,work_id,language,is_original,price_kurus,source_kind,source_ref,book_id)
+ select '1497-tr-b',work_id,language,false,13900,'private','second.epub',book_id from classic_editions where id='1497-tr';
+ insert into profiles(id) values('second-reader');
+ insert into seal_codes(code,book_id,product_number,language_code)
+ select 'seal-second-translation',book_id,id,language from classic_editions where id='1497-tr-b';
+ set role service_role;
+ select claim_target_seal('second-reader','seal-second-translation','platon-devlet');
+`);
+assert.equal(await one("select product_number v from active_book_seals where user_id='second-reader'"),"1497-tr-b");
+for(const id of ["1497-tr","1497-tr-b"])
+ assert.equal(await one("select add_classic_edition('second-reader',$1) v",[id]),"pending");
+assert.equal(await one("select count(*)::int v from classic_library where member_id='second-reader' and status='pending'"),2);
+await db.exec("reset role");
+await assert.rejects(db.exec(`insert into classic_editions(id,work_id,language,is_original,source_kind,source_ref,book_id)
+ select '1497-grc-b',work_id,language,true,source_kind,source_ref,book_id from classic_editions where id='1497-grc'`),{code:"23505"});
 await db.close();
 console.log((upgrade?"Incremental upgrade":order.length+" migrations")+"; 20 works, 22 editions, search, library, seal, comment and vote OK");
