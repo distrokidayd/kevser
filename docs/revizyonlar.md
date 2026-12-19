@@ -253,3 +253,7 @@ Stüdyo rafı hâlen yerel EPUB listesiyle sınırlı. Sonraki adım rafın ger�
 ## 19 Aralık 2026 · Stüdyo rafında kaynak ve baskı
 Yayıncı stüdyosu rafına yalnızca ücretsiz katalog kaydıyla yerel EPUB kaynağı ve dili eşleşen baskılar geliyor. Özel ve harici kaynaklar dışarıda kalıyor. Çalışma dosyası kaynak kimliğinden açılıyor. Planlarda eski kimlik korunurken ek çeviriler ayrılıyor. Katalog erişilemezse yerel dosya ve kayıtlı taslak açılabiliyor. Örnek stüdyo ayrı tutuldu. 245 test geçti.
 Sırada katalogdan geçici olarak kaybolan baskının kayıtlı planını koruyarak erişim geri geldiğinde yeniden açmayı ve plan değiştirme seçeneklerini denetlemek var.
+
+## 19 Aralık 2026 · Rafta bulunmayan planlı baskı
+Planlanan baskı geçici olarak kaybolduğunda plan kodu ve bitiş tarihi gösteriliyor. Rafı yenile komutu mevcut düzenlemeyi kapatmadan kataloğu tekrar istiyor. Eski kaydı değiştirmek için başka bir baskı seçip onaylamak gerekiyor. Aynı baskıya yanlışlıkla yeniden 15 gün başlatma engellendi. 247 test geçti.
+Sonraki iş stüdyoda bilgisayardan aynı EPUB’u tekrar açarken eski sürümlerin nasıl bulunacağını incelemek. Aynı dosya adı tek başına yeterli değil. Farklı eserleri birleştirmeden mevcut sürümden devam seçeneği sun.

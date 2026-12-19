@@ -1,5 +1,6 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
+import {useRouter} from "next/navigation";
+import {useEffect,useRef,useState,useTransition} from "react";
 import {studioPlanId,planKey,readPlan,savePlan,deadline} from "../lib/studioPlan.mjs";
 import catalog from "../lib/klasikler.json";
 import ReportReview from "../components/ReportReview";
@@ -16,6 +17,8 @@ export default function Studio(props){
 }
 function Workspace({planId,lang="tr",account,ownerLink=null,demo=false,shelf}){
  const books=demo?catalog:shelf;
+ const router=useRouter();
+ const [refreshing,transition]=useTransition();
  const [tab,tabTo]=useState("desk"),[query,setQuery]=useState(""),[request,setRequest]=useState(null),[job,setJob]=useState(null),[stored,setStored]=useState(false),[notice,say]=useState("");
  const desk=useRef(null),dirty=useRef(false);
  const {userId}=useAuth();
@@ -25,8 +28,8 @@ function Workspace({planId,lang="tr",account,ownerLink=null,demo=false,shelf}){
  useEffect(()=>{
    if(!planId)return;
    function restore(){
-     try{setJob(readPlan(storage(),planId,books));setStored(true)}
-     catch{setStored(false);say("Çalışma planı okunamadı. Kayıt korunuyor.")}
+     try{setJob(readPlan(storage(),planId,books,true));setStored(true)}
+     catch{setJob(null);setStored(false);say("Çalışma planı okunamadı. Kayıt korunuyor.")}
    }
    function sync(e){if(e.key===planId||e.key===null){say("Çalışma planı yenilendi.");restore()}}
    restore();
@@ -36,7 +39,7 @@ function Workspace({planId,lang="tr",account,ownerLink=null,demo=false,shelf}){
  },[planId,books]);
  function remember(next,message){
    try{
-     savePlan(storage(),planId,job,next,books);
+     savePlan(storage(),planId,job,next,books,!!job&&!current&&!!next);
      setJob(next);tick(Date.now());say(message);
    }catch{say("Plan kaydedilemedi. Başka bir sekmede değişmiş olabilir. Düzenlemelerini kaydedip sayfayı yenile.")}
  }
@@ -44,18 +47,27 @@ function Workspace({planId,lang="tr",account,ownerLink=null,demo=false,shelf}){
  const normalize=t=>t.toLocaleLowerCase("tr").normalize("NFD").replace(/\p{M}/gu,"").replaceAll("ı","i");
  const filtered=books.filter(b=>normalize(b.title+" "+b.author+" "+b.original+" "+(b.editionId||b.language)).includes(normalize(query)));
  const current=books.find(b=>studioPlanId(b)===job?.id),featured=current||books[0],period=job&&deadline(job,now);
- function start(b){if(job&&!confirm("Bu cihazdaki mevcut çalışma planını değiştirmek istiyor musun?"))return;
+ function start(b){
+ if(current&&studioPlanId(b)===job.id)return;
+ if(job&&!confirm("Mevcut plan ("+job.id+") yerine "+b.title+" ("+studioPlanId(b)+") için yeni bir plan başlatılsın mı? Eski planın süresi sıfırlanacak. EPUB taslakları korunacak."))return;
  remember({id:studioPlanId(b),start:Date.now(),extended:false},"15 günlük çalışma planı başladı.")}
  return <main className={s.shell}><aside className={s.rail}><div className={s.brand}><b>K</b><span>Kevser<small>YAYIN EVİ</small></span></div><nav aria-label="Stüdyo">{menus.map(([id,name])=><button key={id} aria-current={tab===id?"page":undefined} onClick={()=>tabTo(id)}>{name}</button>)}</nav><a href={`/${lang}/profile?sekme=kitaplik`}>Kitaplığa dön ↗</a></aside>
  <div className={s.content}><header className={s.head}><div><p className={s.kicker}>Kevser Yayın Evi</p><h1>Yayıncı stüdyosu</h1></div>{ownerLink&&<a className={s.secondary} href={ownerLink} target="_blank" rel="noreferrer">Kitabımı düzenle ↗</a>}</header>
  {notice&&<p className={s.notice} role="status">{notice}</p>}
  <div hidden={tab!=="desk"}>
  {demo&&!userId&&planId&&<p>Misafir çalışma planı yalnızca bu sekmede tutulur.</p>}
+ {job&&!current&&<section className={s.notice} role="status">
+   <h2>Planınızdaki baskı şu anda rafta yok</h2>
+   <p>Baskı kodu {job.id} · {period.days} günlük plan · {dateText(period.end)}</p>
+   <p>Planınız ve EPUB taslaklarınız korunuyor. Baskı yeniden erişilebilir olduğunda çalışmanıza devam edebilirsiniz.</p>
+ </section>}
+ {!demo&&(!books.length||(job&&!current))&&<button type="button" className={s.secondary} disabled={refreshing}
+   onClick={()=>transition(()=>router.refresh())}>{refreshing?"Raf yenileniyor…":"Rafı yenile"}</button>}
  {featured?<section className={s.feature}><div><p className={s.kicker}>{current?"Bu cihazdaki çalışmam":"Geleneksel eserler"}</p><h2>{featured.title}</h2><p>{featured.author} · {featured.editionId||featured.language.toUpperCase()}</p>
  {current&&<p>{period.days} günlük plan · {dateText(period.end)} · {period.remaining?period.remaining+" gün kaldı":"Süre doldu"}</p>}
  <div className={s.buttons}><button className={s.gold} onClick={()=>choose({record:featured})}>Çalışma masasında aç →</button>{current&&!job.extended&&<button onClick={()=>remember({...job,extended:true},"Çalışma süresi 5 gün uzatıldı.")}>5 gün uzat</button>}{current&&<button onClick={()=>{if(confirm("Çalışma planı tamamlansın mı?"))remember(null,"Plan tamamlandı. EPUB taslakları korundu.")}}>Planı tamamla</button>}</div></div><img src={"/eserler/"+featured.cover} alt={(featured.title)+" kitap kapağı"}/></section>:<p role="status">Katalogda açılabilir EPUB bulunamadı. Kendi dosyanızı veya kayıtlı taslağınızı açabilirsiniz.</p>}
  <section className={s.panel}><div className={s.row}><h2>Eser seçimi</h2><input type="search" aria-label="Eser veya yazar ara" value={query} placeholder="Eser veya yazar ara" onChange={e=>setQuery(e.target.value)}/></div>
- <div className={s.shelf}>{filtered.map(b=><div key={studioPlanId(b)} className={s.book}><img src={"/eserler/"+b.cover} alt="" loading="lazy"/><div><strong>{b.title}</strong><small>{b.author} · {b.editionId||b.language.toUpperCase()}</small><div className={s.links}><button onClick={()=>choose({record:b})}>Aç</button><button disabled={!stored} onClick={()=>start(b)}>Plana al</button></div></div></div>)}</div>{!filtered.length&&<p>Eşleşen eser bulunamadı.</p>}</section>
+ <div className={s.shelf}>{filtered.map(b=><div key={studioPlanId(b)} className={s.book}><img src={"/eserler/"+b.cover} alt="" loading="lazy"/><div><strong>{b.title}</strong><small>{b.author} · {b.editionId||b.language.toUpperCase()}</small><div className={s.links}><button onClick={()=>choose({record:b})}>Aç</button><button disabled={!stored||current===b} onClick={()=>start(b)}>{current===b?"Planda":"Plana al"}</button></div></div></div>)}</div>{!filtered.length&&<p>Eşleşen eser bulunamadı.</p>}</section>
  <div ref={desk}><EpubDesk key={member||"guest"} member={member} request={request?.member===member?request:null} dirtyRef={dirty} choose={choose}/></div></div>
  {tab==="pool"&&(demo?<section className={s.panel}><h2>Şikâyet havuzu</h2><a href="/tr/inceleme-denemesi">Örnek şikâyeti incele →</a></section>:<ReportReview/>)}
  {tab==="earn"&&<section className={s.panel}><h2>Gelirler</h2><p>Hakediş hesabı henüz bağlı değil. Yorumlu baskılardan ayrılacak katkı paylarının burada izlenmesi planlanıyor.</p></section>}

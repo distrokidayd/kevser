@@ -4,20 +4,24 @@ export function planKey(account,demo,userId,loaded){
  if(!demo)return userId && account===userId ? "kevser-studio-work:"+account : null;
  return "kevser-studio-preview:"+JSON.stringify(userId||null);
 }
-export function readPlan(storage,key,books){
- if(!key)throw Error("Oturum bekleniyor.");
- const raw=storage.getItem(key);
- if(raw===null)return null;
- const plan=JSON.parse(raw);
- if(!books.some(b=>studioPlanId(b)===plan?.id)||!Number.isSafeInteger(plan.start)||plan.start<0||
+function checkedPlan(plan,books,allowMissing){
+ const known=books.some(b=>studioPlanId(b)===plan?.id);
+ const offline=allowMissing&&typeof plan?.id==="string"&&/^\d+(?:-[a-z]{2,3}(?:-[a-z0-9]{1,32})*)?$/.test(plan.id);
+ if((!known&&!offline)||!Number.isSafeInteger(plan?.start)||plan.start<0||
     plan.start>8640000000000000-20*day||typeof plan.extended!=="boolean")
    throw Error("Plan okunamadı.");
  return plan;
 }
-export function savePlan(storage,key,previous,next,books){
- const saved=readPlan(storage,key,books);
+export function readPlan(storage,key,books,allowMissing=false){
+ if(!key)throw Error("Oturum bekleniyor.");
+ const raw=storage.getItem(key);
+ if(raw===null)return null;
+ return checkedPlan(JSON.parse(raw),books,allowMissing);
+}
+export function savePlan(storage,key,previous,next,books,replaceMissing=false){
+ const saved=readPlan(storage,key,books,replaceMissing);
  if(JSON.stringify(saved)!==JSON.stringify(previous))throw Error("Plan değişti.");
- if(next)storage.setItem(key,JSON.stringify(next));
+ if(next)storage.setItem(key,JSON.stringify(checkedPlan(next,books,false)));
  else storage.removeItem(key);
 }
 export function deadline(plan,now){
