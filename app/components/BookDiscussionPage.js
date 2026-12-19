@@ -339,7 +339,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                 <ReaderPeople enabled={relations} key={r.user_id} name={r.profile?.name||"Kevser okuru"} person={r.user_id} trial={trialVotes}/>
                 {r.profile?.handle&&<a href={"/@"+encodeURIComponent(r.profile.handle)}>@{r.profile.handle} · Sayfasına git →</a>}
               </details>}
-              people={(row,name)=><ReaderPeople enabled={relations} key={userId||"guest"} name={name} person={row.user_id} author={author} credits={credits} edition={editions?.find(e=>e.id===editionKey)} source={!sample&&row.status!=="suspended"?row.id:null} trial={trialVotes}/>}
+              people={(row,name)=><ReaderPeople enabled={relations} key={userId||"guest"} name={name} person={row.user_id} author={author} credits={credits} edition={editions?.find(e=>e.id===editionKey)} suhufHandle={row.suhufHandle} source={!sample&&row.status!=="suspended"?row.id:null} trial={trialVotes}/>}
               openVote={id=>{setReturnId(id);setExpandedPanel("commentary")}}/>
           </>
         )}

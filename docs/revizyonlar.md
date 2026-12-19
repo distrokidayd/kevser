@@ -149,3 +149,7 @@ Cihazdaki EPUB taslakları başlık, dosya adı ve baskı kimliğiyle aranabilir
 ## 19 Aralık 2026 · Yanıt sahibi
 Okur Alanı’nda büyütülen yanıtta ve her devam iletisinde Yazar ve Ayrıntılar bölümü açılabilir. Mevcut takip ve arkadaşlık kontrolleri kullanılır. Ayrı test ortamında Suhuf etkinse oturum açmış okur, herkese açık sayfası olan yanıt sahibinin adına ve sayfasına ulaşabilir. Profil sorgusu başarısız olursa yanıtlar okunabilir kalır. Silinen yanıta bağlantı eklenmez.
 203 test geçti. Yönetim eşiklerinin seçim ve Okur Alanı bağlantıları incelendi. Sıradaki iş ana katkı sahiplerinin eski okur bağlantılarında da merkezi Suhuf ve gizlilik kurallarını denetlemek.
+
+## 19 Aralık 2026 · Eski okur bağlantıları
+Suhuf etkin önizlemesinde ana katkı sahibinin açık hesabı doğrudan /@kullanıcı adresine gider. Eski okur adresinde katkının yayıma açık olduğu ve sayfanın görünür olduğu doğrulanır. Gizli veya erişilemeyen profillerde eski katkı dökümü gösterilmez. Suhuf kapalıyken eski akış korunur.
+205 test geçti. Sonraki kontrol Suhuf sekme ve tekil kayıt gizliliğinin sosyal paylaşım ve alıntılarda korunması.

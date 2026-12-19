@@ -1,5 +1,6 @@
 import {sourceLink} from "../../../lib/readerLinks.mjs";
-import {notFound} from "next/navigation";
+import {readerDestination,centralProfiles} from "../../../lib/readerSuhuf.mjs";
+import {notFound,redirect} from "next/navigation";
 import {classicDb} from "../../../lib/classicServer";
 import {readerPage} from "../../../lib/readerPage.mjs";
 import {workPaths} from "../../../lib/classicLabels";
@@ -12,6 +13,12 @@ export const metadata={title:"Okur katkıları · Kevser",robots:{index:false,fo
 
 export default async function ReaderPage({params,searchParams}){
  const {lang,source}=await params;
+ if(process.env.VERCEL_ENV==="preview"&&process.env.KEVSER_SUHUF==="enabled"){
+   if(!centralProfiles(process.env))notFound();
+   const href=await readerDestination(classicDb(),source).catch(()=>null);
+   if(!href)notFound();
+   redirect(href);
+ }
  const page=Number((await searchParams).sayfa??1);
  let profile;
  try{profile=await readerPage(classicDb(),source,page,process.env.KEVSER_WRITTEN_V2==="enabled")}

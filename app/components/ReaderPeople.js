@@ -47,7 +47,7 @@ export function Controls({target,kind,trial,userId,enabled,name}){
    {member&&state.relation==="none"&&btn("request","Arkadaş ekle")}
  </>
 }
-export default function ReaderPeople({trial,enabled,...props}){
+export default function ReaderPeople({trial,enabled,suhufHandle,...props}){
  const {userId}=useAuth();
  const {lang}=useParams();
  const controls={userId,trial,enabled};
@@ -56,7 +56,8 @@ export default function ReaderPeople({trial,enabled,...props}){
    {readerPeople(props).map(row=><div key={row.key} style={{marginBlock:14}}>
      {row.labels.map(({role,label,display})=><div key={role}><strong>{display}</strong> · {label}</div>)}
      {row.member&&<Controls {...controls} target={row.member} name={row.labels[0].display} kind="member"/>}
-     {row.source&&<a href={"/"+encodeURIComponent(lang)+"/okur/"+encodeURIComponent(row.source)} style={{color:"#115954",textDecoration:"underline"}}> Sayfasına git →</a>}
+     {row.member&&row.member===props.person&&suhufHandle&&<a href={"/@"+encodeURIComponent(suhufHandle)} style={{color:"#115954",textDecoration:"underline"}}> @{suhufHandle} · Sayfasına git →</a>}
+     {row.source&&(row.member!==props.person||suhufHandle===undefined)&&<a href={"/"+encodeURIComponent(lang)+"/okur/"+encodeURIComponent(row.source)} style={{color:"#115954",textDecoration:"underline"}}> Sayfasına git →</a>}
      {row.booksBy&&(trial||enabled)&&<div style={{marginTop:6}}>
        Yeni kitaplar · <Controls {...controls} key={row.booksBy} target={row.booksBy} kind="author"/>
      </div>}

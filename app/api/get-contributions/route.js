@@ -1,3 +1,4 @@
+import {centralProfiles,publicHandles} from "../../lib/readerSuhuf.mjs";
 import {sectionForEdition} from "../../lib/writtenDrafts.mjs";
 import {classicDb} from "../../lib/classicServer";
 import {publicName} from "../../lib/publication.mjs";
@@ -43,6 +44,10 @@ async function listComments(slug,edition) {
     });
   }
   const authors=[...new Set(visible.filter(r=>r.status==="active").map(r=>r.user_id).filter(Boolean))];
+  if(process.env.VERCEL_ENV==="preview"&&process.env.KEVSER_SUHUF==="enabled"){
+    const handles=centralProfiles(process.env)?await publicHandles(db,authors):new Map();
+    for(const row of visible)row.suhufHandle=row.status==="active"?handles.get(row.user_id)||null:null;
+  }
   const names=new Map();
   for(let i=0;i<authors.length;i+=75){
     const {data,error}=await db.from("profiles").select("id,username,email").in("id",authors.slice(i,i+75));
