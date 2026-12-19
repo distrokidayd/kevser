@@ -6,7 +6,7 @@ import {findContribution} from "../lib/readerLinks.mjs";
 import {useState,useRef,useEffect} from "react";
 import {sectionLabel} from "../lib/writtenDrafts.mjs";
 import {rankedReplies,groupSeries} from "../lib/readerReplies.mjs";
-import {linkedSummary,scoreSummary,replyPoints} from "../lib/scoreSummary.mjs";
+import {linkedSummary,scoreSummary,replyPoints,scoreExplanation} from "../lib/scoreSummary.mjs";
 import VoteHistory from "./VoteHistory";
 import ReaderMedia from "./ReaderMedia";
 import TranslatedContent from "./TranslatedContent";
@@ -65,6 +65,15 @@ export default function ReaderBook({discussionLink=()=>null,title,author,bookSlu
       <strong style={{color:"#1c4681",background:"#e4eeff",padding:"4px 7px",borderRadius:5}}>Asıl puan {main}</strong>
       <strong style={{color:"#075338",background:"#daf1e6",padding:"4px 7px",borderRadius:5}}>Genel puan {discussionLink(row)?(linkedSummary(row)?.display??"kaynak baskıda"):retryReplies?"…":display}</strong>
     </span>;
+  }
+  function explain(row){
+    const main=Number(row.score??0);
+    const delta=discussionLink(row)?(linkedSummary(row)?row.linkedTotals.delta:null):
+      retryReplies?null:scoreSummary(main,rankedReplies(threads,row.id)).overall-main;
+    return <details key={row.id} style={{marginBlock:12}}>
+      <summary style={{cursor:"pointer",color:"#075338"}}>Puan nasıl hesaplandı?</summary>
+      {scoreExplanation(main,delta,row.edition?null:round).map((line,i)=><p key={i}>{line}</p>)}
+    </details>;
   }
   function replyBadges(item){
     const {direct,thread}=replyPoints(item,!!retryReplies);
@@ -186,10 +195,11 @@ export default function ReaderBook({discussionLink=()=>null,title,author,bookSlu
       {view?.guide&&<><h2>{current}. baskı için seçim</h2>
         <p>Kitabını mühürle ekleyen üyeler günde üç özgün katkı sunabilir. Her 24 saatte 100 olumlu ve 100 olumsuz puan yenilenir. Kitabın mührüne sahip okurun asıl katkıya verdiği oy dört kat ağırlık taşır. Yanıt oyları bir kat sayılır.</p>
         {round?.minimumMain!=null&&<p>En az {round.minimumMain} asıl puan veya {round.minimumOverall} genel puan alan katkılar sayılır. Sıralamada yalnızca asıl puan kullanılır.</p>}
-        {progress&&<p>Kitap genelinde {progress.waiting} / {progress.threshold} {round?.minimumMain!=null?"nitelikli katkı":"katkı"} toplandı. {progress.remaining?"Seçim için "+progress.remaining+" katkı daha gerekiyor.":"Seçim eşiğine ulaşıldı."} Puan sırasındaki ilk {progress.places} katkı değerlendirmeye alınacak.</p>}
-        <p>Eşiğe ulaşıldığında net puan sırasındaki katkıların üst yarısı yayın değerlendirmesine alınır. Tek sayıda yukarı yuvarlanır. Baskı yayımlandığında buradan açılabilir.</p></>}
+        {progress&&<p>Kitap genelinde {progress.waiting} / {progress.threshold} {round?.minimumMain!=null?"nitelikli katkı":"katkı"} toplandı. {progress.remaining?"Seçim için "+progress.remaining+" katkı daha gerekiyor.":"Seçim eşiğine ulaşıldı."} Asıl puan sırasındaki ilk {progress.places} katkı değerlendirmeye alınacak.</p>}
+        <p>Eşiğe ulaşıldığında asıl puan sırasındaki nitelikli katkıların üst yarısı yayın değerlendirmesine alınır. Tek sayıda yukarı yuvarlanır. Baskı yayımlandığında buradan açılabilir.</p></>}
       {view?.list&&(view.list.length?<div className={s.gallery}>{view.list.map(card)}</div>:<p>Bu baskıda seçtiğiniz dilde görüntülenebilen katkı yok.</p>)}
       {row&&<><div className={s.line}>{scores(row)}<h2>{info(row).heading}</h2><button onClick={()=>open({details:row,parent:view})}>Yazar ve Ayrıntılar</button></div>
+        {explain(row)}
         <p>{info(row).name} · {info(row).kind}</p>
         {row.section&&<p>{sectionLabel(row.section)} · Kaynak baskı {row.origin}</p>}
         {row.summary&&<p><i>{row.summary}</i></p>}
@@ -199,7 +209,7 @@ export default function ReaderBook({discussionLink=()=>null,title,author,bookSlu
         </div>
         <div className={s.read}>{file(row)}{sample?<p>{row.content}</p>:<TranslatedContent contribution={row}/>}</div>
         <h2 ref={anchor}>{discussionLink(row)||retryReplies?"Yanıtlar":"Yanıtlar ("+replies(row).length+")"}</h2>
-        {discussionLink(row)&&<p>Bu katkı başka bir baskıdan bağlandı. Yanıtlar ve genel puan katkının yazıldığı baskıda görülebilir. <a style={{color:"#075338"}} href={discussionLink(row)}>Tartışmayı aç →</a></p>}
+        {discussionLink(row)&&<p>Bu katkı başka bir baskıdan bağlandı. Yanıt dizisine katkının yazıldığı baskıdan ulaşabilirsiniz. <a style={{color:"#075338"}} href={discussionLink(row)}>Tartışmayı aç →</a></p>}
         {retryReplies&&<p role="alert">Yanıtlar yüklenemedi. <button onClick={retryReplies}>Tekrar dene</button></p>}
         {removeItem?.(row,null,close)}
         {replies(row).map(r=><article key={r.id} style={{maxWidth:870,margin:"20px auto",borderTop:"1px solid #dac9ab",paddingTop:15,overflowWrap:"anywhere"}}>

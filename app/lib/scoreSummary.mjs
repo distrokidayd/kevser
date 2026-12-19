@@ -31,3 +31,21 @@ export function linkedSummary(row){
  if(!Number.isSafeInteger(totals?.count)||totals.count<0||!Number.isSafeInteger(totals.delta))return null;
  return {count:totals.count,display:scoreSummary(row.score,[{score:totals.delta}]).display};
 }
+
+export function scoreExplanation(main,delta,round){
+ const ready=Number.isSafeInteger(delta);
+ const total=ready?main+delta:null;
+ const format=n=>n.toLocaleString("tr-TR");
+ const lines=[ready?delta>0?
+   "Asıl puan "+format(main)+" + yanıtların net puanı "+format(delta)+" = "+format(total)+" genel puan.":
+   "Yanıtların net puanı "+format(delta)+". Yanıtlar puanı artırmadığında genel puan yerine -- gösterilir.":
+   "Yanıtların güncel toplamı alınamadı."];
+ if(Number.isSafeInteger(round?.minimumMain)&&Number.isSafeInteger(round?.minimumOverall)){
+   const reason=main>=round.minimumMain?"Asıl puan eşiği karşılanıyor.":
+     !ready?"Genel puan eşiği henüz kontrol edilemedi.":
+     total>=round.minimumOverall?"Yalnız genel puan eşiği karşılanıyor.":"İki eşik de henüz karşılanmıyor.";
+   lines.push("Adaylık için en az "+format(round.minimumMain)+" asıl puan veya "+format(round.minimumOverall)+" genel puan gerekir. "+reason);
+ }
+ lines.push("Baskı sıralamasında yalnız asıl puan kullanılır. Kitap mührü ana katkıdaki oyu dört katına çıkarır. Yanıt ve devam oyları bir kat sayılır.");
+ return lines;
+}

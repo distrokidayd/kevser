@@ -338,3 +338,8 @@ Katkı taslaklarında ses veya görüntü dosyası doğrudan indirilebilir. Yaln
 Kitaplıktan kısa yorumların seçilen sürümü de indirilebilir. Eski editörün JSON biçimi korundu. Yalnız alıntı, yalnız metin ve açıklamalı alıntı yeniden açılabiliyor. Farklı üye, farklı baskı veya silinmiş sürümden indirme engelleniyor.
 
 264 test geçti. Sırada Okur Alanı’nda kullanıcıya gösterilen puanlar ile baskı seçimi kurallarını tekrar karşılaştır. Ana katkı, yanıt ve devamlarının genel puan görünümü ile eksi yanıt toplamını özellikle incele.
+## 19 Aralık 2026 · Okura puan hesabını açıklama
+
+Büyütülen katkıda “Puan nasıl hesaplandı?” alanı yanıtların etkisini, genel puanın neden gizlendiğini, mevcut baskının eşiklerini ve yalnız asıl puanla sıralamayı açıklar. Bağlı baskıda kaynak toplamı kullanılır. Yanıtlar yüklenemediyse sıfır kabul edilmez. Baskı seçiminde “net puan” ifadesi “asıl puan” olarak netleştirildi.
+
+265 test geçti. Örneklerde 10 asıl ve 400 genel puan, 1.280 asıl puana +7 ve −10 yanıt etkisi, ayrıca değiştirilen eşikler doğrulandı. Sırada oy penceresindeki kalan bakiye ile yorum ve yanıt puanlarının değişikliklerden sonra güncellenmesini denetle.
