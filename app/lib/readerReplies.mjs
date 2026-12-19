@@ -1,6 +1,7 @@
 // Never expose request IDs or moderation data to the browser.
-export function publicReply({id,reply_title,reply_summary,reply_language,root_reply_id,user_id,content,created_at,status,score,author_answer,author_revision,author_nomination}){
+export function publicReply({id,media_kind,reply_title,reply_summary,reply_language,root_reply_id,user_id,content,created_at,status,score,author_answer,author_revision,author_nomination}){
   const row={id,user_id,content,created_at,status};
+  if(media_kind==="audio"||media_kind==="video")row.media=media_kind;
   if(reply_title)row.title=reply_title;
   if(reply_summary)row.summary=reply_summary;
   if(reply_language)row.language=reply_language;

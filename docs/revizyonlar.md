@@ -59,3 +59,9 @@ Görüntü ve ses sekmeleri yerel dosya, tarayıcıda kayıt, oynatma ve indirme
 Üye, katkı ve ilk yanıt kimliğine göre ayrılan yazılı taslaklar yalnızca açık sekmede, üye kaydetmeyi seçtiğinde saklanır. Yeni içerik eski gönderim bitince silinmez. Taslak açma, üzerine yazma ve silme onaylıdır. Kayıt sürerken pencere kapatma ve biçim değişimi engellenir. Tarayıcı sekmesi kapatılırken uyarı istenir. Gerçek aygıtta denenmedi. 178 Node testi geçti.
 
 Sıradaki iş güvenli medya teslimi. app/api/contribution-media örneğini incele. Deneme depolaması olmadan gerçek yükleme açma. Medya geliştirmesi dış bağlantıya takılırsa izole sınamalardan sonra sohbet ve etkinlikler ile Suhuf işlerini ilerlet.
+
+## Yanıt medyası
+
+20261219_reply_media.sql, ses ve görüntü dosyasını yanıtla aynı işlemde ilişkilendirir. Deneme sunucusunda KEVSER_REPLY_MEDIA ve ayrı test veritabanı birlikte gereklidir. Bu ayarlar açılmadı. Mevcut özel dosya alanı kullanılır. Deneme sınırı 3 MiB. Oynatma isteğinde katkı ve yanıt durumu denetlenir. Daha önce imzalanan adresin ömrü 120 saniyedir. Yanıt önerisini inceleyen yayıncı ekranına medya oynatıcı bağlanması ve belirsiz yüklemelerin denetimi ileride yapılmalı.
+
+180 Node testi, iki izole kurulum ve yazı bölümleri sınaması geçti. Depolama taklidi ve geçici veritabanı kullanıldı. Gerçek dosya gönderilmedi. Sıradaki iş Etkinlik.html örneğindeki kitaba bağlı sohbet paneli ve 400 profil puanı şartlı etkinlikler. Dış bağlantıya ihtiyaç duymadan ilerle, sonraki aşama Suhuf.

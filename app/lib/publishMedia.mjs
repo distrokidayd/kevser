@@ -3,7 +3,7 @@ import {mediaBucket} from "./readerMedia.mjs";
 import {mediaKind} from "./localMedia.mjs";
 
 // Check the container signature as well as the browser's declared type.
-function matches(bytes,type){
+export function matches(bytes,type){
   if(bytes.length<12)return false;
   const at=(offset,text)=>bytes.subarray(offset,offset+text.length).toString("latin1")===text;
   switch(type){

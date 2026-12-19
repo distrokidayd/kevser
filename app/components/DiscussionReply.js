@@ -9,7 +9,7 @@ import {replyPages} from "../lib/replyPages.mjs";
 import s from "./discussionReply.module.css";
 import {useState,useRef} from "react";
 
-export default function DiscussionReply({contributionId,onSaved,rootId,allowed=true}){
+export default function DiscussionReply({contributionId,onSaved,rootId,allowed=true,mediaEnabled=false}){
   const {userId}=useAuth();
   const key=replyKey(userId,contributionId,rootId);
   const [recording,setRecording]=useState(false),[backupNote,note]=useState("");
@@ -49,6 +49,26 @@ export default function DiscussionReply({contributionId,onSaved,rootId,allowed=t
       if(window.confirm("Bu yanıta ait taslak silinsin mi?"))note(forgetReply(sessionStorage,key,raw)?"Taslak silindi.":"Taslak değişti. Silinmedi.");
     }catch{note("Taslak silinemedi.")}
   }
+  async function submitMedia(){
+    if(!allowed||!mediaEnabled||!files[mode]||busy||recording||loadingLanguage)return;
+    setBusy(true);setError("");
+    try{
+      requestId.current??=crypto.randomUUID();
+      const form=new FormData();
+      form.set("main",contributionId);
+      if(rootId)form.set("root",rootId);
+      form.set("request",requestId.current);
+      form.set("title",fields.title);form.set("summary",fields.summary);
+      form.set("language",language);form.set("file",files[mode]);
+      const res=await fetch("/api/reply-media",{method:"POST",headers:{"x-kevser-media":"reply"},body:form});
+      const result=await res.json();
+      if(!result.ok){setError(result.error);return}
+      requestId.current=null;keep(prev=>({...prev,[mode]:null}));
+      try{await onSaved(result.thread_id);dialog.current?.close()}
+      catch{setError("Kaydedildi. Listeyi yenileyin.")}
+    }catch{setError("Kayıt doğrulanamadı. Yanıtları kontrol edin.")}
+    finally{setBusy(false)}
+  }
   async function submit(event){
     event.preventDefault();
     if(mode!=="text"||loadingLanguage||!allowed||busy || !text.trim())return;
@@ -81,7 +101,7 @@ export default function DiscussionReply({contributionId,onSaved,rootId,allowed=t
       {!allowed?<p role="alert">Bu dizide yalnızca ilk yorum sahibi ve ilk yanıt sahibi yanıt verebilir.</p>:
       active&&<form onSubmit={submit}>
         <nav>{[["text","Yazı"],["video","Görüntü aktarımı"],["audio","Ses"]].map(([id,label])=>
-          <button key={id} disabled={busy||recording} type="button" aria-pressed={mode===id} onClick={()=>{setMode(id);setPage(null);setError("")}}>{label}</button>)}</nav>
+          <button key={id} disabled={busy||recording} type="button" aria-pressed={mode===id} onClick={()=>{if(id!==mode)requestId.current=null;setMode(id);setPage(null);setError("")}}>{label}</button>)}</nav>
         <div className={s.columns}>
         <fieldset disabled={busy}>
           <label>Katkı türü<input readOnly value={kind}/></label>
@@ -93,7 +113,7 @@ export default function DiscussionReply({contributionId,onSaved,rootId,allowed=t
           </select></label>
         </fieldset>
         <section>
-        {mode!=="text"?<ReplyCapture key={mode} kind={mode} onRecording={setRecording} file={files[mode]} save={file=>keep(prev=>({...prev,[mode]:file}))}/>:
+        {mode!=="text"?<fieldset disabled={busy}><ReplyCapture mediaEnabled={mediaEnabled} key={mode} kind={mode} onRecording={setRecording} file={files[mode]} save={file=>{requestId.current=null;keep(prev=>({...prev,[mode]:file}))}}/></fieldset>:
           page===null?<label>Yanıt metni<textarea dir="auto" rows={15} placeholder="Yanıtınızı yazın…" value={text} disabled={busy}
             onChange={e=>{note("");setText(e.target.value);requestId.current=null;setError("")}}/></label>:
           <article dir="auto"><h3>{fields.title}</h3><em>{fields.summary}</em><p style={{whiteSpace:"pre-wrap"}}>{pages[page]}</p>
@@ -106,6 +126,7 @@ export default function DiscussionReply({contributionId,onSaved,rootId,allowed=t
         </div>}
         {error&&<p role="alert">{error}</p>}
         </section></div>
+        {mode!=="text"&&mediaEnabled&&<footer><button type="button" disabled={busy||recording||loadingLanguage||!files[mode]} onClick={submitMedia}>{busy?"Gönderiliyor…":mode==="audio"?"Sesli yanıtı gönder":"Görüntülü yanıtı gönder"}</button></footer>}
         {mode==="text"&&<footer><button type="button" disabled={busy||!text.trim()} onClick={()=>setPage(page===null?0:null)}>{page===null?"Önizle":"Düzenle"}</button>
           <button type="submit" disabled={busy||loadingLanguage||!text.trim()}>{busy?"Gönderiliyor…":"Yazılı yanıtı gönder"}</button></footer>}
       </form>}

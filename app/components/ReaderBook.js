@@ -19,6 +19,11 @@ export function Cover({title,author,number,tone}){
   </span>
 }
 
+function ReplyPlayer({item}){
+ if(!item.media)return null;
+ const Player=item.media==="audio"?"audio":"video";
+ return <Player controls playsInline preload="none" style={{width:"100%",maxHeight:480}} src={"/api/reply-media?id="+encodeURIComponent(item.id)}/>;
+}
 export default function ReaderBook({title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,round,showTranslations,people,removeItem,replyForm,authorForm,replyVote,retryReplies}){
   const [windowState,move]=useState(null),[view,setView]=useState(null);
   const dialog=useRef(null),start=useRef(null),anchor=useRef(null);
@@ -143,6 +148,7 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
         <p dir="auto" lang={answer.language} style={{whiteSpace:"pre-wrap"}}>{answer.content}</p>
         <p>Yanıt genel puanı {answer.overall||"–"}</p>
         {replyForm?.(view.parent.row,answer)}
+        <ReplyPlayer item={answer}/>
         {answer.author_answer&&<><h3>Katkı sahibinin karşılığı</h3><p>{answer.author_answer}</p></>}
         {answer.author_nomination&&<p>Katkı sahibi bu yanıtı sonraki baskıya önerdi.</p>}
         {replyVote?.(view.parent.row,answer)} {removeItem?.(view.parent.row,answer,close)}
@@ -153,6 +159,7 @@ export default function ReaderBook({title,author,bookSlug,languageLabel,editionP
             <small>Yanıt {index+1} · {child.user_id===view.parent.row.user_id?"Yorum sahibi":"Yanıt sahibi"} · {new Date(child.created_at).toLocaleString("tr-TR")} · {child.score||"–"} puan</small>
             {child.title&&<h4 dir="auto">{child.title}</h4>}{child.summary&&<em dir="auto">{child.summary}</em>}
             <p dir="auto" lang={child.language} style={{whiteSpace:"pre-wrap"}}>{child.content}</p>
+            <ReplyPlayer item={child}/>
             {replyForm?.(view.parent.row,answer)} {replyVote?.(view.parent.row,child)} {removeItem?.(view.parent.row,child,close)}
           </article>)}
         </section>}

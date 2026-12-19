@@ -2,7 +2,7 @@
 import {useState,useRef,useEffect} from "react";
 import {accepted,mediaKind} from "../lib/localMedia.mjs";
 
-export default function ReplyCapture({kind,file,save,onRecording}){
+export default function ReplyCapture({kind,file,save,onRecording,mediaEnabled}){
  const video=kind==="video",live=useRef(null),rec=useRef(null),epoch=useRef(0);
  const [url,setUrl]=useState(""),[stream,setStream]=useState(null),[mode,setMode]=useState("file");
  const [warning,warn]=useState(""),[recording,setRecording]=useState(false);
@@ -68,6 +68,6 @@ export default function ReplyCapture({kind,file,save,onRecording}){
    {recording&&<p role="status">Kayıt sürüyor. Sekme değiştirmek veya kapatmak için önce kaydı bitirin.</p>}
    {warning&&<p role="alert">{warning}</p>}
    {file&&url&&<><Player controls playsInline src={url}/><a href={url} download={file.name}>Dosyayı indir</a></>}
-   <p>Yerel önizleme. Medya henüz gönderilemez. Pencereyi kapatmadan önce kaydınızı indirin.</p>
+   <p>{mediaEnabled?"Deneme gönderimi için en fazla 3 MiB.":"Yerel önizleme. Medya henüz gönderilemez."} Pencereyi kapatmadan önce kaydınızı indirin.</p>
  </section>;
 }

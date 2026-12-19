@@ -1,3 +1,4 @@
+import {replyMediaEnabled} from "../../lib/replyMedia.mjs";
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 import {visibleReplies} from "../../lib/readerReplies.mjs";
 import { createClient } from "@supabase/supabase-js";
@@ -61,6 +62,7 @@ export async function POST(req) {
     }
     return Response.json({
       ok: true,
+      replyMedia:!!userId&&replyMediaEnabled(process.env),
       ownerRemoval:!!userId&&process.env.KEVSER_OWNER_REMOVAL==="enabled"&&!previewSealsOnly(process.env),
       replyVotes:!!userId&&process.env.KEVSER_REPLY_VOTES==="enabled"&&!previewSealsOnly(process.env),
       authorReplies:!!userId&&process.env.KEVSER_REPLY_AUTHOR==="enabled"&&!previewSealsOnly(process.env),

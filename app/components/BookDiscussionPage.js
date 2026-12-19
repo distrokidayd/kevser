@@ -34,6 +34,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
   const [comments, setComments] = useState([]);
   const [commentState,setCommentState]=useState(sample?"ready":"loading");
   const [removal,allowRemoval]=useState(false);
+  const [replyMedia,allowReplyMedia]=useState(false);
   const [replyVotes,allowReplyVotes]=useState(false);
   const [authorReplies,allowAuthor]=useState(false);
   const threadSequence=useRef(0);
@@ -161,6 +162,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
     if(sequence!==threadSequence.current)return;
     if(!data.ok||!Array.isArray(data.data))throw Error("Yanıtlar yüklenemedi.");
     allowRemoval(data.ownerRemoval===true);
+    allowReplyMedia(data.replyMedia===true);
     allowReplyVotes(data.replyVotes===true);
     allowAuthor(data.authorReplies===true);
     setThreads(data.data);
@@ -326,7 +328,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                 <ReplyAuthor key={r.id} reply={r} onSaved={loadThreads}/>:null}
               retryReplies={threadError?()=>loadThreads().catch(()=>{}):null}
               replyForm={(row,root)=>!root?.withdrawn&&canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
-                <DiscussionReply key={JSON.stringify([row.id,root?.id,userId])} rootId={root?.id}
+                <DiscussionReply mediaEnabled={replyMedia} key={JSON.stringify([row.id,root?.id,userId])} rootId={root?.id}
                   allowed={!root||row.user_id===userId||root.user_id===userId} contributionId={row.id} onSaved={loadThreads}/>:null}
               rows={allComments} loading={commentState} media={showMedia&&!trialVotes}
               people={(row,name)=><ReaderPeople enabled={relations} key={userId||"guest"} name={name} person={row.user_id} author={author} credits={credits} edition={editions?.find(e=>e.id===editionKey)} source={!sample&&row.status!=="suspended"?row.id:null} trial={trialVotes}/>}
