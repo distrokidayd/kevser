@@ -23,7 +23,11 @@ export async function GET(req,{params}){
     const u=new URL(req.url);
     const lang=u.searchParams.get("lang")||"tr";
     if(!/^[a-z]{2}$/.test(lang))return new Response("Dil geçersiz",{status:400});
-    dest=new URL(u.searchParams.has("download")?"/eserler/"+encodeURIComponent(ed.source_ref)+".epub":"/"+lang+"/books/oku/"+encodeURIComponent(ed.source_ref),u).href;
+    const download=u.searchParams.has("download");
+    const target=new URL(download?"/eserler/"+encodeURIComponent(ed.source_ref)+".epub":"/"+lang+"/books/oku/"+encodeURIComponent(ed.source_ref),u);
+    if(!download&&(ed.work_id!==ed.source_ref||ed.id!==ed.work_id+"-"+ed.language))
+      target.searchParams.set("baski",ed.id);
+    dest=target.href;
   }
   return new Response(null,{status:303,headers:{Location:dest,"Cache-Control":"private, no-store"}});
 }

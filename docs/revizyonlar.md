@@ -221,3 +221,7 @@ Sırada Okur Alanı kartlarında aynı dildeki baskıların ayırt edilmesi, oku
 ## 19 Aralık 2026 · Okur Alanı kapakları
 Birden fazla baskısı olan kitabın kapağı altından baskı seçilebiliyor. Dil filtresi seçenekleri daraltıyor. Aynı dilde birden fazla baskı varsa baskı kodları da gösteriliyor. Seçilen kapak masaüstünde çift tıklama, mobilde tek dokunuşla ilgili baskıyı açıyor. Klasikler kartlarındaki seçimler de ayırt edildi. Kayıtlı İngilizce çevirmen adı yalnız birebir eşleşen baskıda gösteriliyor. 234 test geçti.
 Sonraki adım okuma ekranında baskı kimliğini ve seçilen metnin doğru taslağa aktarılmasını doğrulamak. Katalogdaki tekillik hâlâ korunuyor.
+
+## 19 Aralık 2026 · Okuma konumu ve alıntı
+Yerel klasik EPUB okuyucusu ek baskı kodunu katalogdaki ücretsiz kaynak, eser ve dil ile doğruluyor. Okuma konumu baskıya göre saklanıyor. Önceki konum anahtarları korunuyor. Seçilen metin ilgili baskının katkı veya çeviri sekmesine yönlendiriliyor. 236 test geçti. Korumalı ve harici dosya akışları değişmedi.
+Sırada mühür ve katkı kayıtlarında aynı dilde farklı baskılara ilişkin varsayımları incelemek, tekillik değişikliği öncesi izole veritabanında eşleşmeleri sınamak var.

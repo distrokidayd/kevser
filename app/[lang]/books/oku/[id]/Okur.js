@@ -1,8 +1,9 @@
 "use client";
 import {useEffect,useState,useRef} from "react";
 import {useRouter} from "next/navigation";
-import {workUrl} from "../../../../lib/classicLabels";
-import {makePassage,passageKey,translationKey} from "../../../../lib/passageDraft.mjs";
+import {editionSection} from "../../../../lib/editionReturn.mjs";
+import {workUrl,languageNames} from "../../../../lib/classicLabels";
+import {readingPositionKey,makePassage,passageKey,translationKey} from "../../../../lib/passageDraft.mjs";
 import Link from "next/link";
 import styles from "../../katalog.module.css";
 
@@ -69,20 +70,20 @@ export default function Okur({book,lang}){
     try{
       const draft=makePassage(book,pages[pos],pos,quote,translate);
       sessionStorage.setItem(translate?translationKey:passageKey,JSON.stringify(draft));
-      router.push(workUrl(lang,book.id,book.language)+(translate?"?sekme=ceviriler#ceviri-yaz":"?sekme=katkilar#katki-yaz"));
+      router.push(editionSection(workUrl(lang,book.workId||book.id,book.language,book.editionId),translate?"?sekme=ceviriler#ceviri-yaz":"?sekme=katkilar#katki-yaz"));
     }catch(e){setWarning(e instanceof RangeError?e.message:"Alıntı bu sekmeye kaydedilemedi. Tarayıcının depolama iznini kontrol edin.")}
   }
   const [pages,setPages]=useState([]),[pos,setPos]=useState(0),[error,setError]=useState("");
   useEffect(()=>{const controller=new AbortController();let active=true;
     (async()=>{const response=await fetch("/eserler/"+book.id+".epub",{signal:controller.signal});
       if(!response.ok)throw Error("Dosya açılamadı.");const result=await parseBook(await response.arrayBuffer());
-      if(active){let saved=0;try{saved=Number(localStorage.getItem("kevser-sayfa-"+book.id))||0}catch{}
+      if(active){let saved=0;try{saved=Number(localStorage.getItem(readingPositionKey(book)))||0}catch{}
         setPos(Math.max(0,Math.min(result.length-1,saved)));setPages(result)}
     })().catch(e=>{if(active)setError(e.message)});return()=>{active=false;controller.abort()}
-  },[book.id]);
-  function go(n){setQuote("");setWarning("");setPos(n);try{localStorage.setItem("kevser-sayfa-"+book.id,String(n))}catch{}}
+  },[book.id,book.editionId]);
+  function go(n){setQuote("");setWarning("");setPos(n);try{localStorage.setItem(readingPositionKey(book),String(n))}catch{}}
   return <main className={styles.page}><div className={styles.reader}><Link href={`/${lang}/books`}>← Kitaplığa dön</Link>
-    <header><h1>{book.title}</h1><p>{book.author} · {book.language==="it"?"İtalyanca":"İngilizce"}</p></header>
+    <header><h1>{book.title}</h1><p>{book.author} · {languageNames[book.language]||book.language}{book.editionId&&" · "+book.editionId}</p></header>
     <div className={styles.links}><a href={`/eserler/${book.id}.epub`} download>EPUB indir</a><a href={book.source}>Kaynak kaydı ↗</a><a href={book.edition}>Baskı kaydı ↗</a></div>
     <details><summary>Baskı bilgisi</summary><p>{book.original}</p><p>Bu dosya Project Gutenberg metninin GITenberg EPUB baskısıdır. Kaynak kaydındaki hak bilgisi: {book.rights}</p></details>
     {error?<p role="alert">{error} Yukarıdaki EPUB bağlantısını kullanabilirsin.</p>:!pages.length?<p role="status">Kitap açılıyor…</p>:<>
