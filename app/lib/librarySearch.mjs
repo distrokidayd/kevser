@@ -20,14 +20,18 @@ export function librarySearch(items, copies, catalog, names, query, language, dr
   const sealed=copies.map(copy=>({...copy,original:works.get(copy.workId)?.original??copy.original}));
   const all = [...editions, ...sealed,...drafts,...popular,...comments];
   const terms = fold(query).trim().split(/\s+/);
+  function editionCode(book){
+    const code=book.edition_id??book.editionId??book.edition;
+    return typeof code==="string"&&/^\d+-[a-z]{2,3}(?:-[a-z0-9]{1,32})*$/.test(code)?code:"";
+  }
   function matches(book) {
     if (language && book.language !== language) return false;
     const text = fold([book.title,book.author,book.original,book.book_slug,
-      book.draftTitle,book.language,names[book.language]].join(" "));
+      book.draftTitle,book.kind,book.section,editionCode(book),book.language,names[book.language]].join(" "));
     return terms.every(term => text.includes(term));
   }
   return {
-    suggestions: [...new Set(all.filter(b=>!language||b.language===language).flatMap(b => [b.title,b.author,b.original]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"tr")),
+    suggestions: [...new Set(all.filter(b=>!language||b.language===language).flatMap(b => [b.title,b.author,b.original,b.draftTitle,editionCode(b)]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"tr")),
     languages: [...new Set(all.map(b => b.language).filter(Boolean))].sort(),
     items: editions.filter(matches),
     copies: sealed.filter(matches),

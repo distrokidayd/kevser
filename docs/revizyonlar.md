@@ -298,3 +298,8 @@ Medya kaydetme, açma ve silme işlemleri sonuçlanana kadar sekme ve kayıt dü
 Aynı tarayıcıda kitap sayfası bir görüntü veya ses taslağını kaydettiğinde, yenilediğinde ya da sildiğinde açık kitaplık kendi üyesinin listesini yeniden okuyor. Sekmeler arasında yalnız yenileme işareti taşınıyor. Desteklenmeyen tarayıcılarda pencereye dönerken yenileme korunuyor.
 
 256 test ve Chrome'da iki medya türüyle ekleme, yenileme, çakışan silme ve başarılı silme denetimleri geçti. Sırada profil kitaplığında taslakların aynı dildeki farklı çevirilere doğru yönlenmesi ve filtrelerin denetimi var.
+## 19 Aralık 2026 · Kitaplıkta baskı ve taslak araması
+
+Aynı dildeki farklı baskılar baskı koduyla aranabiliyor. Arama kitaplar, mühürlü nüshalar, çeviriler ve katkı taslaklarında baskı kimliğini koruyor. Katkı türü, bölüm ve taslak başlığı da eşleşiyor. Seçili dile göre baskı kodu ve taslak adı öneriliyor. Mühür kodu aramaya eklenmedi. Mevcut taslak bağlantıları baskı parametresini koruyor.
+
+257 test geçti. Sırada kitaplık ekranındaki sonuçlarda ve mühürlü nüshalarda baskı kodlarının görünürlüğünü ve farklı baskıları ayırt etme kolaylığını incele.

@@ -40,3 +40,23 @@ test("Filtre kaldırılınca tüm nüshalar geri gelir",()=>{
   assert.equal(search().items.length,3);
   assert.equal(search().copies.length,1);
 });
+
+test("Aynı dilde baskı kodu kitap, mühür, çeviri ve medya taslaklarını ayırır",()=>{
+  const codes=["1497-en-first","1497-en-second"];
+  const shelf=codes.map(edition_id=>({...items[0],edition_id}));
+  const sealed=codes.map(editionId=>({...copies[0],language:"en",workId:"1497",editionId}));
+  const drafts=codes.map(editionId=>({editionId,title:"Devlet",language:"en",section:"Kitap IV"}));
+  const comments=codes.map(edition=>({edition,title:"Devlet",language:"en",kind:"Ses",draftTitle:"Eğitim üzerine"}));
+  const find=(text,lang="en")=>librarySearch(shelf,sealed,catalog,{},text,lang,drafts,[],comments);
+  const r=find("DEVLET 1497-EN-SECOND");
+  assert.deepEqual(r.items.map(i=>i.edition_id),codes.slice(1));
+  assert.deepEqual(r.copies,[sealed[1]].map(b=>({...b,original:"The Republic"})));
+  assert.deepEqual(r.drafts,[drafts[1]]);
+  assert.deepEqual(r.comments,[comments[1]]);
+  assert.equal(find("ses egitim").comments.length,2);
+  assert.equal(find("kitap IV").drafts.length,2);
+  assert.ok(r.suggestions.includes("Eğitim üzerine"));
+  assert.ok(r.suggestions.includes(codes[1]));
+  assert.ok(!r.suggestions.includes("private-code"));
+  assert.deepEqual(find("","fa").suggestions,[]);
+});

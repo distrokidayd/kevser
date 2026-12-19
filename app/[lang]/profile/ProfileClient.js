@@ -235,8 +235,8 @@ function MemberProfile({activeTab,section,targetId,showDemo,trialSeals,social}) 
           {activeTab === "books" && (
             <>
               <div role="search" aria-label="Kitaplık" style={styles.actionRow}>
-                <input type="search" list="library-suggestions" aria-label="Kitaplığımda eser veya yazar ara"
-                  style={{...styles.input,maxWidth:350}} placeholder="Kitaplığımda eser veya yazar ara"
+                <input type="search" list="library-suggestions" aria-label="Kitaplığımda eser, yazar, baskı kodu veya taslak ara"
+                  style={{...styles.input,maxWidth:350}} placeholder="Eser, yazar, baskı kodu veya taslak ara"
                   value={query} onChange={e=>setQuery(e.target.value)}/>
                 <datalist id="library-suggestions">{results.suggestions.map(name=><option key={name} value={name}/>)}</datalist>
                 <select aria-label="Baskı dili" style={{...styles.input,maxWidth:180}} value={language} onChange={e=>setLanguage(e.target.value)}>
