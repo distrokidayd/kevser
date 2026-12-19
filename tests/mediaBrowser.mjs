@@ -12,13 +12,14 @@ const page=`<!doctype html><meta charset="utf-8"><body><output></output>
 import {mediaSlot,mediaIndex} from "/slot"
 const frame=document.createElement("iframe")
 const member="test",edition="246-fa"
-let failed,mediaTarget,writtenTarget
+let failed,mediaTarget,writtenTarget,unblock
 window.onmessage=async e=>{
  if(e.source!==frame.contentWindow||e.origin!==location.origin)return
  let d=e.data
  if(d.type==="written-draft")e.source.postMessage({type:"written-result",list:[],mediaTarget,...writtenTarget},location.origin)
  if(d.type==="media-draft"){
    try{
+     if(d.action==="save")await new Promise(done=>unblock=done)
      let result=await mediaSlot(member,edition,d)
      e.source.postMessage({type:"media-result",id:d.id,tab:d.tab,...result},location.origin)
    }catch(err){failed=err}
@@ -53,8 +54,20 @@ try{
    field("title6").value="Başlık"
    field("file6").files=dt.files
    field("file6").dispatchEvent(new Event("change"))
+   unblock=null
    field("save11").click()
+   await wait(()=>unblock,"delayed save")
+   const mode=frame.contentDocument.querySelector(".modes button")
+   expect(mode.disabled&&field("record6").disabled,"disable during save")
+   mode.click()
+   frame.contentWindow.postMessage({type:"written-result",fromProfile:true,list:[]},location.origin)
+   await wait(()=>!field("waiting12").hidden,"pending link during save")
+   expect(field("jump12").disabled&&field("write6").hidden,"hold tab")
+   field("stay12").click()
+   field("title6").value="Yeni başlık"
+   unblock()
    await wait(()=>field("info11").textContent.includes(name),"save")
+   expect(!mode.disabled&&!field("record6").disabled&&field("msg11").textContent.includes("Son değişiklikleri"),"dirty save")
    const read={action:"read",tab}
    for(const [u,b] of [["other",edition],[member,"246-en"]])expect(!(await mediaSlot(u,b,read)).exists,"scope")
    const catalog=[{id:"246",title:"Rubailer"}]

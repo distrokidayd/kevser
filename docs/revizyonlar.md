@@ -288,3 +288,8 @@ Sırada yeni yazı formunda uzun metnin kopyalanması ve taslakların açılmas�
 Kamera veya mikrofon açıkken gelen yazı ve medya bağlantıları artık kayıt sekmesini değiştirmiyor. Cihaz kapandığında üye mevcut ekranda kalabiliyor veya bağlantıdaki taslağın güncel sürümünü seçebiliyor. Yazı değiştirme onayı taslak okunduktan sonra alınıyor. Vazgeçildiğinde uzun metin korunuyor.
 
 256 test ve yerel Chrome medya senaryosu geçti. Deneme kayıt kilidiyle yapıldı, gerçek cihaz kullanılmadı. Sırada medya taslağı kaydedilirken sekme değiştirme, farklı sürüm açma ve kaydetme sonucunun görünürlüğü denetlenecek.
+## 19 Aralık 2026 · Medya taslağı işlem sonucu
+
+Medya kaydetme, açma ve silme işlemleri sonuçlanana kadar sekme ve kayıt düğmeleri bekliyor. Profil bağlantısı geldiğinde üye işlem sonunda geçiş yapabiliyor. Kayıt sırasında başlık veya ortak alanlar değiştirilirse son değişikliklerin ayrıca kaydedilmesi gerektiği belirtiliyor. 30 saniye yanıt alınamazsa form serbest bırakılıyor ve dosyayı indirme öneriliyor.
+
+256 test ve Chrome’da geciktirilmiş görüntü ve ses taslağı kaydı geçti. Sırada profil ve kitap sayfası arasında kaydedilmiş medya taslağı silindiğinde veya yenilendiğinde listedeki eski bilgilerin güncellenmesi denetlenecek.

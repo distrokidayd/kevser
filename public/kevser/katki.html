@@ -24,7 +24,7 @@
 <div id="status6" role="status"></div></div>
 </div></div>
 <div id="waiting12" hidden style="padding:14px 24px;background:#fff1cf" role="status">
- Taslak bağlantısı bekliyor. Kaydınız korunuyor. Cihaz kapandıktan sonra taslağa geçebilirsiniz.
+ Taslak bağlantısı bekliyor. Mevcut işlem sürüyor. İşlem tamamlandıktan sonra taslağa geçebilirsiniz.
  <button type="button" id="jump12">Taslağa geç</button>
  <button type="button" id="stay12">Burada kal</button>
 </div>
@@ -176,7 +176,7 @@ el('download6').href=c.url;el('download6').download=c.name;el('download6').textC
 status6.textContent=c.name+' · '+(c.data.size/1048576).toFixed(2)+' MB'}}
 
 function select6(i){
-if(busy6)return
+if(busy6||changing13())return
 release6();tab=i;refresh11();el('draft8').hidden=!!tab||el('draft8').dataset.ready!=="yes";document.querySelectorAll('.modes button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
 el('write6').hidden=!!i;el('media6').hidden=!i;body6.required=!i
 el('toolhead').textContent=['KATKI METNİ','GÖRÜNTÜ AKTARIMI','SES KAYDI'][i]
@@ -272,14 +272,14 @@ let waiting12=null
 function clear12(){waiting12=null;el("waiting12").hidden=true}
 el("stay12").onclick=clear12
 el("jump12").onclick=()=>{
- if(busy6||!waiting12)return
+ if(busy6||changing13()||!waiting12)return
  clear12()
  parent.postMessage({type:"written-draft",action:"list"},location.origin)
 }
 window.addEventListener("message",e=>{
  if(e.source!==parent||parent===window||e.origin!==location.origin||e.data?.type!=="written-result")return
  if(e.data.list&&(e.data.mediaTarget||e.data.fromProfile)){
-   if(busy6){
+   if(busy6||changing13()){
      waiting12=true
      el("waiting12").hidden=false
      return
@@ -301,7 +301,7 @@ window.addEventListener("message",e=>{
      select6(media.tab)
      if(pending11)pending11.target=media.version
      requestAnimationFrame(()=>el("media11").scrollIntoView({block:"center"}))
-   }else refresh11()
+   }else if(!changing13())refresh11()
    saved8.replaceChildren(...list.map(r=>new Option(new Date(r.time).toLocaleString("tr-TR")+" · "+r.title,r.version)))
    if(version)saved8.value=version
    if(e.data.fromProfile&&!busy6){
@@ -319,10 +319,19 @@ window.addEventListener("message",e=>{
  message8.textContent=message||""
 })
 var pending11,version11
+function changing13(){return pending11&&pending11.action!=="check"}
+function protect13(on){
+ document.querySelectorAll(".modes button,#jump12,#record6,#load6,#remove6,#save11,#read11,#remove11").forEach(b=>b.disabled=on)
+}
+function release13(){
+ clearTimeout(pending11?.timer)
+ if(changing13())protect13(false)
+ pending11=null
+}
 function refresh11(){
  const panel=el("media11")
  panel.hidden=!tab||busy6||el("draft8").dataset.ready!=="yes"
- pending11=null
+ release13()
  version11=null
  el("info11").textContent=""
  if(panel.hidden)return
@@ -342,7 +351,13 @@ function request11(action){
  }
  if(action==="remove"&&!confirm("Bu cihazdaki kayıtlı medya taslağı silinsin mi?"))return
  const id=crypto.randomUUID()
- pending11={id,action}
+ const timer=setTimeout(()=>{
+   if(pending11?.id!==id)return
+   release13()
+   el("msg11").textContent="İşlem sonucu alınamadı. Dosyanızı indirin ve kayıt durumunu sekmeye yeniden girerek kontrol edin."
+ },30000)
+ pending11={id,action,timer,original:payload.blob,fields:payload.fields}
+ if(changing13())protect13(true)
  el("msg11").textContent="İşleniyor…"
  parent.postMessage({type:"media-draft",tab,action,id,version:version11,...payload},location.origin)
 }
@@ -350,8 +365,8 @@ for(const a of ["save","read","remove"])el(a+"11").onclick=()=>request11(a)
 window.addEventListener("message",e=>{
  const r=e.data
  if(e.source!==parent||e.origin!==location.origin||r?.type!=="media-result"||r.tab!==tab||!pending11||pending11.id!==r.id)return
- const {action,target}=pending11
- pending11=null
+ const {action,target,original,fields}=pending11
+ release13()
  const msg=el("msg11")
  if(r.error){msg.textContent=r.error;return}
  version11=r.info?.version??null
@@ -364,6 +379,11 @@ window.addEventListener("message",e=>{
  }
  if(r.conflict){msg.textContent="Taslak başka bir sekmede değişti. İşlem yapılmadı. Güncel kaydı kontrol edin.";return}
  msg.textContent=action==="remove"?"Kayıtlı taslak silindi.":action==="save"?"Medya ve katkı bilgileri kaydedildi.":r.exists?"Kayıtlı bir taslağınız var.":""
+ if(action==="save"){
+   const {body,links,...current}=snapshot8()
+   if(original!==clips[tab]?.data||JSON.stringify(fields)!==JSON.stringify(current))
+     msg.textContent="Önceki sürüm kaydedildi. Son değişiklikleri saklamak için yeniden kaydedin."
+ }
  if(r.row){
    if(busy6||!confirm("Medya ve ortak form alanları kayıtlı taslakla değiştirilsin mi? Yazı metni ve kitap bağlantıları korunur."))return
    restore8({...r.row.fields,body:body6.value,links:snapshot8().links})
