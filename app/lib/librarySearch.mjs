@@ -1,3 +1,13 @@
+export function editionCode(book){
+  const code=book.edition_id??book.editionId??book.edition??book.classic_editions?.id;
+  return typeof code==="string"&&/^\d+-[a-z]{2,3}(?:-[a-z0-9]{1,32})*$/.test(code)?code:"";
+}
+
+export function editionLabel(book){
+  const code=editionCode(book);
+  return code?" · Baskı kodu "+code:"";
+}
+
 export function copySections(copy){
   if(!copy.verified||!copy.editionId||!copy.workId||!copy.language)return [];
   return [
@@ -20,10 +30,6 @@ export function librarySearch(items, copies, catalog, names, query, language, dr
   const sealed=copies.map(copy=>({...copy,original:works.get(copy.workId)?.original??copy.original}));
   const all = [...editions, ...sealed,...drafts,...popular,...comments];
   const terms = fold(query).trim().split(/\s+/);
-  function editionCode(book){
-    const code=book.edition_id??book.editionId??book.edition;
-    return typeof code==="string"&&/^\d+-[a-z]{2,3}(?:-[a-z0-9]{1,32})*$/.test(code)?code:"";
-  }
   function matches(book) {
     if (language && book.language !== language) return false;
     const text = fold([book.title,book.author,book.original,book.book_slug,

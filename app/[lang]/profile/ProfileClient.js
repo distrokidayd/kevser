@@ -17,7 +17,7 @@ import MemberInbox from "../../components/MemberInbox";
 import {editionSection} from "../../lib/editionReturn.mjs";
 import {languageNames,workUrl,workPaths} from "../../lib/classicLabels";
 import catalog from "../../lib/klasikler.json";
-import {librarySearch} from "../../lib/librarySearch.mjs";
+import {librarySearch,editionLabel} from "../../lib/librarySearch.mjs";
 import {draftIndex} from "../../lib/translationShelf.mjs";
 import {mediaIndex,watchMediaIndex} from "../../lib/mediaSlot.mjs";
 import {writtenIndex} from "../../lib/writtenDrafts.mjs";
@@ -256,7 +256,7 @@ function MemberProfile({activeTab,section,targetId,showDemo,trialSeals,social}) 
                   <p>{filtered?"Bu seçimle eşleşen katkı yok.":"Henüz katkı taslağı kaydetmediniz."}</p>:
                   <ul>{results.comments.map(d=><li key={d.edition+":"+(d.mediaTab||0)+":"+d.version}>
                     <a href={editionSection(d.popularPath||workUrl(lang,d.id,d.language,d.edition),"sekme=katkilar")+(d.mediaTab?"#medya-taslagi-"+d.mediaTab+"-":d.written?"#yazi-surumu-":"#katki-taslak-")+d.version}>
-                      {d.title} · {languageNames[d.language]||d.language}{!d.popularPath&&d.edition&&d.edition!==d.id+"-"+d.language?" · "+d.edition:""} · {d.kind} · {d.draftTitle&&<strong>{d.draftTitle} · </strong>}{d.section}
+                      {d.title} · {languageNames[d.language]||d.language}<small style={{overflowWrap:"anywhere"}}>{editionLabel(d)}</small> · {d.kind} · {d.draftTitle&&<strong>{d.draftTitle} · </strong>}{d.section}
                     </a>{" "}<small>{d.time?new Date(d.time).toLocaleString("tr-TR"):""}</small>
                   </li>)}</ul>}
               </section>
@@ -267,7 +267,7 @@ function MemberProfile({activeTab,section,targetId,showDemo,trialSeals,social}) 
                   <p>{filtered?"Bu seçimle eşleşen taslak yok.":"Henüz kayıtlı çeviri taslağınız yok."}</p>:
                   <ul>{results.drafts.map(d=><li key={d.version}>
                     <a href={editionSection(workUrl(lang,d.id,d.language,d.editionId),"sekme=ceviriler#taslak-")+d.version}>
-                      {d.title} · {languageNames[d.language]||d.language}{d.editionId&&d.editionId!==d.id+"-"+d.language?" · "+d.editionId:""} → {d.target||"Dil seçilmedi"} · {d.section||"Bölüm belirtilmedi"}
+                      {d.title} · {languageNames[d.language]||d.language}<small style={{overflowWrap:"anywhere"}}>{editionLabel(d)}</small> → {d.target||"Dil seçilmedi"} · {d.section||"Bölüm belirtilmedi"}
                     </a>{" "} <small>{new Date(d.time).toLocaleString("tr-TR")}</small>
                   </li>)}</ul>}
               </section>

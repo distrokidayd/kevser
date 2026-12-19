@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {librarySearch,copySections} from "../app/lib/librarySearch.mjs";
+import {librarySearch,copySections,editionLabel} from "../app/lib/librarySearch.mjs";
 
 const catalog=JSON.parse(readFileSync(new URL("../app/lib/klasikler.json",import.meta.url),"utf8"));
 const items=[["1497","en","pending"],["1497","grc","owned"],["246","en","owned"]]
@@ -59,4 +59,12 @@ test("Aynı dilde baskı kodu kitap, mühür, çeviri ve medya taslaklarını ay
   assert.ok(r.suggestions.includes(codes[1]));
   assert.ok(!r.suggestions.includes("private-code"));
   assert.deepEqual(find("","fa").suggestions,[]);
+});
+
+test("Raf, mühür ve taslakta aranabilen ortak baskı etiketi",()=>{
+  for(const row of [{edition_id:"246-tr-b"},{editionId:"246-tr-b"},{edition:"246-tr-b"},{classic_editions:{id:"246-tr-b"}}])
+    assert.equal(editionLabel(row)," · Baskı kodu 246-tr-b");
+  assert.equal(editionLabel({editionId:"246-fa"})," · Baskı kodu 246-fa");
+  for(const row of [{seal_code:"secret"},{edition:"popular-demo-tr"},{editionId:"246-fa?a"}])
+    assert.equal(editionLabel(row),"");
 });

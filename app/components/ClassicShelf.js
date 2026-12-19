@@ -1,4 +1,5 @@
 "use client";
+import {editionLabel} from "../lib/librarySearch.mjs";
 import {editionDetail,editionReturn} from "../lib/editionReturn.mjs";
 import {classicShelves} from "../lib/classicTrial.mjs";
 import {useState} from "react";
@@ -57,7 +58,7 @@ export function ClassicLibrary({lang,library,filtered}){
  const ed=i.classic_editions,book=books.find(b=>b.id===ed?.work_id);
  const path=status==="unknown"?null:workUrl(lang,ed.work_id,ed.language,ed.id||i.edition_id);
  return <li key={i.edition_id} style={{marginBlock:12}}>
- {path?<a href={path}>{book.title} · {languageNames[ed.language]||ed.language}</a>:<span>{book?.title||"Baskı"} · Baskı bilgileri doğrulanamadı.</span>}
+ {path?<a href={path}>{book.title} · {languageNames[ed.language]||ed.language}<small style={{overflowWrap:"anywhere"}}>{editionLabel(i)}</small></a>:<span>{book?.title||"Baskı"} · Baskı bilgileri doğrulanamadı.</span>}
  {status==="pending"&&" · "+priceText(ed.price_kurus)}
  {status==="free"&&<> · <a href={editionReturn(path)}>Ücretsiz edinimi onayla →</a></>}
  {status==="owned"&&<> · <a href={"/api/classic-access/"+encodeURIComponent(i.edition_id)+"?lang="+lang}>Baskıyı aç</a></>}

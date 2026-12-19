@@ -303,3 +303,8 @@ Aynı tarayıcıda kitap sayfası bir görüntü veya ses taslağını kaydetti�
 Aynı dildeki farklı baskılar baskı koduyla aranabiliyor. Arama kitaplar, mühürlü nüshalar, çeviriler ve katkı taslaklarında baskı kimliğini koruyor. Katkı türü, bölüm ve taslak başlığı da eşleşiyor. Seçili dile göre baskı kodu ve taslak adı öneriliyor. Mühür kodu aramaya eklenmedi. Mevcut taslak bağlantıları baskı parametresini koruyor.
 
 257 test geçti. Sırada kitaplık ekranındaki sonuçlarda ve mühürlü nüshalarda baskı kodlarının görünürlüğünü ve farklı baskıları ayırt etme kolaylığını incele.
+## 19 Aralık 2026 · Kitaplıkta baskı kimliği
+
+Klasik rafında, doğrulanmış mühürlü nüshada, yazı, medya ve çeviri taslaklarında aramada kullanılan baskı kodu gösteriliyor. Aynı dilin farklı baskıları filtre uygulandıktan sonra da ayırt edilebiliyor. Mühür kodları bu etiketin kaynağı olamaz. Örnek popüler kitaplar için yapay baskı kodu gösterilmiyor.
+
+258 test geçti. Sırada katalogdan kitaplığa geçişte sepette bekleyen ve edinilmiş farklı baskıların ayrımı ile fiyat değişikliği durumlarını kontrol et.
