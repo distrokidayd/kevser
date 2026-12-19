@@ -72,3 +72,19 @@ export async function catalogDraft(member,row,value,expected=null){
    return result?{...checkDraft(row,result),version:result.version}:undefined;
  }finally{db.close()}
 }
+
+// Read-only comparison. Never put draft data into a purchase or catalogue record.
+export function previewShelf(rows,selected,draft){
+ const sameGroup=rows.filter(row=>!!row.sample===!!selected.sample);
+ const work=row=>row.sample?row.id:row.work_id;
+ const neighbors=new Map();
+ for(const row of sameGroup){
+   if(work(row)===work(selected))continue;
+   if(!neighbors.has(work(row))||row.is_original)neighbors.set(work(row),row);
+ }
+ const cards=[selected,...Array.from(neighbors.values()).slice(0,3)];
+ return cards.map((row,i)=>({
+   row,price:i===0&&draft?draft.price:row.price_kurus,
+   url:i===0&&draft?draft.url:null
+ }));
+}

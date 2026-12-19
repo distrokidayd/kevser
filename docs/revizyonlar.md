@@ -233,3 +233,7 @@ Sırada yönetici mühür oluşturma ve fiyat yönetimi ekranlarında aynı dild
 ## 19 Aralık 2026 · Yönetim ekranında baskı seçimi
 Mühür oluşturma ve fiyat/kapak taslaklarının seçim listelerinde baskı kodu, eser, dil, tür ve yazar aynı sırada gösteriliyor. Seçilen baskı kodu formda da okunabiliyor. Mühür oluşturmanın kapalı olduğu önizlemede düğme devre dışı ve nedeni görünür. Aynı dildeki çevirilerin ayrı taslak anahtarları örnek verilerle kontrol edildi. 238 test geçti. Gerçek mühür oluşturulmadı.
 Sırada yönetici kapak ve fiyat taslaklarını katalogda geçici olarak görme ve geri alma akışını incelemek var. Gerçek fiyat veya satış kaydı değişmeyecek.
+
+## 19 Aralık 2026 · Taslağı katalog rafında karşılaştırma
+Yönetim panelindeki kapak ve fiyat taslaklarında “Katalogda karşılaştır” açıldığında seçilen baskı ilk kartta, aynı gruptaki en fazla üç başka eser yanında gösteriliyor. Taslak ve mevcut hâl arasında geçiş kaydı değiştirmiyor. Karşılaştırmada alışveriş işlemi yok. 240 test geçti. Geçici Chrome profilinde yerel taslak kaydı, sürüm çakışması ve silme denetimleri doğrulandı.
+Sırada yönetici panelinde kayıtlı kapak ve fiyat taslağı bulunan baskıları listede işaretlemek ve kolayca bulmak var. Canlı katalog değişmeyecek.

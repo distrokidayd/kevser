@@ -4,14 +4,39 @@ import {useAuth} from "@clerk/nextjs";
 import books from "../lib/klasikler.json";
 import samples from "../lib/popularSamples.json";
 import {languageNames,priceText} from "../lib/classicLabels";
-import {adminEditionLabel,catalogRows,editablePrice,amount,catalogDraft,checkDraft} from "../lib/catalogDraft.mjs";
+import shelf from "./illustrated.module.css";
+import {previewShelf,adminEditionLabel,catalogRows,editablePrice,amount,catalogDraft,checkDraft} from "../lib/catalogDraft.mjs";
 import {Cover} from "./IllustratedCatalog";
 
 const field={padding:10,maxWidth:"100%",borderRadius:8,color:"#0f3641",background:"#fff",border:"1px solid #9fafa9"};
 const button={...field,background:"#145553",color:"white",cursor:"pointer"};
 const asPrice=n=>(n/100).toFixed(2).replace(".",",");
 
-function Draft({member,row,dirty,change,busy,lock}){
+function ShelfPreview({rows,row,value,url}){
+ const [showDraft,toggle]=useState(true);
+ const cards=previewShelf(rows,row,showDraft?{price:value,url}:null);
+ return <details style={{width:"100%",minWidth:0}}>
+  <summary style={{cursor:"pointer",fontWeight:600,paddingBlock:10}}>Katalogda karşılaştır</summary>
+  <p>İlk kart seçtiğiniz baskıdır. Diğer kitaplar mevcut katalogdan gösterilir.</p>
+  <div role="group" aria-label="Katalog görünümü" style={{display:"flex",flexWrap:"wrap",gap:8,marginBottom:10}}>
+   {[[true,"Taslağı göster"],[false,"Mevcut hâlini göster"]].map(([draft,label])=>
+     <button key={label} type="button" aria-pressed={showDraft===draft} style={showDraft===draft?button:field} onClick={()=>toggle(draft)}>{label}</button>)}
+  </div>
+  <div className={row.sample?shelf.day:shelf.night} style={{background:"var(--bg)",color:"var(--text)",padding:"18px 12px 32px",borderRadius:12}}>
+   <div className={shelf.grid} style={{gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,195px),1fr))"}}>
+    {cards.map(({row:book,price,url:art},idx)=>
+     <article key={book.id} className={shelf.card} style={{minWidth:0,overflowWrap:"anywhere",outline:idx===0?"2px solid #ce9739":"none",background:"var(--card)",borderRadius:10}}>
+      {art?<img alt={book.title+" taslak kapağı"} src={art} style={{width:150,maxWidth:"100%",height:204,objectFit:"contain",margin:"0 auto 18px"}}/>:<Cover {...book}/>}
+      <small>{idx===0?(showDraft?"Taslak · ":"Mevcut · "):""}{languageNames[book.language]||book.language}</small>
+      <h2>{book.title}</h2><p>{book.author}</p>
+      <strong style={{marginTop:"auto"}}>{price===null?"Fiyatı kontrol edin":price?priceText(price):"Ücretsiz"}</strong>
+     </article>)}
+   </div>
+  </div>
+ </details>
+}
+
+function Draft({member,row,rows,dirty,change,busy,lock}){
  const [input,price]=useState(asPrice(row.price_kurus)),[file,cover]=useState(null);
  const [url,preview]=useState(""),[message,tell]=useState("");
  const [version,mark]=useState(null),[conflict,stale]=useState(false);
@@ -85,6 +110,7 @@ function Draft({member,row,dirty,change,busy,lock}){
      <div role="status">{message}</div>
      {conflict&&<button style={field} onClick={refresh}>Güncel taslağı yükle</button>}
    </fieldset>
+   <ShelfPreview rows={rows} row={row} value={value} url={url}/>
  </div>
 }
 export default function CatalogAdmin(){
@@ -115,6 +141,6 @@ export default function CatalogAdmin(){
        {result.rows.filter(r=>!!r.sample===sample).map(r=><option key={r.id} value={r.id}>{adminEditionLabel(r,languageNames)}</option>)}
      </optgroup>)}
    </select></label>
-   {row&&<Draft key={JSON.stringify([userId,row.id])} busy={busy} lock={lock} member={userId} row={row} dirty={dirty} change={change}/>}
+   {row&&<Draft key={JSON.stringify([userId,row.id])} busy={busy} lock={lock} member={userId} rows={result.rows} row={row} dirty={dirty} change={change}/>}
  </section>
 }
