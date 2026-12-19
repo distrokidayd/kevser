@@ -31,7 +31,13 @@ export async function GET(req){
  if(input.before&&!validId(input.before))return json({},400);
  if(!args)return json({},400);
  const {data,error}=await classicDb().rpc("room_page",{...args,p_before:input.before||null});
- return error?json({},503):json(data);
+ if(error)return json({},503);
+ if(data.signed&&process.env.KEVSER_SUHUF==="enabled"&&data.items.length){
+   const lookup=await classicDb().from("suhuf_pages").select("member,handle").eq("visible",true).in("member",[...new Set(data.items.map(m=>m.member))]);
+   const handles=new Map((lookup.data||[]).map(row=>[row.member,row.handle]));
+   for(const m of data.items)m.handle=handles.get(m.member);
+ }
+ return json(data);
 }
 export async function POST(req){
  if(!enabled()||req.headers.get("origin")!==new URL(req.url).origin)return json({},403);

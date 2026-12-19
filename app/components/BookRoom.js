@@ -80,6 +80,7 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
      <time>{new Date(m.created_at).toLocaleString("tr-TR")}</time>
      {current.signed?<details><summary>{m.name}</summary>
       <Controls target={m.member} name={m.name} kind="member" enabled={relations} userId={userId}/>
+      {m.handle&&<a href={"/@"+m.handle}>Sayfasına git →</a>}
      </details>:<strong>***</strong>}
      {m.has_image&&<img src={"/api/book-room?"+new URLSearchParams({book,image:m.id})} alt={m.title||"Etkinlik görseli"} loading="lazy" style={{width:"100%",borderRadius:9,marginTop:10}}/>}
      {m.title&&<h3>{m.title}</h3>}

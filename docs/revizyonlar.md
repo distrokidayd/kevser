@@ -77,3 +77,9 @@ Sağ ortadaki sabit balondan kitap bazında Kitap Grubu ve Etkinlik / Duyuru aç
 20261219_event_images.sql ile etkinlikler için özel depolama bağlantısı ve oda geçmişine erişim eklendi. JPEG, PNG ve WebP için deneme sınırı 3 MiB. Görsel yüklemeden önce ve etkinlik açılırken 400 puan koşulu kontrol edilir. Görsel kimliği genel akışa verilmez. 50 kayıtlık sayfalarda aynı anda girilen 57 mesajı ve farklı bölümlerin ayrımını iki izole kurulumda doğruladık. 180 Node testi geçti. Gerçek depolama ve mesajlaşma kapalı kaldı.
 
 Sıradaki iş merkezi /@kullanıcı Suhuf sayfası. Önce middleware.js dil yönlendirmesini ve yazar bağlantılarını incele. Benzersiz kullanıcı adı, gizli profil ve görünür sekme kurallarını sunucuda denetle. Sohbette yalnız izinli kullanıcılar için Sayfasına git bağlantısı ekle. Örnek Suhuf.html ve docs/suhuf.md kararlarını kullan.
+
+## Suhuf başlangıcı
+
+/tr/suhuf görünüm denemesi ve /@kollektif biçiminde yönlendirme eklendi. 20261219_suhuf.sql ve ayrı test ortamında KEVSER_SUHUF gerekli. İsim benzersiz ve kayıttan sonra sabit. İlk ayar gizli. Üç tema, sütun seçimi, sekme sırası ve tekil gizleme desteklenir. Sunucu görünür ve izinli içerikleri döndürür. Sohbet kimliklerinde sayfa bağlantısı yalnız açık sayfalar için gelir. 181 Node testi ve 33 dosyalı iki izole kurulum geçti. Örnek hesaba gerçek kayıt eklenmedi.
+
+Sıradaki iş profil sayfasından /tr/suhuf düzenleyicisine erişim, özel kapak, fotoğraf, yazı tipi ve hareketli zemin. Ardından bağımsız gönderiler ve sabitleme, sosyal ağlara paylaşım ve üç seçenekli IFTTT aktarımı. Eserlerim ve Suhuf sekmeleri henüz boş. Üretim ve gerçek sosyal paylaşımlar kapalı kalacak.

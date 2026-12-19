@@ -19,6 +19,12 @@ export default clerkMiddleware((auth, req) => {
     return NextResponse.next();
   }
 
+  const profile=pathname.match(/^\/(?:@|%40)([a-z0-9_]{3,32})\/?$/i);
+  if(profile){
+    const target=req.nextUrl.clone();
+    target.pathname="/tr/suhuf/"+profile[1].toLowerCase();
+    return NextResponse.rewrite(target);
+  }
   const hasLang = langs.some((lang) => pathname === `/${lang}` || pathname.startsWith(`/${lang}/`));
 
   if (hasLang) {

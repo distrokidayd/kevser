@@ -1,0 +1,14 @@
+.page{--ink:#113a39;--paper:#fffdf7;--bg:#f5f1e6;--line:#d8d1c0;--accent:#956025;background:var(--bg);color:var(--ink);min-height:100vh;font:18px/1.55 Georgia,serif;overflow-wrap:anywhere;padding-bottom:60px}
+.page[data-theme=night]{--ink:#faf0d9;--paper:#102f40;--line:#365665;--accent:#f5c47c;--bg:#081d29}
+.page[data-theme=rose]{--ink:#632837;--accent:#97542c;--line:#e3c9bd;--paper:#fffaf3;--bg:#f6e8df}
+.cover{background:linear-gradient(95deg,#f6e5cb 5%,#f6e5cbdd 36%,transparent 85%),url('/kevser/bogaz.jpg') center/cover;color:#103532;border-bottom:2px solid #af894e}
+.cover>div,.page nav,.settings,.feed{width:min(1100px,92%);margin:auto}
+.cover>div{padding:55px 0;min-height:170px}.cover small{letter-spacing:3px;font:600 13px system-ui}.cover h1{font:clamp(38px,6vw,76px)/1 Georgia;margin:15px 0}
+.cover p{max-width:510px;white-space:pre-wrap}.settings{padding:20px 0;border-bottom:1px solid var(--line)}
+.settings summary{cursor:pointer;font-size:21px}.settings fieldset,.page nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center;border:none;padding:18px 0}
+.settings section{width:100%}.settings section div{display:flex;align-items:center;gap:8px;padding:4px;border-bottom:1px solid var(--line)}
+.settings section label{flex:1}.settings label{font:15px system-ui}.settings input:not([type=checkbox]),.settings textarea,.settings select{display:block;background:var(--paper);color:inherit;font:inherit;padding:10px;border-radius:8px;border:1px solid var(--line)}
+.page button{font:inherit;background:var(--paper);color:inherit;border-radius:24px;border:1px solid var(--line);padding:6px 14px;cursor:pointer}
+.page button[aria-pressed=true],.settings>fieldset>button{background:#0b4644;color:#fff6df}.page button:disabled{opacity:.4}
+.feed{display:grid;gap:20px}.feed article{padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}.feed small{color:var(--accent)}.feed p{white-space:pre-wrap}
+@media(min-width:760px){.feed[data-two=true]{grid-template-columns:repeat(2,minmax(0,1fr))}}
