@@ -1,7 +1,7 @@
 "use client";
 import {useState,useEffect} from "react";
 import {useAuth} from "@clerk/nextjs";
-import {watchSelectionReview,roundImpact,recommendedGroups} from "../lib/roundImpact.mjs";
+import {policyForm,watchSelectionReview,roundImpact,recommendedGroups} from "../lib/roundImpact.mjs";
 import ReaderMedia from "./ReaderMedia";
 
 const mediaNames={video:"Video",audio:"Ses kaydı",image:"Görsel"};
@@ -45,15 +45,7 @@ export default function SelectionAdmin(){
 function SelectionReview({sessionId}){
   const [slug,setSlug]=useState("");
   const [data,setData]=useState(null);
-  const [main,setMain]=useState("");
-  const [overall,setOverall]=useState("");
-  function resetPolicy(policy){
-    setFloor(String(policy.removal_floor));
-    setMain(String(policy.minimum_main??200));
-    setOverall(String(policy.minimum_overall??300));
-    setConfirmed(false);
-  }
-  const [floor,setFloor]=useState("");
+  const [draft,setDraft]=useState({});
   const [busy,setBusy]=useState(false);
   const [notice,setNotice]=useState("");
   const [revision,setRevision]=useState(0);
@@ -75,7 +67,7 @@ function SelectionReview({sessionId}){
       const snapshot=await result.json();
       if(!controller.signal.aborted){
         setData(snapshot);
-        resetPolicy(snapshot.policy);
+        setDraft(previous=>policyForm(snapshot.policy,previous).pending);
       }
     }
     load().catch(()=>{if(!controller.signal.aborted)setData(false)});
@@ -83,14 +75,14 @@ function SelectionReview({sessionId}){
   },[slug,revision,sessionId]);
   async function save(event){
     event.preventDefault();
-    if(data.readOnly||busy||!changed)return;
+    if(data.readOnly||busy||!changed||conflicts.length)return;
     setBusy(true);
     try{
       const result=await fetch("/api/admin/selection",{method:"POST",headers:{"Content-Type":"application/json","x-kevser-session":sessionId},
         body:JSON.stringify({...(available?{minimumMain:Number(main),minimumOverall:Number(overall)}:{}),floor:Number(floor),version:data.policy.changed_at})});
       if(result.status===409)setNotice("Ayar başka bir oturumda değişti. Güncel değeri kontrol edin.");
       else if(!result.ok)throw Error();
-      else setNotice("Seçim ayarları kaydedildi.");
+      else {setDraft({});setNotice("Seçim ayarları kaydedildi.")}
       setRevision(n=>n+1);
     }catch{setNotice("Kaydetme doğrulanamadı. Tekrar deneyin.")}
     finally{setBusy(false)}
@@ -111,6 +103,12 @@ function SelectionReview({sessionId}){
   }
   if(data===false)return <button onClick={()=>setRevision(n=>n+1)}>Baskı ayarlarını yeniden yükle</button>;
   if(!data)return null;
+  const {saved,values:{main,overall,floor},conflicts}=policyForm(data.policy,draft);
+  function edit(key,value){
+    setDraft(previous=>policyForm(data.policy,{...previous,[key]:{base:previous[key]?.base??saved[key],value}}).pending);
+    setConfirmed(false);setNotice("");
+  }
+  const labels={main:"Asıl puan",overall:"Genel puan",floor:"Silme baremi"};
   const r=data.round;
   const impact=roundImpact(r,Number(floor));
   const available=data.policy.minimum_main!=null&&data.policy.minimum_overall!=null;
@@ -121,14 +119,14 @@ function SelectionReview({sessionId}){
     <form onSubmit={save}>
       <fieldset disabled={busy||!available||data.readOnly}>
         <legend>Nitelikli katkı koşulları</legend>
-        <label>En az asıl puan <input type="number" min="0" max="2147483647" required value={main} onChange={e=>{setMain(e.target.value);setConfirmed(false);setNotice("")}}/></label>
-        <label> veya en az genel puan <input type="number" min="0" max="2147483647" required value={overall} onChange={e=>{setOverall(e.target.value);setConfirmed(false);setNotice("")}}/></label>
+        <label>En az asıl puan <input type="number" min="0" max="2147483647" required value={main} onChange={e=>{edit("main",e.target.value)}}/></label>
+        <label> veya en az genel puan <input type="number" min="0" max="2147483647" required value={overall} onChange={e=>{edit("overall",e.target.value)}}/></label>
         <p>Koşullardan biri yeterlidir. Baskı sırası yalnızca asıl puana göre belirlenir.</p>
         {!available&&<p>Önerilen eşikler gösteriliyor. Veritabanı güncellemesi bekleniyor.</p>}
       </fieldset>
-      <label>Tüm kitaplar için alt barem <input type="number" disabled={busy} min="-2147483648" max="-1" required value={floor} onChange={e=>{setFloor(e.target.value);setConfirmed(false);setNotice("")}}/></label>
+      <label>Tüm kitaplar için alt barem <input type="number" disabled={busy} min="-2147483648" max="-1" required value={floor} onChange={e=>{edit("floor",e.target.value)}}/></label>
       {data.readOnly&&<p>Deneme modunda baremi değiştirebilir ve etkisini inceleyebilirsiniz. Ayarlar ve baskılar kaydedilmez.</p>}
-      {changed&&<button type="button" disabled={busy} onClick={()=>resetPolicy(data.policy)}>Kayıtlı değere dön</button>}
+      {changed&&<button type="button" disabled={busy} onClick={()=>{setDraft({});setConfirmed(false);setNotice("")}}>Kayıtlı değere dön</button>}
       {changed&&!limitsChanged&&r?.remaining===0&&!impact&&<p role="status">Deneme hesaplanamadı. Geçerli bir negatif tam sayı girin. Sorun sürerse baskı verilerinin güncellenmesi gerekir.</p>}
       {changed&&!limitsChanged&&impact&&<aside aria-live="polite" style={{padding:16,background:"#fff2d1",borderRadius:12,marginBlock:12}}>
         <strong>{data.books.find(book=>book.slug===data.selected)?.title} · Kaydedilmemiş barem denemesi</strong>
@@ -136,7 +134,12 @@ function SelectionReview({sessionId}){
         <p>{impact.carried} katkı kalır. Sonraki eşik {r.nextThreshold} olarak korunur. {impact.needed} yeni katkı gerekir.</p>
         {impact.excluded.length>0&&<details><summary>Etkilenen katkılar</summary>{impact.excluded.map(item=><Candidate key={item.id} entry={item} slug={data.selected} mediaEnabled={data.mediaEnabled} replyPlayback={data.replyPlayback}/>)}</details>}
       </aside>}
-      {!data.readOnly&&<button disabled={busy||!changed}>Seçim ayarlarını kaydet</button>}
+      {conflicts.map(key=><aside key={key} style={{padding:12,background:"#fff2d1",marginBlock:10}}>
+        <p role="alert">{labels[key]} değişti. Kayıtlı değer {saved[key]}, sizin girdiğiniz değer {draft[key].value||"boş"}.</p>
+        <button type="button" onClick={()=>edit(key,saved[key])}>Kayıtlı değeri kullan</button>{" "}
+        <button type="button" onClick={()=>setDraft(prev=>({...prev,[key]:{...prev[key],base:saved[key]}}))}>Girdiğim değeri koru</button>
+      </aside>)}
+      {!data.readOnly&&<button disabled={busy||!changed||conflicts.length>0}>Seçim ayarlarını kaydet</button>}
     </form>
     <p role="status">{notice}</p>
     {r && <>

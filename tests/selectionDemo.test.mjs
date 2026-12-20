@@ -32,7 +32,7 @@ test("Örnek eşik değişimleri günlük oyları ve gerçek ayarları kullanmad
  assert.equal(selectionDemo(10,390).count,40);
 });
 
-import {matchesSelectionSession,watchSelectionReview} from "../app/lib/roundImpact.mjs";
+import {policyForm,matchesSelectionSession,watchSelectionReview} from "../app/lib/roundImpact.mjs";
 test("Yönetici onayı oturum ve sayfa değişiminde yeniden alınır",()=>{
  const headers=new Headers({"x-kevser-session":"session-a"});
  assert.ok(matchesSelectionSession(headers,"session-a"));
@@ -50,4 +50,18 @@ test("Yönetici onayı oturum ve sayfa değişiminde yeniden alınır",()=>{
  win.dispatchEvent(back);
  doc.dispatchEvent(new Event("visibilitychange"));
  assert.deepEqual(actions,["clear","clear","reload"]);
+});
+
+test("Eşik taslağı yalnız değiştirilen alanları korur ve çakışmaları ayırır",()=>{
+ const policy={minimum_main:200,minimum_overall:300,removal_floor:-200};
+ const draft={main:{value:"250",base:"200"},floor:{value:"",base:"-200"}};
+ assert.deepEqual(policyForm(policy,draft).values,{main:"250",overall:"300",floor:""});
+ const other={...policy,minimum_overall:380,minimum_main:225};
+ const result=policyForm(other,draft);
+ assert.deepEqual(result.values,{main:"250",overall:"380",floor:""});
+ assert.deepEqual(result.conflicts,["main"]);
+ assert.deepEqual(policyForm(other,result.pending).conflicts,["main"]);
+ assert.deepEqual(policyForm(other,{...draft,main:{value:"250",base:"225"}}).conflicts,[]);
+ assert.deepEqual(policyForm({...policy,minimum_main:250},draft).pending,{floor:draft.floor});
+ assert.deepEqual(policyForm(policy,{}).values,policyForm(policy,{}).saved);
 });

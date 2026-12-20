@@ -36,3 +36,18 @@ export function watchSelectionReview(win,doc,clear,reload){
    win.removeEventListener("pageshow",restore);
  };
 }
+
+// A pending field remembers the server value the editor started from.
+export function policyForm(policy,draft){
+  const saved={main:String(policy.minimum_main??200),overall:String(policy.minimum_overall??300),floor:String(policy.removal_floor)};
+  const values={...saved},pending={},conflicts=[];
+  for(const key of Object.keys(saved)){
+    const edit=draft[key];
+    if(!edit||edit.value===saved[key])continue;
+    if(key!=="floor"&&(policy.minimum_main==null||policy.minimum_overall==null))continue;
+    values[key]=edit.value;
+    pending[key]=edit;
+    if(edit.base!==saved[key])conflicts.push(key);
+  }
+  return {saved,values,pending,conflicts};
+}

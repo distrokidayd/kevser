@@ -765,3 +765,7 @@ Deneme yönetim ekranı seçim kayıtlarını sorgulamak yerine 90 yapay katkın
 ## 20 Aralık 2026 · Seçim onayının oturuma bağlanması
 
 Seçim listesi, eşik güncellemesi ve baskı kaydında yönetici yetkisinin yanında açık oturum eşleşmesi de aranıyor. Sekme gizlenince onay kaldırılıyor. Tarayıcı belleğinden dönüşte kayıtlı ayarlar ve adaylar yeniden yükleniyor. Kaydedilmemiş eşik değişiklikleri geri dönüşte sıfırlanıyor. 365 test ve eski listeyle kayıt girişiminin reddini içeren iki yalıtılmış seçim denemesi geçti. Gerçek yönetici hesabıyla işlem yapılmadı. Sırada bekleyen eşik düzenlemelerini geri dönüşte silmeden güncel ayarlarla karşılaştırmak var.
+
+## 20 Aralık 2026 · Yönetici eşiklerinde çakışma denetimi
+
+Eser değiştirildiğinde, sayfa tarayıcı belleğinden açıldığında veya eski sürümle kaydetme reddedildiğinde aynı oturumdaki düzenlemeler korunuyor. Değiştirilmemiş alanlar güncelleniyor. Aynı alan başka yerde değiştiyse kayıtlı değerle taslak yan yana gösteriliyor. Her çakışma çözülmeden kaydetme düğmesi açılmıyor. Taslak yalnız bileşen belleğinde, oturum değişince temizleniyor. 366 test ve iki yalıtılmış seçim denemesi geçti. Sırada seçimde önerilen yanıtların ve silinmiş içeriklerin paketlemedeki durumunu karşılaştırmak var.
