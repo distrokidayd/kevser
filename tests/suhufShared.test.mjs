@@ -119,3 +119,21 @@ test("Alıntı kaydedilirken sadece güncel ve aynı kaynağa ait önizleme gös
  }
  assert.deepEqual(await currentQuote({},"src"),{quoted:true,reference:null});
 });
+
+import {independentDraft,postInput} from "../app/lib/suhufPosts.mjs";
+test("Kaynağı kapanan yeni alıntı yalnız yazarın kendi dosyası ve metniyle taslak olur",()=>{
+ const file=new Blob(["kişisel ses"]);
+ const draft={revision:0,key:"p-"+crypto.randomUUID(),quoted:true,quoteId:"hidden-source",
+   reference:null,kind:"note",title:"Başlık",body:"Kendi yazım",source:"",published:true,pinned:false,
+   media:"audio",localFile:file,handle:"hidden-user"};
+ const saved=independentDraft(draft);
+ assert.equal(saved.localFile,file);
+ assert.equal(saved.body,draft.body);
+ assert.equal(saved.media,"audio");
+ assert.equal(postInput(saved).published,false);
+ assert.equal(JSON.stringify(saved).includes("hidden-"),false);
+ assert.equal(independentDraft({...draft,localFile:null}).media,null);
+ assert.deepEqual(visitorItems({...page,items:[saved]},"posts"),[]);
+ for(const patch of [{revision:1},{quoted:false},{quoteId:null},{reference:{excerpt:"Kaynak"}}])
+   assert.equal(independentDraft({...draft,...patch}),null);
+});

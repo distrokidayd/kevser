@@ -597,3 +597,7 @@ Aynı aktarımın Suhuf ve kaynak sekmesindeki kartları ayrı paylaşım menül
 ## 20 Aralık 2026 · Suhuf alıntılarının güncelliği
 
 Alıntı içeren bir gönderi kaydedilince düzenleyici, kaynak metnini yeniden doğruluyor. Kaynak gizlenmiş veya sorgu başarısız olmuşsa eski metin gösterilmiyor. Üyenin yazısı korunuyor. Kaynak medyasına erişimin sayfa, sekme ve gönderi gizlendiğinde kapandığı yerel veritabanında sınandı. 326 test, temiz kurulum ve yükseltme geçti. Ayrı önizlemedeki yapay alıntı denemesi geri alındı. Sırada kaynağı kapanan yeni alıntılarda üyenin yazısını bağımsız taslak olarak koruma seçeneği var.
+
+## 20 Aralık 2026 · Kaynağı kapanan alıntıda taslak seçeneği
+
+Yeni alıntının kaynağı gizlendiğinde üye “Alıntı olmadan taslağa kaydet” ile kendi yazısını ve eklediği dosyayı saklayabilir. Kaynak kimliği, önizlemesi ve kaynak medyası aktarılmaz. Bu işlem yayımlama yapmaz. 327 test geçti. Önizleme veritabanında kapalı kaynağın reddi ve aynı gönderi kimliğiyle kaydedilen bağımsız taslağın ziyaretçiden gizlenmesi doğrulandı, işlem geri alındı. Sırada Suhuf dış kaynak tercihlerinde taslakların onay ve görünürlük geçişleri var.

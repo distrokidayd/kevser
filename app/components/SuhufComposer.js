@@ -1,6 +1,6 @@
 "use client";
 import {useState} from "react";
-import {kinds,postInput} from "../lib/suhufPosts.mjs";
+import {kinds,postInput,independentDraft} from "../lib/suhufPosts.mjs";
 import SuhufMedia from "./SuhufMedia";
 import {accepted,mediaKind} from "../lib/localMedia.mjs";
 import s from "./suhuf.module.css";
@@ -8,9 +8,10 @@ export default function SuhufComposer({userId,entry,offline,done,cancel}){
  const [draft,set]=useState(entry);
  const [busy,lock]=useState(false),[error,warn]=useState("");
  const update=change=>{set(prev=>({...prev,...change}));warn("")};
- async function submit(published){
+ const rescue=independentDraft(draft);
+ async function submit(published,content=draft){
    if(busy)return;
-   const {localFile,reference,...input}={...draft,published};
+   const {localFile,reference,...input}={...content,published};
    if(input.media&&!input.body.trim())input.body={image:"Fotoğraf",video:"Görüntü aktarımı",audio:"Ses kaydı"}[input.media];
    const fields=postInput(input);
    if(!fields){warn("Metni doldurun. Makalede başlık, kitap alıntısında kaynak gereklidir.");return}
@@ -49,6 +50,10 @@ export default function SuhufComposer({userId,entry,offline,done,cancel}){
     <label>{draft.kind==="quote"?"Kitap, yazar ve sayfa":"Kaynak (isteğe bağlı)"}<input value={draft.source} onChange={e=>update({source:e.target.value})}/></label>
     <label><input type="checkbox" checked={draft.pinned} onChange={e=>update({pinned:e.target.checked})}/> Üste sabitle</label>
     <p role="status">{error||(offline?"Deneme · Bu paylaşım yalnızca bu sayfa açıkken görünür.":"Taslaklar ziyaretçilere gösterilmez.")}</p>
+    {rescue&&<div>
+      <p>Kaynak gizlenmiş olabilir. Kendi yazınızı ve eklediğiniz dosyayı alıntı olmadan saklayabilirsiniz. Taslak yalnızca size görünür.</p>
+      <button type="button" onClick={()=>submit(false,rescue)}>Alıntı olmadan taslağa kaydet</button>
+    </div>}
     <button onClick={()=>submit(false)}>{draft.published?"Taslağa geri al":"Taslağı kaydet"}</button>
     <button onClick={()=>submit(true)}>{offline?"Akışta dene":draft.published?"Güncelle":"Yayımla"}</button>
     <button onClick={cancel}>Vazgeç</button>

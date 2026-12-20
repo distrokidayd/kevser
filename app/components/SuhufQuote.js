@@ -28,7 +28,7 @@ export default function SuhufQuote({page,item,allow}){
     <p>Kaynak gizlenirse alıntı metni de gizlenir. Kendi yazınız kalır.</p>
     {draft&&<SuhufComposer userId={userId} entry={draft} offline={false} cancel={()=>panel.current.close()} done={entry=>{
       panel.current.close();
-      confirm(entry.published?"Alıntı Suhuf sayfanızda yayımlandı.":"Alıntı taslaklara kaydedildi.");
+      confirm(!entry.quoted?"Yazınız alıntı olmadan taslaklara kaydedildi.":entry.published?"Alıntı Suhuf sayfanızda yayımlandı.":"Alıntı taslaklara kaydedildi.");
     }}/>}
    </dialog>}
  </>;

@@ -107,3 +107,11 @@ export async function currentQuote(db,source){
  }catch{}
  return {quoted:true,reference};
 }
+
+// Only a new quote whose source became unavailable may be rescued this way.
+export function independentDraft(draft){
+ if(draft?.revision!==0||!draft.quoted||!draft.quoteId||draft.reference!==null)return null;
+ const {key,kind,title,body,source,pinned,localFile}=draft;
+ return {key,section:"posts",kind,title,body,source,pinned,localFile,
+   media:localFile?draft.media:null,published:false,revision:0,quoted:false};
+}
