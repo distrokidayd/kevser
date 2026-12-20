@@ -36,3 +36,17 @@ test("Katkı sayısı sabitken yeni nitelikli puan okunur, geciken eski yanıt y
  await readSelectionProgress("platon-devlet",next.signal,receive,async()=>({ok:false}));
  assert.equal(results.at(-1),false);
 });
+
+import {exampleSelection} from "../app/lib/editionShelf.mjs";
+test("Örnek baskıda 90 katkıdan 40 nitelikli olunca 20 yer açılır, arşive kayıt eklenmez",()=>{
+ for(const n of [0,39,40,41,90]){
+   const round=exampleSelection(n);
+   assert.equal(round.remaining,Math.max(40-n,0));
+   assert.equal(round.places,20);
+   assert.equal(round.total,90);
+   assert.deepEqual(editionShelf(round,[]).archive,[]);
+ }
+ assert.equal(exampleSelection(-1).waiting,0);
+ assert.equal(exampleSelection(91).waiting,90);
+ assert.equal(exampleSelection().waiting,39);
+});

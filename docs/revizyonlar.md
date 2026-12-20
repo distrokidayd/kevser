@@ -697,3 +697,7 @@ Sekme görünür olduğunda veya tarayıcı geri dönüşte sayfayı belleğinde
 ## 20 Aralık 2026 · Kitaba dönüşte seçim göstergesi
 
 Kitap sekmesine geri dönüldüğünde toplam katkı sayısı değişmemiş olsa da nitelikli katkı sayısı ve baskı eşiği tekrar alınıyor. Geciken eski sonuçlar yeni sayıyı değiştirmiyor. 90 katkıdan 39 yerine 40 tanesinin eşiği geçtiği yapay örnek, toplam 353 test ve iki yalıtılmış seçim denemesi geçti. Sonraki adım popüler kitaplarda baskı ilerlemesi ve örnek verilerin gerçek seçim kayıtlarından ayrımını kontrol etmek.
+
+## 20 Aralık 2026 · Popüler kitaplarda seçim örneği
+
+Örnek kitabın 2. baskı kapağı açılınca 90 katkıdan kaçının puan eşiğini geçtiği kaydırıcıyla denenebiliyor. 39’dan 40’a geçildiğinde seçim başlıyor. 41 ve üzerinde de değerlendirme sayısı 20 kalıyor. Örnek sayılar ve üyenin deneme notları ayrı tutuluyor. Gerçek seçim kayıtlarına yazılmıyor. 354 test geçti. Sırada popüler örneklerde kitap sohbeti ve etkinlik akışının test verisinden ayrımını kontrol etmek var.

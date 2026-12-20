@@ -1,7 +1,7 @@
 "use client";
 import {cardWindow,currentWindow,shiftCards,swipeDirection} from "../lib/readerCarousel.mjs";
 import {cardPreview} from "../lib/cardPreview.mjs";
-import {editionShelf} from "../lib/editionShelf.mjs";
+import {editionShelf,exampleSelection} from "../lib/editionShelf.mjs";
 import {findContribution} from "../lib/readerLinks.mjs";
 import {useState,useRef,useEffect} from "react";
 import {sectionLabel} from "../lib/writtenDrafts.mjs";
@@ -29,7 +29,9 @@ export default function ReaderBook({editionKey,discussionLink=()=>null,title,aut
   const view=sample?snapshot:currentReaderView(snapshot,rows,published);
   const dialog=useRef(null),start=useRef(null),anchor=useRef(null);
   const total=rows.length;
-  const {archive,current,progress}=editionShelf(round,published);
+  const [qualified,changeQualified]=useState(39);
+  const selection=sample?exampleSelection(qualified):round;
+  const {archive,current,progress}=editionShelf(selection,sample?[]:published);
   const {from,end}=currentWindow(windowState,total,current);
   const cover={title,author,tone:sample?.[4]};
   function turn(dir){move(previous=>shiftCards(currentWindow(previous,total,current),dir))}
@@ -109,7 +111,7 @@ export default function ReaderBook({editionKey,discussionLink=()=>null,title,aut
       {editionPanel&&<div className={s.actions}>{editionPanel}</div>}
     </div>
     {!showTranslations&&<>
-      <div className={s.bar}><h2>{current}. baskı için katkılar</h2>
+      <div className={s.bar}><h2>{sample?"Örnek katkılarım":current+". baskı için katkılar"}</h2>
         {!!total&&<div><button aria-label="Önceki katkılar" disabled={total<=3} onClick={()=>turn(-1)}>←</button>
           <span aria-live="polite" aria-atomic="true" aria-label={total+" katkıdan "+(from+1)+"–"+end+" arası"}>{total}/{from?from+"–":""}{end}</span>
           <button aria-label="Sonraki katkılar" disabled={total<=3} onClick={()=>turn(1)}>→</button>
@@ -148,9 +150,9 @@ export default function ReaderBook({editionKey,discussionLink=()=>null,title,aut
               {list.length?<>{list.length} katkı<br/>Tümünü gör →</>:"Bu dilde katkı yok"}</span>
           </button>)}
         <button className={s.next} onClick={()=>open({guide:true})}><Cover {...cover} number={current}/>
-          <span><strong>{current}. baskı hazırlanıyor</strong>
-          {progress&&<><progress aria-label="Baskı için toplanan katkılar" value={Math.min(progress.waiting,progress.threshold)} max={progress.threshold}/>{progress.waiting} / {progress.threshold} {round?.minimumMain!=null?"nitelikli":"özgün"} katkı<br/>
-            {progress.remaining?progress.remaining+(round?.minimumMain!=null?" nitelikli katkı daha gerekiyor":" katkı daha gerekiyor"):"Seçim eşiğine ulaşıldı"}<br/></>}
+          <span><strong>{sample?"2. baskı · Seçim örneği":current+". baskı hazırlanıyor"}</strong>
+          {progress&&<><progress aria-label={sample?"Örnek seçim ilerlemesi":"Baskı için toplanan katkılar"} value={Math.min(progress.waiting,progress.threshold)} max={progress.threshold}/>{progress.waiting} / {progress.threshold} {selection?.minimumMain!=null?"nitelikli":"özgün"} katkı<br/>
+            {progress.remaining?progress.remaining+(selection?.minimumMain!=null?" nitelikli katkı daha gerekiyor":" katkı daha gerekiyor"):"Seçim eşiğine ulaşıldı"}<br/></>}
           Bu baskı nasıl hazırlanır? →</span></button>
       </div>
     </>}
@@ -194,10 +196,19 @@ export default function ReaderBook({editionKey,discussionLink=()=>null,title,aut
         </section>}
       </article>}
       {view?.missing&&<p>Bu katkı artık bu baskıda görüntülenemiyor.</p>}
-      {view?.guide&&<><h2>{current}. baskı için seçim</h2>
+      {view?.guide&&<><h2>{current}. baskı için seçim{sample?" · Örnek":""}</h2>
+        {sample&&<section style={{background:"#f2e7ce",padding:18,borderRadius:12,color:"#173d37"}}>
+          <strong>90 katkıdan kaçı puan eşiğini geçti?</strong>
+          <p>Bu denemede sayıyı değiştirerek seçimin ne zaman başlayacağını görebilirsiniz. Kendi notlarınız bu hesaba katılmaz.</p>
+          <label>Nitelikli katkı sayısı · {qualified}
+            <input style={{display:"block",width:"100%",accentColor:"#155d53"}} type="range" min="0" max="90" value={qualified} onChange={e=>changeQualified(Number(e.target.value))}/>
+          </label>
+          <p aria-live="polite">{progress.remaining?progress.remaining+" nitelikli katkı daha gerekiyor.":"Eşiğe ulaşıldı. Asıl puanı en yüksek 20 katkı değerlendirmeye girer."}</p>
+          <button type="button" onClick={()=>changeQualified(39)}>39 katkıya dön</button>
+        </section>}
         <p>Kitabını mühürle ekleyen üyeler günde üç özgün katkı sunabilir. Her 24 saatte 100 olumlu ve 100 olumsuz puan yenilenir. Kitabın mührüne sahip okurun asıl katkıya verdiği oy dört kat ağırlık taşır. Yanıt oyları bir kat sayılır.</p>
-        {round?.minimumMain!=null&&<p>En az {round.minimumMain} asıl puan veya {round.minimumOverall} genel puan alan katkılar sayılır. Sıralamada yalnızca asıl puan kullanılır.</p>}
-        {progress&&<p>Kitap genelinde {progress.waiting} / {progress.threshold} {round?.minimumMain!=null?"nitelikli katkı":"katkı"} toplandı. {progress.remaining?"Seçim için "+progress.remaining+(round?.minimumMain!=null?" nitelikli katkı daha gerekiyor.":" katkı daha gerekiyor."):"Seçim eşiğine ulaşıldı."} Asıl puan sırasındaki ilk {progress.places} katkı değerlendirmeye alınacak.</p>}
+        {selection?.minimumMain!=null&&<p>En az {selection.minimumMain} asıl puan veya {selection.minimumOverall} genel puan alan katkılar sayılır. Sıralamada yalnızca asıl puan kullanılır.</p>}
+        {!sample&&progress&&<p>Kitap genelinde {progress.waiting} / {progress.threshold} {selection?.minimumMain!=null?"nitelikli katkı":"katkı"} toplandı. {progress.remaining?"Seçim için "+progress.remaining+(selection?.minimumMain!=null?" nitelikli katkı daha gerekiyor.":" katkı daha gerekiyor."):"Seçim eşiğine ulaşıldı."} Asıl puan sırasındaki ilk {progress.places} katkı değerlendirmeye alınacak.</p>}
         <p>Değerlendirilecek katkı sayısı, baskı eşiğinin yarısıdır. Eşik tek sayıysa sonuç yukarı yuvarlanır. Örneğin eşik 40 iken 41 nitelikli katkı da olsa ilk 20 değerlendirilir. Baskı yayımlandığında kapağına dokunarak seçilen katkıları görebilirsiniz.</p></>}
       {view?.list&&(view.list.length?<div className={s.gallery}>{view.list.map(card)}</div>:<p>Bu baskıda seçtiğiniz dilde görüntülenebilen katkı yok.</p>)}
       {row&&<><div className={s.line}>{scores(row)}<h2>{info(row).heading}</h2><button onClick={()=>open({details:row,parent:view})}>Yazar ve Ayrıntılar</button></div>

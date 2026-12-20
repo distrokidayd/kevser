@@ -29,3 +29,10 @@ export async function readSelectionProgress(bookSlug,signal,receive,request=fetc
     if(!signal.aborted)receive(false);
   }
 }
+
+// Independent teaching example, never populated from reader notes or votes.
+export function exampleSelection(qualified=39){
+ const waiting=Number.isInteger(qualified)?Math.max(0,Math.min(90,qualified)):39;
+ return {edition:2,total:90,waiting,threshold:40,remaining:Math.max(0,40-waiting),places:20,
+   minimumMain:200,minimumOverall:300,archive:[]};
+}
