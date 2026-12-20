@@ -1,3 +1,4 @@
+import {databaseKey} from "../../lib/previewKey.mjs";
 import { auth } from "@clerk/nextjs/server";
 import { createClient } from "@supabase/supabase-js";
 import {appealWindow} from "../../lib/appealWindow.mjs";
@@ -28,7 +29,7 @@ export async function POST(req){
 
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
+      databaseKey(process.env)
     );
 
     const fail=(status,error)=>Response.json({success:false,error},{status});

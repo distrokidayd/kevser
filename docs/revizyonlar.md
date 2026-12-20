@@ -447,3 +447,7 @@ Stüdyoya geri dönüldüğünde sürüm listesi yeniden okunuyor. Başka bir se
 ## 19 Aralık 2026 · Test ortamı kararı
 
 Bağlı Supabase hesabında yalnız kevserapp var ve geliştirme dalı yok. Vercel ayar adlarında ayrı test projesi tanımı yok. Değerler açılmadı, bağlantı değiştirilmedi. Rehber eksik ve eşleşmeyen ortamları ayırıyor. Kabul belgesine güvenli geçiş adımları eklendi. 288 test geçti. İki test hesabıyla uçtan uca oturum, yetki ve kalıcı kayıt denemeleri için bağımsız Supabase projesi seçimi bekleniyor. Mevcut ortak veritabanı deneme amacıyla kullanılmayacak.
+
+## 19 Aralık 2026 · Bağımsız önizleme bağlantısı
+
+kevser-preview için ayrı şema, 20 eser ve 22 baskı hazırlandı. Deneme kayıtları geri alındı. Sunucu test dalında yalnız bu projenin adresi ve anahtarıyla çalışır. Derleme sırasında Devlet baskısının okunması denetlenir. 289 yerel test geçti. Sırada ayrı test hesapları ve ek özelliklerin denetlenmesi var. Üretim ayarlarını değiştirmeyin.

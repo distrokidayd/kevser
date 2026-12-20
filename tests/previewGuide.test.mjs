@@ -34,3 +34,14 @@ test("Rehber eksik ve uyuşmayan test ortamlarını gizli değerleri göstermede
  assert.ok(!JSON.stringify(mismatch).includes("example.invalid"));
  assert.equal(mismatch.features.some(([,on])=>on),false);
 });
+
+import {databaseKey} from "../app/lib/previewKey.mjs";
+test("Kevser test connection never falls back to the shared key",()=>{
+ const ref="bkrywohaiusdzdiljadp";
+ const config={VERCEL_ENV:"preview",KEVSER_TEST_SUPABASE_REF:ref,NEXT_PUBLIC_SUPABASE_URL:"https://"+ref+".supabase.co",KEVSER_PREVIEW_SECRET_KEY:"preview",SUPABASE_SERVICE_ROLE_KEY:"shared"};
+ assert.equal(databaseKey(config),"preview");
+ assert.equal(databaseKey({...config,VERCEL_ENV:"production"}),"shared");
+ for(const k of ["KEVSER_PREVIEW_SECRET_KEY","KEVSER_TEST_SUPABASE_REF","NEXT_PUBLIC_SUPABASE_URL"])
+   assert.throws(()=>databaseKey({...config,[k]:undefined}));
+ assert.throws(()=>databaseKey({...config,NEXT_PUBLIC_SUPABASE_URL:"https://example.org"}));
+});

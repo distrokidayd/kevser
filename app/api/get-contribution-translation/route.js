@@ -1,3 +1,4 @@
+import {databaseKey} from "../../lib/previewKey.mjs";
 import { createClient } from "@supabase/supabase-js";
 
 export async function POST(req) {
@@ -16,7 +17,7 @@ export async function POST(req) {
 
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
+      databaseKey(process.env)
     );
 
     const active=await supabase.from("contributions").select("id,content").eq("type","commentary").eq("id",contributionId).eq("status","active").maybeSingle();

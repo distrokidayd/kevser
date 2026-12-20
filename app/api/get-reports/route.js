@@ -1,3 +1,4 @@
+import {databaseKey} from "../../lib/previewKey.mjs";
 import { createClient } from "@supabase/supabase-js";
 import {auth} from "@clerk/nextjs/server";
 import {reportReview,reportFields,reviewMediaType} from "../../lib/reportReview.mjs";
@@ -9,7 +10,7 @@ export async function GET() {
     if(!userId)return Response.json({success:false,error:"Giriş gerekli."},{status:401});
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
+      databaseKey(process.env)
     );
 
     const admin=userId===process.env.ADMIN_USER_ID;
