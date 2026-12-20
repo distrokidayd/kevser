@@ -11,7 +11,7 @@ if(env.VERCEL_ENV==="preview"&&(env.KEVSER_TEST_SUPABASE_REF||env.VERCEL_GIT_COM
  console.log("Kevser preview catalog verified");
  const features=[
    ["enabled","contribution_media","member_id,book_id,digest,contribution_id,object_id"],
-   [env.KEVSER_EDITION_CREDITS,"edition_member_credits","edition_id,credit_role,credited_name,member_id,profile_source"],
+   [env.KEVSER_EDITION_CREDITS,"edition_member_credits","edition_id,credit_role,credited_name,member_id,profile_source,classic_editions!inner(id,work_id,book_id,language,is_original)"],
    [env.KEVSER_READER_RELATIONS,"reader_connections","sender,recipient,accepted,created_at"],
    [env.KEVSER_READER_RELATIONS,"reader_follows","member_id,target_kind,target_id,created_at"],
    [env.KEVSER_SUHUF,"suhuf_pages","member,handle,visible,tabs,hidden,avatar,cover,wallpaper,revision,font,motion,tint"],

@@ -30,3 +30,35 @@ export async function editionMembers(db,edition,book,env=process.env){
    return result;
  }catch{return {}}
 }
+
+export function creditedWorks(rows,catalog,hidden=[]){
+ const result=new Map();
+ for(const {credited_name,credit_role,classic_editions:e} of rows){
+   if(!e||!validAnchor(e.book_id))continue;
+   const book=catalog.find(b=>b.id===e.work_id);
+   const key="w-"+e.book_id;
+   if(!book||hidden.includes(key))continue;
+   const author=credit_role==="author";
+   if(!credited_name||credited_name!==(author?book.author:credit_role==="translator"?editionTranslator(e):null))continue;
+   if(!result.has(key))result.set(key,{section:"works",key,title:book.title,body:book.author,editions:[]});
+   result.get(key).editions.push({role:author?"Yazar":"Çevirmen",language:e.language,id:e.id,work:book.id});
+ }
+ return [...result.values()];
+}
+
+export async function profileWorks(db,catalog,{owner,handle,revision}){
+ let hidden=[];
+ if(!owner){
+   const {data,error}=await db.from("suhuf_pages").select("member,tabs,hidden")
+     .eq("handle",handle).eq("visible",true).eq("revision",revision).maybeSingle();
+   if(error)throw Error("PROFILE_LOOKUP");
+   if(!data?.member||!data.tabs.includes("works")||!Array.isArray(data.hidden))return [];
+   owner=data.member;
+   hidden=data.hidden;
+ }
+ const {data,error}=await db.from("edition_member_credits")
+   .select("credit_role,credited_name,classic_editions!inner(id,work_id,book_id,language,is_original)")
+   .eq("member_id",owner).order("edition_id");
+ if(error)throw Error("CREDITS_LOOKUP");
+ return creditedWorks(data,catalog,hidden);
+}

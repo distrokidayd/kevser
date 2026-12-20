@@ -40,3 +40,17 @@ test("Doğrulanmış baskıda açık Suhuf görünür, gizli hesap eski bağlant
  assert.equal(rows[1].source,null);
  assert.equal(rows[2].handle,"reader");
 });
+
+import {creditedWorks,profileWorks} from "../app/lib/editionMembers.mjs";
+test("Eserlerim yalnız doğrulanan baskıları toplar ve kitap gizlenince bütün rolleri kaldırır",async()=>{
+ const catalog=[{id:"246",title:"Rubailer",author:"Ömer Hayyam"}];
+ const row={credit_role:"author",credited_name:"Ömer Hayyam",member_id:"secret",classic_editions:{...edition,book_id:source}};
+ const rows=[row,{...row,credited_name:"başkası"},{...row,credit_role:"translator",credited_name:"Edward Fitzgerald"}];
+ const works=creditedWorks(rows,catalog);
+ assert.equal(works.length,1);
+ assert.deepEqual(works[0].editions.map(e=>e.role),["Yazar","Çevirmen"]);
+ assert.ok(!JSON.stringify(works).includes("secret"));
+ assert.deepEqual(creditedWorks(rows,catalog,["w-"+source]),[]);
+ const db={from(){return this},select(){return this},eq(){return this},maybeSingle(){return {data:{member:"u",tabs:["posts"],hidden:[]}}}};
+ assert.deepEqual(await profileWorks(db,catalog,{handle:"okur",revision:1}),[]);
+});

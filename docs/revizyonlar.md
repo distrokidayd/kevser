@@ -539,3 +539,7 @@ Dört kaynak ve üç tercih için etkileşimli örnek eklendi. Herkese açık i�
 ## 20 Aralık 2026 · Suhuf kitaplık görünürlüğü
 
 Kitaplığım sekmesinde sayfa sahibi mühürlü eser sayısını ve ayarlarına göre kaçının görünür olduğunu görebilir. Yalıtılmış iki kurulumda eser gizleme, sekme kapatma ve mühür doğrulamasının kaldırılması denendi. Ayrı test veritabanında ziyaretçiye mühür kodunun verilmediği ve gizlenen kitabın listeden çıktığı doğrulandı. Örnek işlem geri alındı. 305 test geçti. Sonraki iş, Eserlerim sekmesine doğrulanmış yazar ve çevirmen kayıtlarını gizlilik kurallarıyla bağlamak.
+
+## 20 Aralık 2026 · Suhuf Eserlerim
+
+Eserlerim, klasikler kataloğunda doğrulanmış yazar ve çevirmen kayıtlarını aynı eser kartında topluyor. Her rol doğru dil ve baskıya bağlanıyor. Kitaplık ve Eserlerim gizleme seçimleri bağımsız. Gizli eser, kapalı sekme ve uyuşmayan adlar için kontroller eklendi. Çevirmen eşlemesi katalogdaki bilinen İngilizce çevirilerle sınırlı. 306 test geçti. Deneme baskı bağlantısı geri alındı. Sırada kitabın farklı baskılarına ait katkıların mükerrer gösterim ve sıralama denetimi var.

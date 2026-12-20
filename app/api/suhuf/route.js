@@ -1,3 +1,5 @@
+import {profileWorks} from "../../lib/editionMembers.mjs";
+import catalog from "../../lib/klasikler.json";
 import {publicSuhufPage} from "../../lib/suhufPosts.mjs";
 import {randomUUID} from "node:crypto";
 import {matches} from "../../lib/publishMedia.mjs";
@@ -13,6 +15,7 @@ export async function GET(req){
  const params=new URL(req.url).searchParams,handle=params.get("handle"),asset=params.get("asset");
  if(!enabled())return handle===null?json({offline:true}):json({},404);
  const db=classicDb();
+ const credits=process.env.KEVSER_EDITION_CREDITS==="enabled";
  if(asset!==null){
    const unavailable=()=>new Response(null,{status:404,headers:{"Cache-Control":"no-store"}});
    if(!slots.includes(asset))return unavailable();
@@ -33,13 +36,22 @@ export async function GET(req){
    const {data,error}=await db.rpc("suhuf_view",{p_handle:handle});
    if(error)return json({},503);
    const page=publicSuhufPage(data,handle);
+   if(credits&&page?.tabs.includes("works")){
+     try{page.items.push(...await profileWorks(db,catalog,{handle,revision:page.revision}))}
+     catch{return json({},503)}
+   }
    return page?json(page):json({},404);
  }
  const {userId}=await auth();
  if(!userId)return json({},401);
  const [{data:p,error},items,posts,imports]=await Promise.all([db.from("suhuf_pages").select("*").eq("member",userId).maybeSingle(),db.rpc("suhuf_items",{p_member:userId}),db.rpc("suhuf_post_list",{p_member:userId,p_owner:true}),db.rpc("suhuf_import_list",{p_member:userId,p_owner:true})]);
  if(error||items.error||posts.error||imports.error)return json({},503);
- return json({viewer:userId,page:p?{handle:p.handle,font:p.font,motion:p.motion,tint:p.tint,avatar:!!p.avatar,cover:!!p.cover,wallpaper:!!p.wallpaper,name:p.display_name,theme:p.theme,two:p.two_columns,tabs:p.tabs,hidden:p.hidden,bio:p.bio,visible:p.visible,revision:p.revision}:null,items:[...imports.data,...posts.data,...items.data]});
+ let works=[];
+ if(credits&&p){
+   try{works=await profileWorks(db,catalog,{owner:userId})}
+   catch{return json({},503)}
+ }
+ return json({viewer:userId,page:p?{handle:p.handle,font:p.font,motion:p.motion,tint:p.tint,avatar:!!p.avatar,cover:!!p.cover,wallpaper:!!p.wallpaper,name:p.display_name,theme:p.theme,two:p.two_columns,tabs:p.tabs,hidden:p.hidden,bio:p.bio,visible:p.visible,revision:p.revision}:null,items:[...imports.data,...posts.data,...items.data,...works]});
 }
 export async function POST(req){
  if(!enabled()||req.headers.get("origin")!==new URL(req.url).origin)return json({},403);
