@@ -31,6 +31,7 @@ export async function POST(req){
  const form=multipart?await req.formData().catch(()=>null):null;
  let input;
  try{input=form?JSON.parse(form.get("post")):await req.json()}catch{return fail("Gönderi okunamadı.")}
+ if(input?.viewer!==userId)return fail("Oturum değişti. Sayfayı yenileyin.",409);
  const file=form?.get("file");
  const row=postInput(input);
  if(!row)return Response.json({}, {status:400});

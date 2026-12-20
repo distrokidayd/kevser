@@ -32,9 +32,9 @@ async function prepare(file,slot){
 export default function Suhuf({handle}){
  const {userId,isLoaded}=useAuth();
  if(!isLoaded&&!handle)return null;
- return <Profile key={JSON.stringify([userId,handle])} handle={handle}/>;
+ return <Profile userId={userId} key={JSON.stringify([userId,handle])} handle={handle}/>;
 }
-function Profile({handle}){
+function Profile({handle,userId}){
  const [page,set]=useState(null),[status,tell]=useState(""),[all,expand]=useState(false);
  const [tab,choose]=useState(null),[offline,trial]=useState(false),[busy,lock]=useState(false);
  const [pictures,put]=useState({}),[urls,show]=useState({}),[paused,pause]=useState(false);
@@ -53,6 +53,7 @@ function Profile({handle}){
      if(!r.ok)throw Error(r.status===401?"Suhuf sayfanızı düzenlemek için giriş yapın.":r.status===404?"Bu sayfa görüntülenemiyor.":"Sayfa yüklenemedi.");
      const d=await r.json();
      if(!signal.aborted){
+       if(!handle&&!d.offline&&d.viewer!==userId)throw Error("Oturum değişti. Sayfayı yenileyin.");
        trial(!!d.offline);
        set(handle?d:{...initial,...d.page,items:d.items||[]});
      }
@@ -101,7 +102,7 @@ function Profile({handle}){
    try{
      const {items,...payload}=page;
      const form=new FormData();
-     form.set("profile",JSON.stringify(payload));
+     form.set("profile",JSON.stringify({...payload,viewer:userId}));
      for(const [slot,img] of Object.entries(pictures))form.set(slot,img,slot+".jpg");
      const res=await fetch("/api/suhuf",{method:"POST",body:form});
      const data=await res.json();
@@ -162,7 +163,7 @@ function Profile({handle}){
      <button disabled={busy||(!offline&&!page.revision)} onClick={()=>write({section:"posts",key:"p-"+crypto.randomUUID(),kind:"note",title:"",body:"",source:"",pinned:false,published:false,revision:0})}>＋ Gönderi oluştur</button>
      {!offline&&!page.revision&&<small> Önce sayfa ayarlarınızı kaydedin.</small>}
    </div>}
-   {entry&&<SuhufComposer entry={entry} offline={offline} cancel={()=>write(null)} done={saved=>{
+   {entry&&<SuhufComposer userId={userId} entry={entry} offline={offline} cancel={()=>write(null)} done={saved=>{
      update({items:[saved,...page.items.filter(i=>i.key!==saved.key)]});write(null);expand(true);
    }}/>}
    <div className={s.feed} data-two={page.two}>

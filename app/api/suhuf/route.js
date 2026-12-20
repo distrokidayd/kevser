@@ -39,7 +39,7 @@ export async function GET(req){
  if(!userId)return json({},401);
  const [{data:p,error},items,posts,imports]=await Promise.all([db.from("suhuf_pages").select("*").eq("member",userId).maybeSingle(),db.rpc("suhuf_items",{p_member:userId}),db.rpc("suhuf_post_list",{p_member:userId,p_owner:true}),db.rpc("suhuf_import_list",{p_member:userId,p_owner:true})]);
  if(error||items.error||posts.error||imports.error)return json({},503);
- return json({page:p?{handle:p.handle,font:p.font,motion:p.motion,tint:p.tint,avatar:!!p.avatar,cover:!!p.cover,wallpaper:!!p.wallpaper,name:p.display_name,theme:p.theme,two:p.two_columns,tabs:p.tabs,hidden:p.hidden,bio:p.bio,visible:p.visible,revision:p.revision}:null,items:[...imports.data,...posts.data,...items.data]});
+ return json({viewer:userId,page:p?{handle:p.handle,font:p.font,motion:p.motion,tint:p.tint,avatar:!!p.avatar,cover:!!p.cover,wallpaper:!!p.wallpaper,name:p.display_name,theme:p.theme,two:p.two_columns,tabs:p.tabs,hidden:p.hidden,bio:p.bio,visible:p.visible,revision:p.revision}:null,items:[...imports.data,...posts.data,...items.data]});
 }
 export async function POST(req){
  if(!enabled()||req.headers.get("origin")!==new URL(req.url).origin)return json({},403);
@@ -49,6 +49,7 @@ export async function POST(req){
  const form=req.headers.get("content-type")?.startsWith("multipart/form-data")?await req.formData().catch(()=>null):null;
  let input;
  try{input=form?JSON.parse(form.get("profile")):await req.json()}catch{return json({},400)}
+ if(input?.viewer!==userId)return json({error:"Oturum değişti. Sayfayı yenileyin."},409);
  const row=pageInput(input);
  if(!row)return json({},400);
  const db=classicDb(),table=db.from("suhuf_pages");

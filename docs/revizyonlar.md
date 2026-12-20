@@ -491,3 +491,7 @@ Korumalı dalda KEVSER_OWNER_REMOVAL açıldı. Silinen veya askıdaki ilk yanı
 ## 20 Aralık 2026 · Kitap grubu ve etkinlikler
 
 Yalnız korumalı dalda KEVSER_BOOK_ROOMS açıldı. Yapay üyelerle geri alınan işlemde 399 puanda duyuru reddedildi, 400 puanda açıldı. Sıfır puanlı üye sohbet mesajı ve etkinlik yanıtı yazabildi. Misafir *** gördü, üye yanıt sahibini görebildi. Görsel deposunun özel olduğu doğrulandı, dosya yüklenmedi. Geçersiz etkinlik kimliği, boş görsel ve hatalı bağlantı denetimleri eklendi. 297 test geçti. Sırada Suhuf görünürlüğü ve kitap grubundaki üye bağlantıları var.
+
+## 20 Aralık 2026 · Suhuf oturumları ve görünürlük
+
+Sadece korumalı dalda KEVSER_SUHUF açıldı. Özel sayfa okunurken, ayar, gönderi veya alıntı kaydedilirken oturum eşleşmesi kontrol ediliyor. Test veritabanındaki geri alınan denemede kapalı sayfa, gizli katkı, taslak ve kaldırılan sekmenin ziyaretçiye dönmediği doğrulandı. 297 test geçti. Kitap grubunda yalnız açık profillere bağlantı gösteriliyor. Dış aktarım kapalı. Sırada takip ve arkadaşlık işlemlerinin test hesaplarıyla sınanması var.
