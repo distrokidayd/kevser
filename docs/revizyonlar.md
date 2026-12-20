@@ -737,3 +737,7 @@ Başka sekmede değişen medya taslağı eski seçimle açıldığında yeni dos
 ## 20 Aralık 2026 · Yazı sürümleri ve misafir kontrolü
 
 Yerel Chrome denemesi, katkı formunun ürettiği yazı verisini kart ve sayfalama işlevleriyle de sınıyor. 3.600 kelimelik metin 20 sayfada eksiksiz kaldı. Profil bağlantısından seçilen sürüm liste yenilenince korundu. İkinci sürüm onayla açıldı. Misafir formunda üyenin kayıtları görünmedi ve misafir önizlemesi sürüm eklemedi. Geçici profil ve yapay oturum kullanıldı. 359 test ve Chrome denemesi geçti. Sırada stüdyonun yerel kitap taslaklarında oturum ve sürüm ayrımının tarayıcı denetimi var.
+
+## 20 Aralık 2026 · Stüdyoda son EPUB sürümü
+
+Aynı anda kaydedilen veya cihaz saati geri alındıktan sonra oluşturulan sürümler artık üye bazında kayıt sırasıyla karşılaştırılıyor. Liste, son sürüm etiketi ve kitap açılışı aynı sıralamayı kullanıyor. Eski kopyalar kendi aralarında tarihe göre sıralanıyor. Chrome’da yapay EPUB ile eşzamanlı kayıt, silme, geri açma, dışa aktarma, üye ve baskı ayrımı geçti. 360 test geçti. Sırada katalog tarayıcı denemesi ve yönetici taslaklarının görünürlük kontrolü var.

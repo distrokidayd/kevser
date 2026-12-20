@@ -1,3 +1,4 @@
+import {newestStudioFirst} from "./studioDrafts.mjs";
 function fold(text){
  return text.toLocaleLowerCase("tr").normalize("NFD").replace(/\p{M}/gu,"").replaceAll("ı","i");
 }
@@ -7,7 +8,7 @@ export function studioVersions(rows,query,scope,edition,limit=10){
  const latest=new Map();
  for(const row of rows){
    const saved=latest.get(row.edition);
-   if(!saved || saved.time<row.time)latest.set(row.edition,row);
+   if(!saved || newestStudioFirst(row,saved)<0)latest.set(row.edition,row);
  }
  const matches=rows.filter(row=>{
    if(scope==="current" && row.edition!==edition)return false;

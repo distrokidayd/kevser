@@ -27,9 +27,21 @@ export function saveStudioDraft(member,{edition,title,filename,chapter,page},blo
    throw Error("Geçersiz baskı taslağı.");
  const row={edition,title:title.trim(),filename,chapter,page,version,time:Date.now(),size:blob.size};
  return transaction(true,(index,books)=>{
-   index.add(row,key);books.add(blob,key);
+   // String keys sit outside the array-key range used by the shelf.
+   // Allocate in the same write transaction, even across two open tabs.
+   const counter="sequence:"+member;
+   const last=index.get(counter);
+   last.onsuccess=()=>{
+     row.sequence=(last.result??0)+1;
+     index.put(row.sequence,counter);
+     index.add(row,key);
+   };
+   books.add(blob,key);
    return ()=>row;
  });
+}
+export function newestStudioFirst(a,b){
+ return (b.sequence??0)-(a.sequence??0)||b.time-a.time;
 }
 export async function studioIndex(member){
  if(!member)return [];
@@ -37,7 +49,7 @@ export async function studioIndex(member){
    const req=index.getAll(IDBKeyRange.bound([member],[member,[]]));
    return ()=>req.result;
  });
- return rows.sort((a,b)=>b.time-a.time);
+ return rows.sort(newestStudioFirst);
 }
 export async function readStudioDraft(member,{edition,version}){
  const key=studioKey(member,edition,version);

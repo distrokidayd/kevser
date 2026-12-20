@@ -33,3 +33,8 @@ test("Sekmeye dönüşte yalnız güncel liste kaybolan açık sürümü bildiri
  assert.deepEqual(results,[false,false,true]);
  assert.equal(pending.length,5);
 });
+
+test("Son sürüm etiketi saat geri alınsa da kayıt sırasına uyar",()=>{
+ const old={...rows[0],time:500},a={...old,time:200,sequence:1},b={...old,time:100,sequence:2};
+ for(const items of [[old,a,b],[b,a,old]])assert.deepEqual(studioVersions(items,"","latest").visible,[b]);
+});

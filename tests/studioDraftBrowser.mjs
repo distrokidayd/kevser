@@ -48,6 +48,20 @@ try{
  check((await latestStudioDraft(owner,{...record,editionId:"246-en-b"})).version===extra.version,"parallel edition");
  check((await latestStudioDraft(owner,record)).version===second.version,"default edition unchanged");
  const localId=await localStudioEdition(source);
+ const now=Date.now;
+ try{
+   Date.now=()=>100;
+   const same=await save("same time");
+   const next=await save("later");
+   check(next.sequence>same.sequence&&same.time===next.time,"same timestamp");
+   check((await latestStudioDraft(owner,record)).version===next.version,"newest save after clock change");
+   const [left,right]=await Promise.all([save("left"),save("right")]);
+   check(left.sequence!==right.sequence,"parallel saves");
+   const latest=left.sequence>right.sequence?left:right;
+   check((await latestStudioDraft(owner,record)).version===latest.version,"transaction order");
+   for(const row of [left,right,next,same])await deleteStudioDraft(owner,row);
+   check((await latestStudioDraft(owner,record)).version===second.version,"restore previous version");
+ }finally{Date.now=now}
  const localSave=await save("local version",localId);
  const renamed=await localStudioEdition(new File([source],"renamed.epub"));
  check((await latestLocalDraft(owner,renamed)).version===localSave.version,"same original renamed");
