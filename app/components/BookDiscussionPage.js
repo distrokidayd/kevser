@@ -238,27 +238,39 @@ export default function BookPage({sample, credits, editions, relations=false, ti
     setExpandedPanel("discussion");
     requestAnimationFrame(()=>document.getElementById("thread-"+threadId)?.scrollIntoView({block:"start"}));
   }
+  const reviewVersion=useRef(0);
+  useEffect(()=>{
+    setSelectedReport(null);setAppealMessage("");setReportBusy(false);
+    return ()=>{reviewVersion.current++};
+  },[userId,editionKey,isLoaded]);
   async function reportContent(payload) {
-    if(trialVotes||reportBusy)return;
+    if(trialVotes||reportBusy||!isLoaded||switched)return;
+    if(!userId){setSelectedReport("Şikâyet göndermek için giriş yapın.");return}
+    const current=reviewVersion.current;
     setReportBusy(true);setSelectedReport(null);
     try{
     const response=await fetch("/api/report-content", {
       method: "POST",
       headers: {
+          "x-kevser-member":userId,
         "Content-Type": "application/json",
       },
       body: JSON.stringify(payload),
     });
 
     const result=await response.json();
-    if(response.status===401)setSelectedReport("Şikâyet göndermek için giriş yapın.");
+    if(current!==reviewVersion.current)return;
+    if(response.status===409)setSelectedReport(result.error);
+    else if(response.status===401)setSelectedReport("Şikâyet göndermek için giriş yapın.");
     else if(response.ok&&result.ok===true)setSelectedReport("Şikâyet yayıncı havuzuna iletildi.");
     else setSelectedReport("Şikâyetin kaydedildiği doğrulanamadı.");
-    }catch{setSelectedReport("Şikâyetin kaydedildiği doğrulanamadı.")}
-    finally{setReportBusy(false)}
+    }catch{if(current===reviewVersion.current)setSelectedReport("Şikâyetin kaydedildiği doğrulanamadı.")}
+    finally{if(current===reviewVersion.current)setReportBusy(false)}
   }
 
   async function createAppeal(contributionId,replyId) {
+    if(trialVotes||!isLoaded||switched||!userId)return;
+    const current=reviewVersion.current;
     try {
       setAppealMessage("");
 
@@ -271,6 +283,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
       const res = await fetch("/api/create-appeal", {
         method: "POST",
         headers: {
+          "x-kevser-member":userId,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
@@ -282,6 +295,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
 
       const data = await res.json();
 
+      if(current!==reviewVersion.current)return;
       if (!data.success) {
         setAppealMessage(data.error || "İtiraz gönderilemedi.");
         return;
@@ -290,7 +304,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
       setAppealMessage(data.message || "İtirazınız yöneticiye iletildi.");
       setComments(rows=>rows.map(row=>row.id===contributionId?{...row,appeal:{state:"sent"}}:row));
     } catch (error) {
-      console.error("İtiraz hatası:", error);
+      if(current!==reviewVersion.current)return;
       setAppealMessage("İtiraz gönderilirken hata oluştu.");
     }
   }

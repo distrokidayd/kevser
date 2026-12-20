@@ -665,3 +665,7 @@ Yayıncı paneli ve stüdyo aynı inceleme ekranını kullanıyor. Şikâyetler 
 ## 20 Aralık 2026 · Sesli ve görüntülü yanıtların incelenmesi
 
 Şikâyet havuzunda sesli ve görüntülü yanıtlar için mevcut inceleme oynatıcısı kullanılabiliyor. Listeye dosya kimliği eklenmedi. Geçici bağlantı yalnız oy verebilen yayıncı veya iki onayla askıya alınan yanıtın açık itirazını inceleyen yönetici için üretiliyor. 344 test geçti. Yanlış yanıt, kapalı özellik, yetkisiz hesap ve karara bağlanmış itiraz yapay verilerle sınandı. Gerçek depolamaya erişilmedi. Sırada üyelerin kendi şikâyet ve itiraz formlarında oturum ve süre denetimi var.
+
+## 20 Aralık 2026 · Okurun şikâyet ve itirazı
+
+Şikâyet ve itirazda etkin hesap ile açık formun hesabı karşılaştırılıyor. Yalnız bir katkı veya bir yanıt seçilebiliyor. Hesap ya da baskı değiştiğinde önceki isteğin sonucu yeni ekrana taşınmıyor. Şikâyet kaydının tamamı tarayıcıya geri gönderilmiyor. İkinci ayrı yayıncı onayından 24 saat sonra itirazın kapanması dahil 345 test geçti. Gerçek kayıt oluşturulmadı. Sırada askıya alınan yanıtların itiraz süresini ve gönderilmiş itiraz durumunu ana katkılardaki gibi göstermek var.

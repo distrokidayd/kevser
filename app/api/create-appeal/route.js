@@ -1,7 +1,8 @@
 import {databaseKey} from "../../lib/previewKey.mjs";
 import { auth } from "@clerk/nextjs/server";
 import { createClient } from "@supabase/supabase-js";
-import {appealWindow} from "../../lib/appealWindow.mjs";
+import {sameReviewMember} from "../../lib/reportReview.mjs";
+import {appealWindow,validReviewTarget} from "../../lib/appealWindow.mjs";
 
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 export async function POST(req){
@@ -16,10 +17,11 @@ export async function POST(req){
       );
     }
 
+    if(!sameReviewMember(req,userId))return Response.json({success:false,error:"Oturum değişti. Sayfayı yenileyin."},{status:409});
     const { contributionId,replyId,reason } = await req.json().catch(()=>null) || {};
     const target=replyId||contributionId;
 
-    if (!!contributionId===!!replyId||typeof target!=="string" || !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(target) ||
+    if (!validReviewTarget(contributionId,replyId)||
         typeof reason!=="string" || !reason.trim()) {
       return Response.json(
         { success: false, error: "Eksik veri." },

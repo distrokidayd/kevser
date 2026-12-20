@@ -1,23 +1,26 @@
 import {databaseKey} from "../../lib/previewKey.mjs";
 import { createClient } from "@supabase/supabase-js";
-import { currentUser } from "@clerk/nextjs/server";
+import {validReviewTarget} from "../../lib/appealWindow.mjs";
+import {sameReviewMember} from "../../lib/reportReview.mjs";
+import { auth } from "@clerk/nextjs/server";
 
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 export async function POST(req){
   if(previewSealsOnly(process.env))return Response.json({ok:false,success:false,error:"Ortak önizlemede kayıt değiştirilemez."},{status:409});
   try {
-    const user = await currentUser();
+    const {userId}=await auth();
 
-    if (!user) {
+    if (!userId) {
       return Response.json(
         { ok: false, error: "Unauthorized" },
         { status: 401 }
       );
     }
 
-    const { contribution_id, reply_id, reason } = await req.json();
+    if(!sameReviewMember(req,userId))return Response.json({ok:false,error:"Oturum değişti. Sayfayı yenileyin."},{status:409});
+    const { contribution_id, reply_id, reason } = await req.json().catch(()=>null)||{};
 
-    if (!!contribution_id===!!reply_id) {
+    if (!validReviewTarget(contribution_id,reply_id)||(reason!=null&&typeof reason!=="string")) {
       return Response.json(
         { ok: false, error: "Şikayet edilecek içerik bulunamadı" },
         { status: 400 }
@@ -29,31 +32,29 @@ export async function POST(req){
       databaseKey(process.env)
     );
 
-    const { data, error } = await supabase
+    const { error } = await supabase
       .from("reports")
       .insert({
         contribution_id: contribution_id || null,
         reply_id: reply_id || null,
-        reported_by: user.id,
-        reason: reason || "Uygunsuz içerik"
-      })
-      .select();
+        reported_by: userId,
+        reason: reason?.trim() || "Uygunsuz içerik"
+      });
 
     if (error) {
       return Response.json(
-        { ok: false, error: error.message },
+        { ok: false, error: "Şikâyet kaydedilemedi." },
         { status: 500 }
       );
     }
 
     return Response.json({
-      ok: true,
-      data
+      ok: true
     });
 
   } catch (err) {
     return Response.json(
-      { ok: false, error: err.message },
+      { ok: false, error: "Şikâyet kaydedilemedi." },
       { status: 500 }
     );
   }

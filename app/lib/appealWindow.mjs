@@ -34,3 +34,9 @@ export function appealWindow(reports, now = Date.now()) {
   const end = latest.start + 86400000;
   return {reportId:latest.report.id,end,expired:now >= end};
 }
+
+export function validReviewTarget(contribution,reply){
+ const id=contribution??reply;
+ return (contribution==null)!==(reply==null)&&typeof id==="string"&&
+   /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id);
+}

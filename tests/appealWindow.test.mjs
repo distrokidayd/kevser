@@ -32,3 +32,12 @@ test("En son karar kullanılır, yönetici kararından sonra eski şikâyete dö
   assert.equal(appealWindow([latest,report],start+6000).reportId,"b");
   assert.equal(appealWindow([report,{...latest,admin_decision:"closed"}],start+6000),null);
 });
+
+import {validReviewTarget} from "../app/lib/appealWindow.mjs";
+test("Şikâyet ve itiraz tam bir hedef gerektirir",()=>{
+ const id="00000000-0000-4000-a000-000000000001";
+ assert.ok(validReviewTarget(id,null));
+ assert.ok(validReviewTarget(undefined,id));
+ for(const args of [[null,null],[id,id],[id,""],[[],id],[false,id],["invalid",null]])
+   assert.equal(validReviewTarget(...args),false);
+});
