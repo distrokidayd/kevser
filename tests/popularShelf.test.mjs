@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
-import {popularOffer,popularTotal,readPopular,changePopular,renderPopular} from "../app/lib/popularLibrary.mjs";
+import {popularHref,popularOffer,popularTotal,readPopular,changePopular,renderPopular} from "../app/lib/popularLibrary.mjs";
 import {librarySearch} from "../app/lib/librarySearch.mjs";
 
 const samples=JSON.parse(readFileSync(new URL("../app/lib/popularSamples.json",import.meta.url),"utf8"));
@@ -125,7 +125,7 @@ test("Popüler örnekler ayrı okuma konumları tutar, seçim ve ödeme durumunu
  const data=new Map();
  const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
  for(const [i,item] of samples.entries()){
-   const work=item[8],count=pages[work].length;
+   const work=popularHref(item),count=pages[work].length;
    assert.equal(count,3);
    assert.ok(pages[work].every(t=>t.trim().length>50));
    assert.equal(bookmark(storage,work,count),0);
@@ -138,7 +138,7 @@ test("Popüler örnekler ayrı okuma konumları tutar, seçim ve ödeme durumunu
  const shelf=readPopular(storage,samples);
  assert.equal(shelf.reduce((sum,b)=>sum+b.price,0),200);
  for(const [i,book] of shelf.entries()){
-   const work=book.href.split("/").at(-2);
+   const work=book.textKey;
    assert.equal(bookmark(storage,work,pages[work].length),1+i%3);
    assert.equal(bookmark({getItem:()=>"99"},work,3),0);
  }
@@ -155,7 +155,7 @@ test("Aynı başlığın farklı dil ve yazarlardaki baskıları ayrı raf kayı
  const url="/tr/books/"+tr[7]+"/"+tr[8]+"/";
  const [english]=changePopular(storage,catalog,url+"en",true);
  assert.equal(english.language,"en");
- assert.equal(english.textKey,tr[8]+":en");
+ assert.equal(english.textKey,url+"en");
  assert.equal(changePopular(storage,catalog,url+"tr",true).length,2);
  assert.deepEqual(changePopular(storage,catalog,url+"en",false).map(b=>b.href),[url+"tr"]);
 });
@@ -176,4 +176,20 @@ test("Örnek fiyatı doğrulanamayan baskı ücretsiz sayılmaz ve raftan çıka
  }
  assert.deepEqual(changePopular(storage,catalog,row[0],false),[]);
  assert.equal(popularTotal([0,0.1,0.2,null,-1].map(price=>({price}))),0.3);
+});
+
+test("Aynı isimli eserlerde örnek metin ve eski ayraç yalnız doğru yazar ve dilde açılır",()=>{
+ const pages=JSON.parse(readFileSync(new URL("../app/lib/popularPages.json",import.meta.url),"utf8"));
+ const first=samples[0], other=[...first], en=[...first,"en"];
+ other[7]="ikinci-yazar";
+ const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+ const catalog=[first,other,en];
+ markPage(storage,first[8],3,2,"a");
+ for(const row of catalog)changePopular(storage,catalog,popularHref(row),true,"a");
+ const books=readPopular(storage,catalog,"a");
+ assert.deepEqual(books.map(b=>!!pages[b.textKey]),[true,false,false]);
+ assert.deepEqual(books.map(b=>bookmark(storage,b.textKey,3,"a")),[2,0,0]);
+ for(const [i,b] of books.entries())markPage(storage,b.textKey,3,i+1,"a");
+ assert.deepEqual(books.map(b=>bookmark(storage,b.textKey,3,"a")),[1,2,3]);
+ assert.deepEqual(books.map(b=>bookmark(storage,b.textKey,3,"b")),[0,0,0]);
 });

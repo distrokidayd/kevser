@@ -11,7 +11,7 @@ export function renderPopular(html,samples,member){
 }
 
 export const popularHref=row=>"/tr/books/"+row[7]+"/"+row[8]+"/"+(row[9]||"tr");
-export const sampleTextKey=row=>!row[9]||row[9]==="tr"?row[8]:row[8]+":"+row[9];
+export const sampleTextKey=popularHref;
 
 // Preserve the original Turkish demo shelf only where a title is unambiguous.
 function storageId(samples,row){

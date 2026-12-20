@@ -753,3 +753,7 @@ Katalog kartları ile kitap sayfası kitaplığın fiyat denetimini kullanıyor.
 ## 20 Aralık 2026 · Popüler kitapların örnek fiyatları
 
 Katalog, kitap sayfası ve profildeki örnek kitaplık aynı fiyat denetimini kullanıyor. Ücretsiz ve bekleyen kitapların yanında fiyatı doğrulanamayanlar ayrı gösteriliyor. Bu baskılar yeni seçime ve örnek toplama alınmıyor, raftan çıkarılabiliyor. Toplam kuruş üzerinden hesaplanıyor. Ödeme yapılmadı. 362 test geçti. Sırada aynı adı taşıyan farklı yazarların örnek okuma metinlerinin ve ayraçlarının karışmamasını denetlemek var.
+
+## 20 Aralık 2026 · Örnek metin ve ayraç ayrımı
+
+Popüler kitapların örnek metinleri ve okuma konumları artık yazar, eser ve dil içeren tam kitap yoluyla eşleşiyor. İlk dört Türkçe kitabın eski ayraçları yalnız kendi baskılarında kullanılabiliyor. Aynı isimli ikinci yazar, İngilizce baskı ve ayrı üye denemeleriyle 363 test geçti. Sırada ana seçim kurallarını, yönetici eşiklerini ve seçim belgesini son kullanıcı kararlarıyla yeniden karşılaştırmak var.
