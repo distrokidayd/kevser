@@ -9,8 +9,12 @@ import {replyPages} from "../lib/replyPages.mjs";
 import s from "./discussionReply.module.css";
 import {useState,useRef} from "react";
 
-export default function DiscussionReply({contributionId,onSaved,rootId,allowed=true,mediaEnabled=false}){
-  const {userId}=useAuth();
+export default function DiscussionReply(props){
+  const {userId,isLoaded}=useAuth();
+  if(!isLoaded||!userId)return null;
+  return <ReplyForm {...props} userId={userId} key={JSON.stringify([userId,props.contributionId,props.rootId])}/>;
+}
+function ReplyForm({userId,contributionId,onSaved,rootId,allowed=true,mediaEnabled=false}){
   const key=replyKey(userId,contributionId,rootId);
   const [recording,setRecording]=useState(false),[backupNote,note]=useState("");
   const dialog=useRef(null);
@@ -57,7 +61,7 @@ export default function DiscussionReply({contributionId,onSaved,rootId,allowed=t
     try{
       requestId.current??=crypto.randomUUID();
       const form=new FormData();
-      form.set("main",contributionId);
+      form.set("member",userId);form.set("main",contributionId);
       if(rootId)form.set("root",rootId);
       form.set("request",requestId.current);
       form.set("title",fields.title);form.set("summary",fields.summary);
@@ -80,7 +84,7 @@ export default function DiscussionReply({contributionId,onSaved,rootId,allowed=t
       requestId.current??=crypto.randomUUID();
       const response=await fetch("/api/reply-discussion",{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({contribution_id:contributionId,root_reply_id:rootId,content:text,fields:{...fields,language},request_id:requestId.current})
+        body:JSON.stringify({member:userId,contribution_id:contributionId,root_reply_id:rootId,content:text,fields:{...fields,language},request_id:requestId.current})
       });
       const result=await response.json();
       if(!result.ok){setError(result.error);return}

@@ -8,6 +8,7 @@ export const validId=v=>typeof v==="string"&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a
 export async function uploadReply(db,user,form,languages){
  const fail=(status,error)=>({status,error});
  if(!user)return fail(401,"Giriş yapın.");
+ if(form.getAll("member").length!==1||form.get("member")!==user)return fail(409,"Oturum değişti. Yanıtı göndermeden önce sayfayı yenileyin.");
  const [main,root,request,title,summary,language,file]=["main","root","request","title","summary","language","file"].map(n=>form.get(n));
  const kind=mediaKind(file);
  if(!validId(main)||root!==null&&!validId(root)||!validId(request)||

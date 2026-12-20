@@ -8,6 +8,7 @@ export async function joinDiscussion(request,reply) {
   const {userId}=await auth();
   if(!userId)return Response.json({error:"Yanıt vermek için giriş yapın."},{status:401});
   const body=await request.json().catch(()=>null);
+  if(reply&&body?.member!==userId)return Response.json({ok:false,error:"Oturum değişti. Yanıtı göndermeden önce sayfayı yenileyin."},{status:409});
   const content=typeof body?.content==="string"?body.content.trim():"";
   if(!body || (!body.contribution_id && !body.thread_id) || (reply && !content)){
     return Response.json({error:"Başlığı ve yanıt metnini kontrol edin."},{status:400});

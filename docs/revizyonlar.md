@@ -507,3 +507,7 @@ Yalnız kevser-preview veritabanına boş edition_member_credits tablosu eklendi
 ## 20 Aralık 2026 · Sosyal listelerden Suhuf’a geçiş
 
 Gelen ve gönderilen isteklerde ve takiplerde yalnız sayfası açık üyelerin Suhuf bağlantısı gösterilir. Aynı isimde bir eser yazarına üye bağlantısı taşınmaz. İstemci listeyi gösterirken oturum sahibini kontrol ediyor, tarayıcı geçmişinden dönüşte yeniden yüklüyor. 299 test ve izole ilişki testi geçti. Test veritabanında yapay üyelerle deneme geri alındı. Gerçek oturum veya tarayıcı geçişi denenmedi. Sırada ses ve görüntü yanıtlarının gizlilik ve oturum denetimi var.
+
+## 20 Aralık 2026 · Sesli ve görüntülü yanıtlar
+
+Korumalı dalda KEVSER_REPLY_MEDIA açıldı. Yazılı ve dosyalı yanıtların oturum sahibi doğrulanıyor. Hesap veya yanıt hedefi değişirse form yeniden açılıyor. Özel deneme deposuna dosya yüklenmedi. Geri alınan işlemde yapay ses ve görüntü kayıtlarıyla yinelenen gönderim, ilk yanıt kaldırılınca devamın korunması ve ana katkı kaldırılınca yeni medya erişiminin durması doğrulandı. Önceden verilen geçici bağlantılar 120 saniyeye kadar geçerli kalabilir. 300 test geçti. Sırada ana katkıda medya gönderimi ve oturum geçişleri var.
