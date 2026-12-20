@@ -657,3 +657,7 @@ Yönetim paneli açılırken başvuru, şikâyet ve itiraz kayıtları otomatik 
 ## 20 Aralık 2026 · Yayıncı şikâyet havuzu
 
 Yayıncı paneli ve stüdyo aynı inceleme ekranını kullanıyor. Şikâyetler havuz açıldığında yükleniyor. Yayıncı bütün kayıtlar, oy verebilecekleri ve daha önce oy verdikleri arasında geçiş yapabiliyor. Karar onaydan sonra gönderiliyor. Örnek stüdyo yalnız yerel denemeyi açıyor. 342 test geçti. Gerçek şikâyet veya oy kullanılmadı. Sonraki adım şikâyet medyasında inceleme yetkisinin oturum ve karar değişiminde yeniden kontrol edilmesi.
+
+## 20 Aralık 2026 · Şikâyet medyasını yeniden açma
+
+İnceleme kapatıldığında medya bileşeni kaldırılıyor. Yeniden açıldığında etkin hesapla ekranı açan hesap karşılaştırılıyor ve güncel rol ile karar yeniden kontrol ediliyor. Önceden verilmiş geçici bağlantının 120 saniyelik geçerliliği değişmedi. Örnek kayıtta yetki geri alınınca, yayıncı oy verince veya iki ret kararı çıkınca yeni bağlantı verilmedi. 343 test geçti. Gerçek dosya açılmadı. Sırada yanıt medyasının şikâyet ve itiraz sürecinde desteklenmesi için mevcut veri yapısının incelenmesi var.

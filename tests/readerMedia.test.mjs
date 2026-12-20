@@ -18,7 +18,7 @@ function fixture(kind,change={}){
   function query(row){
     return {select(){return this},eq(key,value){if(row?.[key]!==value)row=null;return this},maybeSingle(){return {data:row}}};
   }
-  return {signed,db:{
+  return {signed,rows,db:{
     rpc:(name,{p_slug})=>query(p_slug==="platon-devlet"?rows[name]:null),
     from:name=>query(rows[name]),
     storage:{from:bucket=>({createSignedUrl(path,ttl){signed.push([bucket,path,ttl]);return {data:{signedUrl:"test-url"}}}})}
@@ -99,4 +99,18 @@ test("Baskıya ait medya için farklı baskı seçiliyken oynatma bağlantısı 
     assert.equal((await readerMedia(db,"platon-devlet",id,"1497-en")).language,"en");
     assert.equal(signed.length,1);
   }
+});
+
+test("İnceleme tekrar açılınca rol ve karar aynı kayıt üzerinde yeniden denetlenir",async()=>{
+ const {db,rows,signed}=fixture("audio");
+ const read=()=>reportMedia(db,report,"publisher",env);
+ assert.equal((await read()).kind,"audio");
+ rows.profiles.is_publisher=false;
+ assert.equal(await read(),null);
+ rows.profiles.is_publisher=true;
+ rows.reports.publisher_votes=[{userId:"publisher",decision:"approve"}];
+ assert.equal(await read(),null);
+ rows.reports.publisher_votes=["one","two"].map(userId=>({userId,decision:"reject"}));
+ assert.equal(await read(),null);
+ assert.equal(signed.length,1);
 });

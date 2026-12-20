@@ -9,6 +9,13 @@ export default function ReportReview({expanded=false,appealsOnly=false,publisher
   const {userId,isLoaded}=useAuth();
   return isLoaded&&userId?<MemberReview key={JSON.stringify([userId,appealsOnly])} userId={userId} expanded={expanded} publisherView={publisherView} appealsOnly={appealsOnly}/>:null;
 }
+function ReviewPanel({children}){
+  const [visible,setVisible]=useState(false);
+  return <details onToggle={e=>setVisible(e.currentTarget.open)} style={{marginBlock:14}}>
+    {children(visible)}
+  </details>;
+}
+
 function MemberReview({userId,expanded,appealsOnly,publisherView}){
   const [scope,setScope]=useState("all");
   const [open,setOpen]=useState(expanded);
@@ -64,13 +71,13 @@ function MemberReview({userId,expanded,appealsOnly,publisherView}){
     </label>}
     <p role="status">{notice}</p>
     {loading?<p>Yükleniyor…</p>:snapshot.denied?<p role="alert">İnceleme yetkisi gerekiyor.</p>:snapshot.error?<p role="alert">Kayıtlar yüklenemedi.</p>:!snapshot.reports.length?<p>{appealsOnly?"İtiraz bulunmuyor.":"Şikâyet bulunmuyor."}</p>:
-      !rows.length?<p>Bu seçimde şikâyet bulunmuyor.</p>:rows.map(r=><details key={r.id} style={{marginBlock:14}}>
+      !rows.length?<p>Bu seçimde şikâyet bulunmuyor.</p>:rows.map(r=><ReviewPanel key={r.id}>{visible=><>
         <summary style={{cursor:"pointer"}}>{r.kind} · {r.status} · {r.yes} onay, {r.no} ret</summary>
         {r.created_at&&<p>Şikâyet tarihi · {new Date(r.created_at).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})} (Türkiye saati)</p>}
         <blockquote dir="auto" style={{whiteSpace:"pre-wrap"}}>{r.text||"İçeriğe ulaşılamadı."}</blockquote>
-        {r.mediaType&&<div>
+        {visible&&r.mediaType&&<div>
           <strong>{{video:"Şikâyete konu video",audio:"Şikâyete konu ses kaydı",image:"Şikâyete konu görsel"}[r.mediaType]}</strong>
-          <ReaderMedia reportId={r.id} entry={{id:r.content_id,type:r.mediaType}}/>
+          <ReaderMedia reviewer={userId} reportId={r.id} entry={{id:r.content_id,type:r.mediaType}}/>
         </div>}
         <p><strong>Şikâyet gerekçesi</strong> · {r.reason||"Belirtilmemiş"}</p>
         {r.voted&&<p>Oyunuz kaydedildi.</p>}
@@ -92,6 +99,6 @@ function MemberReview({userId,expanded,appealsOnly,publisherView}){
           <button type="button" disabled={busy} onClick={()=>choose({appealId:r.appeal.id,action:"accept"})}>İtirazı kabul et</button>{" "}
           <button type="button" disabled={busy} onClick={()=>choose({appealId:r.appeal.id,action:"reject"})}>İtirazı reddet</button>
         </div>)}
-      </details>)}
+      </>}</ReviewPanel>)}
   </details>;
 }
