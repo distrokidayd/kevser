@@ -8,8 +8,16 @@ import SealIssuer from "../../components/SealIssuer";
 import { useEffect, useState } from "react";
 import {useLanguage} from "../../context/LanguageContext";
 
+import {useAuth} from "@clerk/nextjs";
 export default function AdminPage() {
   const {trial}=useLanguage();
+  const {userId,isLoaded}=useAuth();
+  if(trial)return <AdminWorkspace key="trial" trial/>;
+  if(!isLoaded)return <p role="status">Oturum doğrulanıyor…</p>;
+  if(!userId)return <p>Yönetim için giriş yapın.</p>;
+  return <AdminWorkspace key={userId} userId={userId}/>;
+}
+function AdminWorkspace({userId,trial=false}) {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error,setError]=useState("");
@@ -22,7 +30,7 @@ export default function AdminPage() {
     try {
       setLoading(true);
       setError("");
-      const res=await fetch("/api/admin/publisher-applications",{cache:"no-store"});
+      const res=await fetch("/api/admin/publisher-applications",{cache:"no-store",headers:{"x-kevser-member":userId}});
       const data=await res.json();
       if(!res.ok||!data.success)throw Error();
       setApplications(data.applications||[]);
@@ -34,7 +42,7 @@ export default function AdminPage() {
   async function reviewApplication(applicationId,decision,adminNote){
     tell("");
     const response=await fetch("/api/admin/review-publisher",{
-      method:"POST",headers:{"Content-Type":"application/json"},
+      method:"POST",headers:{"x-kevser-member":userId,"Content-Type":"application/json"},
       body:JSON.stringify({applicationId,decision,adminNote,reviewed:true})
     });
     const data=await response.json();
@@ -116,7 +124,7 @@ export default function AdminPage() {
                 <p>{app.reason || "Belirtilmemiş"}</p>
               </div>
 
-              {app.status==="pending"&&<PublisherReview name={app.full_name} id={app.id}
+              {app.status==="pending"&&<PublisherReview member={userId} name={app.full_name} id={app.id}
                 onDecision={(decision,note)=>reviewApplication(app.id,decision,note)}/>}
             </article>
           ))}

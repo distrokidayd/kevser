@@ -50,3 +50,8 @@ export function reportReview(row,member,admin,now=Date.now(),publisher=false){
 export function sameReviewMember(request,userId){
   return !!userId&&request.headers.get("x-kevser-member")===userId;
 }
+
+export function publisherReviewAccess(request,userId,adminId,sharedPreview){
+ if(!userId||userId!==adminId||sharedPreview)return 403;
+ return sameReviewMember(request,userId)?200:409;
+}

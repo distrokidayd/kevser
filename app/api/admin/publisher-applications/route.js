@@ -1,11 +1,14 @@
+import {publisherReviewAccess} from "../../../lib/reportReview.mjs";
+import {previewSealsOnly} from "../../../lib/sealPreview.mjs";
 import {databaseKey} from "../../../lib/previewKey.mjs";
 import { createClient } from "@supabase/supabase-js";
 import {auth} from "@clerk/nextjs/server";
 
-export async function GET() {
+export async function GET(request) {
   try {
     const {userId}=await auth();
-    if(!userId || userId!==process.env.ADMIN_USER_ID)return Response.json({success:false},{status:403});
+  const status=publisherReviewAccess(request,userId,process.env.ADMIN_USER_ID,previewSealsOnly(process.env));
+  if(status!==200)return Response.json({success:false,error:status===409?"Oturum değişti. Sayfayı yenileyin.":"Yönetici erişimi gerekiyor."},{status,headers:{"Cache-Control":"private, no-store"}});
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL,
       databaseKey(process.env)
@@ -19,7 +22,7 @@ export async function GET() {
 
     if (error) {
       return Response.json(
-        { success: false, error: error.message },
+        { success: false, error: "Başvurular yüklenemedi." },
         { status: 500 }
       );
     }
@@ -30,7 +33,7 @@ export async function GET() {
     },{headers:{"Cache-Control":"private, no-store"}});
   } catch (err) {
     return Response.json(
-      { success: false, error: err.message },
+      { success: false, error: "Başvurular yüklenemedi." },
       { status: 500 }
     );
   }

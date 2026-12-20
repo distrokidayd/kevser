@@ -11,3 +11,14 @@ test("Eksik sözleşme, hatalı tür ve bozuk kayıt reddedilir",()=>{
  for(const change of [{agreement_text:" "},{audio_bytes:null},{accepted_at:"?"},{audio_type:"text/html"},{audio_bytes:row.audio_bytes+"xx"},{audio_bytes:row.audio_bytes+"a"}])
    assert.equal(acceptance({...row,...change}),null);
 });
+
+import {publisherReviewAccess} from "../app/lib/reportReview.mjs";
+test("Yayıncı listesi, sesli kabul ve karar eski hesapla ya da ortak önizlemede açılmaz",()=>{
+ const request=id=>new Request("https://example.invalid",{headers:id?{"x-kevser-member":id}:{}});
+ assert.equal(publisherReviewAccess(request("a"),"a","a",false),200);
+ assert.equal(publisherReviewAccess(request("a"),"a","a",true),403);
+ assert.equal(publisherReviewAccess(request("a"),"b","a",false),403);
+ assert.equal(publisherReviewAccess(request("a"),null,null,false),403);
+ assert.equal(publisherReviewAccess(request("b"),"a","a",false),409);
+ assert.equal(publisherReviewAccess(request(),"a","a",false),409);
+});

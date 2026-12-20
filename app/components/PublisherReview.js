@@ -2,13 +2,14 @@
 import {useState} from "react";
 import PublisherDecision from "./PublisherDecision";
 
-export default function PublisherReview({id,name,demo,onDecision}){
+export default function PublisherReview({id,name,demo,onDecision,member}){
  const [record,set]=useState(demo||null),[loading,wait]=useState(false),[error,tell]=useState("");
  const [heard,listen]=useState(false),[checked,check]=useState(false),[failed,fail]=useState(false);
  async function open(){
+   if(!member||demo)return;
    wait(true);tell("");
    try{
-     const response=await fetch("/api/admin/publisher-acceptance?id="+encodeURIComponent(id),{cache:"no-store"});
+     const response=await fetch("/api/admin/publisher-acceptance?id="+encodeURIComponent(id),{cache:"no-store",headers:{"x-kevser-member":member}});
      const body=await response.json();
      if(!response.ok){tell(body.error||"Kayıt alınamadı.");return}
      set(body);

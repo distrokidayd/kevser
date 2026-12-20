@@ -1,3 +1,5 @@
+import {publisherReviewAccess} from "../../../lib/reportReview.mjs";
+import {previewSealsOnly} from "../../../lib/sealPreview.mjs";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../../lib/classicServer";
 import {acceptance} from "../../../lib/acceptance.mjs";
@@ -6,7 +8,8 @@ const headers={"Cache-Control":"private, no-store","X-Content-Type-Options":"nos
 function fail(status,error){return Response.json({error},{status,headers})}
 export async function GET(request){
  const {userId}=await auth();
- if(!userId||userId!==process.env.ADMIN_USER_ID)return fail(403,"Yönetici erişimi gerekiyor.");
+  const status=publisherReviewAccess(request,userId,process.env.ADMIN_USER_ID,previewSealsOnly(process.env));
+  if(status!==200)return Response.json({success:false,error:status===409?"Oturum değişti. Sayfayı yenileyin.":"Yönetici erişimi gerekiyor."},{status,headers:{"Cache-Control":"private, no-store"}});
  if(process.env.KEVSER_PUBLISHER_REVIEW!=="enabled")return fail(503,"Gerçek başvuruları inceleme henüz açılmadı.");
  const id=new URL(request.url).searchParams.get("id");
  if(!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id||""))return fail(400,"Başvuru numarası geçersiz.");

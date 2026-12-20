@@ -641,3 +641,7 @@ Yayıncı hesabı ile tarayıcı oturumu eşleşmediğinde plan kapansa da eski 
 ## 20 Aralık 2026 · Yayıncı başvurusu ve şikâyet oturumu
 
 Başvuru, şikâyet listesi, yayıncı oyu ve itiraz kararı için formu açan hesap sunucudaki oturumla karşılaştırılıyor. Hesap değişmişse istek işlemden önce reddediliyor. Yönetim ve yayıncı panelleri ile inceleme penceresi hesap değişince eski seçimleri bırakıyor. Yetki kaynağı sunucudaki oturum. 339 test geçti. Gerçek başvuru, oy veya karar gönderilmedi. Sırada yönetici tarafındaki yayıncı başvuru listesi, sesli kabul kaydı ve karar formunun hesap değişimi denetimi var.
+
+## 20 Aralık 2026 · Yayıncı başvurularını inceleyen yönetici
+
+İki yönetim ekranında da başvuru listesi, sesli kabul ve karar istekleri ekranı açan hesapla sunucu oturumunu karşılaştırıyor. Hesap değiştiğinde önceki inceleme kapanıyor. Test veritabanından ayrılmış ortak önizlemelerde bu kayıtlara erişim engelleniyor. Örnek başvuru ekranı yerel kalıyor. 340 test ve beş başvuru yolunun sözdizimi kontrolü geçti. Gerçek başvuru veya kayıt açılmadı. Sırada yönetim panelinde sözleşme düzenlenirken oturumun ve metin sürümünün değişmesi var.

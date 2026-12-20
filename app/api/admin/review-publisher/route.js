@@ -1,3 +1,4 @@
+import {publisherReviewAccess} from "../../../lib/reportReview.mjs";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../../lib/classicServer";
 import {acceptance} from "../../../lib/acceptance.mjs";
@@ -6,7 +7,8 @@ import {previewSealsOnly} from "../../../lib/sealPreview.mjs";
 export async function POST(req){
   if(previewSealsOnly(process.env))return Response.json({ok:false,success:false,error:"Ortak önizlemede kayıt değiştirilemez."},{status:409});
   const {userId}=await auth();
-  if(!userId||userId!==process.env.ADMIN_USER_ID)return fail(403,"Yönetici erişimi gerekiyor.");
+  const status=publisherReviewAccess(req,userId,process.env.ADMIN_USER_ID,previewSealsOnly(process.env));
+  if(status!==200)return Response.json({success:false,error:status===409?"Oturum değişti. Sayfayı yenileyin.":"Yönetici erişimi gerekiyor."},{status,headers:{"Cache-Control":"private, no-store"}});
   const body=await req.json().catch(()=>null);
   const action=body?.action??body?.decision;
   const note=body?.adminNote??"";

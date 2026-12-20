@@ -88,7 +88,7 @@ function MemberPanel({userId}) {
     setApplicationsLoading(true);
     setApplicationError("");
     try {
-      const res=await fetch("/api/admin/get-publisher-applications",{cache:"no-store"});
+      const res=await fetch("/api/admin/get-publisher-applications",{cache:"no-store",headers:{"x-kevser-member":userId}});
       const data=await res.json();
       if(!data.success)throw Error();
       setApplications(data.applications||[]);
@@ -100,7 +100,7 @@ function MemberPanel({userId}) {
 
   async function resolveApplication(applicationId,action,adminNote){
     const res=await fetch("/api/admin/resolve-publisher-application",{
-      method:"POST",headers:{"Content-Type":"application/json"},
+      method:"POST",headers:{"x-kevser-member":userId,"Content-Type":"application/json"},
       body:JSON.stringify({applicationId,action,adminNote,reviewed:true})
     });
     const data=await res.json();
@@ -298,7 +298,7 @@ function MemberPanel({userId}) {
                 <pre style={styles.preBox}>{application.experience || "Belirtilmemiş"}</pre>
                 <p><strong>Başvuru Sebebi:</strong> {application.reason}</p>
 
-                {application.status==="pending"&&<PublisherReview id={application.id} name={application.full_name} onDecision={(action,note)=>resolveApplication(application.id,action,note)}/>}
+                {application.status==="pending"&&<PublisherReview member={userId} id={application.id} name={application.full_name} onDecision={(action,note)=>resolveApplication(application.id,action,note)}/>}
               </div>
             ))}
           </div>
