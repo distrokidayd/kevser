@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {visibleReplies,groupSeries,rankedReplies} from "../app/lib/readerReplies.mjs";
+import {visibleThread,visibleReplies,groupSeries,rankedReplies} from "../app/lib/readerReplies.mjs";
 test("withdrawn roots preserve only visible continuations and never reveal the original",()=>{
  const root={status:"withdrawn",id:"a",created_at:"2026-01-01",user_id:"secret",content:"secret",author_answer:"secret",score:77};
  const child={id:"b",status:"active",root_reply_id:"a",score:5,content:"ok"};
@@ -23,4 +23,15 @@ test("Görünmeyen ve yinelenen devamlar puan hesabına girmez",()=>{
  assert.equal(groupSeries(ranked)[0].series.length,1);
  assert.deepEqual(groupSeries([{...root,status:"suspended"},child]),[]);
  assert.deepEqual(groupSeries([root]),[]);
+});
+
+test("Silinen ilk yanıtın sahibi tartışmayı başlatan alanından da görünmez",()=>{
+ const thread={started_by:"secret",discussion_replies:[
+  {id:"a",status:"withdrawn",user_id:"secret",content:"secret"},
+  {id:"b",root_reply_id:"a",status:"active",user_id:"reader",content:"devam"}
+ ]};
+ const result=visibleThread(thread,null);
+ assert.equal(JSON.stringify(result).includes("secret"),false);
+ assert.equal(result.discussion_replies[1].content,"devam");
+ assert.equal(visibleThread({...thread,started_by:"reader"},null).started_by,"reader");
 });

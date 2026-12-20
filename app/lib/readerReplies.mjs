@@ -87,3 +87,10 @@ export function nominationSummary(rows,chosen,member){
  }
  return {added,removed,notify:recipients.size};
 }
+
+export function visibleThread(thread,userId){
+ const rows=thread.discussion_replies||[];
+ const hideStarter=rows.some(r=>!r.root_reply_id&&r.user_id===thread.started_by&&
+   (r.status==="withdrawn"||r.status==="suspended"));
+ return {...thread,started_by:hideStarter?null:thread.started_by,discussion_replies:visibleReplies(rows,userId)};
+}

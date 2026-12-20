@@ -483,3 +483,7 @@ Yalnız codex/secim-usulu-parsomen önizlemesinde KEVSER_WRITTEN_V2 ve KEVSER_VO
 ## 20 Aralık 2026 · Yanıt dizisi, baskı önerisi ve yanıt oyu
 
 Yalnız korumalı önizleme dalında KEVSER_REPLY_AUTHOR ve KEVSER_REPLY_VOTES açıldı. Ayrı test veritabanında yapay üyelerle iki tarafın diziyi sürdürebildiği, üçüncü kişinin reddedildiği, mühürlü üyenin 5 puanının yanıta 5 yansıdığı ve ana katkı sahibinin tek yanıtı seçebildiği doğrulandı. Bildirim satırı dahil işlem geri alındı. 296 test ve izole replyAuthor ile replyVote geçti. Derlemede yanıt alanları ve ilişki sorgusu satır çekmeden kontrol ediliyor. Sırada kendi içeriğini kaldırma ve bağlı yanıtların görünürlüğü var.
+
+## 20 Aralık 2026 · Katkıyı ve yanıtı kaldırma
+
+Korumalı dalda KEVSER_OWNER_REMOVAL açıldı. Silinen veya askıdaki ilk yanıtın sahibinin tartışmayı başlatan alanından görünmesi engellendi. Test veritabanındaki geri alınan denemede onaysız silme ve başkasının içeriğini kaldırma reddedildi. İlk yanıt kaldırıldığında iki devamı kaldı. Ana katkı kaldırıldığında bağlı yanıtlar geri çekildi ve diğer yanıt sahibine tek bildirim kaydı oluştu. İşlem geri alındı. 297 test geçti. Sırada kitap sohbeti ve etkinlik izinleri var.

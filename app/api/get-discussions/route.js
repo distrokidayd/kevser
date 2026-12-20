@@ -2,7 +2,7 @@ import {databaseKey} from "../../lib/previewKey.mjs";
 import {attachReplyPeople} from "../../lib/replyPeople.mjs";
 import {replyMediaEnabled} from "../../lib/replyMedia.mjs";
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
-import {visibleReplies} from "../../lib/readerReplies.mjs";
+import {visibleThread} from "../../lib/readerReplies.mjs";
 import { createClient } from "@supabase/supabase-js";
 import {auth} from "@clerk/nextjs/server";
 
@@ -59,10 +59,7 @@ export async function POST(req) {
       }
     }
     const {userId}=await auth();
-    for(const thread of threads||[]){
-      thread.discussion_replies=visibleReplies(thread.discussion_replies||[],userId);
-    }
-    const visible=(threads||[]).filter(t=>!hidden.has(t.contribution_id));
+    const visible=(threads||[]).filter(t=>!hidden.has(t.contribution_id)).map(t=>visibleThread(t,userId));
     if(process.env.VERCEL_ENV==='preview'&&!previewSealsOnly(process.env)&&process.env.KEVSER_SUHUF==='enabled')await attachReplyPeople(supabase,visible,userId);
     return Response.json({
       ok: true,
