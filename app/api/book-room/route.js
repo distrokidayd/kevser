@@ -13,7 +13,7 @@ const json=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control
 function params(input,user){
  const {book,kind,event}=input;
  if(typeof book!=="string"||!book||!["chat","event","answer"].includes(kind))return null;
- if(kind==="answer"&&(typeof event!=="string"||!/^[0-9a-f-]{36}$/i.test(event)))return null;
+ if(kind==="answer"&&!validId(event))return null;
  return {p_slug:book,p_kind:kind,p_member:user||null,p_event:kind==="answer"?event:null};
 }
 export async function GET(req){
@@ -49,15 +49,18 @@ export async function POST(req){
  if(!args||typeof input.body!=="string"||!input.body.trim())return json({},400);
  if(input.kind==="event"){
    if(typeof input.title!=="string"||!input.title.trim())return json({},400);
-   if(input.link){try{if(new URL(input.link).protocol!=="https:")return json({},400)}catch{return json({},400)}}
+   if(input.link){
+     if(typeof input.link!=="string"||!/^https:\/\/\S+$/.test(input.link))return json({error:"Geçerli bir HTTPS bağlantısı girin."},400);
+     try{new URL(input.link)}catch{return json({error:"Geçerli bir HTTPS bağlantısı girin."},400)}
+   }
    if(input.start!=null&&input.start!==""&&!validEventInstant(input.start))return json({error:"Etkinlik zamanı geçersiz."},400);
    Object.assign(args,{p_title:input.title,p_start:input.start||null,p_venue:input.venue||null,p_link:input.link||null});
  }
  const db=classicDb();
  let bucket,object;
- if(input.photo?.size){
+ if(input.photo!=null){
    const photo=input.photo;
-   if(input.kind!=="event"||mediaKind(photo)!=="image"||!fields||fields.getAll("photo").length!==1)
+   if(input.kind!=="event"||!photo.size||typeof photo.arrayBuffer!=="function"||mediaKind(photo)!=="image"||!fields||fields.getAll("photo").length!==1)
      return json({error:"JPEG, PNG veya WebP seçin."},400);
    if(photo.size>3*1024*1024)return json({error:"Görsel 3 MiB sınırını aşıyor."},413);
    const score=await db.rpc("reader_profile_score",{p_member:userId});

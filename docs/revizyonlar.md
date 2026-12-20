@@ -487,3 +487,7 @@ Yalnız korumalı önizleme dalında KEVSER_REPLY_AUTHOR ve KEVSER_REPLY_VOTES a
 ## 20 Aralık 2026 · Katkıyı ve yanıtı kaldırma
 
 Korumalı dalda KEVSER_OWNER_REMOVAL açıldı. Silinen veya askıdaki ilk yanıtın sahibinin tartışmayı başlatan alanından görünmesi engellendi. Test veritabanındaki geri alınan denemede onaysız silme ve başkasının içeriğini kaldırma reddedildi. İlk yanıt kaldırıldığında iki devamı kaldı. Ana katkı kaldırıldığında bağlı yanıtlar geri çekildi ve diğer yanıt sahibine tek bildirim kaydı oluştu. İşlem geri alındı. 297 test geçti. Sırada kitap sohbeti ve etkinlik izinleri var.
+
+## 20 Aralık 2026 · Kitap grubu ve etkinlikler
+
+Yalnız korumalı dalda KEVSER_BOOK_ROOMS açıldı. Yapay üyelerle geri alınan işlemde 399 puanda duyuru reddedildi, 400 puanda açıldı. Sıfır puanlı üye sohbet mesajı ve etkinlik yanıtı yazabildi. Misafir *** gördü, üye yanıt sahibini görebildi. Görsel deposunun özel olduğu doğrulandı, dosya yüklenmedi. Geçersiz etkinlik kimliği, boş görsel ve hatalı bağlantı denetimleri eklendi. 297 test geçti. Sırada Suhuf görünürlüğü ve kitap grubundaki üye bağlantıları var.
