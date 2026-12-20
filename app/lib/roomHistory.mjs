@@ -32,3 +32,12 @@ export function readingCursor(first,items,scrollTop){
  const at=items.findIndex(item=>item.id===first);
  return at>0?items[at-1].id:null;
 }
+
+// Keep only public event content while the user reads its replies.
+export function eventContext({id,title,body,has_image,starts_at,venue,link}){
+ return {id,title,body,has_image,starts_at,venue,link};
+}
+export function answerLabel(drafts,member,book,item){
+ const saved=member&&drafts.has(roomDraftKey(member,book,"answer",item.id));
+ return item.replies+" yanıt"+(saved?" · Taslağa dön":"")+" →";
+}

@@ -577,3 +577,7 @@ Aynı formda yazı, ses ve görüntü için son gönderim kimlikleri ayrı tutul
 ## 20 Aralık 2026 · Kitap sohbeti ve etkinliklerin tekrarı
 
 Aynı açık formda değişmemiş sohbet, duyuru veya yanıt yeniden gönderilirse ilk kaydın kimliği dönüyor. Aynı işlem numarasıyla farklı içerik reddediliyor. Görselin aynı olduğu dosya özetiyle doğrulanıyor ve tekrarda yalnız yeni yüklenen kopya temizleniyor. Sayfa yenilenince taslak kimliği korunmaz. Yeni şema sadece ayrı önizleme veritabanına uygulandı. Yapay sohbet denemesi geri alındı. 319 test, 42 adımlı temiz kurulum ve yükseltme geçti. Görselli etkinlik ve 400 puan denetimi yerel veritabanında sınandı. Sırada etkinlik yanıtlarının görünürlüğü ve sayfalama sırasında taslakların korunması var.
+
+## 20 Aralık 2026 · Duyuru yanıtları ve yarım bırakılan taslaklar
+
+Yanıt ekranında duyurunun metni, görseli, saati, yeri ve bağlantısı açılabiliyor. Duyuru özetine üye kimliği taşınmıyor. Açık kitap sayfasında yarım kalan yanıt, ilgili duyuruda “Taslağa dön” ile gösteriliyor. Sekmeler ve geçmiş sayfaları arasında taslak korunuyor. 321 test geçti. Sonraki adım yoğun sohbetlerde bir yenileme aralığında 50 veya daha fazla mesaj geldiğinde okuma konumunu korumak.

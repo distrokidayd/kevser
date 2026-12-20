@@ -2,10 +2,21 @@
 import {useState,useRef,useEffect} from "react";
 import {localEventTimes,eventLabel} from "../lib/eventTime.mjs";
 import {SignInButton} from "@clerk/nextjs";
-import {readingCursor,eventPosition,restoreEvent,roomDraftKey,updateRoomDraft} from "../lib/roomHistory.mjs";
+import {eventContext,answerLabel,readingCursor,eventPosition,restoreEvent,roomDraftKey,updateRoomDraft} from "../lib/roomHistory.mjs";
 import {roomSessionMatches,roomScoreWarning} from "../lib/roomPrivacy.mjs";
 import {Controls} from "./ReaderPeople";
 import s from "./bookRoom.module.css";
+
+function RoomContent({m,book}){
+ return <>
+     {m.has_image&&<img src={"/api/book-room?"+new URLSearchParams({book,image:m.id})} alt={m.title||"Etkinlik görseli"} loading="lazy" style={{width:"100%",borderRadius:9,marginTop:10}}/>}
+     {m.title&&<h3>{m.title}</h3>}
+     {m.starts_at&&<div>Etkinlik · <time style={{float:"none",fontSize:"inherit",color:"#efc477"}} dateTime={m.starts_at}>{eventLabel(m.starts_at)}</time></div>}
+     {m.venue&&<b>{m.venue}</b>}
+     <p dir="auto">{m.body}</p>
+     {m.link&&<a href={m.link} target="_blank" rel="noopener noreferrer">Etkinlik bağlantısı ↗</a>}
+ </>;
+}
 
 export default function BookRoom({bookSlug:book,title,author,userId,relations}){
  const attempts=useRef(new WeakMap()),sending=useRef(false);
@@ -85,7 +96,7 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
    returning.current=back;
    if(!item)origin.current=null;
    panel.current.scrollTop=0;
-   setCursors(back?.cursors||[]);change(next);select(item?{id:item.id,title:item.title}:null);
+   setCursors(back?.cursors||[]);change(next);select(item?eventContext(item):null);
    explainScore(false);compose(false);warn("");setFeed(null)
  }
  async function send(e){
@@ -148,7 +159,13 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
     {current?.held&&<button className={s.gold} type="button" disabled={busy} onClick={()=>{panel.current.scrollTop=0;refresh(n=>n+1)}}>↑ Yeni mesajlar</button>}
     <button aria-label="Kapat" onClick={()=>panel.current.close()}>×</button></header>
    <nav>{["chat","event"].map(t=><button disabled={busy} key={t} onClick={()=>go(t)} aria-pressed={t===tab}>{t==="chat"?"Kitap Grubu":"Etkinlik / Duyuru"}</button>)}</nav>
-   {event&&<button disabled={busy} onClick={()=>go("event")}>← Duyurulara dön · {event.title}</button>}
+   {event&&<>
+     <button disabled={busy} onClick={()=>go("event")}>← Duyurulara dön</button>
+     <details key={event.id}>
+       <summary style={{cursor:"pointer",paddingBlock:10,color:"#ffdc93"}}>Duyuruyu göster · {event.title}</summary>
+       <article><RoomContent m={event} book={book}/></article>
+     </details>
+   </>}
    {error&&<p role="alert">{error}</p>}
    {current?.signed&&kind==="event"&&(writing||showScore)&&<div aria-live="polite">
      {scoreWarning?<p role="alert">{scoreWarning} <button type="button" onClick={()=>refresh(n=>n+1)}>Puanı yenile</button></p>:
@@ -185,20 +202,15 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
        }}>Taslağı sil</button>
        <small style={{display:"block"}}>Taslak bu kitap sayfasında sekme değiştirirken korunur. Sayfayı yenilerseniz silinir.</small></>}
      </form>}
-    {!current.offline&&!current.items.length&&<p>Henüz gönderi yok.</p>}
+    {!current.offline&&!current.items.length&&<p>{cursors.length?"Bu sayfada başka kayıt yok.":event?"Bu duyuruya henüz yanıt verilmedi.":"Henüz gönderi yok."}</p>}
     {current.items.map(m=><article key={m.id}>
      <time>{new Date(m.created_at).toLocaleString("tr-TR")}</time>
      {current.signed?<details><summary>{m.name}</summary>
       <Controls target={m.member} name={m.name} kind="member" enabled={relations} userId={userId}/>
       {m.handle&&<a href={"/@"+m.handle}>Sayfasına git →</a>}
      </details>:<strong>***</strong>}
-     {m.has_image&&<img src={"/api/book-room?"+new URLSearchParams({book,image:m.id})} alt={m.title||"Etkinlik görseli"} loading="lazy" style={{width:"100%",borderRadius:9,marginTop:10}}/>}
-     {m.title&&<h3>{m.title}</h3>}
-     {m.starts_at&&<div>Etkinlik · <time style={{float:"none",fontSize:"inherit",color:"#efc477"}} dateTime={m.starts_at}>{eventLabel(m.starts_at)}</time></div>}
-     {m.venue&&<b>{m.venue}</b>}
-     <p dir="auto">{m.body}</p>
-     {m.link&&<a href={m.link} target="_blank" rel="noopener noreferrer">Etkinlik bağlantısı ↗</a>}
-     {kind==="event"&&<button disabled={busy} data-event={m.id} onClick={e=>go("event",m,e.currentTarget)}>{m.replies} yanıt →</button>}
+     <RoomContent m={m} book={book}/>
+     {kind==="event"&&<button disabled={busy} data-event={m.id} onClick={e=>go("event",m,e.currentTarget)}>{answerLabel(drafts,userId,book,m)}</button>}
     </article>)}
     {(current.more||cursors.length>0)&&<nav aria-label="Sohbet geçmişi">
       <button disabled={busy||!cursors.length} onClick={()=>{setCursors(prev=>prev.slice(0,-1));panel.current.scrollTop=0}}>← Daha yeni</button>

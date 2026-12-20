@@ -50,3 +50,18 @@ test("Yeni mesajlar son görünen mesajı sayfa dışına itmez",()=>{
  for(const [id,y] of [["50",0],["53",100],["removed",80],[null,5]])
    assert.equal(readingCursor(id,rows,y),null);
 });
+
+import {eventContext,answerLabel} from "../app/lib/roomHistory.mjs";
+test("Yanıt sayfasında duyuru içeriği korunur, üye bilgileri kopyalanmaz",()=>{
+ const visible={id:"1",title:"Okuma",body:"Pazartesi",has_image:true,starts_at:null,venue:"Salon",link:"https://example.org"};
+ assert.deepEqual(eventContext({...visible,member:"internal",name:"example",handle:"member",replies:8}),visible);
+});
+test("Yanıt taslağı yalnız ilgili üye, kitap ve duyuruda işaretlenir",()=>{
+ const key=roomDraftKey("u","b","answer","1");
+ const saved=updateRoomDraft(new Map(),key,{body:"Merhaba"});
+ const item={id:"1",replies:2};
+ assert.equal(answerLabel(saved,"u","b",item),"2 yanıt · Taslağa dön →");
+ for(const [member,book,id] of [[null,"b","1"],["v","b","1"],["u","c","1"],["u","b","2"]])
+   assert.equal(answerLabel(saved,member,book,{...item,id}),"2 yanıt →");
+ assert.equal(answerLabel(updateRoomDraft(saved,key,null),"u","b",item),"2 yanıt →");
+});
