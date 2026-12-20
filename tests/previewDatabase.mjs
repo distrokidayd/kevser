@@ -53,6 +53,18 @@ if(upgrade){
  await assert.rejects(db.exec(plan),/Unexpected database baseline/);
  await db.exec("rollback");
 }
+await db.exec(`begin;set local role service_role;
+do $$ declare a text:='test-'||gen_random_uuid();b text:='test-'||gen_random_uuid();begin
+insert into profiles(id) values(a),(b);
+if reader_relationship(a,'member',b,'request')->>'relation' is distinct from 'sent' then raise exception 'request';end if;
+if reader_relationship(a,'member',b,'accept')->>'relation' is distinct from 'sent' then raise exception 'self accept';end if;
+if reader_relationship(b,'member',a,'decline')->>'relation' is distinct from 'none' then raise exception 'decline';end if;
+perform reader_relationship(a,'member',b,'request');
+if reader_relationship(b,'member',a,'accept')->>'relation' is distinct from 'friend' then raise exception 'accept';end if;
+if reader_relationship(a,'member',b,'follow')->>'following' is distinct from 'true' then raise exception 'follow';end if;
+if reader_relationship(a,'member',b,'unfollow')->>'relation' is distinct from 'friend' then raise exception 'friend lost';end if;
+if exists(select 1 from reader_follows where member_id=a) then raise exception 'unfollow';end if;
+end $$;select 'pass' as result;rollback;`);
 const catalog=JSON.parse(readFileSync(new URL("../app/lib/klasikler.json",import.meta.url)));
 await db.exec("set role service_role");
 const editions=(await db.query("select * from classic_editions order by language")).rows;

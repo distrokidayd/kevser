@@ -10,6 +10,8 @@ if(env.VERCEL_ENV==="preview"&&(env.KEVSER_TEST_SUPABASE_REF||env.VERCEL_GIT_COM
  if(!result.ok||(await result.json())[0]?.id!=="1497-grc")throw Error("Preview catalog check failed: "+result.status);
  console.log("Kevser preview catalog verified");
  const features=[
+   [env.KEVSER_READER_RELATIONS,"reader_connections","sender,recipient,accepted,created_at"],
+   [env.KEVSER_READER_RELATIONS,"reader_follows","member_id,target_kind,target_id,created_at"],
    [env.KEVSER_SUHUF,"suhuf_pages","member,handle,visible,tabs,hidden,avatar,cover,wallpaper,revision,font,motion,tint"],
    [env.KEVSER_SUHUF,"suhuf_posts","id,member,kind,title,body,quoted_post,published,revision"],
    [env.KEVSER_BOOK_ROOMS,"book_room_posts","id,member,kind,event_id,body,title,venue,starts_at,link,created_at,image_object,books!inner(slug)"],

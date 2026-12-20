@@ -495,3 +495,7 @@ Yalnız korumalı dalda KEVSER_BOOK_ROOMS açıldı. Yapay üyelerle geri alına
 ## 20 Aralık 2026 · Suhuf oturumları ve görünürlük
 
 Sadece korumalı dalda KEVSER_SUHUF açıldı. Özel sayfa okunurken, ayar, gönderi veya alıntı kaydedilirken oturum eşleşmesi kontrol ediliyor. Test veritabanındaki geri alınan denemede kapalı sayfa, gizli katkı, taslak ve kaldırılan sekmenin ziyaretçiye dönmediği doğrulandı. 297 test geçti. Kitap grubunda yalnız açık profillere bağlantı gösteriliyor. Dış aktarım kapalı. Sırada takip ve arkadaşlık işlemlerinin test hesaplarıyla sınanması var.
+
+## 20 Aralık 2026 · Takip ve arkadaşlık
+
+Ayrı kevser-preview veritabanında eksik olan reader_connections, reader_follows ve reader_relationship kuruldu. Yeni kurulum ve yükseltme betiklerine aynı tanım eklendi. Yalnız korumalı dalda KEVSER_READER_RELATIONS açıldı. Yapay iki üyeyle istek, gönderenin kendi isteğini kabul edememesi, alıcının ret ve kabulü, takipten çıkınca arkadaşlığın korunması sınandı. Örnek kayıtlar geri alındı. İki kurulum testi, readerRelations ve 297 test geçti. Sırada baskıdaki yazar ve çevirmen bilgileri ile açık Suhuf bağlantıları var.
