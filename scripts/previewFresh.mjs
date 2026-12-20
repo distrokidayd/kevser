@@ -61,7 +61,10 @@ export function writtenPreview(){
 export function relationPreview(){
  return readFileSync(new URL("../supabase/staging/readerRelations.sql",import.meta.url),"utf8");
 }
+export function creditPreview(){
+ return readFileSync(new URL("../supabase/staging/editionCredits.sql",import.meta.url),"utf8");
+}
 export function freshPreview(){
- return ["begin;",baseline,...order.map(migrationSql),writtenPreview(),relationPreview(),"commit;"].join("\n");
+ return ["begin;",baseline,...order.map(migrationSql),writtenPreview(),relationPreview(),creditPreview(),"commit;"].join("\n");
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)process.stdout.write(freshPreview());

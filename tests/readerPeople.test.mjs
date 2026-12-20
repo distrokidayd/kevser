@@ -25,3 +25,18 @@ test("Profil bağlantısı başka hesaba taşınmaz, özgün baskı çevirmen g�
  assert.deepEqual(rows.map(x=>x.member),["a","b"]);
  assert.equal(readerPeople({person:"Siz"}).length,0);
 });
+
+import {editionMembers} from "../app/lib/editionMembers.mjs";
+test("Doğrulanmış baskıda açık Suhuf görünür, gizli hesap eski bağlantıya dönmez",async()=>{
+ const ref="abcdefghijklmnopqrst";
+ const env={VERCEL_ENV:"preview",KEVSER_SUHUF:"enabled",KEVSER_TEST_SUPABASE_REF:ref,NEXT_PUBLIC_SUPABASE_URL:"https://"+ref+".supabase.co"};
+ const db={from(table){return {select(){return this},eq(){return table==="suhuf_pages"?this:{data:[
+   {edition_id:"246-en",credit_role:"author",credited_name:"Yazar",member_id:"b",profile_source:source},
+   {edition_id:"246-en",credit_role:"translator",credited_name:"Edward Fitzgerald",member_id:"c"}
+ ]}},in(){return {data:[{member:"b",visible:false,handle:"hidden"},{member:"c",visible:true,handle:"reader"}]}}}}};
+ const credits=await editionMembers(db,edition,{id:"246",author:"Yazar"},env);
+ const rows=readerPeople({...input,credits});
+ assert.equal(rows[1].handle,null);
+ assert.equal(rows[1].source,null);
+ assert.equal(rows[2].handle,"reader");
+});

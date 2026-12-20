@@ -499,3 +499,7 @@ Sadece korumalı dalda KEVSER_SUHUF açıldı. Özel sayfa okunurken, ayar, gön
 ## 20 Aralık 2026 · Takip ve arkadaşlık
 
 Ayrı kevser-preview veritabanında eksik olan reader_connections, reader_follows ve reader_relationship kuruldu. Yeni kurulum ve yükseltme betiklerine aynı tanım eklendi. Yalnız korumalı dalda KEVSER_READER_RELATIONS açıldı. Yapay iki üyeyle istek, gönderenin kendi isteğini kabul edememesi, alıcının ret ve kabulü, takipten çıkınca arkadaşlığın korunması sınandı. Örnek kayıtlar geri alındı. İki kurulum testi, readerRelations ve 297 test geçti. Sırada baskıdaki yazar ve çevirmen bilgileri ile açık Suhuf bağlantıları var.
+
+## 20 Aralık 2026 · Baskıda doğrulanan üyeler
+
+Yalnız kevser-preview veritabanına boş edition_member_credits tablosu eklendi. Korumalı dalda KEVSER_EDITION_CREDITS açıldı. Doğrulanmış yazar ve çevirmenin Suhuf bağlantısı sayfası açıksa gösteriliyor. Gizli sayfa için eski bağlantı da gösterilmiyor. İsim benzerliği üyelik sayılmıyor. Yapay ilişki geri alındı. Gerçek bir yazara veya çevirmene hesap atanmadı. 298 test, iki kurulum ve izole baskı testi geçti. Sırada profil sosyal listelerindeki Suhuf bağlantıları ve hesap geçişi denetimi var.

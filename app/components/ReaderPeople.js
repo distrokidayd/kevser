@@ -51,13 +51,14 @@ export default function ReaderPeople({trial,enabled,suhufHandle,...props}){
  const {userId}=useAuth();
  const {lang}=useParams();
  const controls={userId,trial,enabled};
+ const handleFor=row=>row.member===props.person&&suhufHandle!==undefined?suhufHandle:row.handle;
  return <section>
    {trial&&<small>Takip ve arkadaşlık denemesi · Yalnızca bu sekmede görünür, istek veya bildirim gönderilmez.</small>}
    {readerPeople(props).map(row=><div key={row.key} style={{marginBlock:14}}>
      {row.labels.map(({role,label,display})=><div key={role}><strong>{display}</strong> · {label}</div>)}
      {row.member&&<Controls {...controls} target={row.member} name={row.labels[0].display} kind="member"/>}
-     {row.member&&row.member===props.person&&suhufHandle&&<a href={"/@"+encodeURIComponent(suhufHandle)} style={{color:"#115954",textDecoration:"underline"}}> @{suhufHandle} · Sayfasına git →</a>}
-     {row.source&&(row.member!==props.person||suhufHandle===undefined)&&<a href={"/"+encodeURIComponent(lang)+"/okur/"+encodeURIComponent(row.source)} style={{color:"#115954",textDecoration:"underline"}}> Sayfasına git →</a>}
+     {row.member&&(handleFor(row))&&<a href={"/@"+encodeURIComponent(handleFor(row))} style={{color:"#115954",textDecoration:"underline"}}> @{handleFor(row)} · Sayfasına git →</a>}
+     {row.source&&handleFor(row)===undefined&&<a href={"/"+encodeURIComponent(lang)+"/okur/"+encodeURIComponent(row.source)} style={{color:"#115954",textDecoration:"underline"}}> Sayfasına git →</a>}
      {row.booksBy&&(trial||enabled)&&<div style={{marginTop:6}}>
        Yeni kitaplar · <Controls {...controls} key={row.booksBy} target={row.booksBy} kind="author"/>
      </div>}

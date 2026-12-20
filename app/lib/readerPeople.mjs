@@ -10,6 +10,10 @@ export function readerPeople({person,name,source,author,edition,credits}){
    const row=people.get(key)||{key,member,labels:[],source:null,booksBy:null};
    row.labels.push({role,label,display});
    if(member&&!row.source&&validAnchor(credit.source))row.source=credit.source;
+   if(member&&credit.handle!==undefined){
+     row.handle=credit.handle;
+     row.source=null;
+   }
    if(role==="author")row.booksBy=display;
    people.set(key,row);
  }
