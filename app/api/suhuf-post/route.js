@@ -6,7 +6,7 @@ import {validId} from "../../lib/replyMedia.mjs";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../lib/classicServer";
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
-import {postInput} from "../../lib/suhufPosts.mjs";
+import {postInput,currentQuote} from "../../lib/suhufPosts.mjs";
 
 export async function GET(req){
  const id=new URL(req.url).searchParams.get("id");
@@ -64,10 +64,11 @@ export async function POST(req){
  }
  const op=input.revision===0?table.insert({...row,id,member:userId}):
    table.update(row).eq("member",userId).eq("id",id).eq("revision",input.revision);
- const {error,data}=await op.select("revision,created_at,media_kind").maybeSingle();
+ const {error,data}=await op.select("revision,created_at,media_kind,quoted_post").maybeSingle();
  if(row.media_object&&(error?.code==="P1501"||error?.code==="23505"||error?.code==="23503"||(!data&&!error)))await bucket.remove([row.media_object]);
- if(error?.code==="P1501")return fail("Alıntıladığınız gönderi artık herkese açık değil.",409);
+ if(error?.code==="P1501")return Response.json({unavailable:true,error:"Alıntıladığınız gönderi artık herkese açık değil."},{status:409});
  if(error||!data)return Response.json({error:"İşlem doğrulanamadı. Kayıtları yenileyip kontrol edin."},{status:409});
  if(previous&&Object.hasOwn(row,"media_object"))await bucket.remove([previous]).catch(()=>{});
- return Response.json({revision:data.revision,added:data.created_at,media:data.media_kind});
+ const quote=await currentQuote(db,data.quoted_post);
+ return Response.json({revision:data.revision,added:data.created_at,media:data.media_kind,...quote});
 }

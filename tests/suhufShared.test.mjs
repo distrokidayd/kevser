@@ -104,3 +104,18 @@ test("Aynı aktarımın iki sekmesi ayrı adresler taşır ve gizlenen kopya aç
  assert.equal(sharedTarget(updated,links[0]),null);
  assert.equal(sharedTarget(updated,links[1]),source);
 });
+
+import {currentQuote} from "../app/lib/suhufPosts.mjs";
+test("Alıntı kaydedilirken sadece güncel ve aynı kaynağa ait önizleme gösterilir",async()=>{
+ const ref={key:"p-src",excerpt:"Yeni metin"};
+ const db={rpc:async(name,args)=>{
+   assert.equal(name,"suhuf_quote_preview");assert.equal(args.p_post,"src");
+   return {data:ref};
+ }};
+ assert.deepEqual(await currentQuote(db,"src"),{quoted:true,reference:ref});
+ assert.deepEqual(await currentQuote(db,null),{quoted:false,reference:null});
+ for(const result of [{data:null},{data:ref,error:{}},{data:{key:"p-other"}}]){
+   assert.deepEqual(await currentQuote({rpc:async()=>result},"src"),{quoted:true,reference:null});
+ }
+ assert.deepEqual(await currentQuote({},"src"),{quoted:true,reference:null});
+});

@@ -593,3 +593,7 @@ Sohbette veya duyuru yanıtlarında aşağı kaydıran okurun önceki sayfası, 
 ## 20 Aralık 2026 · Suhuf bağlantıları ve gizlilik değişiklikleri
 
 Aynı aktarımın Suhuf ve kaynak sekmesindeki kartları ayrı paylaşım menüleri kullanıyor. Ziyaretçi tarayıcı sekmesine dönünce görünürlük tekrar kontrol ediliyor. Sayfa gizlenmişse veya yüklenemezse eski içerik kaldırılıyor. Sahip düzenleyicisindeki kaydedilmemiş değişiklikler bu yenilemenin dışında. 325 test geçti. Sırada Suhuf alıntılarının kaynağı gizlendiğinde metin ve medya bağlantılarının denetimi var.
+
+## 20 Aralık 2026 · Suhuf alıntılarının güncelliği
+
+Alıntı içeren bir gönderi kaydedilince düzenleyici, kaynak metnini yeniden doğruluyor. Kaynak gizlenmiş veya sorgu başarısız olmuşsa eski metin gösterilmiyor. Üyenin yazısı korunuyor. Kaynak medyasına erişimin sayfa, sekme ve gönderi gizlendiğinde kapandığı yerel veritabanında sınandı. 326 test, temiz kurulum ve yükseltme geçti. Ayrı önizlemedeki yapay alıntı denemesi geri alındı. Sırada kaynağı kapanan yeni alıntılarda üyenin yazısını bağımsız taslak olarak koruma seçeneği var.

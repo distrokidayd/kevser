@@ -23,9 +23,10 @@ export default function SuhufComposer({userId,entry,offline,done,cancel}){
        if(localFile)form.set("file",localFile);
        const res=await fetch("/api/suhuf-post",{method:"POST",body:form});
        result=await res.json();
+       if(!res.ok&&result.unavailable)update({reference:null});
        if(!res.ok)throw Error(result.error||"Gönderi kaydedilemedi.");
      }
-     done({...input,reference,...fields,...result,localFile:offline?localFile:null,removeMedia:false});
+     done({...input,reference:offline?reference:null,...fields,...result,localFile:offline?localFile:null,removeMedia:false});
    }catch(e){warn(e.message)}finally{lock(false)}
  }
  return <section className={s.composer}>

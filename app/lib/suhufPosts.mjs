@@ -95,3 +95,15 @@ export function suhufShareLinks(origin,handle,item){
  });
  return {url,targets};
 }
+
+// The post is already saved. A preview failure must neither restore the old
+// excerpt nor make the author retry an otherwise successful save.
+export async function currentQuote(db,source){
+ if(!source)return {quoted:false,reference:null};
+ let reference=null;
+ try{
+   const {data,error}=await db.rpc("suhuf_quote_preview",{p_post:source});
+   if(!error&&data?.key==="p-"+source)reference=data;
+ }catch{}
+ return {quoted:true,reference};
+}
