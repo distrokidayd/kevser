@@ -24,3 +24,9 @@ test("Damaged entries, unknown books and unrelated anchors are ignored",()=>{
  assert.equal(mediaEntry("bad",sample,"member",catalog),null);
  for(const hash of ["#medya-taslagi-3-legacy","#medya-taslagi-1-abc","#katki-yaz"])assert.equal(mediaTarget(hash),null);
 });
+
+test("Sesli taslağın bağlantısı seçilen popüler baskının dilini korur",()=>{
+ const row=mediaEntry(slotKey("member","popular-kitap-en",2),sample,"member",[],[["Kitap","Yazar",,,,,,"yazar","kitap","en"]]);
+ assert.equal(row.language,"en");
+ assert.equal(row.popularPath,"/tr/books/yazar/kitap/en");
+});

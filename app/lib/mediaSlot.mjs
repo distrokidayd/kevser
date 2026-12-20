@@ -1,3 +1,4 @@
+import {popularEdition} from "./popularLibrary.mjs";
 // One replaceable local draft per signed-in member, edition and medium.
 export function slotKey(member,edition,tab){
  if(!member||!edition||![1,2].includes(tab))throw Error("scope");
@@ -73,14 +74,15 @@ export function mediaEntry(key,value,member,catalog,samples=[]){
    const match=/^(\d+)-([a-z]{2,3})(?:-[a-z0-9]{1,32})*$/.exec(edition);
    let book=match&&catalog.find(b=>b.id===match[1]);
    if(!book){
-     const sample=samples.find(item=>"popular-"+item[8]+"-tr"===edition);
+     const sample=samples.find(item=>popularEdition(item,samples).id===edition);
      if(!sample)return null;
-     book={title:sample[0],author:sample[1],popularPath:"/tr/books/"+sample[7]+"/"+sample[8]+"/tr"};
+     const {language,href}=popularEdition(sample,samples);
+     book={title:sample[0],author:sample[1],language,popularPath:href};
    }
    const version=value.version??"legacy";
    if(!mediaTarget("#medya-taslagi-"+tab+"-"+version))return null;
    const {fields,name}=mediaRow(tab,value);
-   return {...book,edition,language:match?.[2]||"tr",version,mediaTab:tab,
+   return {...book,edition,language:match?.[2]||book.language,version,mediaTab:tab,
      time:Number.isFinite(value.savedAt)?value.savedAt:0,
      kind:tab===1?"Görüntü aktarımı":"Ses",draftTitle:fields.title.trim()||name,
      section:fields.scope==="one"?fields.ranges.map(r=>r.join("–")).join(", "):fields.scope==="other"?fields.section:"Bütün kitap"};

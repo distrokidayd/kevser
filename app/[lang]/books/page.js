@@ -1,3 +1,4 @@
+import {popularEdition} from "../../lib/popularLibrary.mjs";
 import Katalog from "./Katalog";
 import books from "../../lib/klasikler.json";
 import samples from "../../lib/popularSamples.json";
@@ -35,10 +36,11 @@ export default async function BooksPage({params}){
     return [{id,title,author,versions,art,publisher:"kevser",type:"classic",date:index,
       ...figures(stats.get(workPaths[id].join("-")))}];
   });
-  if(preview&&lang==="tr")samples.forEach(([title,author,,,,,,writer,id],index)=>{
-    const art=artwork.indexOf(id);
+  if(preview&&lang==="tr")samples.forEach((row,index)=>{
+    const [title,author]=row,art=artwork.indexOf(row[8]);
+    const {id,language,href}=popularEdition(row,samples);
     catalog.push({id,title,author,art,publisher:"kevser",type:"popular",date:books.length+index,
-      number:1,count:0,versions:[{language:"tr",original:true,credit:"Özgün metin",href:"/tr/books/"+writer+"/"+id+"/tr"}]});
+      number:1,count:0,versions:[{id,language,original:!row[9],credit:row[9]?"Örnek baskı":"Özgün metin",href}]});
   });
   return <Katalog lang={lang} books={catalog}/>;
 }

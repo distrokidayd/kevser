@@ -1,3 +1,4 @@
+import {popularEdition} from "./popularLibrary.mjs";
 export function adminEditionLabel(row,names){
  const kind=row.sample?"Örnek":(row.is_original??row.original)?"Özgün":"Çeviri";
  return [row.id,row.title,names[row.language]||row.language,kind,row.author].join(" · ");
@@ -10,8 +11,8 @@ export function catalogRows(editions,books,samples){
    rows.push({...e,title:book.title,author:book.author,
      index:({"1497":4,"246":1,"1000":0,"16949":2})[book.id]??books.indexOf(book)});
  }
- samples.forEach(([title,author,,price,,,,,slug],index)=>rows.push({
-   id:"popular-"+slug+"-tr",title,author,language:"tr",price_kurus:price*100,sample:true,index
+ samples.forEach((row,index)=>rows.push({
+   ...popularEdition(row,samples),title:row[0],author:row[1],price_kurus:row[3]*100,sample:true,index
  }));
  return rows.sort((a,b)=>a.title.localeCompare(b.title,"tr")||Number(!!b.is_original)-Number(!!a.is_original)||a.id.localeCompare(b.id,"tr",{numeric:true}));
 }

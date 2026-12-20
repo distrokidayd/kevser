@@ -1,6 +1,7 @@
 "use client";
 import {useRef,useState,useEffect} from "react";
 import {useAuth} from "@clerk/nextjs";
+import {popularEdition} from "../../lib/popularLibrary.mjs";
 import samples from "../../lib/popularSamples.json";
 import {readEntries,sampleKeyFor} from "../../lib/sampleContributions.mjs";
 import {languageNames} from "../../lib/classicLabels";
@@ -53,8 +54,8 @@ export default function Katalog({books,lang}){
    function sync(){
      const counts=new Map();
      for(const sample of samples){
-       try{counts.set(sample[8],readEntries(sessionStorage,sampleKeyFor(sample,userId,false)).length)}
-       catch{counts.set(sample[8],null)}
+       try{counts.set(popularEdition(sample,samples).id,readEntries(sessionStorage,sampleKeyFor(sample,userId,false)).length)}
+       catch{counts.set(popularEdition(sample,samples).id,null)}
      }
      save({counts,userId});
    }

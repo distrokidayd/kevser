@@ -1,3 +1,4 @@
+import {popularEdition} from "./popularLibrary.mjs";
 const categories=["Şerh","Yorum","Tahlil","İnceleme","Eleştiri","Deneme","Karşılaştırma","Okuma notu","Diğer"];
 const languages=["Türkçe","English","فارسی","العربية","Français","Deutsch"];
 // One immutable snapshot per save. The parent supplies the signed-in member
@@ -83,9 +84,10 @@ export function writtenIndex(storage,member,catalog,samples=[]){
   if(!member)return [];
   const lead="kevser:written:v1:["+JSON.stringify(member)+",";
   const classics=new Map(catalog.map(b=>[b.id,b]));
-  const popular=new Map(samples.map(([title,author,,,,,,writer,work])=>[
-    "popular-"+work+"-tr",{title,author,popularPath:"/tr/books/"+writer+"/"+work+"/tr"}
-  ]));
+  const popular=new Map(samples.map(row=>{
+    const {id,language,href}=popularEdition(row,samples);
+    return [id,{title:row[0],author:row[1],language,popularPath:href}];
+  }));
   const rows=[];
   for(let i=0;i<storage.length;i++){
     const key=storage.key(i);
@@ -101,7 +103,7 @@ export function writtenIndex(storage,member,catalog,samples=[]){
     let d;
     try{d=JSON.parse(storage.getItem(key))}catch{continue}
     if(!valid(d)||!Number.isFinite(d.time))continue;
-    rows.push({...book,edition,language:match?.[2]||"tr",version,time:d.time,written:true,
+    rows.push({...book,edition,language:match?.[2]||book.language,version,time:d.time,written:true,
       kind:d.kind==="Diğer"?d.otherKind||"Diğer":d.kind,
       draftTitle:d.title.trim()||d.body.trim().slice(0,55)||d.summary.slice(0,55),
       section:d.scope==="one"?d.ranges.map(r=>r.join("–")).join(", "):d.scope==="other"?d.section:"Bütün kitap"});

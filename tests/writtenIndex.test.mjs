@@ -38,3 +38,15 @@ test("Popüler örnek rotası sadece etkin katalogdan gelir",()=>{
  assert.equal(rows[0].popularPath,"/tr/books/ekin-tuna/kiyida-bir-ev/tr");
  assert.deepEqual(writtenIndex(storage,null,catalog,samples),[]);
 });
+
+import {catalogRows} from "../app/lib/catalogDraft.mjs";
+test("Yönetim ve yazı taslağı aynı dildeki örnek baskıyı bulur",()=>{
+ const {storage,save}=setup();
+ const rows=[samples[1],[...samples[1],"en"]];
+ const ids=catalogRows([],[],rows).map(r=>r.id);
+ assert.equal(new Set(ids).size,2);
+ for(const id of ids)save("a",id);
+ const drafts=writtenIndex(storage,"a",[],rows);
+ assert.equal(drafts.length,2);
+ for(const row of drafts)assert.equal(row.popularPath,"/tr/books/ekin-tuna/kiyida-bir-ev/"+row.language);
+});

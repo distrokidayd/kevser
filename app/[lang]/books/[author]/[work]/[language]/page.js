@@ -1,3 +1,4 @@
+import {popularEdition} from "../../../../../lib/popularLibrary.mjs";
 import {matchesBookEdition,pinEdition,resolveEdition,editionDetail} from "../../../../../lib/editionReturn.mjs";
 import {notFound} from "next/navigation";
 import {previewSealsOnly} from "../../../../../lib/sealPreview.mjs";
@@ -19,7 +20,7 @@ export default async function EditionPage({params,searchParams}){
      samples.find(item=>item[7]===author && item[8]===work && (item[9]||"tr")===language);
    if(!sample)notFound();
    return <BookDiscussionPage key={work+"-"+language} sample={sample} trialVotes showMedia
-     editionKey={"popular-"+work+"-"+language} showTranslations={(await searchParams).sekme==="ceviriler"}
+     editionKey={popularEdition(sample,samples).id} showTranslations={(await searchParams).sekme==="ceviriler"}
      author={sample[1]} title={sample[0]} bookSlug={author+"-"+work}
      languageLabel={(languageNames[language]||language)+" · "+sample[2]+" · Örnek baskı"}
      editionPanel={<PopularSample sample={sample}/>}/>;

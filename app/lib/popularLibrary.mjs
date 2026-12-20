@@ -36,3 +36,10 @@ export function changePopular(storage,samples,selection,add,member){
  storage.setItem(shelfKey(member),JSON.stringify(samples.filter(r=>current.has(popularHref(r))).map(r=>storageId(samples,r))));
  return readPopular(storage,samples,member);
 }
+
+export function popularEdition(row,samples){
+ const language=row[9]||"tr",slug=row[8];
+ const shared=samples.some(r=>r[8]===slug&&(r[9]||"tr")===language&&r[7]!==row[7]);
+ const key=shared?row[7]+"--"+slug:slug;
+ return {id:"popular-"+key+"-"+language,language,href:popularHref(row)};
+}
