@@ -1,10 +1,11 @@
 "use client";
-import {useState,useRef,useEffect} from "react";
-import {captureReply,releaseInput} from "../lib/replyRecorder.mjs";
+import {useState,useRef,useEffect,useLayoutEffect} from "react";
+import {captureReply,inputSession} from "../lib/replyRecorder.mjs";
 import {accepted,mediaKind} from "../lib/localMedia.mjs";
 
 export default function ReplyCapture({kind,file,save,onRecording,mediaEnabled,liveOnly=false}){
  const video=kind==="video",live=useRef(null),rec=useRef(null),epoch=useRef(0);
+ const [device]=useState(inputSession);
  const [url,setUrl]=useState(""),[stream,setStream]=useState(null),[mode,setMode]=useState(liveOnly?"live":"file");
  const [waiting,wait]=useState(false);
  const [warning,warn]=useState(""),[recording,setRecording]=useState(false);
@@ -16,7 +17,8 @@ export default function ReplyCapture({kind,file,save,onRecording,mediaEnabled,li
  },[file]);
  useEffect(()=>{
    if(live.current)live.current.srcObject=stream;
-   return ()=>releaseInput(stream);
+   const player=live.current;
+   return ()=>{if(player)player.srcObject=null};
  },[stream]);
  useEffect(()=>{
    if(!recording)return;
@@ -24,7 +26,7 @@ export default function ReplyCapture({kind,file,save,onRecording,mediaEnabled,li
    window.addEventListener("beforeunload",preventLoss);
    return ()=>window.removeEventListener("beforeunload",preventLoss);
  },[recording]);
- useEffect(()=>()=>{epoch.current++;rec.current?.cancel()},[]);
+ useLayoutEffect(()=>()=>{epoch.current++;device.close();rec.current?.cancel()},[device]);
  async function start(){
    if(waiting||stream)return;
    wait(true);
@@ -33,14 +35,14 @@ export default function ReplyCapture({kind,file,save,onRecording,mediaEnabled,li
    try{
      if(!window.MediaRecorder)throw Error();
      const input=await navigator.mediaDevices.getUserMedia({video,audio:true});
-     if(version!==epoch.current){releaseInput(input);return}
+     if(!device.accept(input,version===epoch.current))return;
      setStream(input);
    }catch(error){
      if(version===epoch.current)warn(error.name==="NotAllowedError"?"İzin verilmedi. Tarayıcı ayarlarını kontrol edin veya dosya yükleyin.":"Aygıt açılamadı. Bağlantısını kontrol edin veya dosya seçin.");
    }finally{if(version===epoch.current)wait(false)}
  }
  function cancel(){
-   epoch.current++;wait(false);
+   epoch.current++;device.close();wait(false);
    rec.current?.cancel();rec.current=null;
    setRecording(false);onRecording(false);setStream(null);
  }
@@ -48,12 +50,12 @@ export default function ReplyCapture({kind,file,save,onRecording,mediaEnabled,li
    if(rec.current||!stream)return;
    try{
      rec.current=captureReply(new MediaRecorder(stream),kind,result=>{
-       rec.current=null;setRecording(false);onRecording(false);setStream(null);
+       device.close();rec.current=null;setRecording(false);onRecording(false);setStream(null);
        if(result)save(result);
        else warn("Kayıt tamamlanamadı. Önceki dosyanız korunuyor.");
      });
      setRecording(true);onRecording(true);
-   }catch{setStream(null);warn("Tarayıcı bu kayıt biçimini desteklemiyor.")}
+   }catch{device.close();setStream(null);warn("Tarayıcı bu kayıt biçimini desteklemiyor.")}
  }
  const Player=video?"video":"audio";
  return <section>

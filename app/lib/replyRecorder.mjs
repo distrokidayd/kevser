@@ -4,6 +4,23 @@ export function releaseInput(input){
  for(const track of input?.getTracks()||[])track.stop();
 }
 
+// Own the device as soon as permission resolves, even before React renders it.
+export function inputSession(){
+ let current=null;
+ return {
+   accept(input,valid){
+     if(!valid||current){releaseInput(input);return false}
+     current=input;
+     return true;
+   },
+   close(){
+     const previous=current;
+     current=null;
+     releaseInput(previous);
+   }
+ };
+}
+
 export function captureReply(recorder,kind,complete){
  let active=true;
  const parts=[];

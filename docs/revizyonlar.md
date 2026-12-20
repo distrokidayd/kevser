@@ -561,3 +561,7 @@ Güncel katkı kartı ve büyütülmüş görünüm seçili baskıyı oynatma is
 İlk baskının örnek seçim sürümü 1. Sonraki onay yayımlanmış sürümü izliyor. İşin hedefleri yenilemede korunuyor. Beş dakikada bir yenileme ve 15 dakika geçerlilik önerildi. Çeviride aynı teslim aynı onayı alıyor, silinen veya sürümü değişen kaynak reddediliyor. Bölüm kimliği iki farklı paket yoluyla denendi. scripts/studioDelivery.mjs yalnız bellekte çalışan örnektir. Kalıcı teslim ve gerçek bağlantı açılmadı. 313 test geçti. Studio günlüğüne yanıt verildi.
 
 Oturum denetiminde medya taslağının üye, kitap ve baskı değişiminde sıfırlandığı ve kayıt bileşeni kapanırken iptal çağrısı yapıldığı koddan doğrulandı. Sırada oturum değişirken gecikmiş kamera izni ile eski kayıt sonuçlarının denetimi var.
+
+## 20 Aralık 2026 · Oturum değişiminde kamera ve mikrofon
+
+Katkı ve yanıt formlarında izin verildiği anda aygıtın kaydı tutuluyor. Önizleme ekrana gelmeden form kapansa bile girişler serbest bırakılıyor. Önceki oturumdan geç gelen iznin yeni kayda dokunmadığı ve form kapanırken mikrofonun tek kez durdurulduğu yapay aygıtlarla sınandı. Gerçek aygıt veya hesap kullanılmadı. 315 test geçti. Sırada yanıt gönderiminde oturum değişimi ve eski isteğin taslağa etkisinin denetimi var.

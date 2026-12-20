@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {captureReply,releaseInput} from "../app/lib/replyRecorder.mjs";
+import {captureReply,releaseInput,inputSession} from "../app/lib/replyRecorder.mjs";
 function mock(){
  return {mimeType:"audio/webm;codecs=opus",start(){this.state="recording"},stop(){this.state="inactive";this.onstop?.()}};
 }
@@ -27,4 +27,26 @@ test("Cancellation detaches pending callbacks and both input tracks are released
  let stopped=0;
  releaseInput({getTracks:()=>[{stop(){stopped++}},{stop(){stopped++}}]});
  assert.equal(stopped,2);
+});
+
+test("Oturum kapandıktan sonra sonuçlanan kamera izni yeni kaydı etkilemez",async()=>{
+ const device=inputSession(),stops=[];
+ const input=id=>({getTracks:()=>["audio","video"].map(kind=>({stop:()=>stops.push([id,kind])}))});
+ let epoch=1;
+ const version=epoch;
+ const pending=Promise.resolve(input("old")).then(stream=>device.accept(stream,epoch===version));
+ epoch++;
+ device.close();
+ assert.equal(device.accept(input("current"),true),true);
+ assert.equal(await pending,false);
+ assert.deepEqual(stops,[["old","audio"],["old","video"]]);
+ device.close();
+ assert.equal(stops.length,4);
+});
+test("Görüntü ekrana gelmeden form kapanırsa mikrofon yalnız bir kez bırakılır",()=>{
+ const device=inputSession();
+ let stopped=0;
+ assert.equal(device.accept({getTracks:()=>[{stop(){stopped++}}]},true),true);
+ device.close();device.close();
+ assert.equal(stopped,1);
 });
