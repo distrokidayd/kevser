@@ -535,3 +535,7 @@ Suda Kalan Gök için mevcut iki örneğin dışında replyExample() ile yapay b
 ## 20 Aralık 2026 · Suhuf sosyal hesap tercihleri
 
 Dört kaynak ve üç tercih için etkileşimli örnek eklendi. Herkese açık işareti kaldırıldığında taslak, kaynak sekmesi gizlendiğinde ana akış dahil ziyaretçiye kapalı görünüm sınandı. Sahip ve ziyaretçi ayrımı test veritabanında yapay kayıtlarla denendi ve geri alındı. 305 test geçti. IFTTT bağlantısı kapalı, hesap bağlanmadı. Sırada kitaplıkta mühürle edinilmiş eserlerin Suhuf görünürlüğünün denetimi var.
+
+## 20 Aralık 2026 · Suhuf kitaplık görünürlüğü
+
+Kitaplığım sekmesinde sayfa sahibi mühürlü eser sayısını ve ayarlarına göre kaçının görünür olduğunu görebilir. Yalıtılmış iki kurulumda eser gizleme, sekme kapatma ve mühür doğrulamasının kaldırılması denendi. Ayrı test veritabanında ziyaretçiye mühür kodunun verilmediği ve gizlenen kitabın listeden çıktığı doğrulandı. Örnek işlem geri alındı. 305 test geçti. Sonraki iş, Eserlerim sekmesine doğrulanmış yazar ve çevirmen kayıtlarını gizlilik kurallarıyla bağlamak.

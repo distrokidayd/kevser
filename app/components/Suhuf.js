@@ -159,6 +159,11 @@ function Profile({handle,userId}){
    {edit&&<SuhufSources page={page} offline={offline} change={transform=>set(prev=>({...prev,items:transform(prev.items)}))}/>}
    <nav>{page.tabs.map(k=><button key={k} disabled={!!entry} aria-pressed={active===k} onClick={()=>{if(handle&&window.location.hash)history.replaceState(history.state,"",location.pathname+location.search);jump(null);choose(k);expand(false)}}>{tabs[k]}</button>)}</nav>
    {destination&&!destination.found&&<p role="status">Paylaşılan içerik şu anda görüntülenemiyor. Sayfanın açık bölümlerini inceleyebilirsiniz.</p>}
+   {edit&&active==="books"&&<section className={s.settings} aria-label="Kitaplığımın görünürlüğü">
+     <strong role="status">{items.length} mühürlü eser · {visitorItems(page,"books").length} tanesi ziyaretçilere görünür</strong>
+     <p>Burada yalnızca mühürle hesabınıza eklediğiniz eserler yer alır. Mühür kodunuz paylaşılmaz.</p>
+     <p>{page.visible?"Tek bir kitabı gizlemek için kartındaki “Ziyaretçilerden gizle” seçeneğini işaretleyip ayarlarınızı kaydedin.":"Sayfanız gizli olduğu için kitaplığınızı yalnızca siz görebilirsiniz."}</p>
+   </section>}
    {edit&&active==="posts"&&!entry&&<div className={s.bar}>
      <button disabled={busy||(!offline&&!page.revision)} onClick={()=>write({section:"posts",key:"p-"+crypto.randomUUID(),kind:"note",title:"",body:"",source:"",pinned:false,published:false,revision:0})}>＋ Gönderi oluştur</button>
      {!offline&&!page.revision&&<small> Önce sayfa ayarlarınızı kaydedin.</small>}
