@@ -3,18 +3,38 @@ import {useState,useRef,useEffect,useLayoutEffect} from "react";
 import {localEventTimes,eventLabel} from "../lib/eventTime.mjs";
 import {SignInButton} from "@clerk/nextjs";
 import {roomBookmark,restoreRoomPost,eventContext,answerLabel,readingWindow,eventPosition,restoreEvent,roomDraftKey,updateRoomDraft} from "../lib/roomHistory.mjs";
-import {watchRoomVisibility,visibleRoom,exampleRoom,roomPerson,roomSessionMatches,roomScoreWarning} from "../lib/roomPrivacy.mjs";
+import {currentRoomProfile,watchRoomVisibility,visibleRoom,exampleRoom,roomPerson,roomSessionMatches,roomScoreWarning} from "../lib/roomPrivacy.mjs";
 import {Controls} from "./ReaderPeople";
 import s from "./bookRoom.module.css";
 
 function RoomMember({feed,item,userId,relations}){
  const [expanded,setExpanded]=useState(false);
  const person=roomPerson(feed,item,userId,expanded);
+ const [status,setStatus]=useState("");
+ const pending=useRef(null);
+ useEffect(()=>{
+   setStatus("");
+   return ()=>{pending.current?.abort();pending.current=null};
+ },[expanded,item.id,item.handle,item.member,userId]);
+ async function visit(){
+   if(pending.current)return;
+   const ctrl=new AbortController();
+   pending.current=ctrl;
+   setStatus("checking");
+   try{
+     const href=await currentRoomProfile(feed,item,userId,fetch,ctrl.signal);
+     if(ctrl.signal.aborted)return;
+     if(href)window.location.assign(href);
+     else setStatus("unavailable");
+   }catch{if(!ctrl.signal.aborted)setStatus("unavailable")}
+   finally{if(pending.current===ctrl)pending.current=null}
+ }
  if(!person)return <strong>***</strong>;
  return <details onToggle={e=>setExpanded(e.currentTarget.open)}>
    <summary>{person.name}</summary>
    {person.target&&<Controls target={person.target} name={person.name} kind="member" enabled={relations} userId={userId}/>}
-   {person.href&&<a href={person.href}>Sayfasına git →</a>}
+   {person.href&&<button type="button" disabled={status==="checking"} onClick={visit}>{status==="checking"?"Kontrol ediliyor…":"Sayfasına git →"}</button>}
+   {person.href&&status==="unavailable"&&<small role="status"> Suhuf sayfasına şu anda ulaşılamıyor.</small>}
  </details>;
 }
 

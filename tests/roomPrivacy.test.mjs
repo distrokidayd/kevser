@@ -79,3 +79,21 @@ test("Oturum, kitap, bölüm veya görünürlük değişince eski oda formu ve p
    assert.equal(visibleRoom(prior,query+"&event=other","one",true),null);
  }
 });
+
+import {currentRoomProfile} from "../app/lib/roomPrivacy.mjs";
+test("Sohbet menüsünde gizlenen, devredilen veya değişen Suhuf adresi tekrar doğrulanır",async()=>{
+ const item={id:"abc",member:"owner",handle:"old"};
+ const page={signed:true,viewer:"me",query:"book=b&kind=answer&before=older&event=e",items:[item]};
+ const check=(data,ctrl=new AbortController())=>currentRoomProfile(page,item,"me",async(url,opts)=>{
+   assert.equal(url,"/api/book-room?book=b&kind=answer&event=e&anchor=abc");
+   assert.equal(opts.cache,"no-store");
+   return {ok:true,json:async()=>data};
+ },ctrl.signal);
+ assert.equal(await check({...page,items:[{...item,handle:"new"}]}),"/@new");
+ for(const data of [{...page,signed:false},{...page,viewer:"someone"},{...page,items:[]},
+   ...[{handle:null},{member:"other"},{id:"other"},{handle:"../old"}].map(p=>({...page,items:[{...item,...p}]}))])
+   assert.equal(await check(data),null);
+ const closed=new AbortController();closed.abort();
+ assert.equal(await check(page,closed),null);
+ assert.equal(await currentRoomProfile(page,item,null,()=>assert.fail(),closed.signal),null);
+});

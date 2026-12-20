@@ -103,3 +103,39 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  });
  console.log(JSON.stringify({fixtureOnly:true,book:"Suda Kalan Gök",exchange},null,2));
 }
+
+// Site-only dependency index for the offline fixture. Never export the unselected parent.
+export function exampleReview(){
+ const jobs=[example(2),replyExample(),continuationExample(),example(3)];
+ const blocked=new Set();
+ const dependencies=new Map();
+ for(const job of jobs){
+   const ids=new Set();
+   for(const main of job.contributions){
+     ids.add(main.id);
+     for(const reply of main.replies||[]){
+       ids.add(reply.id);
+       if(reply.continuationOnly)ids.add(context.id);
+     }
+   }
+   dependencies.set(job.eventId,ids);
+ }
+ return {
+   invalidate(source,type){
+     if(!["permission.revoked","selection.suspended"].includes(type))throw Error("INVALID_EVENT");
+     const affectedSelectionIds=[];
+     for(const [id,ids] of dependencies){
+       if(ids.has(source)){
+         affectedSelectionIds.push(id);
+         blocked.add(id);
+       }
+     }
+     if(!affectedSelectionIds.length)throw Error("UNKNOWN_SOURCE");
+     return {type,affectedSelectionIds};
+   },
+   receive(job,result,bytes){
+     if(blocked.has(job.eventId))throw Error("SELECTION_BLOCKED");
+     return checkExample(job,result,bytes);
+   }
+ };
+}

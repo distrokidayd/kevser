@@ -789,3 +789,7 @@ Sekme gizlenince görünen ilk iletinin kimliği ve ekrandaki yeri bellekte tutu
 ## 20 Aralık 2026 · Görselli duyuruyu yeniden gönderme
 
 Duyuru kaydedilmişse aynı üyenin aynı isteği yeniden denemesi görseli depoya tekrar yazmıyor. Veritabanı içerik ve görsel eşleşmesini denetliyor. Değişmiş görsel reddedildi ve ilk kayıt korundu. Eşzamanlı ikinci yüklemede yalnız fazladan oluşan kopya temizleniyor. Kayıt sonucu belirsizse görsel silinmiyor, bu durumda sahipsiz dosya kalabilir. 374 test, temiz kurulum ve yükseltme geçti. Depolama taklidi ve yalıtılmış veritabanı kullanıldı. Sırada Suhuf görünürlüğü değiştiğinde kitap grubundaki kişi menüsü ve profil bağlantılarının güncellenmesini denetlemek var.
+
+## 21 Aralık 2026 · Sohbetten Suhuf’a geçiş ve Studio seçimleri
+
+Kitap grubundan Suhuf’a giderken güncel oturum, ileti, sahibi ve açık profil adresi yeniden doğrulanıyor. Gizlenmiş veya başkasına geçmiş eski adres açılmıyor. Studio tek devam yanıtı ve K05 v2 örneklerini doğruladı. Site tarafında ilk yanıtın çekilmesi veya askıya alınması halinde iki bağlı seçimin geç teslimlerini engelleyen çevrimdışı örnek sınandı. Studio’ya selection.suspended önerisi iletildi. 377 test geçti. Kalıcı aktarım yok. Sonraki iş, kayıtlı baskı seçiminde kök yanıtın bağının ne kadar süre korunabildiğini yalıtılmış veritabanında incelemek.

@@ -142,3 +142,23 @@ test("Bağımsız devam örneği ilk yanıtın kimliğini, metnini ve sahibini d
  job.contributions[1].replies[0].root=root.id;
  assert.throws(()=>run(job),/SELECTION_MISMATCH/);
 });
+
+import {exampleReview} from "../scripts/studioExample.mjs";
+test("İlk yanıt geri çekilirse gizli bağı bulunan devam seçimi de durur",()=>{
+ for(const type of ["permission.revoked","selection.suspended"]){
+   const review=exampleReview();
+   const receive=job=>{const {result,bytes}=mockReturn(job);return review.receive(job,result,bytes)};
+   const notice=review.invalidate("y1",type);
+   assert.deepEqual(notice,{type,affectedSelectionIds:["deneme-002-yanit","deneme-002-devam"]});
+   assert.deepEqual(review.invalidate("y1",type),notice);
+   for(const job of [replyExample(),continuationExample()])assert.throws(()=>receive(job),/SELECTION_BLOCKED/);
+   for(const n of [2,3])assert.equal(receive(example(n)).publish,false);
+   assert.throws(()=>review.invalidate("y1","selection.resumed"),/INVALID_EVENT/);
+   assert.throws(()=>review.invalidate("unknown",type),/UNKNOWN_SOURCE/);
+   assert.throws(()=>receive(continuationExample()),/SELECTION_BLOCKED/);
+ }
+});
+test("Ana katkının geri çekilmesi bütün ilgili seçim sürümlerini kapsar",()=>{
+ assert.deepEqual(exampleReview().invalidate("serh","permission.revoked").affectedSelectionIds,
+   ["deneme-002","deneme-002-yanit","deneme-002-devam"]);
+});

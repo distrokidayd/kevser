@@ -57,3 +57,17 @@ export function visibleRoom(feed,query,member,active){
  if(!active||!feed||feed.query!==query||!roomSessionMatches(feed,member))return null;
  return feed;
 }
+
+// Resolve against the current post owner before leaving the room.
+export async function currentRoomProfile(feed,item,viewer,request,signal){
+ if(!roomPerson(feed,item,viewer,true)?.href||!item.id)return null;
+ const params=new URLSearchParams(feed.query);
+ params.delete("before");
+ params.set("anchor",item.id);
+ const res=await request("/api/book-room?"+params,{cache:"no-store",signal});
+ if(!res.ok||signal.aborted)return null;
+ const latest=await res.json();
+ if(signal.aborted||!Array.isArray(latest?.items))return null;
+ const row=latest.items.find(m=>m.id===item.id&&m.member===item.member);
+ return roomPerson(latest,row,viewer,true)?.href||null;
+}
