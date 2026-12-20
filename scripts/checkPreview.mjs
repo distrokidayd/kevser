@@ -9,4 +9,17 @@ if(env.VERCEL_ENV==="preview"&&(env.KEVSER_TEST_SUPABASE_REF||env.VERCEL_GIT_COM
  });
  if(!result.ok||(await result.json())[0]?.id!=="1497-grc")throw Error("Preview catalog check failed: "+result.status);
  console.log("Kevser preview catalog verified");
+ const features=[
+   [env.KEVSER_WRITTEN_V2,"written_sections","contribution_id,origin,linked,title,summary,category,section"],
+   [env.KEVSER_VOTE_HISTORY,"contribution_score_days","day,opening,high,low,closing,contributions!inner(status,type)"]
+ ];
+ for(const [flag,table,fields] of features){
+   if(flag!=="enabled")continue;
+   const url=new URL("/rest/v1/"+table,env.NEXT_PUBLIC_SUPABASE_URL);
+   url.searchParams.set("select",fields);
+   url.searchParams.set("limit","0");
+   const check=await fetch(url,{method:"HEAD",headers,redirect:"error",signal:AbortSignal.timeout(15000)});
+   if(!check.ok)throw Error("Preview schema check failed: "+table+" "+check.status);
+   console.log("Kevser preview verified "+table);
+ }
 }

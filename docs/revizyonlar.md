@@ -475,3 +475,7 @@ Bağımsız önizlemede üye yazma istekleri için oturumla eşleşen, e-postas�
 ## 20 Aralık 2026 · Profil durumu ve kayıt uygunluğu
 
 Önizleme profil ekranı ve kayıt denetimi aynı oturum ve takma ad kuralını kullanıyor. E-posta içeren veya oturumla eşleşmeyen bir kayıtta deneme profili hazır görünmüyor. Eski profil korunuyor ve iletişim bilgileri istemciye gönderilmiyor. 296 test geçti. Ayrı gerçek oturum açılmadı. Sırada oy geçmişi ve yazılı katkı için deneme ortamındaki veri ve izin denetimleri var.
+
+## 20 Aralık 2026 · Yazılı katkı ve günlük oy grafiği
+
+Yalnız codex/secim-usulu-parsomen önizlemesinde KEVSER_WRITTEN_V2 ve KEVSER_VOTE_HISTORY açıldı. Ayrı test veritabanında mühürsüz gönderimin reddi, iki dildeki baskıya bağlı katkı ve 23 puanlık günlük kapanış denendi. İşlem geri alındı. 296 Node testi, writtenSections ve voteCandles geçti. Derlemede alanlar ve ilişki sorgusu veri çekmeden kontrol ediliyor. Gerçek hesap kullanılmadı. Sırada yanıt dizileri, öneri ve çarpansız yanıt oyları için aynı denetimler var.
