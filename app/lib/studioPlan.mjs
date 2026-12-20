@@ -55,3 +55,12 @@ export function extensionOffer(plan,now){
  const {end}=deadline(next,now);
  return now<end?{next,end}:null;
 }
+
+export function studioCoverPaths(catalog,editions){
+ const paths=new Map();
+ for(const book of studioShelf(catalog,editions)){
+   if(typeof book.cover==="string"&&/^\d+-kapak\.(png|jpe?g|webp)$/i.test(book.cover))
+     paths.set(book.editionId,"/eserler/"+book.cover);
+ }
+ return paths;
+}

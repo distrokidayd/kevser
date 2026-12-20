@@ -20,3 +20,15 @@ test("Another language keeps the original plan separate",()=>{
  const rows=studioShelf([...catalog,{id:"888",language:"tr"}],[ed,{...ed,id:"246-tr",language:"tr",source_ref:"888"}]);
  assert.deepEqual(rows.map(studioPlanId),["246","246-tr"]);
 });
+
+import {studioCoverPaths} from "../app/lib/studioPlan.mjs";
+test("Yönetim önizlemesinde yalnız aynı baskının yerel EPUB kapağı kullanılır",()=>{
+ const sources=catalog.map(row=>({...row,cover:row.id+"-kapak.png"}));
+ const second={...ed,id:"246-en-b",source_ref:"777"};
+ const paths=studioCoverPaths(sources,[ed,second]);
+ assert.equal(paths.get("246-en"),"/eserler/246-kapak.png");
+ assert.equal(paths.get("246-en-b"),"/eserler/777-kapak.png");
+ for(const patch of [{source_kind:"private"},{source_kind:"external"},{price_kurus:100},{language:"fa"},{source_ref:"unknown"}])
+   assert.equal(studioCoverPaths(sources,[{...second,...patch}]).size,0);
+ assert.equal(studioCoverPaths([{...sources[0],cover:"../246-kapak.png"}],[ed]).size,0);
+});

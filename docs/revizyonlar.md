@@ -617,3 +617,7 @@ Okur Alanı kartı ve katkı sayacı, kitap sayfası, yönetim listesi, yazı ve
 ## 20 Aralık 2026 · Kayıtlı kapak ve fiyatları rafta karşılaştırma
 
 Yönetim panelinde üyenin tarayıcıda kaydettiği taslaklar Klasikler ve Popüler Kitaplar olarak sekizerli gösteriliyor. Her kartta mevcut görünümle karşılaştırma ve baskı düzenleyicisine dönüş var. Geçersiz fiyat ve kapaklar gösterilmiyor. Okur kataloğu ve satış fiyatları değişmedi. 334 test geçti. Sonraki adım katalog taslağı seçimi ile stüdyoda hazırlanan baskının kapak önizlemesini ve dosya uyumluluğunu denetlemek.
+
+## 20 Aralık 2026 · Stüdyo kapağını katalogda karşılaştırma
+
+Yönetici, stüdyo rafındaki ücretsiz yerel EPUB ile eşleşen baskının kapağını görüp yerel taslağında kullanabiliyor. Eser, dil ve kaynak eşleşmesi aranıyor. Özel depolama adresleri ve harici dosyalar bu alana taşınmıyor. Görsel açılmazsa önceki taslak korunuyor. Mevcut 20 kapak adı uyumlu. 335 test geçti. Gerçek yönetici hesabıyla işlem yapılmadı. Sırada stüdyoda dışarıdan açılan EPUB dosyalarının kapak önizlemesi ve düzenleme sonrası kapağın korunması var.

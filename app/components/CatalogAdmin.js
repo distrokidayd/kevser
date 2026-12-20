@@ -125,9 +125,18 @@ function Draft({member,row,rows,dirty,change,busy,lock}){
  },[file]);
  async function choose(e){
    const candidate=e.target.files[0];e.target.value="";
-   if(!candidate)return;
+   if(candidate)await applyCover(candidate);
+ }
+ async function applyCover(file){
+   if(busy)return;
    lock(true);
    try{
+     let candidate=file;
+     if(!candidate){
+       const response=await fetch(row.studioCover,{mode:"same-origin",redirect:"error"});
+       if(!response.ok)throw Error();
+       candidate=await response.blob();
+     }
      checkDraft(row,{price:0,file:candidate});
      const bitmap=await createImageBitmap(candidate);bitmap.close();
      cover(candidate);change(true);tell("");
@@ -171,6 +180,13 @@ function Draft({member,row,rows,dirty,change,busy,lock}){
      <label>Fiyat (₺) <input style={field} inputMode="decimal" disabled={!editablePrice(row)} value={input} onChange={e=>{price(e.target.value);change(true);tell("")}}/></label>
      <p>{editablePrice(row)?"Ücretsiz sunmak için 0 yazın.":row.is_original?"Özgün klasikler ücretsiz kalır.":"Ücretli çeviriler için korumalı baskı dosyası gerekir."}</p>
      <label>Kapak · JPEG, PNG, WebP <input type="file" style={{maxWidth:"100%"}} accept="image/jpeg,image/png,image/webp" onChange={choose}/></label>
+     {row.studioCover&&<details style={{marginBlock:12}}>
+       <summary style={{cursor:"pointer"}}>Stüdyodaki EPUB kapağıyla karşılaştır</summary>
+       <img src={row.studioCover} alt={row.title+" · EPUB kapağı"} loading="lazy"
+         style={{display:"block",width:150,height:204,objectFit:"contain",marginBlock:10}}/>
+       <button type="button" style={field} onClick={()=>applyCover(null)}>EPUB kapağını taslakta kullan</button>
+       <p>Kapak bu baskının dosyasından alınır. Taslağı kaydedene kadar seçim yalnızca bu formda kalır.</p>
+     </details>}
      {file&&<button style={field} onClick={()=>{cover(null);change(true);tell("")}}>Katalog kapağına dön</button>}
      <p><button style={button} disabled={conflict||!dirty||value===null} onClick={()=>save(false)}>Taslağı kaydet</button>{" "}
      {version&&!conflict&&<button style={field} onClick={()=>save(true)}>Taslağı sil</button>}</p>
