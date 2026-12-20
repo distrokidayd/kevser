@@ -473,7 +473,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
 
         <div hidden={isFullscreen||showTranslations}>
           {sample&&<p style={{color:"#fff6e4"}}>Ayrıntılı taslak · Yazı sekmesinde kart görünümünü deneyebilirsiniz. Taslağınız örnek kartlar arasına eklenmez.</p>}
-          <ContributionDesk trial={trialVotes||!!sample} slug={bookSlug} onSaved={loadComments} key={JSON.stringify([editionKey,userId])} {...{editionKey,editions,title,languageLabel}}/></div>
+          <ContributionDesk hidden={isFullscreen||showTranslations} trial={trialVotes||!!sample} slug={bookSlug} onSaved={loadComments} key={JSON.stringify([editionKey,userId])} {...{editionKey,editions,title,languageLabel}}/></div>
         {!isFullscreen && <BookSections showTranslations={showTranslations}/>}
         {showTranslations && (localEditor || <BookTranslationDraft key={editionKey} trial={trialVotes} edition={editionKey} storageKey={"kevser-ceviri-taslagi:"+editionKey} title={title} sealUrl={sealUrl} bookSlug={bookSlug}/>)}
         {showMedia && !isFullscreen && !showTranslations && <p><a href="/tr/oy-denemesi" target="_blank" rel="noopener noreferrer">Örnek oylarla günlük puan hesabını dene ↗</a></p>}

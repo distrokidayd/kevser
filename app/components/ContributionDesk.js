@@ -8,7 +8,7 @@ import {useAuth} from "@clerk/nextjs";
 import {draftAccess,canSendReview,exportWritten,importWritten,saveWritten,readWritten,writtenList,writtenSubmission,sectionLabel,writtenTarget} from "../lib/writtenDrafts.mjs";
 import {mediaSlot,mediaTarget} from "../lib/mediaSlot.mjs";
 import {languageNames} from "../lib/classicLabels";
-export default function ContributionDesk({editionKey,editions,title,languageLabel,trial,slug,onSaved}){
+export default function ContributionDesk({hidden,editionKey,editions,title,languageLabel,trial,slug,onSaved}){
  const {userId,isLoaded}=useAuth();
  const [compact,setCompact]=useState(false);
  const [page,setPage]=useState(0);
@@ -28,6 +28,9 @@ export default function ContributionDesk({editionKey,editions,title,languageLabe
    finally{setBusy(false)}
  }
  const frame=useRef(null),[height,resize]=useState(1030);
+ useEffect(()=>{
+   if(hidden)frame.current?.contentWindow?.postMessage({type:"desk-hidden"},location.origin);
+ },[hidden]);
  const params=new URLSearchParams({book:title+" · "+(languageLabel||editionKey)});
  const choices=editionChoices(editions,editionKey,languageNames);
  for(const [id,label] of choices){

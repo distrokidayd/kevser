@@ -29,3 +29,35 @@ for(const [member,edition,trial] of [[null,"246-fa",false],["a","246-en",false],
   assert.equal(canSendReview(checked,member,edition,trial),false);
 }
 assert.equal(canSendReview({...checked,member:null},"a","246-fa",false),false);
+
+import {readFileSync} from "node:fs";
+import {runInNewContext} from "node:vm";
+// Exercise the actual embedded recorder with fake permission prompts and tracks.
+const html=readFileSync(new URL("../public/kevser/katki.html",import.meta.url),"utf8");
+const events={},pending=[],controls={},parent={};
+const ctx={parent,location:{origin:"https://example.test"},tab:2,rec:null,busy6:false,stream6:null,
+  window:{MediaRecorder:true,addEventListener:(k,cb)=>events[k]=cb},
+  navigator:{mediaDevices:{getUserMedia:()=>new Promise(resolve=>pending.push(resolve))}},
+  el:id=>controls[id]??={dataset:{}},record:{classList:{remove(){}}},status6:{},
+  aud:{pause(){}},vid:{pause(){}},ico:()=>"",showClip(){},document:{querySelectorAll:()=>[]},
+  release6(){ctx.stream6?.getTracks().forEach(t=>t.stop());ctx.stream6=null}};
+runInNewContext(html.slice(html.indexOf("let captureAttempt="),html.indexOf("function typeName()")),ctx);
+const stopped=[],stream=n=>({getTracks:()=>[{stop:()=>stopped.push(n)}]});
+const first=ctx.record.onclick();
+events.pagehide();
+assert.equal(ctx.busy6,false);
+const second=ctx.record.onclick();
+pending[1](stream(2));await second;
+pending[0](stream(1));await first;
+assert.deepEqual(stopped,[1]);
+const hide={source:parent,origin:ctx.location.origin,data:{type:"desk-hidden"}};
+events.message({...hide,source:{}});
+events.message({...hide,origin:"https://other.test"});
+assert.equal(ctx.busy6,true);
+events.message(hide);
+assert.equal(ctx.busy6,false);
+assert.deepEqual(stopped,[1,2]);
+ctx.busy6=true;ctx.stream6=stream(3);
+ctx.rec={state:"recording",stop(){stopped.push("stop");this.state="inactive"}};
+events.pagehide();events.pagehide();
+assert.deepEqual(stopped,[1,2,"stop",3]);

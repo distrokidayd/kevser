@@ -189,20 +189,36 @@ function setClip(data,name){if(clips[tab])URL.revokeObjectURL(clips[tab].url);cl
 el('load6').onclick=()=>file6.click()
 file6.onchange=()=>{let f=file6.files[0];if(!f)return;if(!formats7[tab].includes(f.name.split('.').pop().toLowerCase())||!f.size){status6.textContent='Lütfen bu sekmeye uygun bir dosya seç.';return}setClip(f,f.name)}
 el('remove6').onclick=()=>setClip(null)
+let captureAttempt=0
+function suspendCapture(){
+ ++captureAttempt
+ if(!busy6)return
+ if(rec){
+   if(rec.state==="recording")rec.stop()
+   release6()
+ }else{
+   finish6()
+   status6.textContent="Cihaz kapatıldı. Devam etmek için yeniden açın."
+ }
+}
 function lock6(on){busy6=on;el("jump12").disabled=on;el("media11").hidden=on||!tab||el("draft8").dataset.ready!=="yes";document.querySelectorAll('.modes button,.sub7 button,.base6 button,#load6,#remove6').forEach(x=>x.disabled=on);el('stop6').hidden=!on}
 function finish6(){release6();rec=null;lock6(false);record.disabled=false;record.classList.remove('recording');el('live6').hidden=true;showClip()}
 el('stop6').onclick=()=>{if(!rec)finish6()}
 record.onclick=async()=>{
 if(rec){if(rec.state==='recording'){record.disabled=true;rec.stop()}return}
 if(!stream6){
+const attempt=++captureAttempt
 lock6(true);record.disabled=true;el('stop6').hidden=true;status6.textContent='Cihaz izni bekleniyor…'
 try{
 if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error()
-stream6=await navigator.mediaDevices.getUserMedia({video:tab===1,audio:true})
+const granted=await navigator.mediaDevices.getUserMedia({video:tab===1,audio:true})
+if(attempt!==captureAttempt){granted.getTracks().forEach(t=>t.stop());return}
+stream6=granted
 vid.pause();aud.pause();aud.hidden=true;el("image7").hidden=true;el('idle6').hidden=tab===1
 if(tab===1){vid.hidden=false;vid.muted=true;vid.controls=false;vid.srcObject=stream6;await vid.play()}else el('idle6').innerHTML=ico(2)+'<strong>Mikrofon hazır</strong>'
+if(attempt!==captureAttempt)return
 el('stop6').hidden=false;record.disabled=false;record.innerHTML='●　Kaydı başlat';status6.textContent='Henüz kayıt başlamadı. Kaydı bitirdiğinde cihaz otomatik kapanır.'
-}catch(e){finish6();status6.textContent='Cihaz açılamadı. Tarayıcı izinlerini kontrol et veya dosya seç.'}
+}catch(e){if(attempt!==captureAttempt)return;finish6();status6.textContent='Cihaz açılamadı. Tarayıcı izinlerini kontrol et veya dosya seç.'}
 return}
 let pieces6=[],startTime=Date.now()
 try{
@@ -211,7 +227,10 @@ rec.ondataavailable=e=>{if(e.data.size)pieces6.push(e.data)}
 rec.onstop=()=>{let mime=rec.mimeType||pieces6[0]?.type||'video/webm';finish6();if(pieces6.length)setClip(new Blob(pieces6,{type:mime}),'Kevser-'+titles6[tab]+(mime.includes('mp4')?(tab===1?'.mp4':'.m4a'):mime.includes('ogg')?'.ogg':'.webm'));else status6.textContent='Kayıt alınamadı.'}
 rec.start(1000);el('stop6').hidden=true;el('live6').hidden=false;record.textContent='■　Kaydı bitir';record.classList.add('recording');status6.textContent='Kayıt devam ediyor.';let timer=()=>{let s=Math.floor((Date.now()-startTime)/1000);$('#live6 time').textContent=[Math.floor(s/60),s%60].map(k=>String(k).padStart(2,'0')).join(':')};timer();tick6=setInterval(timer,500)
 }catch(e){finish6();status6.textContent='Bu cihazda kayıt başlatılamadı.'}}
-window.addEventListener('pagehide',release6)
+window.addEventListener('pagehide',suspendCapture)
+window.addEventListener('message',e=>{
+ if(parent!==window&&e.source===parent&&e.origin===location.origin&&e.data?.type==="desk-hidden")suspendCapture()
+})
 function typeName(){return el('name6').required?el('name6').value:el('type6').value}
 form6.onsubmit=e=>{e.preventDefault();if(busy6)return;if(tab&&!clips[tab]){status6.textContent='Önizlemek için önce dosya seç veya kayıt yap.';return}
 vid.pause();aud.pause();el('rmeta').textContent=[bookTitle,ref7(),typeName(),titles6[tab],el('lang6').value].filter(Boolean).join('　·　')

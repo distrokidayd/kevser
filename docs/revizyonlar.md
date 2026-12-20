@@ -721,3 +721,7 @@ Yazılı taslağı inceleyen üye kart görünümünü deneyip tam metinde kald�
 ## 20 Aralık 2026 · Misafir kartı ve gönderim denetimi
 
 Misafir, yazı kartını ve sayfalı metni kaydetmeden deneyebiliyor. Giriş öncesinde metni ve medya dosyasını indirme hatırlatması gösteriliyor. Kayıtlı sürümleri okuma ve değiştirme araçları üyeye ayrıldı. Gönderim öncesinde incelemeyi açan üye ile baskı yeniden karşılaştırılıyor. 359 test ve form betiğinin sözdizimi denetimi geçti. Sırada taslak formunun tarayıcıda geri dönme ve üye değiştirme durumlarındaki davranışını kontrol etmek var.
+
+## 20 Aralık 2026 · Taslakta kamera ve mikrofonun kapanması
+
+Kitap sayfasından ayrılınca ya da katkı formu gizlenince açık kayıt durduruluyor. Kapanan formun gecikmiş cihaz izni yeni kaydın yerini alamıyor. Form, gizlenme mesajını yalnız aynı kaynaktaki kendi üst sayfasından kabul ediyor. Üye veya baskı değişiminde form yeniden kuruluyor. Sahte cihazlarla geciken izin, art arda iki kapanış ve farklı kaynaktan mesaj sınandı. 359 test geçti. Fiziksel cihaz kullanılmadı. Sırada geri dönüşte kayıtlı taslak listesinin güncellenmesi ve mevcut yazının korunması var.
