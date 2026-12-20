@@ -151,3 +151,12 @@ export function exportWrittenVersion(storage,member,edition,version){
 export function submissionMatches(member,body){
  return typeof member==="string"&&member.length>0&&body?.member===member;
 }
+
+export function draftAccess(loaded,member,action){
+  if(!loaded)return "wait";
+  if(member)return "member";
+  return action==="review"?"preview":"guest";
+}
+export function canSendReview(review,member,edition,trial){
+  return !!member&&!trial&&review?.member===member&&!!edition&&review.edition===edition;
+}

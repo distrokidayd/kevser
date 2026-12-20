@@ -33,6 +33,10 @@
 <div class="tools6"><button type="button" class="primary6" id="save11">Taslağı kaydet</button><button type="button" id="read11" hidden>Taslağı aç</button><button type="button" id="remove11" hidden>Kayıtlı taslağı sil</button></div>
 <div id="info11" style="overflow-wrap:anywhere;font-size:14px"></div><div role="status" id="msg11"></div>
 </div>
+<div id="guest8" hidden style="padding:18px 24px;background:#e7f1eb">
+<button type="button" id="guestCard8" class="primary6" style="padding:10px 16px;border-radius:8px">Kart görünümünü dene</button>
+<p>Misafir önizlemesi · Taslağınız kaydedilmez. Giriş yapmadan önce metninizi ve varsa dosyanızı indirin.</p>
+<div role="status" id="guestMessage8"></div></div>
 <div id="draft8" hidden style="padding:18px 24px;background:#e7f1eb">
 <b>Yazı taslaklarım</b> · Yalnızca bu tarayıcıda ve bu baskıda
 <div class="tools6"><button type="button" class="primary6" id="submit9">Gönderimi incele →</button><button type="button" id="store8">Yeni sürüm kaydet</button><select id="saved8" aria-label="Kayıtlı sürümler" hidden style="flex:1;min-width:min(100%,220px);max-width:100%"></select><button type="button" id="restore8" hidden>Sürümü aç</button></div>
@@ -177,7 +181,7 @@ status6.textContent=c.name+' · '+(c.data.size/1048576).toFixed(2)+' MB'}}
 
 function select6(i){
 if(busy6||changing13())return
-release6();tab=i;refresh11();el('draft8').hidden=!!tab||el('draft8').dataset.ready!=="yes";document.querySelectorAll('.modes button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+release6();tab=i;refresh11();el("guestCard8").hidden=!!tab;el("guestMessage8").textContent="";el('draft8').hidden=!!tab||el('draft8').dataset.ready!=="yes";document.querySelectorAll('.modes button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
 el('write6').hidden=!!i;el('media6').hidden=!i;body6.required=!i
 el('toolhead').textContent=['KATKI METNİ','GÖRÜNTÜ AKTARIMI','SES KAYDI'][i]
 showClip();counters()}
@@ -257,7 +261,7 @@ el("file10").onchange=async event=>{
  }catch{message8.textContent="Dosya okunamadı."}
  finally{el("import10").disabled=false}
 }
-el("submit9").onclick=()=>{
+el("guestCard8").onclick=el("submit9").onclick=()=>{
  if(!form6.reportValidity())return
  const draft=snapshot8()
  
@@ -278,6 +282,12 @@ el("jump12").onclick=()=>{
 }
 window.addEventListener("message",e=>{
  if(e.source!==parent||parent===window||e.origin!==location.origin||e.data?.type!=="written-result")return
+ if(e.data.guest){
+   el("guest8").hidden=false
+   el("guestCard8").hidden=!!tab
+   el("guestMessage8").textContent=e.data.message||""
+   return
+ }
  if(e.data.list&&(e.data.mediaTarget||e.data.fromProfile)){
    if(busy6||changing13()){
      waiting12=true
@@ -295,7 +305,7 @@ window.addEventListener("message",e=>{
    setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  }
  if(list){
-   draft8.dataset.ready="yes";draft8.hidden=!!tab
+   el("guest8").hidden=true;draft8.dataset.ready="yes";draft8.hidden=!!tab
    const media=e.data.mediaTarget
    if(media&&[1,2].includes(media.tab)&&!busy6){
      select6(media.tab)

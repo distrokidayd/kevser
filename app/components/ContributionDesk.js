@@ -5,7 +5,7 @@ import {writtenCardPreview} from "../lib/cardPreview.mjs";
 import {editionChoices} from "../lib/editionChoices.mjs";
 import {replyPages} from "../lib/replyPages.mjs";
 import {useAuth} from "@clerk/nextjs";
-import {exportWritten,importWritten,saveWritten,readWritten,writtenList,writtenSubmission,sectionLabel,writtenTarget} from "../lib/writtenDrafts.mjs";
+import {draftAccess,canSendReview,exportWritten,importWritten,saveWritten,readWritten,writtenList,writtenSubmission,sectionLabel,writtenTarget} from "../lib/writtenDrafts.mjs";
 import {mediaSlot,mediaTarget} from "../lib/mediaSlot.mjs";
 import {languageNames} from "../lib/classicLabels";
 export default function ContributionDesk({editionKey,editions,title,languageLabel,trial,slug,onSaved}){
@@ -15,7 +15,7 @@ export default function ContributionDesk({editionKey,editions,title,languageLabe
  const dialog=useRef(null),[review,setReview]=useState(null);
  const [busy,setBusy]=useState(false),[message,notify]=useState("");
  async function submit(){
-   if(!review||trial||busy||!userId||!isLoaded)return;
+   if(busy||!isLoaded||!canSendReview(review,userId,editionKey,trial))return;
    setBusy(true);notify("");
    try{
      const res=await fetch("/api/create-contribution",{method:"POST",headers:{"Content-Type":"application/json"},
@@ -41,7 +41,9 @@ export default function ContributionDesk({editionKey,editions,title,languageLabe
      frame.current?.contentWindow?.postMessage({type:"written-result",...result},location.origin);
    }
    function handle({action,draft,version,raw}){
-     if(!isLoaded||!userId)return;
+     const access=draftAccess(isLoaded,userId,action);
+     if(access==="wait")return;
+     if(access==="guest"){respond({guest:true});return}
      try{
        if(action==="export"||action==="import"){
          try{
@@ -58,9 +60,9 @@ export default function ContributionDesk({editionKey,editions,title,languageLabe
          try{
            const fields=writtenSubmission(draft);
            if(fields.p_linked.some(id=>!allowed.includes(id)))throw Error("Bağlı baskıları kontrol edin.");
-           setCompact(false);setPage(0);setReview({draft,fields,card:writtenCardPreview(fields),pages:replyPages(fields.p_content,180)});notify("");
+           setCompact(access==="preview");setPage(0);setReview({member:userId,edition:editionKey,draft,fields,card:writtenCardPreview(fields),pages:replyPages(fields.p_content,180)});notify("");
            dialog.current.showModal();dialog.current.scrollTop=0;
-         }catch(e){respond({message:e.message})}
+         }catch(e){respond({guest:access==="preview",message:e.message})}
        }else if(action==="read"){
          let unavailableCount=0;
          const row=readWritten(localStorage,userId,editionKey,version,allowed,n=>{unavailableCount=n});
@@ -125,7 +127,7 @@ export default function ContributionDesk({editionKey,editions,title,languageLabe
       <button type="button" disabled={page+1>=review.pages.length} onClick={()=>setPage(page+1)}>Sonraki →</button>
     </nav>}
     <p>{review.fields.p_linked.length?"Bağlı baskılar · "+review.fields.p_linked.map(id=>choices.get(id)||"Baskı artık mevcut değil").join(" / "):"Yalnız bu baskı"}</p>
-    {trial?<p>Önizlemede yayımlama kapalı. Taslağınızı bu cihazda saklayabilirsiniz.</p>:
+    {!userId?<p>Misafir önizlemesi · Yazınız kaydedilmedi. Giriş yapmadan önce “Metni indir” ile bir kopya saklayın.</p>:!canSendReview(review,userId,editionKey,trial)?<p>Önizlemede yayımlama kapalı. Taslağınızı bu cihazda saklayabilirsiniz.</p>:
       <button disabled={busy} onClick={submit}>{busy?"Kaydediliyor…":"Onayla ve gönder"}</button>}
     </>}
    </>}

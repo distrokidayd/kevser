@@ -717,3 +717,7 @@ Popüler kitaplarda ayrıntılı form taslak hazırlıyor, kısa form sekmedeki 
 ## 20 Aralık 2026 · Gönderim öncesi kart görünümü
 
 Yazılı taslağı inceleyen üye kart görünümünü deneyip tam metinde kaldığı sayfaya dönebiliyor. Kart başlığı ve alıntısı okur kartıyla aynı şekilde hazırlanıyor. Kartı denemek kayıt oluşturmaz. Popüler kitaplarda hızlı kart ile ayrıntılı taslağın farkı açıklandı. 359 test geçti. Sırada misafirlerin ayrıntılı formdaki yerel önizlemesini ve oturum açılmadan gösterilen kayıt seçeneklerini denetlemek var.
+
+## 20 Aralık 2026 · Misafir kartı ve gönderim denetimi
+
+Misafir, yazı kartını ve sayfalı metni kaydetmeden deneyebiliyor. Giriş öncesinde metni ve medya dosyasını indirme hatırlatması gösteriliyor. Kayıtlı sürümleri okuma ve değiştirme araçları üyeye ayrıldı. Gönderim öncesinde incelemeyi açan üye ile baskı yeniden karşılaştırılıyor. 359 test ve form betiğinin sözdizimi denetimi geçti. Sırada taslak formunun tarayıcıda geri dönme ve üye değiştirme durumlarındaki davranışını kontrol etmek var.
