@@ -55,9 +55,10 @@ export function sectionLocation(manifest,ref){
 }
 
 // Local test jobs only. No delivery, storage or network access.
-export function sampleTranslationJobs(){
+export function sampleTranslationJobs(sourceVersion=1){
+  if(!Number.isSafeInteger(sourceVersion)||sourceVersion<1)throw Error("INVALID_VERSION");
   return ["en","fr"].map(targetLanguage=>({
-    jobId:"deneme-serh-v1-"+targetLanguage,contributionId:"serh",sourceVersion:1,targetLanguage
+    jobId:"deneme-serh-v"+sourceVersion+"-"+targetLanguage,contributionId:"serh",sourceVersion,targetLanguage
   }));
 }
 

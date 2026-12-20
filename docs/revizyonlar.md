@@ -709,3 +709,7 @@ Popüler kitap örneklerinde sohbet ve etkinlik yanıtları yalnız açık sayfa
 ## 20 Aralık 2026 · Uzun örnek katkılar
 
 Popüler kitapların örnek yorum ve çeviri alanında 5.000 karakter sınırı kaldırıldı. Önizleme her 180 kelimede yeni sayfaya geçiyor. Önizleme ve kayıtlar kitap, baskı dili ve oturuma göre ayrılıyor. Sekme depolama alanı dolduğunda eski kayıt korunuyor ve yeni metin formda kalıyor. 356 test geçti. Sırada aynı sayfadaki iki katkı formunun işlevlerini ve örnek yazıların kartlara yansımasını karşılaştırmak var.
+
+## 20 Aralık 2026 · Örnek katkı kartları ve Studio K05
+
+Popüler kitaplarda ayrıntılı form taslak hazırlıyor, kısa form sekmedeki örnek kartı oluşturuyor. Kısa formda 60 karakterlik başlık ve 140 karakterlik açıklama eklenebiliyor. Bölüm, tür ve tam metin büyütülmüş görünümde korunuyor. Önceki kayıtlar okunabiliyor. Studio ile ikinci kaynak sürümünün iki dilde çevrimdışı teslim kimlikleri paylaşıldı. Geciken eski sonuçlar, tekrar ve çakışma denendi. 358 test geçti. Sırada iki formun amacını arayüzde ayırmak ve ayrıntılı taslağın güvenli şekilde örnek kart olarak denenmesini sağlamak var.

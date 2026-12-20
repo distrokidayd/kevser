@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {replyPages} from "../app/lib/replyPages.mjs";
-import {sampleKeyFor,addEntry,readEntries} from "../app/lib/sampleContributions.mjs";
+import {cardPreview} from "../app/lib/cardPreview.mjs";
+import {sampleCard,sampleKeyFor,addEntry,readEntries} from "../app/lib/sampleContributions.mjs";
 const samples=JSON.parse(readFileSync(new URL("../app/lib/popularSamples.json",import.meta.url),"utf8"));
 const values=new Map();
 const storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
@@ -41,4 +42,16 @@ test("Uzun örnek katkılar ve çeviriler 180 kelimelik sayfalardan sonra tam ok
    assert.throws(()=>addEntry(full,key,comment,translation),/quota/);
    assert.equal(readEntries(storage,key)[0].text,text);
  }
+});
+
+test("Örnek kart başlık, özet ve bölümü korur, eski kayıtta metni gösterir",()=>{
+ const k=sampleKeyFor(samples[0],"card",false);
+ const [row]=addEntry(storage,k,{...comment,title:"Başlık",summary:"Özet"},false);
+ const card=sampleCard(row,"tr");
+ assert.deepEqual(cardPreview(card),{heading:"Başlık",copy:"Özet"});
+ assert.equal(card.section.label,"2. sayfa");
+ assert.equal(card.content,"İlk not");
+ assert.equal(cardPreview(sampleCard({...comment,time:1},"tr")).heading,"İlk not");
+ for(const extra of [{title:"a".repeat(61)},{summary:"a".repeat(141)}])
+   assert.throws(()=>addEntry(storage,k,{...comment,...extra},false));
 });

@@ -96,3 +96,17 @@ test("K01/K08 · Konum bildirimi yalnız doğru hedef ve paket yoluyla geçer",(
  assert.throws(()=>verifyLocation(manifest,{...notice,href:"Text/p12.xhtml#r12"}),/LOCATION_MISMATCH/);
  assert.throws(()=>verifyLocation(manifest,{...notice,sourceVersion:2}),/STALE_SOURCE/);
 });
+
+test("K05 · Geciken iki v1 teslimi yeni v2 işlerini etkilemez",()=>{
+ const source={id:"serh",version:2,language:"tr"},save=translationInbox();
+ const old=sampleTranslationJobs(),fresh=sampleTranslationJobs(2);
+ assert.throws(()=>sampleTranslationJobs(0),/INVALID_VERSION/);
+ for(const [i,job] of fresh.entries()){
+   const delivery={...job,text:i?"Trois ciels":"Three skies"};
+   assert.equal(save(source,job,{...delivery,jobId:old[i].jobId}).code,"INVALID_DELIVERY");
+   assert.equal(save(source,job,delivery).status,200);
+   assert.equal(save(source,old[i],{...old[i],text:"v1"}).code,"STALE_SOURCE");
+   assert.equal(save(source,job,delivery).status,200);
+   assert.equal(save(source,job,{...delivery,text:"v2!"}).code,"RESULT_CONFLICT");
+ }
+});

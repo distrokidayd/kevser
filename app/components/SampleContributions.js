@@ -2,23 +2,23 @@
 import {useEffect,useState} from "react";
 import {replyPages} from "../lib/replyPages.mjs";
 import {kinds} from "../lib/commentDrafts.mjs";
-import {sampleKeyFor,readEntries,addEntry} from "../lib/sampleContributions.mjs";
+import {sampleCard,sampleKeyFor,readEntries,addEntry} from "../lib/sampleContributions.mjs";
 import styles from "./popularSample.module.css";
 
-export default function SampleContributions({sample,member,ready,translation,onNotes}){
+export default function SampleContributions({sample,editionKey,member,ready,translation,onNotes}){
   const key=sampleKeyFor(sample,member,translation);
   const [rows,setRows]=useState(null);
   const [kind,setKind]=useState(translation?"":"Yorum");
+  const [title,setTitle]=useState("");
+  const [summary,setSummary]=useState("");
   const [section,setSection]=useState("");
   const [preview,setPreview]=useState(null);
   const [page,setPage]=useState(0);
   const [text,setText]=useState("");
   const [message,notify]=useState("");
   useEffect(()=>{
-    if(!translation&&ready)onNotes({key,rows:(rows||[]).map(row=>({
-      id:"demo-"+row.time,created_at:row.time,user_id:"Siz",type:row.kind,content:row.text
-    }))});
-  },[rows,key,ready,translation,onNotes]);
+    if(!translation&&ready)onNotes({key,rows:(rows||[]).map(row=>sampleCard(row,editionKey))});
+  },[rows,key,editionKey,ready,translation,onNotes]);
   useEffect(()=>{
     if(!ready)return;
     function load(){
@@ -35,8 +35,8 @@ export default function SampleContributions({sample,member,ready,translation,onN
     event.preventDefault();
     if(!rows||!text.trim()||!kind.trim())return;
     try{
-      setRows(addEntry(sessionStorage,key,{kind,text,section},translation));
-      setText("");setSection("");setPreview(null);
+      setRows(addEntry(sessionStorage,key,{kind,text,section,title,summary},translation));
+      setText("");setSection("");setTitle("");setSummary("");setPreview(null);
       notify(translation?"Çeviri bu sekmede kaydedildi.":"Katkı bu sekmede kaydedildi.");
     }catch{notify("Kayıt başarısız. Metninizi kopyalayıp saklayın.")}
   }
@@ -53,6 +53,14 @@ export default function SampleContributions({sample,member,ready,translation,onN
           <input maxLength={100} value={section} onChange={e=>setSection(e.target.value)} placeholder="Örn. 2. sayfa"/>
         </label>
       </div>
+      {!translation&&<div className={styles.fields}>
+        <label>Başlık · {title.length}/60
+          <input maxLength={60} value={title} onChange={e=>setTitle(e.target.value)} placeholder="Boş bırakırsanız metnin başı kullanılır"/>
+        </label>
+        <label>Kısa açıklama · {summary.length}/140
+          <input maxLength={140} value={summary} onChange={e=>setSummary(e.target.value)} placeholder="Kartta görünecek açıklama"/>
+        </label>
+      </div>}
       <label>{translation?"Çeviriniz":"Yorum, şerh veya tahliliniz"}
         <textarea id={translation?"ceviri-yaz":"katki-yaz"} rows={5} required
           placeholder={sample[0]+(translation?" için çevirinizi yazın…":" hakkında yazın…")}
@@ -72,6 +80,8 @@ export default function SampleContributions({sample,member,ready,translation,onN
           <span aria-live="polite">Sayfa {page+1} / {preview.length}</span>
           <button type="button" disabled={page+1>=preview.length} onClick={()=>setPage(page+1)}>Sonraki →</button>
         </div>
+        {title&&<h3>{title}</h3>}
+        {summary&&<i>{summary}</i>}
         <p key={page} dir="auto" tabIndex={0} style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",maxHeight:"40vh",overflow:"auto"}}>{preview[page]}</p>
       </article>}
       <div role="status">{message}</div>
@@ -80,6 +90,8 @@ export default function SampleContributions({sample,member,ready,translation,onN
     {rows?.map((row,i)=><article key={row.time+"-"+i}>
       <strong>{row.kind}{row.section?" · "+row.section:""}</strong>
       <small> · {new Date(row.time).toLocaleString("tr-TR")}</small>
+      {row.title&&<h4>{row.title}</h4>}
+      {row.summary&&<i>{row.summary}</i>}
       <p dir="auto" style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{row.text}</p>
     </article>)}
   </div>;

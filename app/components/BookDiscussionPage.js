@@ -393,7 +393,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
   const allComments = sample ? (isLoaded && previewNotes?.key===sampleKeyFor(sample,userId,false) ? previewNotes.rows : []) :
     comments.filter(item=>item.edition==null && item.status==="active");
   const localEditor=sample&&<SampleContributions key={JSON.stringify([isLoaded,sampleKeyFor(sample,userId,showTranslations)])}
-    sample={sample} member={userId} ready={isLoaded} translation={showTranslations} onNotes={setPreviewNotes}/>;
+    sample={sample} editionKey={editionKey} member={userId} ready={isLoaded} translation={showTranslations} onNotes={setPreviewNotes}/>;
   const heldReplies=isLoaded&&!switched&&!sample&&!trialVotes?suspendedReplies(threads,userId):[];
   function replyAppeal(reply){
     return <div role="status">
