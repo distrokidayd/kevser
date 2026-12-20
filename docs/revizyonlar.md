@@ -745,3 +745,7 @@ Aynı anda kaydedilen veya cihaz saati geri alındıktan sonra oluşturulan sür
 ## 20 Aralık 2026 · Katalog taslaklarında oturum değişimi
 
 Yönetici paneli oturum değiştiğinde önceki formu kaldırıyor ve yeni oturum için katalog yetkisini tekrar sorguluyor. Tarayıcı belleğinden dönüldüğünde taslaklar ve açık sürüm yeniden kontrol ediliyor. Chrome’da örnek hesaplarla kapak ve fiyat ayrımı, mevcut kataloğun korunması, eşzamanlı değişiklikler ve geri dönüş olayları sınandı. Gerçek yönetici hesabı kullanılmadı. 360 test geçti. Sırada özgün ve çeviri baskılarında ücretsiz kitap ve fiyat kurallarını katalog, kitap sayfası ve kitaplık arasında karşılaştırmak var.
+
+## 20 Aralık 2026 · Klasiklerde fiyat ve indirme gösterimi
+
+Katalog kartları ile kitap sayfası kitaplığın fiyat denetimini kullanıyor. Fiyatı eksik baskı ücretsiz görünmüyor. Eski fiyat yerine yenileme uyarısı çıkıyor. Doğrudan EPUB indirme bağlantısı yalnız doğrulanmış sıfır fiyatlı katalog baskılarında gösteriliyor. Edinilen baskıların okuma hakkı korunuyor. 361 test geçti. Sırada popüler kitaplar için kitaplığa ekleme, bekletme ve profil bağlantılarını aynı ölçütlerle denetlemek var.

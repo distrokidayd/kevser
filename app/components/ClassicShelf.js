@@ -1,7 +1,7 @@
 "use client";
 import {editionLabel} from "../lib/librarySearch.mjs";
 import {pinEdition,editionDetail,editionReturn} from "../lib/editionReturn.mjs";
-import {classicShelves} from "../lib/classicTrial.mjs";
+import {classicShelves,classicOffer} from "../lib/classicTrial.mjs";
 import {useState} from "react";
 import books from "../lib/klasikler.json";
 import {languageNames,workUrl,priceText} from "../lib/classicLabels";
@@ -13,12 +13,13 @@ import s from "./classicShelf.module.css";
 function Book({book, editions, initial, lang, library, detail}){
  const [choice,choose]=useState(initial);
  const edition=editions.find(e=>e.id===choice)||editions[0];
+ const offer=classicOffer(edition,library,priceText);
  return <article className={s.card}>
    <div className={s.book}><img src={"/eserler/"+book.cover} alt="" width="64" height="92"/><div><h2>{book.title}</h2><p>{book.author}</p></div></div>
    <div className={s.pills} aria-label="Baskı dili">{[...editions].sort((a,b)=>Number(b.is_original)-Number(a.is_original)).map(e=><button key={e.id} onClick={()=>choose(e.id)} aria-pressed={e.id===edition.id}>{e.language.toUpperCase()}{e.is_original?" · Özgün":""}{editionDetail(editions,e)}</button>)}</div>
-   <small>{languageNames[edition.language]||edition.language} · {edition.price_kurus?priceText(edition.price_kurus):"Ücretsiz"}</small>
-   <ClassicActions edition={edition} lang={lang} library={library} detail={detail}/>
-   {detail&&edition.source_kind==="catalog"&&<a href={"/api/classic-access/"+edition.id+"?download=1"}>EPUB indir</a>}
+   <small>{languageNames[edition.language]||edition.language} · {offer.label}</small>
+   <ClassicActions key={edition.id} priceShown edition={edition} lang={lang} library={library} detail={detail}/>
+   {detail&&offer.download&&<a href={"/api/classic-access/"+edition.id+"?download=1"}>EPUB indir</a>}
    {detail&&book.id==="246"&&<a href={"/"+lang+"/books/omerhayyam/rubailer"}>Rubailer · Kitap tahlili</a>}
  </article>
 }

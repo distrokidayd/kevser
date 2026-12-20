@@ -5,6 +5,7 @@ import books from "../lib/klasikler.json";
 import samples from "../lib/popularSamples.json";
 import {languageNames,priceText} from "../lib/classicLabels";
 import {selectLanguage,searchClassics,searchPopular} from "../lib/classicSearch.mjs";
+import {classicOffer} from "../lib/classicTrial.mjs";
 import ClassicActions from "./ClassicActions";
 import useClassicLibrary from "./useClassicLibrary";
 import {popularHref} from "../lib/popularLibrary.mjs";
@@ -32,7 +33,7 @@ function ClassicCard({row,library,lang}){
    <div className={s.versions} role="group" aria-label={book.title+" baskıları"}>
      {[...versions].sort((a,b)=>Number(b.is_original)-Number(a.is_original)).map(v=>
        <button key={v.id} aria-pressed={v.id===ed.id} onClick={()=>setId(v.id)}>{v.language.toUpperCase()}{editionDetail(versions,v)}</button>)}
-     <strong>{ed.price_kurus?priceText(ed.price_kurus):"Ücretsiz"}</strong>
+     <strong>{classicOffer(ed,library,priceText).label}</strong>
    </div>
    <div className={s.actions}><ClassicActions key={ed.id} priceShown edition={ed} lang={lang} library={library}/></div>
  </article>;

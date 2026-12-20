@@ -75,3 +75,13 @@ export function shelfPrices(items,trialCatalog=[]){
 export function stalePrice(edition,prices){
  return !!prices?.has(edition.id)&&prices.get(edition.id)!==edition.price_kurus;
 }
+
+export function classicOffer(edition,library,format){
+ const state=classicState(edition,library.statuses[edition.id]);
+ const stale=stalePrice(edition,library.prices);
+ const changed=stale&&!state.owned;
+ const label=stale?"Fiyatı yenileyin":!state.known?"Fiyat bilgisi alınamadı":
+   state.paid?format(edition.price_kurus):"Ücretsiz";
+ return {...state,stale,changed,label,download:edition.source_kind==="catalog"&&
+   state.known&&!state.paid&&!stale};
+}
