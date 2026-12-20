@@ -59,8 +59,8 @@ try{
  zip.file("META-INF/container.xml",'<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container" version="1.0"><rootfiles><rootfile full-path="OPS/package.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');
  zip.file("OPS/package.opf",'<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">urn:test:kevser</dc:identifier><dc:title>Deneme</dc:title><dc:language>tr</dc:language><meta property="dcterms:modified">2026-01-01T00:00:00Z</meta></metadata><manifest><item id="nav" properties="nav" href="nav.xhtml" media-type="application/xhtml+xml"/><item id="a" href="a.xhtml" media-type="application/xhtml+xml"/><item id="b" href="b.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="a"/><itemref idref="b"/></spine></package>');
  const html=body=>'<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><head><title>Deneme</title></head><body>'+body+'</body></html>';
- zip.file("OPS/nav.xhtml",html('<nav epub:type="toc"><ol><li><a href="a.xhtml">Giriş</a></li><li><a href="b.xhtml">Son</a></li></ol></nav>'));
- zip.file("OPS/a.xhtml",html('<p>Bir <em>gül</em></p>'));
+ zip.file("OPS/nav.xhtml",html('<nav epub:type="landmarks"><a href="a.xhtml">Başlangıç</a></nav><nav epub:type="toc"><ol><li><a href="a.xhtml">Giriş</a></li><li><a href="a.xhtml#%C3%A7i%C3%A7ek">Çiçek</a></li><li><a href="a.xhtml#son">Son söz</a></li><li><a href="a.xhtml#%XX">Geçersiz</a></li><li><a href="a.xhtml#missing">Eksik</a></li><li><a href="b.xhtml">Son</a></li></ol></nav>'));
+ zip.file("OPS/a.xhtml",html('<p>Bir <em>gül</em></p>'+'<p>Metin</p>'.repeat(23)+'<section id="çiçek"><h2>Çiçek</h2></section><a id="son"/><p>Son söz</p>'));
  const untouched=html("<p>Son bölüm</p>");
  zip.file("OPS/b.xhtml",untouched);
  const pkg=await zip.file("OPS/package.opf").async("string");
@@ -84,6 +84,8 @@ try{
  const original=new File([await zip.generateAsync({type:"blob"})],"deneme.epub",{type:source.type});
  const book=await openEpub(original),part=(await book.chapter(0))[0].parts[1];
  check(book.chapters[0].label==="Giriş"&&part.value==="gül","contents");
+ const blocks=await book.chapter(0);
+ check(blocks[24].links[0]==="Çiçek"&&blocks[25].links[0]==="Son söz"&&blocks.flatMap(b=>b.links||[]).length===2,"nested targets");
  for(const [name,value,label] of [["Deneme","gül"+String.fromCharCode(1),"Giriş"],["A"+String.fromCharCode(11)+"B","gül","Kitap adı"]]){
    part.set(value);
    let blocked=false;
@@ -124,6 +126,7 @@ try{
  check(await result.file("OPS/b.xhtml").async("string")===untouched,"unchanged chapter");
  check((await result.file("OPS/a.xhtml").async("string")).includes("<em>gül &amp; &lt;bülbül"),"markup");
  const before=await openEpub(original);
+ check((await copy.chapter(0))[24].links[0]==="Çiçek","saved links");
  check(before.title==="Deneme"&&(await before.chapter(0))[0].parts[1].value==="gül","original book");
  document.querySelector("output").textContent="PASS"
 }catch(err){document.querySelector("output").textContent=err.message}

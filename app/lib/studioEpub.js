@@ -53,12 +53,23 @@ export async function openEpub(file){
   const items=new Map(all(pkg,"item").map(n=>[n.getAttribute("id"),n]));
   const nav=Array.from(items.values()).find(n=>(n.getAttribute("properties")||"").split(/\s+/).includes("nav"));
   const ncx=items.get(all(pkg,"spine")[0]?.getAttribute("toc"));
-  const labels=new Map();
+  const labels=new Map(),anchors=new Map();
   if(nav||ncx){
     const tocPath=resolve(path,(nav||ncx).getAttribute("href"));
     const toc=await xml(tocPath);
-    const links=nav?all(toc,"a").map(a=>[a.getAttribute("href"),a.textContent]):all(toc,"navPoint").map(n=>[all(n,"content")[0]?.getAttribute("src"),all(n,"text")[0]?.textContent]);
-    for(const [href,label] of links)if(href&&label&&!/^\w+:/.test(href)){const key=resolve(tocPath,href);if(!labels.has(key))labels.set(key,label.trim())}
+    const navs=all(toc,"nav");
+    const contents=navs.find(n=>(n.getAttributeNS("http://www.idpf.org/2007/ops","type")||"").split(/\s+/).includes("toc")||n.getAttribute("role")==="doc-toc");
+    const links=nav?all(contents||navs[0]||toc,"a").map(a=>[a.getAttribute("href"),a.textContent]):all(toc,"navPoint").map(n=>[all(n,"content")[0]?.getAttribute("src"),all(n,"text")[0]?.textContent]);
+    for(const [href,label] of links){
+      if(!href||!label.trim()||/^(?:[a-z][\w+.-]*:|\/\/)/i.test(href.trim()))continue;
+      try{
+        const key=resolve(tocPath,href),id=decodeURIComponent(href.split("#")[1]||"");
+        if(!labels.has(key))labels.set(key,label.trim());
+        if(!id)continue;
+        if(!anchors.has(key))anchors.set(key,new Map());
+        if(!anchors.get(key).has(id))anchors.get(key).set(id,label.trim());
+      }catch{ /* A malformed optional link must not block editing. */ }
+    }
   }
   const chapters=[];
   for(const ref of all(pkg,"itemref")){
@@ -78,11 +89,29 @@ export async function openEpub(file){
       const body=all(doc,"body")[0];
       if(!body)return [];
       const walker=doc.createTreeWalker(body,NodeFilter.SHOW_TEXT);
-      const blocks=[];let node;let previous;
+      const blocks=[],positions=new Map();
+      for(const [id,label] of anchors.get(name)||[]){
+        const element=doc.getElementById(id);
+        if(!element||!body.contains(element))continue;
+        const first=doc.createTreeWalker(body,NodeFilter.SHOW_TEXT);
+        first.currentNode=element;
+        let text;
+        while((text=first.nextNode())){
+          if(!text.textContent.trim()||text.parentElement?.closest("script, style, svg, math"))continue;
+          if(!positions.has(text))positions.set(text,[]);
+          positions.get(text).push(label);
+          break;
+        }
+      }
+      let node;let previous;
       while((node=walker.nextNode())){
         if(!node.textContent.trim()||node.parentElement?.closest("script, style, svg, math"))continue;
         const parent=node.parentElement?.closest("p, pre, blockquote, li, td, th, figcaption, h1, h2, h3, h4, h5, h6, div")||node.parentElement;
         if(previous!==parent){blocks.push({heading:/^h[1-6]$/.test(parent?.localName),parts:[]});previous=parent}
+        if(positions.has(node)){
+          const block=blocks.at(-1);
+          block.links=[...(block.links||[]),...positions.get(node)];
+        }
         const target=node;
         blocks.at(-1).parts.push({value:target.nodeValue,set(value){target.nodeValue=value;this.value=value;changed.add(name)}});
       }

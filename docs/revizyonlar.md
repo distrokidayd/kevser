@@ -625,3 +625,7 @@ Yönetici, stüdyo rafındaki ücretsiz yerel EPUB ile eşleşen baskının kapa
 ## 20 Aralık 2026 · EPUB çalışma masasında kapak
 
 Stüdyo, EPUB içindeki kapak görselini kitap adının üstünde gösteriyor. EPUB 3 ve eski kapak tanımı destekleniyor. PNG, JPEG, GIF ve WebP için önizleme sınırı 8 MiB. Eksik, haricî veya desteklenmeyen kapaklar düzenlemeyi engellemiyor. 335 test geçti. Chrome’da yapay bir kitapla kapağın açıldığı, dışa aktarılan dosyada baytlarının korunduğu ve yeniden göründüğü doğrulandı. Sonraki iş içindekilerdeki bölüm bağlantılarını, özellikle aynı dosyada farklı başlıklara gidenleri sınamak.
+
+## 20 Aralık 2026 · Stüdyoda bölüm içi başlıklar
+
+İçindekiler aynı dosyada farklı başlıklara gidiyorsa çalışma masasında ilgili başlık seçilerek metnin bulunduğu sayfaya geçilebiliyor. Sayfa listesi ve yer işaretleri yerine asıl içindekiler kullanılıyor. Chrome’da örnek EPUB ile Türkçe karakterli hedef, boş bağlantı işareti, bozuk ve eksik hedefler, 24. paragraftan sonraki başlık ve düzenlemeden sonra bağlantıların korunması sınandı. 335 test geçti. Sonraki iş eski NCX içindekilerinde alt başlıkları ve içindekiler dosyası eksik kitaplardaki düzenleme akışını denetlemek.

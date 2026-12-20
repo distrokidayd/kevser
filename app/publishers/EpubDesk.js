@@ -26,6 +26,18 @@ function BookCover({book}){
 
 export default function EpubDesk({member,request,choose,dirtyRef}){
  const [book,setBook]=useState(null),[title,setTitle]=useState(""),[index,setIndex]=useState(0),[blocks,setBlocks]=useState([]),[page,setPage]=useState(0),[selected,setSelected]=useState(null),[values,setValues]=useState([]),[message,setMessage]=useState(""),[busy,setBusy]=useState(false),[revision,update]=useState(0);
+ const jumpTarget=useRef(null),paper=useRef(null);
+ useEffect(()=>{
+   if(jumpTarget.current!==null){
+     paper.current?.querySelector('[data-block="'+jumpTarget.current+'"]')?.focus();
+     jumpTarget.current=null;
+   }
+ },[page]);
+ function jumpToBlock(i){
+   const target=Math.floor(i/24);
+   if(target===page)paper.current?.querySelector('[data-block="'+i+'"]')?.focus();
+   else{jumpTarget.current=i;setPage(target)}
+ }
  const loader=useRef(0),section=useRef(0);
  const [edition,identify]=useState(""),[list,show]=useState([]),[refresh,reload]=useState(0);
  const [choice,promptSource]=useState(null);
@@ -175,9 +187,13 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
  <div className={s.controls}><label>Bölüm<select value={index} disabled={busy||selected!==null} onChange={e=>go(+e.target.value)}>{book.chapters.map((c,i)=><option key={i} value={i}>{i+1} · {c.label}</option>)}</select></label><button className={s.primary} disabled={busy||selected!==null||!title.trim()} onClick={download}>EPUB kopyasını indir</button></div>
  {member&&<button className={s.secondary} disabled={!title.trim()||busy||selected!==null} onClick={save}>Yeni sürüm kaydet</button>}
  {selected!==null&&<p>Başka bir bölüme geçmeden önce düzeltmeyi uygulayın veya vazgeçin.</p>}
- <div className={s.paper}><p className={s.kicker}>{book.chapters[index].label}</p>
+ {blocks.some(block=>block.links)&&<label>Bölüm içindeki başlıklar<select value="" disabled={busy||selected!==null} onChange={e=>jumpToBlock(Number(e.target.value))}>
+ <option value="" disabled>Başlığa git</option>
+ {blocks.map((block,i)=>block.links?.map((label,j)=><option key={i+"-"+j} value={i}>{label}</option>))}
+ </select></label>}
+ <div ref={paper} className={s.paper}><p className={s.kicker}>{book.chapters[index].label}</p>
  {!blocks.length&&<p>Bu sayfada düzenlenebilir metin yok.</p>}
- {blocks.slice(page*24,page*24+24).map((b,j)=>{const i=page*24+j;return selected===i?<div key={i}>{values.map((v,k)=><label key={k}>Metin{values.length>1?" · "+(k+1):""}<textarea disabled={busy} value={v} onChange={e=>{const next=values.map((old,n)=>n===k?e.target.value:old);dirtyRef.current=hasStudioChanges(savedTitle.current,title,applied.current,b.parts,next);setValues(next)}}/></label>)}<button disabled={busy} onClick={apply}>Düzeltmeyi uygula</button> <button disabled={busy} onClick={cancel}>Vazgeç</button></div>:<button className={b.heading?s.headingLine:s.line} key={i} disabled={busy||selected!==null} title="Metni düzenle" onClick={()=>select(i)}>{b.parts.map(p=>p.value).join("")}</button>})}</div>
+ {blocks.slice(page*24,page*24+24).map((b,j)=>{const i=page*24+j;return selected===i?<div key={i}>{values.map((v,k)=><label key={k}>Metin{values.length>1?" · "+(k+1):""}<textarea disabled={busy} value={v} onChange={e=>{const next=values.map((old,n)=>n===k?e.target.value:old);dirtyRef.current=hasStudioChanges(savedTitle.current,title,applied.current,b.parts,next);setValues(next)}}/></label>)}<button disabled={busy} onClick={apply}>Düzeltmeyi uygula</button> <button disabled={busy} onClick={cancel}>Vazgeç</button></div>:<button data-block={i} className={b.heading?s.headingLine:s.line} key={i} disabled={busy||selected!==null} title="Metni düzenle" onClick={()=>select(i)}>{b.parts.map(p=>p.value).join("")}</button>})}</div>
  {blocks.length>24&&<div className={s.row}><button disabled={busy||!page||selected!==null} onClick={()=>setPage(page-1)}>← Önceki metinler</button><span>{page+1} / {Math.ceil(blocks.length/24)}</span><button disabled={busy||(page+1)*24>=blocks.length||selected!==null} onClick={()=>setPage(page+1)}>Sonraki metinler →</button></div>}
  </>}</div></section>
 }
