@@ -22,9 +22,14 @@ export function votePreview(balance, direction, points) {
   };
 }
 
+export function dailyVoteUsage({positive,negative}){
+ if(![positive,negative].every(n=>Number.isInteger(n)&&n>=0&&n<=100))return null;
+ return {positive:100-positive,negative:100-negative};
+}
+
 export function voteContext(reply,total,factor){
  return {
-   score:Number.isSafeInteger(total)?total.toLocaleString("tr-TR"):"—",
+   score:Number.isSafeInteger(total)&&!(reply&&total===0)?total.toLocaleString("tr-TR"):"—",
    label:reply?"Yanıt puanı":"Asıl yorum puanı",
    weight:reply?"Yanıt oyları mühürden bağımsız olarak ×1 sayılır.":factor===4?"Bu kitaptaki mühürlü oyunuz ×4 sayılır.":"Bu oy için mühür çarpanı uygulanmıyor (×1)."
  };

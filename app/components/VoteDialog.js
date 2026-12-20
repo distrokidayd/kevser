@@ -1,6 +1,6 @@
 "use client";
 import {useRef,useState} from "react";
-import {submitVoteOnce,votePreview,voteLimit,readPoints,voteContext} from "../lib/votePreview.mjs";
+import {dailyVoteUsage,submitVoteOnce,votePreview,voteLimit,readPoints,voteContext} from "../lib/votePreview.mjs";
 import {voteReturnPath} from "../lib/voteReturn.mjs";
 import {useAuth,useClerk} from "@clerk/nextjs";
 
@@ -71,6 +71,7 @@ export function VoteButtons({id,edition,onSaved,isLoaded,isSignedIn,openSignIn,s
     }
     finally{setBusy(false)}
   }
+  const usage=balance&&dailyVoteUsage(balance);
   const limit=balance && voteLimit(balance,direction);
   const preview=balance && points!==null && votePreview(balance,direction,points);
   const context=voteContext(reply,total,balance?.factor);
@@ -89,7 +90,16 @@ export function VoteButtons({id,edition,onSaved,isLoaded,isSignedIn,openSignIn,s
       {reply&&<p>Yanıt puanları da günlük ortak bakiyenizden düşer.</p>}
       {balance && <>
         <p>{context.weight}</p>
-        <p>Kalan hak · {balance.positive} olumlu · {balance.negative} olumsuz</p>
+        {usage&&<div style={{background:"#f5f1e7",padding:12,borderRadius:10}}>
+          <strong>Tüm kitaplardaki günlük puanlarınız</strong>
+          <table style={{width:"100%",textAlign:"left",marginTop:8}}>
+            <thead><tr><th scope="col">Oy</th><th scope="col">Kullanılan</th><th scope="col">Kalan</th></tr></thead>
+            <tbody>
+              <tr style={{color:"#155844"}}><th scope="row">Olumlu</th><td>{usage.positive}</td><td><b>{balance.positive}</b></td></tr>
+              <tr style={{color:"#892d3e"}}><th scope="row">Olumsuz</th><td>{usage.negative}</td><td><b>{balance.negative}</b></td></tr>
+            </tbody>
+          </table>
+        </div>}
         {balance.previous!==0 && <p>Mevcut oyunuz {balance.previous}</p>}
         <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
           <label>Puanınız{" "}
@@ -103,7 +113,7 @@ export function VoteButtons({id,edition,onSaved,isLoaded,isSignedIn,openSignIn,s
           type="range" min="1" max={limit||1} value={Math.min(points??1,limit||1)}
           disabled={busy||!limit} onChange={e=>setPoints(e.target.value)}/>
         {preview && limit>0 && <p>{balance.factor===4?"Kitap mührünüzle ":""}{points} × {balance.factor} = <strong>{direction>0?"+":"−"}{Math.abs(preview.score)}</strong></p>}
-        <div aria-live="polite" style={{padding:"0.75rem",marginBottom:"1rem",borderRadius:10,background:preview.allowed?"#edf6ef":"#fff0ec"}}>
+        <div aria-live="polite" style={{padding:"0.75rem",marginBottom:"1rem",borderRadius:10,background:preview?.allowed?"#edf6ef":"#fff0ec"}}>
           {!preview ? "1 ile 100 arasında bir tam sayı girin." : preview.allowed ? <>
             <strong>Onaydan sonra kalan puan</strong>
             <p>{preview.afterPositive} olumlu · {preview.afterNegative} olumsuz</p>

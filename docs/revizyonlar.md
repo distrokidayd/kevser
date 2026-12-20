@@ -519,3 +519,7 @@ Ana medya formu hesap veya baskı değiştiğinde sıfırlanıyor. Misafire giri
 ## 20 Aralık 2026 · Yazı ve çeviri önerisinde oturum geçişi
 
 Basit ve ayrıntılı yazı formuyla çeviri önerisinin hesap bilgisi, sunucudaki oturumla eşleştiriliyor. Hesap veya baskı değiştiğinde eski gönderimin geç gelen sonucu yeni yorum ya da çeviri formunu temizleyemiyor. 302 test ve yalıtılmış yazılı katkı testi geçti. Tarayıcıda gerçek hesap kullanılmadı. Sırada ana oy ile yanıt oyunda hesap değişimi ve bakiye denetimi var.
+
+## 20 Aralık 2026 · Oylama penceresindeki ortak bakiye
+
+Ana katkı ve yanıt oylarında tüm kitaplarda gün içinde kullanılan ve kalan puanlar iki satırda gösteriliyor. Sıfır yanıt puanı çizgiyle gösteriliyor. Her iki uç nokta da hesap eşleşmesini zaten doğruluyor. Ayrı test veritabanında mühürlü 20 puan ana katkıya 80 yansıdı. Yanıta +5 verilince olumlu bakiye 75 oldu. Yanıt oyu −8 olarak değiştirilince olumlu 80, olumsuz 92 kaldı. İşlem geri alındı. 303 test, replyVote ve voteCandles geçti. Sırada seçim sıralaması ve nitelikli katkı göstergesini birlikte doğrulamak var.
