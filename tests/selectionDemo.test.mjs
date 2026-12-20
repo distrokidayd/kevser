@@ -31,3 +31,23 @@ test("Örnek eşik değişimleri günlük oyları ve gerçek ayarları kullanmad
  assert.equal(all.remaining,0);
  assert.equal(selectionDemo(10,390).count,40);
 });
+
+import {matchesSelectionSession,watchSelectionReview} from "../app/lib/roundImpact.mjs";
+test("Yönetici onayı oturum ve sayfa değişiminde yeniden alınır",()=>{
+ const headers=new Headers({"x-kevser-session":"session-a"});
+ assert.ok(matchesSelectionSession(headers,"session-a"));
+ assert.equal(matchesSelectionSession(headers,"session-b"),false);
+ assert.equal(matchesSelectionSession(new Headers(),"session-a"),false);
+ assert.equal(matchesSelectionSession(new Headers(),null),false);
+ const win=new EventTarget(),doc=new EventTarget(),actions=[];
+ const stop=watchSelectionReview(win,doc,()=>actions.push("clear"),()=>actions.push("reload"));
+ win.dispatchEvent(new Event("pageshow"));
+ doc.hidden=true;doc.dispatchEvent(new Event("visibilitychange"));
+ assert.deepEqual(actions,["clear"]);
+ const back=Object.assign(new Event("pageshow"),{persisted:true});
+ win.dispatchEvent(back);
+ stop();
+ win.dispatchEvent(back);
+ doc.dispatchEvent(new Event("visibilitychange"));
+ assert.deepEqual(actions,["clear","clear","reload"]);
+});

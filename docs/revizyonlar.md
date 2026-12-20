@@ -761,3 +761,7 @@ Popüler kitapların örnek metinleri ve okuma konumları artık yazar, eser ve 
 ## 20 Aralık 2026 · Seçim koşullarını örneklerle sınama
 
 Deneme yönetim ekranı seçim kayıtlarını sorgulamak yerine 90 yapay katkının bulunduğu oy denemesine yönlendiriyor. Asıl ve genel puan eşikleri burada geçici değiştirilebiliyor. 200 veya 300 puanla adaylık, 40 nitelikli katkıda yalnız asıl puanla ilk 20 ve eşitlikte yeninin önceliği belgeyle karşılaştırıldı. 364 test ve iki yalıtılmış seçim denemesi geçti. Kalıcı ayarlar değiştirilmedi. Sırada yönetici onayının oturum yenilenince korunmaması ve güncel olmayan seçim listesinin reddi var.
+
+## 20 Aralık 2026 · Seçim onayının oturuma bağlanması
+
+Seçim listesi, eşik güncellemesi ve baskı kaydında yönetici yetkisinin yanında açık oturum eşleşmesi de aranıyor. Sekme gizlenince onay kaldırılıyor. Tarayıcı belleğinden dönüşte kayıtlı ayarlar ve adaylar yeniden yükleniyor. Kaydedilmemiş eşik değişiklikleri geri dönüşte sıfırlanıyor. 365 test ve eski listeyle kayıt girişiminin reddini içeren iki yalıtılmış seçim denemesi geçti. Gerçek yönetici hesabıyla işlem yapılmadı. Sırada bekleyen eşik düzenlemelerini geri dönüşte silmeden güncel ayarlarla karşılaştırmak var.

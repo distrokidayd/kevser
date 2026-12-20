@@ -1,6 +1,7 @@
 "use client";
 import {useState,useEffect} from "react";
-import {roundImpact,recommendedGroups} from "../lib/roundImpact.mjs";
+import {useAuth} from "@clerk/nextjs";
+import {watchSelectionReview,roundImpact,recommendedGroups} from "../lib/roundImpact.mjs";
 import ReaderMedia from "./ReaderMedia";
 
 const mediaNames={video:"Video",audio:"Ses kaydı",image:"Görsel"};
@@ -36,6 +37,12 @@ function Candidate({entry,slug,mediaEnabled,replyPlayback}){
 }
 
 export default function SelectionAdmin(){
+  const {isLoaded,userId,sessionId}=useAuth();
+  if(!isLoaded||!userId||!sessionId)return null;
+  return <SelectionReview key={JSON.stringify([userId,sessionId])} sessionId={sessionId}/>;
+}
+
+function SelectionReview({sessionId}){
   const [slug,setSlug]=useState("");
   const [data,setData]=useState(null);
   const [main,setMain]=useState("");
@@ -52,12 +59,17 @@ export default function SelectionAdmin(){
   const [revision,setRevision]=useState(0);
   const [confirmed,setConfirmed]=useState(false);
   const [expanded,setExpanded]=useState(false);
+  useEffect(()=>watchSelectionReview(window,document,()=>setConfirmed(false),()=>{
+    setData(null);
+    setNotice("Sayfaya geri döndünüz. Güncel listeyi yeniden kontrol edin.");
+    setRevision(n=>n+1);
+  }),[]);
   useEffect(()=>{
     const controller=new AbortController();
     setData(null);
     setConfirmed(false);
     async function load(){
-      const result=await fetch("/api/admin/selection?book="+encodeURIComponent(slug),{signal:controller.signal});
+      const result=await fetch("/api/admin/selection?book="+encodeURIComponent(slug),{signal:controller.signal,cache:"no-store",headers:{"x-kevser-session":sessionId}});
       if(result.status===403)return;
       if(!result.ok)throw Error();
       const snapshot=await result.json();
@@ -68,13 +80,13 @@ export default function SelectionAdmin(){
     }
     load().catch(()=>{if(!controller.signal.aborted)setData(false)});
     return ()=>controller.abort();
-  },[slug,revision]);
+  },[slug,revision,sessionId]);
   async function save(event){
     event.preventDefault();
     if(data.readOnly||busy||!changed)return;
     setBusy(true);
     try{
-      const result=await fetch("/api/admin/selection",{method:"POST",headers:{"Content-Type":"application/json"},
+      const result=await fetch("/api/admin/selection",{method:"POST",headers:{"Content-Type":"application/json","x-kevser-session":sessionId},
         body:JSON.stringify({...(available?{minimumMain:Number(main),minimumOverall:Number(overall)}:{}),floor:Number(floor),version:data.policy.changed_at})});
       if(result.status===409)setNotice("Ayar başka bir oturumda değişti. Güncel değeri kontrol edin.");
       else if(!result.ok)throw Error();
@@ -84,10 +96,11 @@ export default function SelectionAdmin(){
     finally{setBusy(false)}
   }
   async function record(){
-    if(data.readOnly||!confirmed||busy||changed)return;
+    if(data.readOnly||!confirmed||busy||changed||document.hidden)return;
+    setConfirmed(false);
     setBusy(true);
     try{
-      const response=await fetch("/api/admin/selection",{method:"POST",headers:{"Content-Type":"application/json"},
+      const response=await fetch("/api/admin/selection",{method:"POST",headers:{"Content-Type":"application/json","x-kevser-session":sessionId},
         body:JSON.stringify({action:"record",published:true,slug:data.selected,version:data.round.version})});
       if(response.status===409)setNotice("Seçim değişti. Yeni listeyi inceleyip tekrar onaylayın.");
       else if(!response.ok)throw Error();
@@ -152,7 +165,7 @@ export default function SelectionAdmin(){
           {r.excluded.map(row=><Candidate key={row.id} entry={row} slug={data.selected} mediaEnabled={data.mediaEnabled} replyPlayback={data.replyPlayback}/>)}
         </details>}
         {!data.readOnly&&!changed&&<><p>Bu işlem yayımlanmış baskıyı Kevser’e kaydeder. Seçilen katkılar oylamadan çıkar ve sınırdaki kayıtlar arşivlenir.</p>
-        <label><input type="checkbox" checked={confirmed} onChange={event=>setConfirmed(event.target.checked)}/> Bu listedeki katkılarla {r.edition}. baskının yayımlandığını doğruluyorum.</label>
+        <label><input type="checkbox" disabled={busy} autoComplete="off" checked={confirmed} onChange={event=>setConfirmed(event.target.checked)}/> Bu listedeki katkılarla {r.edition}. baskının yayımlandığını doğruluyorum.</label>
         <button disabled={!confirmed||busy||changed} onClick={record}>Yayımlanan baskıyı kaydet</button>
         </>}
       </>}

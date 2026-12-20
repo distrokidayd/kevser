@@ -1,17 +1,19 @@
+import {matchesSelectionSession} from "../../../lib/roundImpact.mjs";
 import {replyMediaEnabled} from "../../../lib/replyMedia.mjs";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../../lib/classicServer";
 import {previewSealsOnly} from "../../../lib/sealPreview.mjs";
 
-async function getAdmin(){
-  const {userId}=await auth();
+async function getAdmin(request){
+  const {userId,sessionId}=await auth();
+  if(!matchesSelectionSession(request.headers,sessionId))return null;
   return userId && userId===process.env.ADMIN_USER_ID ? userId : null;
 }
 function fail(status){
   return Response.json({error:status},{status});
 }
 export async function GET(request){
-  if(!await getAdmin())return fail(403);
+  if(!await getAdmin(request))return fail(403);
   const db=classicDb();
   const slug=new URL(request.url).searchParams.get("book");
   const {data:policy,error}=await db.from("selection_policy").select("*").single();
@@ -32,7 +34,7 @@ export async function GET(request){
     {headers:{"Cache-Control":"private, no-store"}});
 }
 export async function POST(request){
-  const admin=await getAdmin();
+  const admin=await getAdmin(request);
   if(!admin)return fail(403);
   if(previewSealsOnly(process.env))return fail(403);
   const body=await request.json().catch(()=>null);

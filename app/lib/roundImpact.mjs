@@ -21,3 +21,18 @@ export function recommendedGroups(replies){
   }
   return [...groups.values()];
 }
+
+export function matchesSelectionSession(headers,sessionId){
+ return typeof sessionId==="string"&&sessionId.length>0&&headers.get("x-kevser-session")===sessionId;
+}
+
+export function watchSelectionReview(win,doc,clear,reload){
+ const hidden=()=>{if(doc.hidden)clear()};
+ const restore=event=>{if(event.persisted){clear();reload()}};
+ doc.addEventListener("visibilitychange",hidden);
+ win.addEventListener("pageshow",restore);
+ return ()=>{
+   doc.removeEventListener("visibilitychange",hidden);
+   win.removeEventListener("pageshow",restore);
+ };
+}
