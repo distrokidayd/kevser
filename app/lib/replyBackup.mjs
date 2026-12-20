@@ -44,3 +44,19 @@ export function checkedReply(signal,response,result){
    return {ok:false,error:result?.error||"Kayıt doğrulanamadı. Yanıtları kontrol edin."};
  return result;
 }
+
+// One pending attempt per tab in this member's reply form. Files stay in memory.
+export function replyAttempts(){
+ const last=new Map();
+ return {
+   id(mode,content,{title,summary},language){
+     const previous=last.get(mode);
+     if(previous&&previous.content===content&&previous.title===title&&
+        previous.summary===summary&&previous.language===language)return previous.id;
+     const id=crypto.randomUUID();
+     last.set(mode,{id,content,title,summary,language});
+     return id;
+   },
+   confirmed(mode){last.delete(mode)}
+ };
+}

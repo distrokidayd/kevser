@@ -1,6 +1,6 @@
 "use client";
 import {useAuth} from "@clerk/nextjs";
-import {checkedReply,replyMetadata,editReplyMetadata,replyKey,replySnapshot,saveReply,readReply,forgetReply} from "../lib/replyBackup.mjs";
+import {replyAttempts,checkedReply,replyMetadata,editReplyMetadata,replyKey,replySnapshot,saveReply,readReply,forgetReply} from "../lib/replyBackup.mjs";
 import ReplyCapture from "./ReplyCapture";
 import {languageNames} from "../lib/classicLabels";
 import {languageCode} from "../lib/readingLanguage.mjs";
@@ -18,7 +18,7 @@ function ReplyForm({userId,contributionId,onSaved,rootId,allowed=true,mediaEnabl
   const key=replyKey(userId,contributionId,rootId);
   const [recording,setRecording]=useState(false),[backupNote,note]=useState("");
   const dialog=useRef(null);
-  const requestId=useRef(null);
+  const [attempts]=useState(replyAttempts);
   const pending=useRef(null);
   useLayoutEffect(()=>()=>pending.current?.abort(),[]);
   const [text,setText]=useState("");
@@ -33,7 +33,7 @@ function ReplyForm({userId,contributionId,onSaved,rootId,allowed=true,mediaEnabl
   const language=fields.language||languageCode(readingLanguage,languageNames)||"tr";
   const pages=page===null?[]:replyPages(text);
   const kind=rootId?"Yanıta yanıt":"Yanıt";
-  function update(name,value){note("");edit(prev=>({...prev,[name]:value}));requestId.current=null;setError("")}
+  function update(name,value){note("");edit(prev=>({...prev,[name]:value}));setError("")}
   function backup(){
     try{
       if(sessionStorage.getItem(key)&&!window.confirm("Bu yanıta ait kayıtlı taslak değiştirilsin mi?"))return;
@@ -47,7 +47,7 @@ function ReplyForm({userId,contributionId,onSaved,rootId,allowed=true,mediaEnabl
       if(!draft){note("Bu yanıt için kayıtlı taslak yok.");return}
       if((text||fields.title||fields.summary||fields.language)&&!window.confirm("Formdaki yazı kayıtlı taslakla değiştirilsin mi?"))return;
       const {text:body,...meta}=draft;
-      setText(body);edit(meta);setPage(null);setError("");requestId.current=null;note("Taslak açıldı.");
+      setText(body);edit(meta);setPage(null);setError("");note("Taslak açıldı.");
     }catch{note("Taslak okunamadı. Formdaki yazı korunuyor.")}
   }
   function removeBackup(){
@@ -65,18 +65,18 @@ function ReplyForm({userId,contributionId,onSaved,rootId,allowed=true,mediaEnabl
     const {signal}=controller;
     setBusy(true);setError("");
     try{
-      requestId.current??=crypto.randomUUID();
+      const requestId=attempts.id(mode,files[mode],fields,language);
       const form=new FormData();
       form.set("member",userId);form.set("main",contributionId);
       if(rootId)form.set("root",rootId);
-      form.set("request",requestId.current);
+      form.set("request",requestId);
       form.set("title",fields.title);form.set("summary",fields.summary);
       form.set("language",language);form.set("file",files[mode]);
       const res=await fetch("/api/reply-media",{method:"POST",signal,headers:{"x-kevser-media":"reply"},body:form});
       const result=checkedReply(signal,res,await res.json());
       if(!result)return;
       if(!result.ok){setError(result.error);return}
-      requestId.current=null;keep(prev=>({...prev,[mode]:null}));edit(null);
+      attempts.confirmed(mode);keep(prev=>({...prev,[mode]:null}));edit(null);
       try{await onSaved(result.thread_id);dialog.current?.close()}
       catch{setError("Kaydedildi. Listeyi yenileyin.")}
     }catch{if(!signal.aborted)setError("Kayıt doğrulanamadı. Yanıtları kontrol edin.")}
@@ -92,17 +92,17 @@ function ReplyForm({userId,contributionId,onSaved,rootId,allowed=true,mediaEnabl
     setBusy(true);
     setError("");
     try{
-      requestId.current??=crypto.randomUUID();
+      const requestId=attempts.id(mode,text,fields,language);
       const response=await fetch("/api/reply-discussion",{
         method:"POST",signal,headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({member:userId,contribution_id:contributionId,root_reply_id:rootId,content:text,fields:{...fields,language},request_id:requestId.current})
+        body:JSON.stringify({member:userId,contribution_id:contributionId,root_reply_id:rootId,content:text,fields:{...fields,language},request_id:requestId})
       });
       const result=checkedReply(signal,response,await response.json());
       if(!result)return;
       if(!result.ok){setError(result.error);return}
       try{forgetReply(sessionStorage,key,replySnapshot(key,{text,...fields,language}))}catch{}
       note("");setText("");edit({title:"",summary:"",language:""});setPage(null);
-      requestId.current=null;
+      attempts.confirmed(mode);
       try{
         await onSaved(result.thread_id);
         dialog.current?.close();
@@ -119,7 +119,7 @@ function ReplyForm({userId,contributionId,onSaved,rootId,allowed=true,mediaEnabl
       {!allowed?<p role="alert">Bu dizide yalnızca ilk yorum sahibi ve ilk yanıt sahibi yanıt verebilir.</p>:
       active&&<form onSubmit={submit}>
         <nav>{[["text","Yazı"],["video","Görüntü aktarımı"],["audio","Ses"]].map(([id,label])=>
-          <button key={id} disabled={busy||recording} type="button" aria-pressed={mode===id} onClick={()=>{if(id!==mode)requestId.current=null;setMode(id);setPage(null);setError("")}}>{label}</button>)}</nav>
+          <button key={id} disabled={busy||recording} type="button" aria-pressed={mode===id} onClick={()=>{setMode(id);setPage(null);setError("")}}>{label}</button>)}</nav>
         <div className={s.columns}>
         <fieldset disabled={busy}>
           <label>Katkı türü<input readOnly value={kind}/></label>
@@ -131,9 +131,9 @@ function ReplyForm({userId,contributionId,onSaved,rootId,allowed=true,mediaEnabl
           </select></label>
         </fieldset>
         <section>
-        {mode!=="text"?<fieldset disabled={busy}><ReplyCapture mediaEnabled={mediaEnabled} key={mode} kind={mode} onRecording={setRecording} file={files[mode]} save={file=>{requestId.current=null;keep(prev=>({...prev,[mode]:file}))}}/></fieldset>:
+        {mode!=="text"?<fieldset disabled={busy}><ReplyCapture mediaEnabled={mediaEnabled} key={mode} kind={mode} onRecording={setRecording} file={files[mode]} save={file=>{keep(prev=>({...prev,[mode]:file}))}}/></fieldset>:
           page===null?<label>Yanıt metni<textarea dir="auto" rows={15} placeholder="Yanıtınızı yazın…" value={text} disabled={busy}
-            onChange={e=>{note("");setText(e.target.value);requestId.current=null;setError("")}}/></label>:
+            onChange={e=>{note("");setText(e.target.value);setError("")}}/></label>:
           <article dir="auto"><h3>{fields.title}</h3><em>{fields.summary}</em><p key={page} tabIndex={0} style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",overflowY:"auto",maxHeight:"40dvh"}}>{pages[page]}</p>
           <button type="button" aria-label="Önceki sayfa" disabled={!page} onClick={()=>setPage(page-1)}>←</button> <span aria-live="polite">{page+1} / {pages.length}</span> <button type="button" aria-label="Sonraki sayfa" disabled={page+1>=pages.length} onClick={()=>setPage(page+1)}>→</button></article>}
         {mode==="text"&&key&&<div style={{marginTop:10}}>

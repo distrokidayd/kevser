@@ -569,3 +569,7 @@ Katkı ve yanıt formlarında izin verildiği anda aygıtın kaydı tutuluyor. �
 ## 20 Aralık 2026 · Geç gelen yanıt onayları
 
 Üye veya yanıt dizisi değişince form bekleyen metin ve medya isteğini tarayıcıda iptal ediyor. Önceki oturumun geç gelen cevabı yeni taslağı silemiyor. Başarılı HTTP sonucu, kayıt onayı ve dizi kimliği birlikte doğrulanıyor. Aynı formdan eşzamanlı ikinci gönderim önlendi. Tarayıcı iptali sunucuya ulaşmış kaydı geri almaz. 317 test geçti. Sonraki adım katkı gönderme ve tekrar deneme sırasında istemci işlem kimliklerinin korunmasını denetlemek.
+
+## 20 Aralık 2026 · Yanıt sekmeleri arasında tekrar gönderim
+
+Aynı formda yazı, ses ve görüntü için son gönderim kimlikleri ayrı tutuluyor. Onay kaybolursa başka sekmeye geçip geri dönen üye aynı içeriği aynı kimlikle tekrar deneyebiliyor. Metin, dosya, dil veya açıklama değişirse yeni işlem başlıyor. Form kapanınca bellek temizlenir. 319 test geçti. Ayrı test veritabanında aynı kimlikle iki yazılı yanıt tek kayıt bıraktı, aynı kimlikle dil değişimi reddedildi ve işlem geri alındı. Sırada kitap sohbeti ve etkinliklerde yinelenen gönderim denetimi var.

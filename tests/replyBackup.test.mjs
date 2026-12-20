@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {checkedReply,replyKey,saveReply,readReply,forgetReply} from "../app/lib/replyBackup.mjs";
+import {replyAttempts,checkedReply,replyKey,saveReply,readReply,forgetReply} from "../app/lib/replyBackup.mjs";
 const store=()=>{const m=new Map();return {getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
 const draft={text:"🌹\n".repeat(6000),title:"Türkçe",summary:"Bir açıklama",language:"tr"};
 test("Reply backups never cross accounts, contributions or branches",()=>{
@@ -45,4 +45,28 @@ test("Yanıt ancak başarılı HTTP sonucu ve dizi kimliğiyle doğrulanır",()=
  assert.equal(checkedReply(signal,{ok:false},success).ok,false);
  for(const body of [null,{ok:true},{ok:true,thread_id:" "},{error:"Oturum değişti."}])
    assert.equal(checkedReply(signal,{ok:true},body).ok,false);
+});
+
+test("Sekmeler arasında geçiş belirsiz kalan yanıt gönderimini çoğaltmaz",()=>{
+ const attempts=replyAttempts(),fields={title:"Başlık",summary:"Özet"};
+ const file=new Blob(["ses"]);
+ const first=attempts.id("text","metin",fields,"tr");
+ const audio=attempts.id("audio",file,fields,"tr");
+ assert.notEqual(audio,first);
+ assert.equal(attempts.id("text","metin",{...fields},"tr"),first);
+ attempts.confirmed("text");
+ assert.notEqual(attempts.id("text","metin",fields,"tr"),first);
+ assert.equal(attempts.id("audio",file,fields,"tr"),audio);
+ assert.notEqual(attempts.id("audio",new Blob(["başka"]),fields,"tr"),audio);
+});
+test("Yanıt metni, başlığı, açıklaması veya okuma dili değişince yeni işlem başlar",()=>{
+ const attempts=replyAttempts();
+ let previous;
+ for(const [content,title,summary,language] of [
+   ["a","b","c","tr"],["d","b","c","tr"],["d","e","c","tr"],["d","e","f","tr"],["d","e","f","en"]
+ ]){
+   const id=attempts.id("text",content,{title,summary},language);
+   assert.notEqual(id,previous);
+   previous=id;
+ }
 });
