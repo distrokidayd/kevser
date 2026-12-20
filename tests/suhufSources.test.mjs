@@ -26,3 +26,20 @@ test("Aktarım örneği kaynak gizliliğine ve sekme sırasına uyar",()=>{
    assert.deepEqual(placementPreview({...page,tabs:[source]},source,"both",true),[source]);
  }
 });
+
+import {importExample,sourceSession} from "../app/lib/suhufSources.mjs";
+test("Örnek aktarım onayı ve taslağa dönüş gerçek sekme görünürlüğünü izler",()=>{
+ const page={visible:true,tabs:["youtube","posts"]};
+ const preview=(decision,p=page)=>importExample(p,"youtube","both",false,decision).visibleIn;
+ assert.deepEqual(preview(null),["draft"]);
+ assert.deepEqual(preview("only"),["youtube"]);
+ assert.deepEqual(preview("both"),page.tabs);
+ assert.deepEqual(preview("both",{...page,tabs:["posts"]}),[]);
+ assert.deepEqual(preview("only",{...page,visible:false}),[]);
+ assert.deepEqual(preview("draft"),["draft"]);
+});
+test("Kaynak tercihleri yalnız formun ait olduğu üye oturumunda değişir",()=>{
+ assert.ok(sourceSession("a","a"));
+ for(const pair of [["a","b"],[null,null],[undefined,"b"],["",""]])
+   assert.equal(sourceSession(...pair),false);
+});

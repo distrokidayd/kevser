@@ -2,7 +2,7 @@ import {randomBytes} from "node:crypto";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../lib/classicServer";
 import {importEnabled,digest,readImport,receiveImport} from "../../lib/suhufInbound.mjs";
-import {networks,modes} from "../../lib/suhufSources.mjs";
+import {networks,modes,sourceSession} from "../../lib/suhufSources.mjs";
 const enabled=()=>importEnabled(process.env);
 const json=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
 export async function GET(){
@@ -10,7 +10,7 @@ export async function GET(){
  const {userId}=await auth();
  if(!userId)return json({},401);
  const {data,error}=await classicDb().from("suhuf_sources").select("network,mode").eq("member",userId).not("secret_hash","is",null);
- return error?json({},503):json({sources:data});
+ return error?json({},503):json({sources:data,viewer:userId});
 }
 export async function POST(req){
  if(!enabled())return json({},403);
@@ -23,6 +23,7 @@ export async function POST(req){
  if(!userId)return json({},401);
  const {input,status}=await readImport(req);
  if(status)return json({},status);
+ if(!sourceSession(input?.viewer,userId))return json({error:"Oturum değişti. Sayfayı yenileyin."},409);
  const {action,mode,network,id}=input;
  if(typeof network!=="string"||!Object.hasOwn(networks,network))return json({},400);
  const db=classicDb();

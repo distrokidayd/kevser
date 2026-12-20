@@ -157,7 +157,7 @@ function Profile({handle,userId}){
       <span role="status">{status}</span>
      </fieldset>
    </details>}
-   {edit&&<SuhufSources page={page} offline={offline} change={transform=>set(prev=>({...prev,items:transform(prev.items)}))}/>}
+   {edit&&<SuhufSources userId={userId} page={page} offline={offline} change={transform=>set(prev=>({...prev,items:transform(prev.items)}))}/>}
    <nav>{page.tabs.map(k=><button key={k} disabled={!!entry} aria-pressed={active===k} onClick={()=>{if(handle&&window.location.hash)history.replaceState(history.state,"",location.pathname+location.search);jump(null);choose(k);expand(false)}}>{tabs[k]}</button>)}</nav>
    {destination&&!destination.found&&<p role="status">Paylaşılan içerik şu anda görüntülenemiyor. Sayfanın açık bölümlerini inceleyebilirsiniz.</p>}
    {edit&&active==="books"&&<section className={s.settings} aria-label="Kitaplığımın görünürlüğü">

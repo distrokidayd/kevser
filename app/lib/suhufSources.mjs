@@ -58,3 +58,12 @@ export function placementPreview(page,network,mode,isPublic){
  if(!page.visible||!page.tabs.includes(network))return [];
  return page.tabs.filter(tab=>tab===network||(mode==="both"&&tab==="posts"));
 }
+
+export function sourceSession(viewer,userId){
+ return typeof userId==="string"&&userId.length>0&&viewer===userId;
+}
+
+export function importExample(page,network,mode,isPublic,decision){
+ const placement=decision??(isPublic?mode:"draft");
+ return {placement,visibleIn:placementPreview(page,network,placement,true)};
+}

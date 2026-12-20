@@ -601,3 +601,7 @@ Alıntı içeren bir gönderi kaydedilince düzenleyici, kaynak metnini yeniden 
 ## 20 Aralık 2026 · Kaynağı kapanan alıntıda taslak seçeneği
 
 Yeni alıntının kaynağı gizlendiğinde üye “Alıntı olmadan taslağa kaydet” ile kendi yazısını ve eklediği dosyayı saklayabilir. Kaynak kimliği, önizlemesi ve kaynak medyası aktarılmaz. Bu işlem yayımlama yapmaz. 327 test geçti. Önizleme veritabanında kapalı kaynağın reddi ve aynı gönderi kimliğiyle kaydedilen bağımsız taslağın ziyaretçiden gizlenmesi doğrulandı, işlem geri alındı. Sırada Suhuf dış kaynak tercihlerinde taslakların onay ve görünürlük geçişleri var.
+
+## 20 Aralık 2026 · Suhuf aktarım tercihleri
+
+Örnek gönderi üzerinden yalnız kaynakta gösterme, ana akışa da ekleme ve yeniden taslağa alma denenebiliyor. Gizlenen sekmeler örnekte de gizli kalıyor. Kaynak tercihleri ve onaylar formu açan üyeyle sınırlandı. Gerçek IFTTT bağlantısı kapalı kaldı. 329 test geçti. Sırada katalogda dil seçimleri ve baskı bağlantılarının kitaplıkla tutarlılığını doğrulamak var.
