@@ -479,3 +479,7 @@ Bağımsız önizlemede üye yazma istekleri için oturumla eşleşen, e-postas�
 ## 20 Aralık 2026 · Yazılı katkı ve günlük oy grafiği
 
 Yalnız codex/secim-usulu-parsomen önizlemesinde KEVSER_WRITTEN_V2 ve KEVSER_VOTE_HISTORY açıldı. Ayrı test veritabanında mühürsüz gönderimin reddi, iki dildeki baskıya bağlı katkı ve 23 puanlık günlük kapanış denendi. İşlem geri alındı. 296 Node testi, writtenSections ve voteCandles geçti. Derlemede alanlar ve ilişki sorgusu veri çekmeden kontrol ediliyor. Gerçek hesap kullanılmadı. Sırada yanıt dizileri, öneri ve çarpansız yanıt oyları için aynı denetimler var.
+
+## 20 Aralık 2026 · Yanıt dizisi, baskı önerisi ve yanıt oyu
+
+Yalnız korumalı önizleme dalında KEVSER_REPLY_AUTHOR ve KEVSER_REPLY_VOTES açıldı. Ayrı test veritabanında yapay üyelerle iki tarafın diziyi sürdürebildiği, üçüncü kişinin reddedildiği, mühürlü üyenin 5 puanının yanıta 5 yansıdığı ve ana katkı sahibinin tek yanıtı seçebildiği doğrulandı. Bildirim satırı dahil işlem geri alındı. 296 test ve izole replyAuthor ile replyVote geçti. Derlemede yanıt alanları ve ilişki sorgusu satır çekmeden kontrol ediliyor. Sırada kendi içeriğini kaldırma ve bağlı yanıtların görünürlüğü var.

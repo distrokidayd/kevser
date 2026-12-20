@@ -11,6 +11,8 @@ if(env.VERCEL_ENV==="preview"&&(env.KEVSER_TEST_SUPABASE_REF||env.VERCEL_GIT_COM
  console.log("Kevser preview catalog verified");
  const features=[
    [env.KEVSER_WRITTEN_V2,"written_sections","contribution_id,origin,linked,title,summary,category,section"],
+   [env.KEVSER_REPLY_AUTHOR,"discussion_replies","id,root_reply_id,author_nomination,author_revision,reply_title,reply_summary,reply_language,discussion_threads!inner(contribution_id)"],
+   [env.KEVSER_REPLY_VOTES,"discussion_replies","id,status,score"],
    [env.KEVSER_VOTE_HISTORY,"contribution_score_days","day,opening,high,low,closing,contributions!inner(status,type)"]
  ];
  for(const [flag,table,fields] of features){
@@ -20,6 +22,6 @@ if(env.VERCEL_ENV==="preview"&&(env.KEVSER_TEST_SUPABASE_REF||env.VERCEL_GIT_COM
    url.searchParams.set("limit","0");
    const check=await fetch(url,{method:"HEAD",headers,redirect:"error",signal:AbortSignal.timeout(15000)});
    if(!check.ok)throw Error("Preview schema check failed: "+table+" "+check.status);
-   console.log("Kevser preview verified "+table);
+   console.log("Kevser preview verified "+table+" "+fields.split(",").at(-1));
  }
 }
