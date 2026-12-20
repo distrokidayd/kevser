@@ -40,3 +40,39 @@ test("Yanıtlı çevrimdışı taslak yalnız izinli diziyi ana katkının altı
  rows.reverse();
  assert.throws(()=>run(job),/SELECTION_MISMATCH/);
 });
+
+import {firstApprovalExample,previousApproval,renew,translationInbox,sectionLocation} from "../scripts/studioDelivery.mjs";
+test("İlk baskı v1, sonraki baskının önceki onayı yayımlanan sürümü izler",()=>{
+  assert.deepEqual(firstApprovalExample(),{editionId:"baski-01",selectionVersion:1,publicationId:"deneme-yayin-01",status:"published"});
+  const previous={...replyExample(),status:"published",publicationId:"p2"};
+  assert.equal(previousApproval(example(3),previous).selectionVersion,2);
+  assert.throws(()=>previousApproval(example(3),{...previous,status:"draft"}),/INVALID_PREVIOUS/);
+});
+test("Yenileme hedefleri değiştirmez, eski ve iptal edilmiş ayırmalar reddedilir",()=>{
+  const job={jobId:"j",leaseId:"l2",status:"active",targets:["kevser","kobo"],expiresAt:"2026-12-20T08:15:00Z"};
+  const now=Date.parse("2026-12-20T08:05:00Z");
+  const req={jobId:"j",leaseId:"l2"};
+  assert.deepEqual(renew(job,req,now),{...req,expiresAt:"2026-12-20T08:20:00.000Z"});
+  assert.deepEqual(job.targets,["kevser","kobo"]);
+  assert.throws(()=>renew(job,{...req,leaseId:"l1"},now),/STALE_LEASE/);
+  assert.throws(()=>renew(job,req,Date.parse(job.expiresAt)),/STALE_LEASE/);
+  assert.throws(()=>renew({...job,revoked:true},req,now),/STALE_LEASE/);
+});
+test("Çeviri tekrarında aynı onay döner, değişmiş veya silinmiş kaynakta eski onay dönmez",()=>{
+  const save=translationInbox(),source={id:"serh",version:1,language:"tr"};
+  const job={jobId:"j",contributionId:"serh",sourceVersion:1,targetLanguage:"en"};
+  const result={...job,text:"Two skies"};
+  for(let i=0;i<2;i++)assert.deepEqual(save(source,job,result),{status:200,body:{...job,stored:true}});
+  assert.equal(save(source,job,{...result,text:"Other"}).code,"RESULT_CONFLICT");
+  assert.equal(save(source,job,{...result,targetLanguage:"ja"}).status,400);
+  for(const changed of [{version:2},{deleted:true}])
+    assert.deepEqual(save({...source,...changed},job,result),{status:409,code:"STALE_SOURCE"});
+});
+test("Bölüm bağlantısı paket adı değişse de aynı kaynak sürümünü izler",()=>{
+  const ref={workId:"eser-01",translationId:"ceviri-tr-01",sourceVersion:1,sectionId:"r12"};
+  for(const href of ["EPUB/r12.xhtml#r12","Text/p12.xhtml#r12"]){
+    const manifest={...ref,sections:[{sectionId:"r12",href}]};
+    assert.equal(sectionLocation(manifest,ref),href);
+    assert.throws(()=>sectionLocation(manifest,{...ref,sourceVersion:2}),/STALE_SOURCE/);
+  }
+});

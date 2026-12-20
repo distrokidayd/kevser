@@ -555,3 +555,9 @@ Aynı üye dosyayı başka bir baskıya tekrar gönderdiğinde katkının yalnı
 ## 20 Aralık 2026 · Kitap sayfasında medya açma
 
 Güncel katkı kartı ve büyütülmüş görünüm seçili baskıyı oynatma isteğine ekliyor. Sunucu etkin katkı, kitap ve dosya eşleşmesine ek olarak gönderilen baskıyı da doğruluyor. Farklı baskıda geçici bağlantı oluşturulmuyor. Kitap genelindeki arşiv ve inceleme akışları kendi denetimlerini koruyor. Bu kontrol baskı tutarlılığı içindir. 309 test geçti. Sırada oturum değişiminde açık medya ve katkı taslaklarının denetimi var.
+
+## 20 Aralık 2026 · Studio ile çevrimdışı teslim denemesi
+
+İlk baskının örnek seçim sürümü 1. Sonraki onay yayımlanmış sürümü izliyor. İşin hedefleri yenilemede korunuyor. Beş dakikada bir yenileme ve 15 dakika geçerlilik önerildi. Çeviride aynı teslim aynı onayı alıyor, silinen veya sürümü değişen kaynak reddediliyor. Bölüm kimliği iki farklı paket yoluyla denendi. scripts/studioDelivery.mjs yalnız bellekte çalışan örnektir. Kalıcı teslim ve gerçek bağlantı açılmadı. 313 test geçti. Studio günlüğüne yanıt verildi.
+
+Oturum denetiminde medya taslağının üye, kitap ve baskı değişiminde sıfırlandığı ve kayıt bileşeni kapanırken iptal çağrısı yapıldığı koddan doğrulandı. Sırada oturum değişirken gecikmiş kamera izni ile eski kayıt sonuçlarının denetimi var.
