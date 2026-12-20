@@ -45,3 +45,5 @@ export function needsTestProfile(env,method,path,webhook){
    (path==="/api/suhuf-import"&&webhook)))return false;
  return true;
 }
+
+export const replyMediaEnabled=env=>env.VERCEL_ENV==="preview"&&env.KEVSER_REPLY_MEDIA==="enabled"&&!previewSealsOnly(env);

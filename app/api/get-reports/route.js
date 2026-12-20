@@ -3,7 +3,7 @@ import {databaseKey} from "../../lib/previewKey.mjs";
 import { createClient } from "@supabase/supabase-js";
 import {auth} from "@clerk/nextjs/server";
 import {reportReview,reportFields,reviewMediaType} from "../../lib/reportReview.mjs";
-import {previewSealsOnly} from "../../lib/sealPreview.mjs";
+import {previewSealsOnly,replyMediaEnabled} from "../../lib/sealPreview.mjs";
 
 export async function GET(req) {
   try {
@@ -22,7 +22,7 @@ export async function GET(req) {
     if(!admin && !publisher)return Response.json({success:false,error:"Yayıncı erişimi gerekli."},{status:403});
     const { data, error } = await supabase
       .from("reports")
-      .select(reportFields(admin))
+      .select(reportFields(admin,replyMediaEnabled(process.env)))
       .order("created_at", { ascending: false });
 
     if (error) {

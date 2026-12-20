@@ -36,7 +36,7 @@ export default function ReaderMedia({entry,slug,edition,reportId,reviewer,compac
   return <div ref={root} style={{marginBlock:12,minHeight:32,minWidth:0,maxWidth:"100%"}}>
     {file===null?<small>Medya yükleniyor…</small>:file===false?
       <div role="status">Medya açılamadı. <button type="button" onClick={()=>retry(n=>n+1)}>Yeniden yükle</button></div>:<>
-      <small>İlgili baskı · {languageNames[file.language]||file.language}</small>
+      {file.language&&<small>İlgili baskı · {languageNames[file.language]||file.language}</small>}
       {file.kind==="image"?<img {...props} style={{...props.style,objectFit:"contain"}} alt={file.description||"Katkı görseli"}/>:
         file.kind==="video"?<video {...props} controls playsInline preload="metadata"/>:<audio {...props} controls preload="metadata"/>}
       {!compact&&file.kind!=="image"&&file.description&&<details><summary>Yazılı döküm</summary>

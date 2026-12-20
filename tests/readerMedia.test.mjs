@@ -114,3 +114,32 @@ test("İnceleme tekrar açılınca rol ve karar aynı kayıt üzerinde yeniden d
  assert.equal(await read(),null);
  assert.equal(signed.length,1);
 });
+
+import {reportFields} from "../app/lib/reportReview.mjs";
+test("Yanıt medyası şikâyet ve itirazda yalnız ilgili incelemeciye açılır",async()=>{
+ const ref="a".repeat(20);
+ const enabled={...env,VERCEL_ENV:"preview",KEVSER_REPLY_MEDIA:"enabled",KEVSER_TEST_SUPABASE_REF:ref,NEXT_PUBLIC_SUPABASE_URL:"https://"+ref+".supabase.co"};
+ assert.ok(!reportFields(true,true).includes("media_object"));
+ assert.ok(!reportFields(true).includes("media_kind"));
+ assert.ok(reportFields(false,true,true).includes("media_object"));
+ for(const kind of ["audio","video"]){
+   const reply={id,user_id:"member",status:"active",media_kind:kind,media_object:object};
+   const {db,signed,rows}=fixture("image",{reports:{contribution_id:null,reply_id:id,discussion_replies:reply}});
+   const play=(member="publisher",flags=enabled)=>reportMedia(db,report,member,flags);
+   assert.equal(await play("publisher",env),null);
+   assert.equal(await play("reader"),null);
+   reply.id=object;
+   assert.equal(await play(),null);
+   reply.id=id;
+   assert.equal((await play()).kind,kind);
+   reply.status="suspended";
+   rows.reports.publisher_votes=["p1","p2"].map(userId=>({userId,decision:"approve"}));
+   assert.equal(await play(),null);
+   assert.equal(await play("admin"),null);
+   rows.reports.appeals=[{id:"appeal",reply_id:id,user_id:"member",status:"pending"}];
+   assert.equal((await play("admin")).kind,kind);
+   rows.reports.appeals[0].status="accepted";
+   assert.equal(await play("admin"),null);
+   assert.deepEqual(signed.map(s=>s.slice(1)),[[object,120],[object,120]]);
+ }
+});

@@ -1,12 +1,18 @@
 import {appealWindow} from "./appealWindow.mjs";
 
-export function reportFields(admin){
+export function reportFields(admin,replies=false,playback=false){
   return "id,contribution_id,reply_id,reason,created_at,publisher_votes,admin_decision,admin_decided_at,"+
-    "contributions(id,book_id,type,content,status,user_id),discussion_replies(content,status,user_id)"+
+    "contributions(id,book_id,type,content,status,user_id),discussion_replies(content,status,user_id"+
+    (replies?",id,media_kind"+(playback?",media_object":""):"")+")"+
     (admin?",appeals(id,reason,status,contribution_id,reply_id,user_id,admin_decision,admin_decided_at)":"");
 }
 
 export function reviewMediaType(row,review,admin){
+  if(row.reply_id){
+    const reply=row.discussion_replies;
+    if(row.contribution_id||reply?.id!==row.reply_id||!["audio","video"].includes(reply.media_kind))return null;
+    return review.canVote||(admin&&review.pendingAppeal&&review.yes===2)?reply.media_kind:null;
+  }
   const entry=row.contributions;
   if(row.reply_id||!row.contribution_id||entry?.id!==row.contribution_id||
     !["image","audio","video"].includes(entry.type))return null;

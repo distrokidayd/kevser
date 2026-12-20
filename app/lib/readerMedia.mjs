@@ -1,3 +1,4 @@
+import {replyMediaEnabled} from "./sealPreview.mjs";
 import {reportFields,reportReview,reviewMediaType} from "./reportReview.mjs";
 export const mediaBucket="kevser-contributions";
 const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
@@ -21,11 +22,20 @@ export async function reportMedia(db,reportId,member,env){
   if(profile.error)throw Error();
   const publisher=profile.data?.is_publisher===true;
   if(!admin&&!publisher)return null;
-  const {data:row,error}=await db.from("reports").select(reportFields(admin)).eq("id",reportId).maybeSingle();
+  const replies=replyMediaEnabled(env);
+  const {data:row,error}=await db.from("reports").select(reportFields(admin,replies,true)).eq("id",reportId).maybeSingle();
   if(error)throw Error();
   if(!row||row.id!==reportId)return null;
   const review=reportReview(row,member,admin,Date.now(),publisher);
-  if(!reviewMediaType(row,review,admin))return null;
+  const kind=reviewMediaType(row,review,admin);
+  if(!kind)return null;
+  if(row.reply_id){
+    const object=row.discussion_replies?.media_object;
+    if(!replies||!uuid.test(object))return null;
+    const signed=await db.storage.from(mediaBucket).createSignedUrl(object,120);
+    if(signed.error||!signed.data?.signedUrl)throw Error();
+    return {url:signed.data.signedUrl,kind};
+  }
   return signEntry(db,row.contributions);
 }
 

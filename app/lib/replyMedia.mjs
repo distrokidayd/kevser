@@ -2,8 +2,7 @@ import {createHash,randomUUID} from "node:crypto";
 import {matches} from "./publishMedia.mjs";
 import {mediaKind} from "./localMedia.mjs";
 import {mediaBucket} from "./readerMedia.mjs";
-import {previewSealsOnly} from "./sealPreview.mjs";
-export const replyMediaEnabled=env=>env.VERCEL_ENV==="preview"&&env.KEVSER_REPLY_MEDIA==="enabled"&&!previewSealsOnly(env);
+export {replyMediaEnabled} from "./sealPreview.mjs";
 export const validId=v=>typeof v==="string"&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(v);
 export async function uploadReply(db,user,form,languages){
  const fail=(status,error)=>({status,error});

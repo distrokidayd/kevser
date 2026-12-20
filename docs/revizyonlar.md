@@ -661,3 +661,7 @@ Yayıncı paneli ve stüdyo aynı inceleme ekranını kullanıyor. Şikâyetler 
 ## 20 Aralık 2026 · Şikâyet medyasını yeniden açma
 
 İnceleme kapatıldığında medya bileşeni kaldırılıyor. Yeniden açıldığında etkin hesapla ekranı açan hesap karşılaştırılıyor ve güncel rol ile karar yeniden kontrol ediliyor. Önceden verilmiş geçici bağlantının 120 saniyelik geçerliliği değişmedi. Örnek kayıtta yetki geri alınınca, yayıncı oy verince veya iki ret kararı çıkınca yeni bağlantı verilmedi. 343 test geçti. Gerçek dosya açılmadı. Sırada yanıt medyasının şikâyet ve itiraz sürecinde desteklenmesi için mevcut veri yapısının incelenmesi var.
+
+## 20 Aralık 2026 · Sesli ve görüntülü yanıtların incelenmesi
+
+Şikâyet havuzunda sesli ve görüntülü yanıtlar için mevcut inceleme oynatıcısı kullanılabiliyor. Listeye dosya kimliği eklenmedi. Geçici bağlantı yalnız oy verebilen yayıncı veya iki onayla askıya alınan yanıtın açık itirazını inceleyen yönetici için üretiliyor. 344 test geçti. Yanlış yanıt, kapalı özellik, yetkisiz hesap ve karara bağlanmış itiraz yapay verilerle sınandı. Gerçek depolamaya erişilmedi. Sırada üyelerin kendi şikâyet ve itiraz formlarında oturum ve süre denetimi var.
