@@ -1,6 +1,6 @@
 "use client";
 import {useState,useEffect} from "react";
-import {networks,modes,sourceItems,importTemplate,mergeImports,changeImport} from "../lib/suhufSources.mjs";
+import {placementPreview,networks,modes,sourceItems,importTemplate,mergeImports,changeImport} from "../lib/suhufSources.mjs";
 import s from "./suhuf.module.css";
 export default function SuhufSources({page,offline,change}){
  const [network,pick]=useState("youtube"),[links,set]=useState({}),[choices,choose]=useState({});
@@ -18,6 +18,8 @@ export default function SuhufSources({page,offline,change}){
  const mode=choices[network]||links[network]||"draft";
  const [filter,filterBy]=useState("all");
  const items=sourceItems(page.items,network,filter);
+ const [isPublic,previewPublic]=useState(true);
+ const destinations=placementPreview(page,network,mode,isPublic);
  const pending=sourceItems(page.items,network,"draft").length;
  async function refresh(){
    if(demo||busy)return;
@@ -64,7 +66,15 @@ export default function SuhufSources({page,offline,change}){
       {links[network]&&links[network]!==mode&&" Yeni tercih henüz kaydedilmedi."}</p>}
     {!page.visible&&<small>Suhuf sayfanız gizli. Ziyaretçiler bu paylaşımları göremez.</small>}
     {!page.tabs.includes(network)&&<small>Kaynak sekmesi gizli. İçerikler ana akışta da gizlenir.</small>}
-    {demo?<p>Tercih önizlemesi · Bağlantı kurulmaz ve ayarlar kaydedilmez.</p>:<>
+    {demo?<section style={{width:"100%",border:"1px solid currentColor",borderRadius:12,padding:14,boxSizing:"border-box"}}>
+      <strong>Bu paylaşım nerede görünür?</strong>
+      <p>{networks[network]} · Örnek gönderi</p>
+      <label><input type="checkbox" checked={isPublic} onChange={e=>previewPublic(e.target.checked)}/> Kaynaktan herkese açık olarak geldi</label>
+      <p role="status">{destinations[0]==="draft"?"Taslaklarınıza gelir. Siz onaylayana kadar ziyaretçiler göremez.":destinations.length?
+        "Ziyaretçilerin göreceği yerler · "+destinations.map(tab=>tab==="posts"?"Suhuf ana akışı":networks[tab]+" sekmesi").join(" ve "):
+        "Bu ayarlarla ziyaretçilere gösterilmez."}</p>
+      <small>Yalnızca önizleme. Hesap bağlanmaz, tercih kaydedilmez.</small>
+    </section>:<>
       <button onClick={()=>act("connect")}>{links[network]?"Anahtarı yenile":"Aktarım anahtarı oluştur"}</button>
       {links[network]&&<><button onClick={()=>act("mode")}>Tercihi kaydet</button><button onClick={()=>act("revoke")}>Bağlantıyı kes</button></>}
     </>}

@@ -531,3 +531,7 @@ Yanıt kaldırıldığında ve alt listedeki oylama tamamlandığında baskı sa
 ## 20 Aralık 2026 · Studio için yanıtlı taslak denemesi
 
 Suda Kalan Gök için mevcut iki örneğin dışında replyExample() ile yapay bir metin dizisi sınandı. Yalnız test izni olan iki yanıt şerhin altında sırasıyla kalıyor. Eksik ilk yanıt, izni değişmiş kayıt, eski sürüm ve değişmiş sıra reddedildi. İzinler yapaydır, baskı önerisi tek başına izin sayılmadı. 304 test geçti. Yalnız yerel JSON denemesidir. EPUB üretilmedi. Studio’ya günlükte sıralı replies alanı soruldu. Bağımsız sonraki iş, Suhuf kaynak tercihlerinin üç kipini bağlantı açmadan sınamak.
+
+## 20 Aralık 2026 · Suhuf sosyal hesap tercihleri
+
+Dört kaynak ve üç tercih için etkileşimli örnek eklendi. Herkese açık işareti kaldırıldığında taslak, kaynak sekmesi gizlendiğinde ana akış dahil ziyaretçiye kapalı görünüm sınandı. Sahip ve ziyaretçi ayrımı test veritabanında yapay kayıtlarla denendi ve geri alındı. 305 test geçti. IFTTT bağlantısı kapalı, hesap bağlanmadı. Sırada kitaplıkta mühürle edinilmiş eserlerin Suhuf görünürlüğünün denetimi var.

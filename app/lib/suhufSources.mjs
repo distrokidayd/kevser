@@ -51,3 +51,10 @@ export function changeImport(current,item,placement){
  }
  return rest;
 }
+
+export function placementPreview(page,network,mode,isPublic){
+ if(!Object.hasOwn(networks,network)||!Object.hasOwn(modes,mode))return [];
+ if(!isPublic||mode==="draft")return ["draft"];
+ if(!page.visible||!page.tabs.includes(network))return [];
+ return page.tabs.filter(tab=>tab===network||(mode==="both"&&tab==="posts"));
+}
