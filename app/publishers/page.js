@@ -1,76 +1,17 @@
 "use client";
 import {useAuth} from "@clerk/nextjs";
 
-import { useEffect, useState } from "react";
+import ReportReview from "../components/ReportReview";
+import { useState } from "react";
 
 export default function PublisherPanel() {
   const {isLoaded,userId}=useAuth();
   if(!isLoaded)return <p role="status">Oturum doğrulanıyor…</p>;
   if(!userId)return <p>Panele erişmek için giriş yapın.</p>;
-  return <MemberPanel key={userId} userId={userId}/>;
+  return <MemberPanel key={userId}/>;
 }
-function MemberPanel({userId}) {
+function MemberPanel() {
   const [activeTab, setActiveTab] = useState("dashboard");
-  const [reports, setReports] = useState([]);
-  const [loading, setLoading] = useState(false);
-
-  const loadReports = async () => {
-    try {
-      setLoading(true);
-
-      const res = await fetch("/api/get-reports",{cache:"no-store",headers:{"x-kevser-member":userId}});
-      const data = await res.json();
-
-      if (data.success) {
-        setReports(data.reports || []);
-      }
-    } catch (error) {
-      console.error("Şikayetler alınamadı:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadReports();
-  }, []);
-
-  const voteReport = async (reportId, decision) => {
-    try {
-      const res = await fetch("/api/vote-report", {
-        method: "POST",
-        headers: {
-          "x-kevser-member":userId,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          reportId,
-          decision,
-        }),
-      });
-
-      const data = await res.json();
-
-      if (!data.success) {
-        alert(data.error || "Oy gönderilemedi.");
-      }
-
-      await loadReports();
-    } catch (error) {
-      console.error("Oy gönderilemedi:", error);
-      alert("Oy gönderilirken hata oluştu.");
-    }
-  };
-
-  const getApproveCount = (votes) => {
-    if (!Array.isArray(votes)) return 0;
-    return votes.filter((vote) => vote.decision === "approve").length;
-  };
-
-  const getRejectCount = (votes) => {
-    if (!Array.isArray(votes)) return 0;
-    return votes.filter((vote) => vote.decision === "reject").length;
-  };
 
   return (
     <main style={styles.page}>
@@ -89,17 +30,16 @@ function MemberPanel({userId}) {
           style={activeTab === "dashboard" ? styles.activeTab : styles.tab}
           onClick={() => setActiveTab("dashboard")}
         >
-          Stüdyo Dashboard
+          Stüdyo
         </button>
 
         <button
           style={activeTab === "havuz" ? styles.activeTab : styles.tab}
           onClick={() => {
             setActiveTab("havuz");
-            loadReports();
           }}
         >
-          Havuz
+          Şikâyet havuzu
         </button>
 
         <button
@@ -145,97 +85,7 @@ function MemberPanel({userId}) {
         </section>
       )}
 
-      {activeTab === "havuz" && (
-        <section style={styles.card}>
-          <div style={styles.sectionHeader}>
-            <div>
-              <h2 style={styles.sectionTitle}>Şikayet Havuzu</h2>
-              <p style={styles.sectionDesc}>
-                Kullanıcılardan gelen şikayetler burada yayıncı kararına sunulur.
-                2 yayıncı onayı gelirse içerik askıya alınır.
-              </p>
-            </div>
-
-            <button style={styles.refreshButton} onClick={loadReports}>
-              Yenile
-            </button>
-          </div>
-
-          {loading && <p style={styles.emptyText}>Şikayetler yükleniyor...</p>}
-
-          {!loading && reports.length === 0 && (
-            <p style={styles.emptyText}>Şu anda bekleyen şikayet yok.</p>
-          )}
-
-          <div style={styles.reportList}>
-            {reports.map((report) => {
-              const approveCount = getApproveCount(report.publisher_votes);
-              const rejectCount = getRejectCount(report.publisher_votes);
-
-              return (
-                <div key={report.id} style={styles.reportCard}>
-                  <div style={styles.reportTop}>
-                    <span style={styles.badge}>Bekleyen Şikayet</span>
-                    <span style={styles.status}>{report.status || "pending"}</span>
-                  </div>
-
-                  <p>
-                    <strong>İçerik ID:</strong>{" "}
-                    {report.content_id || "Belirtilmemiş"}
-                  </p>
-
-                  <p>
-                    <strong>Şikayet Sebebi:</strong>{" "}
-                    {report.reason || "Sebep girilmemiş"}
-                  </p>
-
-                  <p>
-                    <strong>Oluşturulma:</strong>{" "}
-                    {report.created_at
-                      ? new Date(report.created_at).toLocaleString("tr-TR")
-                      : "Tarih yok"}
-                  </p>
-
-                  <div style={styles.voteSummary}>
-                    <span style={styles.approveCount}>
-                      Onay: {approveCount}/2
-                    </span>
-
-                    <span style={styles.rejectCount}>
-                      Red: {rejectCount}/2
-                    </span>
-                  </div>
-
-                  <div style={styles.progressWrap}>
-                    <div
-                      style={{
-                        ...styles.progressApprove,
-                        width: `${Math.min(approveCount, 2) * 50}%`,
-                      }}
-                    />
-                  </div>
-
-                  <div style={styles.actions}>
-                    <button
-                      style={styles.approveButton}
-                      onClick={() => voteReport(report.id, "approve")}
-                    >
-                      Şikayeti Onayla
-                    </button>
-
-                    <button
-                      style={styles.rejectButton}
-                      onClick={() => voteReport(report.id, "reject")}
-                    >
-                      Şikayeti Reddet
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
+      {activeTab === "havuz" && <ReportReview expanded publisherView/>}
 
       {activeTab === "gelirler" && (
         <section style={styles.card}>

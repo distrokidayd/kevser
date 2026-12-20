@@ -653,3 +653,7 @@ Eski yönetim ekranı önceki metni göndermediği için kaydetme başarısız o
 ## 20 Aralık 2026 · Şikâyet ve itiraz sekmeleri
 
 Yönetim paneli açılırken başvuru, şikâyet ve itiraz kayıtları otomatik istenmiyor. Başvuru hatasının görüntülenmesini engelleyen eksik durum tanımı düzeltildi. Kullanımdan kalkmış doğrudan şikâyet kararı düğmeleri kaldırıldı. İtiraz sekmesi bağlı şikâyeti ve gerekçesini aynı inceleme ekranında gösteriyor. Karar için ikinci onay gerekiyor. Eski itiraz listeleme yolu da hesap ve önizleme denetimine alındı. 341 test geçti. Gerçek kayıt okunmadı veya değiştirilmedi. Sırada yayıncı panelindeki inceleme ekranının aynı akışa uyumunu sınamak var.
+
+## 20 Aralık 2026 · Yayıncı şikâyet havuzu
+
+Yayıncı paneli ve stüdyo aynı inceleme ekranını kullanıyor. Şikâyetler havuz açıldığında yükleniyor. Yayıncı bütün kayıtlar, oy verebilecekleri ve daha önce oy verdikleri arasında geçiş yapabiliyor. Karar onaydan sonra gönderiliyor. Örnek stüdyo yalnız yerel denemeyi açıyor. 342 test geçti. Gerçek şikâyet veya oy kullanılmadı. Sonraki adım şikâyet medyasında inceleme yetkisinin oturum ve karar değişiminde yeniden kontrol edilmesi.

@@ -3,13 +3,14 @@ import {useAuth} from "@clerk/nextjs";
 import {useEffect,useState} from "react";
 import ReaderMedia from "./ReaderMedia";
 
-import {reviewList} from "../lib/reportReview.mjs";
+import {reviewList,publisherQueue} from "../lib/reportReview.mjs";
 
-export default function ReportReview({expanded=false,appealsOnly=false}){
+export default function ReportReview({expanded=false,appealsOnly=false,publisherView=false}){
   const {userId,isLoaded}=useAuth();
-  return isLoaded&&userId?<MemberReview key={JSON.stringify([userId,appealsOnly])} userId={userId} expanded={expanded} appealsOnly={appealsOnly}/>:null;
+  return isLoaded&&userId?<MemberReview key={JSON.stringify([userId,appealsOnly])} userId={userId} expanded={expanded} publisherView={publisherView} appealsOnly={appealsOnly}/>:null;
 }
-function MemberReview({userId,expanded,appealsOnly}){
+function MemberReview({userId,expanded,appealsOnly,publisherView}){
+  const [scope,setScope]=useState("all");
   const [open,setOpen]=useState(expanded);
   const [snapshot,setSnapshot]=useState(null);
   const [revision,refresh]=useState(0);
@@ -46,6 +47,7 @@ function MemberReview({userId,expanded,appealsOnly}){
     return ()=>controller.abort();
   },[userId,revision,open,appealsOnly]);
   const loading=snapshot?.revision!==revision;
+  const rows=publisherQueue(snapshot?.reports||[],publisherView?scope:"all");
   return <details open={open} onToggle={e=>{
     const next=e.currentTarget.open;
     setOpen(next);
@@ -53,10 +55,18 @@ function MemberReview({userId,expanded,appealsOnly}){
   }} style={{background:"#fffdf6",color:"#173d37",padding:18,borderRadius:12,marginBlock:12,overflowWrap:"anywhere"}}>
     <summary style={{cursor:"pointer"}}>{appealsOnly?"İtirazlar":"Şikâyet incelemesi"} {snapshot?.reports&&"("+snapshot.reports.length+")"}</summary>
     <button type="button" disabled={loading||busy} onClick={()=>{choose(null);refresh(n=>n+1)}}>Listeyi yenile</button>
+    {publisherView&&!loading&&snapshot?.reports&&<label style={{display:"inline-block",margin:10}}>Şikâyetler{" "}
+      <select value={scope} disabled={busy} onChange={e=>{choose(null);setScope(e.target.value)}}>
+        <option value="all">Tümü ({snapshot.reports.length})</option>
+        <option value="available">Oy verebileceklerim ({publisherQueue(snapshot.reports,"available").length})</option>
+        <option value="voted">Oy verdiklerim ({publisherQueue(snapshot.reports,"voted").length})</option>
+      </select>
+    </label>}
     <p role="status">{notice}</p>
     {loading?<p>Yükleniyor…</p>:snapshot.denied?<p role="alert">İnceleme yetkisi gerekiyor.</p>:snapshot.error?<p role="alert">Kayıtlar yüklenemedi.</p>:!snapshot.reports.length?<p>{appealsOnly?"İtiraz bulunmuyor.":"Şikâyet bulunmuyor."}</p>:
-      snapshot.reports.map(r=><details key={r.id} style={{marginBlock:14}}>
+      !rows.length?<p>Bu seçimde şikâyet bulunmuyor.</p>:rows.map(r=><details key={r.id} style={{marginBlock:14}}>
         <summary style={{cursor:"pointer"}}>{r.kind} · {r.status} · {r.yes} onay, {r.no} ret</summary>
+        {r.created_at&&<p>Şikâyet tarihi · {new Date(r.created_at).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})} (Türkiye saati)</p>}
         <blockquote dir="auto" style={{whiteSpace:"pre-wrap"}}>{r.text||"İçeriğe ulaşılamadı."}</blockquote>
         {r.mediaType&&<div>
           <strong>{{video:"Şikâyete konu video",audio:"Şikâyete konu ses kaydı",image:"Şikâyete konu görsel"}[r.mediaType]}</strong>

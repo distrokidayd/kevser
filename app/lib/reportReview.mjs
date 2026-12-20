@@ -59,3 +59,9 @@ export function publisherReviewAccess(request,userId,adminId,sharedPreview){
 export function reviewList(rows,appealsOnly){
   return appealsOnly?rows.filter(row=>row.appeal?.id):rows;
 }
+
+export function publisherQueue(rows,scope){
+  if(scope==="available")return rows.filter(row=>row.canVote&&!row.voted);
+  if(scope==="voted")return rows.filter(row=>row.voted);
+  return rows;
+}

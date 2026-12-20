@@ -41,3 +41,15 @@ test("İtirazlar yalnız yöneticiye dönen bağlı itirazları içerir",()=>{
  assert.deepEqual(reviewList(rows,true).map(r=>r.id),["b","c"]);
  assert.equal(reviewList(rows,false).length,3);
 });
+
+import {publisherQueue} from "../app/lib/reportReview.mjs";
+test("Yayıncı havuzu henüz oy verilebilen ve daha önce oylanan şikâyetleri ayırır",()=>{
+ const active={...row,contributions:{...row.contributions,status:"active"},publisher_votes:[]};
+ const rows=[active,{...active,publisher_votes:[{userId:"one",decision:"reject"}]},row,
+    {...active,publisher_votes:["two","three"].map(userId=>({userId,decision:"reject"}))}]
+   .map((record,i)=>reportReview({...record,id:String(i)},"one",false,Date.now(),true));
+ assert.deepEqual(publisherQueue(rows,"available").map(r=>r.id),["0"]);
+ assert.deepEqual(publisherQueue(rows,"voted").map(r=>r.id),["1","2"]);
+ assert.equal(publisherQueue(rows,"all").length,4);
+ assert.deepEqual(publisherQueue([reportReview(active,"one",false)],"available"),[]);
+});
