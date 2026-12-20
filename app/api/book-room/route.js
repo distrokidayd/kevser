@@ -31,10 +31,11 @@ export async function GET(req){
  }
  const args=params(input,(await auth()).userId);
  if(input.before&&!validId(input.before))return json({},400);
- if(!args)return json({},400);
- const {data,error}=await classicDb().rpc("room_page",{...args,p_before:input.before||null});
+ if(!args||input.anchor&&(!validId(input.anchor)||input.before))return json({},400);
+ const {data,error}=input.anchor?await classicDb().rpc("room_at_post",{...args,p_anchor:input.anchor}):await classicDb().rpc("room_page",{...args,p_before:input.before||null});
  if(error)return json({},503);
- return json(await roomFeed(data,args.p_member,process.env.KEVSER_SUHUF==="enabled"?classicDb():null));
+ const feed=await roomFeed(data,args.p_member,process.env.KEVSER_SUHUF==="enabled"?classicDb():null);
+ return json(input.anchor?{...feed,held:data.held}:feed);
 }
 export async function POST(req){
  if(!enabled()||req.headers.get("origin")!==new URL(req.url).origin)return json({},403);

@@ -581,3 +581,7 @@ Aynı açık formda değişmemiş sohbet, duyuru veya yanıt yeniden gönderilir
 ## 20 Aralık 2026 · Duyuru yanıtları ve yarım bırakılan taslaklar
 
 Yanıt ekranında duyurunun metni, görseli, saati, yeri ve bağlantısı açılabiliyor. Duyuru özetine üye kimliği taşınmıyor. Açık kitap sayfasında yarım kalan yanıt, ilgili duyuruda “Taslağa dön” ile gösteriliyor. Sekmeler ve geçmiş sayfaları arasında taslak korunuyor. 321 test geçti. Sonraki adım yoğun sohbetlerde bir yenileme aralığında 50 veya daha fazla mesaj geldiğinde okuma konumunu korumak.
+
+## 20 Aralık 2026 · Yoğun sohbetlerde okuma konumu
+
+Sohbette veya duyuru yanıtlarında aşağı kaydıran okurun önceki sayfası, 50 ve üzeri yeni mesajla görünümden çıksa bile ilk mesaj kimliğiyle yeniden bulunuyor. Yalnız ilgili kitap ve duyurunun kayıtları kullanılıyor. Yeni mesajlara geçiş düğmesi korunuyor. 322 test, 43 adımlı temiz kurulum ve yükseltme geçti. Ayrı önizleme veritabanında 170 yapay yanıtla 110 yeni mesaj sonrasında 60–11 aralığı ve misafirlerde ad gizleme doğrulandı. İşlem geri alındı. Sırada Suhuf gizliliğinin kitap sohbeti profil bağlantılarına yansımasını denetlemek var.

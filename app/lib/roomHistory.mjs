@@ -41,3 +41,11 @@ export function answerLabel(drafts,member,book,item){
  const saved=member&&drafts.has(roomDraftKey(member,book,"answer",item.id));
  return item.replies+" yanıt"+(saved?" · Taslağa dön":"")+" →";
 }
+
+export function readingWindow(first,page,scrollTop){
+ if(!first||!(scrollTop>0))return null;
+ const before=readingCursor(first,page.items,scrollTop);
+ if(before)return {before};
+ if(page.more&&!page.items.some(item=>item.id===first))return {anchor:first};
+ return null;
+}

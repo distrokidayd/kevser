@@ -2,7 +2,7 @@
 import {useState,useRef,useEffect} from "react";
 import {localEventTimes,eventLabel} from "../lib/eventTime.mjs";
 import {SignInButton} from "@clerk/nextjs";
-import {eventContext,answerLabel,readingCursor,eventPosition,restoreEvent,roomDraftKey,updateRoomDraft} from "../lib/roomHistory.mjs";
+import {eventContext,answerLabel,readingWindow,eventPosition,restoreEvent,roomDraftKey,updateRoomDraft} from "../lib/roomHistory.mjs";
 import {roomSessionMatches,roomScoreWarning} from "../lib/roomPrivacy.mjs";
 import {Controls} from "./ReaderPeople";
 import s from "./bookRoom.module.css";
@@ -50,8 +50,9 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
    if(!open)return;
    const ctrl=new AbortController();
    let pending=false,first=null,held=null;
-   async function page(before){
+   async function page(before,anchor){
      const params=new URLSearchParams(query);
+     if(anchor)params.set("anchor",anchor);
      if(before)params.set("before",before);
      const res=await fetch("/api/book-room?"+params,{signal:ctrl.signal,cache:"no-store"});
      if(!res.ok)throw Error();
@@ -66,11 +67,11 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
        let data=await page(held);
        if(ctrl.signal.aborted)return;
        if(!held&&!cursors.length&&kind!=="event"){
-         const before=readingCursor(first,data.items,panel.current?.scrollTop);
-         if(before){
-           data=await page(before);
+         const windowPage=readingWindow(first,data,panel.current?.scrollTop);
+         if(windowPage){
+           data=await page(windowPage.before,windowPage.anchor);
            if(ctrl.signal.aborted)return;
-           held=before;
+           held=windowPage.before||data.held||null;
          }
        }
        first=data.items[0]?.id;

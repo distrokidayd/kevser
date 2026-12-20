@@ -65,3 +65,13 @@ test("Yanıt taslağı yalnız ilgili üye, kitap ve duyuruda işaretlenir",()=>
    assert.equal(answerLabel(saved,member,book,{...item,id}),"2 yanıt →");
  assert.equal(answerLabel(updateRoomDraft(saved,key,null),"u","b",item),"2 yanıt →");
 });
+
+import {readingWindow} from "../app/lib/roomHistory.mjs";
+test("Bir turda en az 50 yeni ileti gelirse eski okuma başlangıcı sunucudan istenir",()=>{
+ const page={items:Array.from({length:50},(_,i)=>({id:String(100-i)})),more:true};
+ assert.deepEqual(readingWindow("50",page,120),{anchor:"50"});
+ assert.deepEqual(readingWindow("12",page,120),{anchor:"12"});
+ assert.deepEqual(readingWindow("51",page,120),{before:"52"});
+ assert.equal(readingWindow("50",page,0),null);
+ assert.equal(readingWindow("50",{...page,more:false},50),null);
+});
