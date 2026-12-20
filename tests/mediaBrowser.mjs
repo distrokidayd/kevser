@@ -7,15 +7,31 @@ import {execFile} from "node:child_process";
 import {promisify} from "node:util";
 import assert from "node:assert/strict";
 const files={"/popularLibrary.mjs":readFileSync("app/lib/popularLibrary.mjs"),"/form":readFileSync("public/kevser/katki.html"),"/slot":readFileSync("app/lib/mediaSlot.mjs")};
+for(const name of ["writtenDrafts","cardPreview","replyPages"])files["/"+name+".mjs"]=readFileSync("app/lib/"+name+".mjs");
 const page=`<!doctype html><meta charset="utf-8"><body><output></output>
 <script async src="/hold"></script><script type="module">
 import {mediaSlot,mediaIndex,watchMediaIndex,mediaDownload} from "/slot"
+import {draftAccess,writtenSubmission,saveWritten,writtenList,readWritten} from "/writtenDrafts.mjs"
+import {writtenCardPreview} from "/cardPreview.mjs"
+import {replyPages} from "/replyPages.mjs"
+let guest=false,preview
 const frame=document.createElement("iframe")
 const member="test",edition="246-fa"
 let failed,mediaTarget,writtenTarget,unblock
 window.onmessage=async e=>{
  if(e.source!==frame.contentWindow||e.origin!==location.origin)return
  let d=e.data
+ if(d.type==="written-draft"&&d.action==="review"){
+   try{
+     const fields=writtenSubmission(d.draft)
+     preview={card:writtenCardPreview(fields),pages:replyPages(fields.p_content,180),access:draftAccess(true,guest?null:member,d.action)}
+   }catch(err){failed=err}
+   return
+ }
+ if(d.type==="written-draft"&&guest){
+   e.source.postMessage({type:"written-result",guest:true},location.origin)
+   return
+ }
  if(d.type==="written-draft")e.source.postMessage({type:"written-result",list:[],mediaTarget,...writtenTarget},location.origin)
  if(d.type==="media-draft"){
    try{
@@ -134,6 +150,34 @@ try{
  w.postMessage({type:"written-result",draft:{body:"değişiklik"}},location.origin)
  await wait(()=>field("message8").textContent.includes("korundu"),"cancel")
  expect(field("body6").value===long,"cancel preserves long text")
+ field("title6").value="Gül ve vakit"
+ field("desc6").value="Bir okuma notu"
+ field("submit9").click()
+ await wait(()=>preview,"review")
+ expect(preview.access==="member"&&preview.card.heading==="Gül ve vakit"&&preview.card.copy==="Bir okuma notu","card fields")
+ expect(preview.pages.length===20&&preview.pages.join("")===long,"complete text")
+ const version=saveWritten(localStorage,member,edition,w.snapshot8(),[])
+ const list=writtenList(localStorage,member,edition)
+ w.postMessage({type:"written-result",list,version,fromProfile:true},location.origin)
+ await wait(()=>field("saved8").value===version,"profile version")
+ const second=saveWritten(localStorage,member,edition,{...w.snapshot8(),title:"Başka sürüm"},[])
+ w.postMessage({type:"written-result",refreshOnly:true,list:writtenList(localStorage,member,edition)},location.origin)
+ await wait(()=>field("saved8").options.length===2,"version refresh")
+ expect(field("saved8").value===version&&field("body6").value===long,"preserved form")
+ w.confirm=()=>true
+ w.postMessage({type:"written-result",draft:readWritten(localStorage,member,edition,second,[])},location.origin)
+ await wait(()=>field("title6").value==="Başka sürüm","restore saved form")
+ guest=true;preview=null
+ frame.src="/form?book=Rubailer&guest=1"
+ await new Promise(resolve=>frame.onload=resolve)
+ await wait(()=>!field("guest8").hidden,"guest form")
+ expect(field("draft8").hidden&&field("saved8").options.length===0&&!field("body6").value,"no member data")
+ field("title6").value="Misafir"
+ field("body6").value=long
+ field("guestCard8").click()
+ await wait(()=>preview,"guest review")
+ expect(preview.access==="preview"&&preview.card.heading==="Misafir"&&preview.pages.join("")===long,"guest card")
+ expect(writtenList(localStorage,member,edition).length===2,"guest did not save")
  document.querySelector("output").textContent="PASS"
 }catch(e){document.querySelector("output").textContent=e.message}
 finally{await fetch("/finish")}
@@ -143,7 +187,7 @@ const server=createServer(({url},res)=>{
  const path=url.split("?")[0];
  if(path==="/hold"){release=()=>res.end("");return}
  if(path==="/finish")release?.();
- res.setHeader("Content-Type",path==="/slot"||path==="/popularLibrary.mjs"?"text/javascript":"text/html;charset=utf-8");
+ res.setHeader("Content-Type",path==="/slot"||path.endsWith(".mjs")?"text/javascript":"text/html;charset=utf-8");
  res.end(path==="/"?page:files[path]||"");
 });
 server.listen(0,"127.0.0.1");

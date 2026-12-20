@@ -733,3 +733,7 @@ Tarayıcı önceki sayfayı belleğinden açtığında veya aynı üye başka se
 ## 20 Aralık 2026 · Medya taslağını seçilen sürümle açma
 
 Başka sekmede değişen medya taslağı eski seçimle açıldığında yeni dosya forma aktarılmıyor. Güncel dosya adı gösteriliyor ve okurun yeniden açması gerekiyor. İndirme de aynı sürüm denetimini kullanıyor. Chrome’da geçici profilde sunum ve ses dosyalarıyla eski sürümü açma, silme, indirme, doğru sürümü geri alma ve üye ayrımı sınandı. Tarayıcı testi ve 359 test geçti. Sırada kayıtlı sürümlere profilden dönüş ve yazı kartı önizlemesini aynı tarayıcı denemesine eklemek var.
+
+## 20 Aralık 2026 · Yazı sürümleri ve misafir kontrolü
+
+Yerel Chrome denemesi, katkı formunun ürettiği yazı verisini kart ve sayfalama işlevleriyle de sınıyor. 3.600 kelimelik metin 20 sayfada eksiksiz kaldı. Profil bağlantısından seçilen sürüm liste yenilenince korundu. İkinci sürüm onayla açıldı. Misafir formunda üyenin kayıtları görünmedi ve misafir önizlemesi sürüm eklemedi. Geçici profil ve yapay oturum kullanıldı. 359 test ve Chrome denemesi geçti. Sırada stüdyonun yerel kitap taslaklarında oturum ve sürüm ayrımının tarayıcı denetimi var.
