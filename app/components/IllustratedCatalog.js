@@ -7,6 +7,7 @@ import {languageNames,priceText} from "../lib/classicLabels";
 import {selectLanguage,searchClassics,searchPopular} from "../lib/classicSearch.mjs";
 import ClassicActions from "./ClassicActions";
 import useClassicLibrary from "./useClassicLibrary";
+import {popularHref} from "../lib/popularLibrary.mjs";
 import PopularLibrary,{usePopularLibrary} from "./PopularLibrary";
 import s from "./illustrated.module.css";
 
@@ -46,16 +47,16 @@ function Popular({results}){
  return <>
   <div className={s.grid}>{results.map(sample=>{
     const [title,author,type,price,,,,writer,work,language="tr"]=sample;
-    const added=shelf.books.some(book=>book.title===title);
-    return <article key={work} className={s.card}>
+    const href=popularHref(sample),added=shelf.books.some(book=>book.href===href);
+    return <article key={href} className={s.card}>
       <Cover title={title} author={author} index={samples.indexOf(sample)}/>
       <small>{type} · {languageNames[language]||language}</small>
       <h2>{title}</h2><p>{author}</p>
       <div className={s.versions}><span>{language.toUpperCase()}</span><strong>{price?price+" ₺":"Ücretsiz"}</strong></div>
       <div className={s.actions}><div>
-       <button disabled={added||shelf.loading||shelf.error} onClick={()=>shelf.add(title)}>
+       <button disabled={added||shelf.loading||shelf.error} onClick={()=>shelf.add(href)}>
         {added?(price?"Satın alınmayı bekliyor":"Kitaplığımda"):price?"Satın almak üzere kitaplığa ekle":"Kitaplığıma ekle"}</button>
-       <a href={"/tr/books/"+writer+"/"+work+"/"+language}>Kitap sayfasına git</a>
+       <a href={href}>Kitap sayfasına git</a>
       </div></div>
     </article>;
   })}</div>

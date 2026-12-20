@@ -10,19 +10,29 @@ export function renderPopular(html,samples,member){
    .replace("/*SAMPLES*/[]",()=>JSON.stringify(samples).replaceAll("<","\\u003c"));
 }
 
+export const popularHref=row=>"/tr/books/"+row[7]+"/"+row[8]+"/"+(row[9]||"tr");
+export const sampleTextKey=row=>!row[9]||row[9]==="tr"?row[8]:row[8]+":"+row[9];
+
+// Preserve the original Turkish demo shelf only where a title is unambiguous.
+function storageId(samples,row){
+ return (!row[9]||row[9]==="tr")&&samples.filter(r=>r[0]===row[0]&&(!r[9]||r[9]==="tr")).length===1
+   ?row[0]:popularHref(row);
+}
 export function readPopular(storage,samples,member){
  const saved=JSON.parse(storage.getItem(shelfKey(member))||"[]");
  if(!Array.isArray(saved))throw Error("Invalid shelf");
  const selected=new Set(saved);
- return samples.filter(([title])=>selected.has(title)).map(([title,author,type,price,color,sun,summary,writer,work])=>({
-   title,author,type,price,color,language:"tr",href:"/tr/books/"+writer+"/"+work+"/tr"
- }));
+ return samples.filter(row=>selected.has(storageId(samples,row))).map(row=>{
+   const [title,author,type,price,color]=row;
+   return {title,author,type,price,color,language:row[9]||"tr",href:popularHref(row),textKey:sampleTextKey(row)};
+ });
 }
 
-export function changePopular(storage,samples,title,add,member){
- const current=new Set(readPopular(storage,samples,member).map(book=>book.title));
- if(!samples.some(sample=>sample[0]===title))throw Error("Unknown sample");
- if(add)current.add(title);else current.delete(title);
- storage.setItem(shelfKey(member),JSON.stringify([...current]));
+export function changePopular(storage,samples,selection,add,member){
+ const current=new Set(readPopular(storage,samples,member).map(book=>book.href));
+ const row=samples.find(item=>popularHref(item)===selection||storageId(samples,item)===selection);
+ if(!row)throw Error("Unknown sample");
+ if(add)current.add(popularHref(row));else current.delete(popularHref(row));
+ storage.setItem(shelfKey(member),JSON.stringify(samples.filter(r=>current.has(popularHref(r))).map(r=>storageId(samples,r))));
  return readPopular(storage,samples,member);
 }

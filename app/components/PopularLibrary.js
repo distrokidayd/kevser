@@ -4,6 +4,7 @@ import {useAuth} from "@clerk/nextjs";
 import samples from "../lib/popularSamples.json";
 import pages from "../lib/popularPages.json";
 import {bookmark} from "../lib/sampleBookmark.mjs";
+import {languageNames} from "../lib/classicLabels";
 import {readPopular,changePopular} from "../lib/popularLibrary.mjs";
 
 export function usePopularLibrary(enabled){
@@ -32,8 +33,8 @@ export function usePopularLibrary(enabled){
 
 function withBookmarks(member){
  return readPopular(sessionStorage,samples,member).map(book=>{
-   const work=book.href.split("/").at(-2);
-   return {...book,last:bookmark(sessionStorage,work,pages[work].length,member)};
+   const work=book.textKey;
+   return {...book,hasSample:!!pages[work]?.length,last:bookmark(sessionStorage,work,pages[work]?.length||0,member)};
  });
 }
 
@@ -53,11 +54,11 @@ export default function PopularLibrary({shelf,visible=shelf.books,inCatalog=fals
      {rows.map(book=><div key={book.href} style={{display:"flex",alignItems:"center",flexWrap:"wrap",gap:12,borderTop:"1px solid #ded6bf",paddingBlock:14}}>
        <div style={{borderLeft:"6px solid "+book.color,paddingLeft:12,flex:"1 1 180px"}}>
         <a href={book.href} style={{fontSize:18,color:"#14594a"}}>{book.title}</a><br/>
-        <small>{book.author} · {book.type} · Türkçe</small>
-        <br/><a href={book.href+"#ornek-metin"} style={{color:"#14594a"}}>{book.last?"Örneğe devam et · "+book.last+". sayfa":"Örnek sayfaları oku"} →</a>
+        <small>{book.author} · {book.type} · {languageNames[book.language]||book.language}</small>
+        <br/>{book.hasSample&&<a href={book.href+"#ornek-metin"} style={{color:"#14594a"}}>{book.last?"Örneğe devam et · "+book.last+". sayfa":"Örnek sayfaları oku"} →</a>}
        </div>
        {paid&&<strong>{book.price} ₺</strong>}
-       <button aria-label={book.title+" adlı örneği çıkar"} onClick={()=>shelf.remove(book.title)} style={{background:"white",color:"#892d3e",border:"1px solid #cbbfab",padding:9,borderRadius:8,cursor:"pointer"}}>Çıkar</button>
+       <button aria-label={book.title+" adlı örneği çıkar"} onClick={()=>shelf.remove(book.href)} style={{background:"white",color:"#892d3e",border:"1px solid #cbbfab",padding:9,borderRadius:8,cursor:"pointer"}}>Çıkar</button>
      </div>)}</div>;
    })}
    {total>0&&<p><strong>Tüm bekleyenlerin örnek toplamı · {total} ₺</strong></p>}

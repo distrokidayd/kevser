@@ -605,3 +605,7 @@ Yeni alıntının kaynağı gizlendiğinde üye “Alıntı olmadan taslağa kay
 ## 20 Aralık 2026 · Suhuf aktarım tercihleri
 
 Örnek gönderi üzerinden yalnız kaynakta gösterme, ana akışa da ekleme ve yeniden taslağa alma denenebiliyor. Gizlenen sekmeler örnekte de gizli kalıyor. Kaynak tercihleri ve onaylar formu açan üyeyle sınırlandı. Gerçek IFTTT bağlantısı kapalı kaldı. 329 test geçti. Sırada katalogda dil seçimleri ve baskı bağlantılarının kitaplıkla tutarlılığını doğrulamak var.
+
+## 20 Aralık 2026 · Popüler kitaplarda baskı seçimi
+
+Katalog kartı, örnek raf ve kitap sayfası yazar, eser ve dil adresini kullanıyor. Aynı adlı baskılar ayrı eklenip çıkarılabiliyor. Belirsiz olmayan eski Türkçe seçimler korunuyor. Seçilen dilin örneği yoksa başka dilin metni açılmıyor. Katalogdaki dört gerçek örnek hâlâ Türkçe. İngilizce ve aynı adlı ikinci yazar yapay testte denendi. 330 test geçti. Sırada Okur Alanı, katalog yönetimi ve taslaklarda sabit Türkçe baskı varsayımlarını denetlemek var.

@@ -15,13 +15,13 @@ export default async function EditionPage({params,searchParams}){
  const {lang,author,work,language}=await params;
  const book=books.find(b=>workPaths[b.id][0]===author && workPaths[b.id][1]===work);
  if(!book){
-   const sample=process.env.VERCEL_ENV==="preview" && lang==="tr" && language==="tr" &&
-     samples.find(item=>item[7]===author && item[8]===work);
+   const sample=process.env.VERCEL_ENV==="preview" && lang==="tr" &&
+     samples.find(item=>item[7]===author && item[8]===work && (item[9]||"tr")===language);
    if(!sample)notFound();
-   return <BookDiscussionPage key={work} sample={sample} trialVotes showMedia
+   return <BookDiscussionPage key={work+"-"+language} sample={sample} trialVotes showMedia
      editionKey={"popular-"+work+"-"+language} showTranslations={(await searchParams).sekme==="ceviriler"}
      author={sample[1]} title={sample[0]} bookSlug={author+"-"+work}
-     languageLabel={"Türkçe · "+sample[2]+" · Örnek baskı"}
+     languageLabel={(languageNames[language]||language)+" · "+sample[2]+" · Örnek baskı"}
      editionPanel={<PopularSample sample={sample}/>}/>;
  }
  const editions=await classicEditions(book.id);

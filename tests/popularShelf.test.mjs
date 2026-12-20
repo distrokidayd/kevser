@@ -143,3 +143,19 @@ test("Popüler örnekler ayrı okuma konumları tutar, seçim ve ödeme durumunu
    assert.equal(bookmark({getItem:()=>"99"},work,3),0);
  }
 });
+
+test("Aynı başlığın farklı dil ve yazarlardaki baskıları ayrı raf kayıtlarıdır",()=>{
+ const tr=samples[0],en=[...tr,"en"],other=[...tr];
+ other[7]="baska-yazar";
+ const catalog=[tr,en,other];
+ let raw=JSON.stringify([tr[0]]);
+ const storage={getItem:()=>raw,setItem:(k,v)=>{raw=v}};
+ assert.deepEqual(readPopular(storage,[tr,en]).map(b=>b.language),["tr"]);
+ assert.deepEqual(readPopular(storage,catalog),[]);
+ const url="/tr/books/"+tr[7]+"/"+tr[8]+"/";
+ const [english]=changePopular(storage,catalog,url+"en",true);
+ assert.equal(english.language,"en");
+ assert.equal(english.textKey,tr[8]+":en");
+ assert.equal(changePopular(storage,catalog,url+"tr",true).length,2);
+ assert.deepEqual(changePopular(storage,catalog,url+"en",false).map(b=>b.href),[url+"tr"]);
+});
