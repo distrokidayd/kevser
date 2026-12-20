@@ -41,8 +41,13 @@ function useLocalSource(file){
   return file && source?.file===file ? source.url : null;
 }
 
-export default function MediaContribution({edition,title,language,hidden,trial=true,slug,sealUrl,onSaved}){
+export default function MediaContribution(props){
   const {userId,isLoaded}=useAuth();
+  if(!isLoaded)return null;
+  return <MediaForm key={JSON.stringify([userId,props.slug,props.edition])} {...props} userId={userId}/>;
+}
+function MediaForm({userId,edition,title,language,hidden,trial=true,slug,sealUrl,onSaved}){
+
   const [posting,setPosting]=useState(false),[required,setRequired]=useState(false);
   const [message,setMessage]=useState("");
   useEffect(()=>{setRequired(false);setMessage("")},[userId]);
@@ -122,7 +127,7 @@ export default function MediaContribution({edition,title,language,hidden,trial=t
       (caption?" Altyazı yalnız taslakta kalacak.":"")+" Paylaşmak istiyor musunuz?"))return;
     const form=new FormData();
     form.set("file",file,"media");
-    for(const [k,v] of Object.entries({edition,book:slug,section,note,description}))form.set(k,v);
+    for(const [k,v] of Object.entries({member:userId,edition,book:slug,section,note,description}))form.set(k,v);
     setPosting(true);setMessage("");setRequired(false);
     try{
       const res=await fetch("/api/contribution-media",{method:"POST",headers:{"x-kevser-media":"publish"},body:form});
@@ -183,7 +188,8 @@ export default function MediaContribution({edition,title,language,hidden,trial=t
         {!trial&&<section style={{marginTop:16,borderTop:"1px solid #dbd4c4"}}>
           <p>Test paylaşımı için bu eserin mührü ve katkı açıklaması gerekir. Dosya sınırı 3 MiB. Altyazı yalnızca taslağa eklenir.</p>
           {file?.size>3145728&&<p role="alert">Paylaşmak için daha küçük bir dosya seçin. Taslağı yine indirebilirsiniz.</p>}
-          {isLoaded&&!userId?<SignInButton mode="modal"><button type="button">Paylaşmak için giriş yap</button></SignInButton>:
+          {!userId&&<p>Giriş yaptığınızda form sıfırlanır. Çalışmanızı korumak için önce taslağı indirin. Girişten sonra aynı baskıda yeniden açabilirsiniz.</p>}
+          {!userId?<SignInButton mode="modal"><button type="button">Paylaşmak için giriş yap</button></SignInButton>:
             <button type="button" disabled={localOnly||!userId||!file||file.size>3145728||!note.trim()||!!error||!!captionError}
               onClick={publish}>{posting?"Gönderiliyor…":"Katkıyı paylaş"}</button>}
           <p role="status">{message}</p>

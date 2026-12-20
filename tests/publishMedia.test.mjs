@@ -4,6 +4,7 @@ import {publishMedia,contributionDayStart} from "../app/lib/publishMedia.mjs";
 
 function draft(type="audio/wav",bytes="RIFF1234WAVEdata"){
   const form=new FormData();
+  form.set("member","member");
   form.set("file",new Blob([bytes],{type}),"test");
   form.set("edition","1497-en");form.set("book","platon-devlet");
   form.set("section","Kitap I");form.set("note","Açıklama");
@@ -88,4 +89,13 @@ test("Aynı medya tekrarı son hak kullanılmış olsa da başarılı sayılır"
  usage.data.push({});
  assert.equal((await publishMedia(db,"member",draft())).duplicate,true);
  assert.equal(uploads.length,1);
+});
+
+test("Medya katkısında farklı, eksik veya çift hesap bilgisi depolamadan önce reddedilir",async()=>{
+ const form=draft();
+ assert.equal((await publishMedia(null,"another",form)).status,409);
+ form.append("member","another");
+ assert.equal((await publishMedia(null,"member",form)).status,409);
+ form.delete("member");
+ assert.equal((await publishMedia(null,"member",form)).status,409);
 });

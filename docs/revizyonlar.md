@@ -511,3 +511,7 @@ Gelen ve gönderilen isteklerde ve takiplerde yalnız sayfası açık üyelerin 
 ## 20 Aralık 2026 · Sesli ve görüntülü yanıtlar
 
 Korumalı dalda KEVSER_REPLY_MEDIA açıldı. Yazılı ve dosyalı yanıtların oturum sahibi doğrulanıyor. Hesap veya yanıt hedefi değişirse form yeniden açılıyor. Özel deneme deposuna dosya yüklenmedi. Geri alınan işlemde yapay ses ve görüntü kayıtlarıyla yinelenen gönderim, ilk yanıt kaldırılınca devamın korunması ve ana katkı kaldırılınca yeni medya erişiminin durması doğrulandı. Önceden verilen geçici bağlantılar 120 saniyeye kadar geçerli kalabilir. 300 test geçti. Sırada ana katkıda medya gönderimi ve oturum geçişleri var.
+
+## 20 Aralık 2026 · Ana medya katkısında hesap geçişi
+
+Ana medya formu hesap veya baskı değiştiğinde sıfırlanıyor. Misafire giriş öncesi taslağını indirmesi hatırlatılıyor. Eksik, çift veya farklı hesap bilgisi depolamadan önce reddediliyor. Ayrı veritabanında yapay dosya kimlikleriyle mühür, aynı dosyanın tekrarı ve yazı, ses, görüntünün ortak üç hakkı sınandı. İşlem geri alındı, gerçek dosya gönderilmedi. 301 test geçti. Sırada yazılı katkı ve çeviri önerisinde hesap geçişi var.

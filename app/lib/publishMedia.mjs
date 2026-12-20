@@ -33,6 +33,8 @@ export async function publishMedia(db,member,form){
   const file=form.get("file"),kind=mediaKind(file);
   const [edition,slug,section,note,description]=["edition","book","section","note","description"].map(k=>form.get(k)??"");
   if(!member)return fail(401,"Oturum açın.");
+  if(form.getAll("member").length!==1||form.get("member")!==member)
+    return fail(409,"Oturum değişti. Taslağınızı indirip sayfayı yenileyin.");
   if(!kind||!file.arrayBuffer||form.getAll("file").length!==1||form.has("caption")||
      [edition,slug,section,note,description].some(s=>typeof s!=="string"||s.includes("\0"))||
      !edition||edition.length>100||!slug||slug.length>300||!note.trim()||description.length>60000)
