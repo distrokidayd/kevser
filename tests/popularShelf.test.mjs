@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
-import {readPopular,changePopular,renderPopular} from "../app/lib/popularLibrary.mjs";
+import {popularOffer,popularTotal,readPopular,changePopular,renderPopular} from "../app/lib/popularLibrary.mjs";
 import {librarySearch} from "../app/lib/librarySearch.mjs";
 
 const samples=JSON.parse(readFileSync(new URL("../app/lib/popularSamples.json",import.meta.url),"utf8"));
@@ -158,4 +158,22 @@ test("Aynı başlığın farklı dil ve yazarlardaki baskıları ayrı raf kayı
  assert.equal(english.textKey,tr[8]+":en");
  assert.equal(changePopular(storage,catalog,url+"tr",true).length,2);
  assert.deepEqual(changePopular(storage,catalog,url+"en",false).map(b=>b.href),[url+"tr"]);
+});
+
+test("Örnek fiyatı doğrulanamayan baskı ücretsiz sayılmaz ve raftan çıkarılabilir",()=>{
+ const row=[...samples[0]],catalog=[row];
+ let raw="[]";
+ const storage={getItem:()=>raw,setItem:(key,value)=>{raw=value}};
+ row[3]=0;
+ assert.equal(popularOffer(row[3]).group,"free");
+ changePopular(storage,catalog,row[0],true);
+ row[3]=19.95;
+ assert.equal(popularOffer(row[3]).group,"pending");
+ for(const price of [null,undefined,"0",-1,1.001,Infinity,21474836.48]){
+   row[3]=price;
+   assert.equal(popularOffer(readPopular(storage,catalog)[0].price).group,"unknown");
+   assert.throws(()=>changePopular(storage,catalog,row[0],true),/Fiyat/);
+ }
+ assert.deepEqual(changePopular(storage,catalog,row[0],false),[]);
+ assert.equal(popularTotal([0,0.1,0.2,null,-1].map(price=>({price}))),0.3);
 });

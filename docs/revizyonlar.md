@@ -749,3 +749,7 @@ Yönetici paneli oturum değiştiğinde önceki formu kaldırıyor ve yeni oturu
 ## 20 Aralık 2026 · Klasiklerde fiyat ve indirme gösterimi
 
 Katalog kartları ile kitap sayfası kitaplığın fiyat denetimini kullanıyor. Fiyatı eksik baskı ücretsiz görünmüyor. Eski fiyat yerine yenileme uyarısı çıkıyor. Doğrudan EPUB indirme bağlantısı yalnız doğrulanmış sıfır fiyatlı katalog baskılarında gösteriliyor. Edinilen baskıların okuma hakkı korunuyor. 361 test geçti. Sırada popüler kitaplar için kitaplığa ekleme, bekletme ve profil bağlantılarını aynı ölçütlerle denetlemek var.
+
+## 20 Aralık 2026 · Popüler kitapların örnek fiyatları
+
+Katalog, kitap sayfası ve profildeki örnek kitaplık aynı fiyat denetimini kullanıyor. Ücretsiz ve bekleyen kitapların yanında fiyatı doğrulanamayanlar ayrı gösteriliyor. Bu baskılar yeni seçime ve örnek toplama alınmıyor, raftan çıkarılabiliyor. Toplam kuruş üzerinden hesaplanıyor. Ödeme yapılmadı. 362 test geçti. Sırada aynı adı taşıyan farklı yazarların örnek okuma metinlerinin ve ayraçlarının karışmamasını denetlemek var.

@@ -9,7 +9,7 @@ import samples from "../lib/popularSamples.json";
 import pages from "../lib/popularPages.json";
 import {bookmark,markPage} from "../lib/sampleBookmark.mjs";
 import {languageNames} from "../lib/classicLabels";
-import {popularHref,sampleTextKey,readPopular,changePopular} from "../lib/popularLibrary.mjs";
+import {popularOffer,popularHref,sampleTextKey,readPopular,changePopular} from "../lib/popularLibrary.mjs";
 
 export default function PopularSample({sample}){
   const {isLoaded,userId}=useAuth();
@@ -19,6 +19,7 @@ export default function PopularSample({sample}){
 
 function SampleReader({sample,member,ready}){
   const [title,,,price]=sample;
+  const offer=popularOffer(price);
   const dialog=useRef(null);
   const [added,setAdded]=useState(null);
   const href=popularHref(sample),work=sampleTextKey(sample),texts=pages[work]||[];
@@ -63,16 +64,16 @@ function SampleReader({sample,member,ready}){
       {samples.filter(r=>r[7]===sample[7]&&r[8]===sample[8]).map(r=>
         <a key={popularHref(r)} aria-current={popularHref(r)===href?"page":undefined} href={popularHref(r)}>{languageNames[r[9]||"tr"]||r[9]}</a>)}
     </nav>
-    <strong>{price?price+" ₺":"Ücretsiz"}</strong>
+    <strong>{offer.label}</strong>
     <div className={shelf.actions}>
-      <button className={shelf.add} disabled={!ready||added===null||error||(added&&!price)} onClick={toggle}>
-        {added?(price?"Bekleyenlerden çıkar":"Kitaplığımda"):price?"Satın almak üzere kitaplığa ekle":"Kitaplığıma ekle"}
+      <button className={shelf.add} disabled={!offer.known||!ready||added===null||error||(added&&!price)} onClick={toggle}>
+        {!offer.known?"Fiyatı kontrol edin":added?(price?"Bekleyenlerden çıkar":"Kitaplığımda"):price?"Satın almak üzere kitaplığa ekle":"Kitaplığıma ekle"}
       </button>
       <button className={shelf.detail} id="ornek-ac" disabled={!ready||!texts.length} onClick={()=>openPage(last||1)}>
         {!texts.length?"Bu dilde örnek yok":last?"Okumaya devam et · "+last+". sayfa":"Örnek sayfaları oku"}
       </button>
     </div>
-    <small role="status">{error?"Kitaplık kaydına erişilemiyor.":added&&price?"Satın alınmayı bekliyor.":null}</small>
+    <small role="status">{error?"Kitaplık kaydına erişilemiyor.":added&&offer.group==="pending"?"Satın alınmayı bekliyor.":null}</small>
     <p><a href="/tr/profile?sekme=kitaplik#populer-raf">Kitaplığımı aç</a></p>
     <p><a href="/tr/books/tur/populer-kitaplar">← Popüler Kitaplar</a></p>
     <small>Örnek baskı · Ödeme alınmaz.</small>
