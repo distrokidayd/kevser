@@ -515,3 +515,7 @@ Korumalı dalda KEVSER_REPLY_MEDIA açıldı. Yazılı ve dosyalı yanıtların 
 ## 20 Aralık 2026 · Ana medya katkısında hesap geçişi
 
 Ana medya formu hesap veya baskı değiştiğinde sıfırlanıyor. Misafire giriş öncesi taslağını indirmesi hatırlatılıyor. Eksik, çift veya farklı hesap bilgisi depolamadan önce reddediliyor. Ayrı veritabanında yapay dosya kimlikleriyle mühür, aynı dosyanın tekrarı ve yazı, ses, görüntünün ortak üç hakkı sınandı. İşlem geri alındı, gerçek dosya gönderilmedi. 301 test geçti. Sırada yazılı katkı ve çeviri önerisinde hesap geçişi var.
+
+## 20 Aralık 2026 · Yazı ve çeviri önerisinde oturum geçişi
+
+Basit ve ayrıntılı yazı formuyla çeviri önerisinin hesap bilgisi, sunucudaki oturumla eşleştiriliyor. Hesap veya baskı değiştiğinde eski gönderimin geç gelen sonucu yeni yorum ya da çeviri formunu temizleyemiyor. 302 test ve yalıtılmış yazılı katkı testi geçti. Tarayıcıda gerçek hesap kullanılmadı. Sırada ana oy ile yanıt oyunda hesap değişimi ve bakiye denetimi var.

@@ -1,3 +1,4 @@
+import {submissionMatches} from "../../lib/writtenDrafts.mjs";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../lib/classicServer";
 import {workPaths} from "../../lib/classicLabels";
@@ -37,6 +38,7 @@ export async function POST(request){
   if(!userId)return Response.json({error:"Öneri paylaşmak için giriş yapın."},{status:401});
   const db=classicDb();
   const body=await request.json().catch(()=>null);
+  if(!submissionMatches(userId,body))return Response.json({error:"Oturum değişti. Çeviri önerisi kaydedilmedi."},{status:409});
   const slug=await resolveEdition(db,body?.edition);
   if(!slug || !["section","source","translation","language"].every(k=>typeof body[k]==="string" && body[k].trim())){
     return Response.json({error:"Baskı ve metin alanlarını kontrol edin."},{status:400});

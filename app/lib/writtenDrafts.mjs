@@ -145,3 +145,7 @@ export function exportWrittenVersion(storage,member,edition,version){
   if(!Number.isFinite(row?.time))throw Error("Sürüm bulunamadı.");
   return exportWritten(edition,row);
 }
+
+export function submissionMatches(member,body){
+ return typeof member==="string"&&member.length>0&&body?.member===member;
+}

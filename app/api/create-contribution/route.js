@@ -1,4 +1,4 @@
-import {writtenSubmission} from "../../lib/writtenDrafts.mjs";
+import {writtenSubmission,submissionMatches} from "../../lib/writtenDrafts.mjs";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../lib/classicServer";
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
@@ -8,6 +8,7 @@ export async function POST(req){
  const {userId}=await auth();
  if(!userId)return Response.json({ok:false,error:"Katkı göndermek için giriş yapın."},{status:401});
  const body=await req.json().catch(()=>null);
+ if(!submissionMatches(userId,body))return Response.json({ok:false,error:"Oturum değişti. Katkı kaydedilmedi."},{status:409});
  const enabled=process.env.KEVSER_WRITTEN_V2==="enabled";
  if(typeof body?.book_slug!=="string"||body.type!=="commentary")return Response.json({ok:false,error:"Eseri kontrol edin."},{status:400});
  const args={p_member:userId,p_slug:body.book_slug};

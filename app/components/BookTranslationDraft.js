@@ -29,23 +29,30 @@ export default function BookTranslationDraft({storageKey,title,edition,sealUrl,b
       }).catch(()=>{if(!controller.signal.aborted)setItems(false)});
     return ()=>controller.abort();
   },[edition,revision]);
+  const shareVersion=useRef(0);
+  useEffect(()=>{
+    setBusy(false);
+    return ()=>{shareVersion.current++};
+  },[member,edition,isLoaded]);
   async function share(){
-    if(trial || !review || busy || !isSignedIn || !draft || shared===JSON.stringify(draft))return;
+    if(!isLoaded || owner!==member || trial || !review || busy || !isSignedIn || !draft || shared===JSON.stringify(draft))return;
+    const version=++shareVersion.current;
     setBusy(true);
     setMessage("");
     try{
       const response=await fetch("/api/book-translations",{
-        method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...draft,edition})
+        method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...draft,edition,member})
       });
       const data=await response.json();
+      if(version!==shareVersion.current)return;
       setNeedsSeal(response.status===403);
       if(!response.ok){setMessage(data.error || "Öneri kaydedilemedi.");return}
       setShared(JSON.stringify(draft));
       setReview(false);
       setMessage("Öneriniz Çeviriler bölümünde yer alıyor.");
       setRevision(n=>n+1);
-    }catch{setMessage("Gönderim doğrulanamadı. Tekrar deneyebilirsiniz.")}
-    finally{setBusy(false)}
+    }catch{if(version===shareVersion.current)setMessage("Gönderim doğrulanamadı. Tekrar deneyebilirsiniz.")}
+    finally{if(version===shareVersion.current)setBusy(false)}
   }
   const [draft,setDraft]=useState(null);
   const [incoming,setIncoming]=useState(null);

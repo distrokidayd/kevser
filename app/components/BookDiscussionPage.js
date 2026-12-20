@@ -205,25 +205,32 @@ export default function BookPage({sample, credits, editions, relations=false, ti
     }
   }
 
+  const submissionVersion=useRef(0);
+  useEffect(()=>{
+    setSending(false);
+    return ()=>{submissionVersion.current++};
+  },[userId,editionKey,isLoaded]);
   async function sendComment() {
-    if (sending || !commentText.trim() || !isSignedIn || content.length>maxChars) return;
+    if (!isLoaded || switched || sending || !commentText.trim() || !isSignedIn || content.length>maxChars) return;
+    const version=++submissionVersion.current;
     setSending(true);
     setSendStatus("");
     try {
       const response=await fetch("/api/create-contribution",{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({content,type:"commentary",book_slug:bookSlug})
+        body:JSON.stringify({member:userId,content,type:"commentary",book_slug:bookSlug})
       });
       const result=await response.json();
+      if(version!==submissionVersion.current)return;
       setNeedsSeal(response.status===403);
       if(!response.ok || !result.ok) throw Error(result.error || "Gönderim doğrulanamadı.");
       setCommentText("");
       setPassage(null);
       setSendStatus("Katkınız kaydedildi.");
-      await loadComments().catch(()=>setSendStatus("Katkınız kaydedildi. Listeyi görmek için sayfayı yenileyin."));
+      await loadComments().catch(()=>version===submissionVersion.current&&setSendStatus("Katkınız kaydedildi. Listeyi görmek için sayfayı yenileyin."));
     } catch(error){
-      setSendStatus(error.message || "Gönderim doğrulanamadı. Tekrar deneyebilirsiniz.");
-    } finally { setSending(false); }
+      if(version===submissionVersion.current)setSendStatus(error.message || "Gönderim doğrulanamadı. Tekrar deneyebilirsiniz.");
+    } finally { if(version===submissionVersion.current)setSending(false); }
   }
   async function showReply(threadId) {
     await loadThreads();

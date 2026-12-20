@@ -16,7 +16,7 @@ export default function ContributionDesk({editionKey,editions,title,languageLabe
    setBusy(true);notify("");
    try{
      const res=await fetch("/api/create-contribution",{method:"POST",headers:{"Content-Type":"application/json"},
-       body:JSON.stringify({type:"commentary",book_slug:slug,origin:editionKey,draft:review.draft})});
+       body:JSON.stringify({member:userId,type:"commentary",book_slug:slug,origin:editionKey,draft:review.draft})});
      const result=await res.json();
      if(!res.ok||!result.ok)throw Error(result.error||"Gönderim doğrulanamadı.");
      setReview(null);notify("Katkınız kaydedildi.");

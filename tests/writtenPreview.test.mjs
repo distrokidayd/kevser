@@ -14,3 +14,11 @@ test("The confirmation preview preserves the same 180-word boundaries as the edi
    for(const page of pages.slice(0,-1))assert.equal(page.trim().split(/\s+/u).length,180);
  }
 });
+
+import {submissionMatches} from "../app/lib/writtenDrafts.mjs";
+test("Yazılı katkı ve çeviri önerisi yalnız formu açan hesaptan gönderilir",()=>{
+ assert.equal(submissionMatches("a",{member:"a"}),true);
+ for(const body of [null,{}, {member:"b"},{member:["a"]},{draft:{member:"a"}}])
+   assert.equal(submissionMatches("a",body),false);
+ assert.equal(submissionMatches(null,{member:null}),false);
+});
