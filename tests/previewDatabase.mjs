@@ -210,6 +210,18 @@ try{
  const only=standalone.selected.find(r=>r.id===peer).recommendedReplies;
  assert.deepEqual(only.map(r=>[r.id,r.root]),[[child,response]]);
  assert.notEqual(standalone.version,full.version);
+ assert.equal(await one("select record_book_round($1,$2,'admin') v",[slug,standalone.version]),2);
+ const saved=()=>one("select replies v from selection_sources where contribution_id=$1",[peer]);
+ assert.deepEqual(await saved(),[{id:child,root:response}]);
+ await db.exec("reset role");
+ await db.query("update discussion_replies set status='withdrawn',author_nomination=false where id=$1",[response]);
+ await db.exec("set role service_role");
+ assert.deepEqual(await saved(),[{id:child,root:response}]);
+ const affected=id=>one("select count(*)::int v from selection_sources where review_version=$1 and (replies @> jsonb_build_array(jsonb_build_object('root',$2::uuid)) or replies @> jsonb_build_array(jsonb_build_object('id',$2::uuid)))",[standalone.version,id]);
+ assert.equal(await affected(response),1);
+ assert.equal(await affected(child),1);
+ assert.equal(await affected(peer),0);
+ for(const role of ["anon","authenticated"])assert.equal(await one("select has_table_privilege($1,'selection_sources','SELECT') v",[role]),false);
 }finally{await db.exec("rollback")}
 for(const status of ["withdrawn","suspended"]){
  for(const target of [child,response]){
@@ -254,6 +266,9 @@ assert.notEqual(revised.version,round.version);
 await assert.rejects(one("select record_book_round($1,$2,'admin') v",[slug,round.version]),{code:"P1201"});
 await db.exec("rollback");
 assert.equal(await one("select record_book_round($1,$2,'admin') v",[slug,round.version]),2);
+assert.equal(await one("select count(*)::int v from selection_sources where review_version=$1",[round.version]),20);
+assert.deepEqual(await one("select replies v from selection_sources where contribution_id=$1",[peer]),[{id:response,root:null}]);
+assert.deepEqual(await one("select replies v from selection_sources where contribution_id=$1",[video]),[]);
 const publications=(await db.query("select user_id,message from user_notifications where type=$1 and not is_read order by user_id",["publication:"+slug+":2"])).rows;
 assert.deepEqual(publications.map(p=>p.user_id),["reader","writer"]);
 for(const p of publications){

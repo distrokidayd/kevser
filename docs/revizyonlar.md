@@ -793,3 +793,9 @@ Duyuru kaydedilmişse aynı üyenin aynı isteği yeniden denemesi görseli depo
 ## 21 Aralık 2026 · Sohbetten Suhuf’a geçiş ve Studio seçimleri
 
 Kitap grubundan Suhuf’a giderken güncel oturum, ileti, sahibi ve açık profil adresi yeniden doğrulanıyor. Gizlenmiş veya başkasına geçmiş eski adres açılmıyor. Studio tek devam yanıtı ve K05 v2 örneklerini doğruladı. Site tarafında ilk yanıtın çekilmesi veya askıya alınması halinde iki bağlı seçimin geç teslimlerini engelleyen çevrimdışı örnek sınandı. Studio’ya selection.suspended önerisi iletildi. 377 test geçti. Kalıcı aktarım yok. Sonraki iş, kayıtlı baskı seçiminde kök yanıtın bağının ne kadar süre korunabildiğini yalıtılmış veritabanında incelemek.
+
+## 21 Aralık 2026 · Seçim sırasında yanıt bağlarının korunması
+
+Önceki kayıt işlemi ana katkıyı ve puanını saklıyordu. Ayrı bir iç tabloda aynı inceleme sürümü ile önerilen yanıt ve kök kimliklerini tutan değişiklik hazırlandı. Bu tabloda metin, kullanıcı adı veya dosya yolu yok. Geçmiş baskılarda eksik kayıt bilinmiyor anlamına gelir. Boş dizi ise o seçimde önerilen yanıt olmadığını gösterir. Bu kayıt yayımlama izni vermez.
+
+Yalıtılmış denemede yalnız devam yanıtını seçtikten sonra ilk yanıtı geri çektik. Her iki kimlikten de aynı seçim bulundu. İşlem geri alındı. Misafir ve üye rollerine tablo kapalı. 377 test, 44 adımlı temiz kurulum ve yükseltme geçti. Uzak test veritabanına henüz uygulanmadı. Sırada uzak önizlemedeki kayıt işlevinin bu değişiklikle uyumunu ve erişim sınırlarını gerçek kayıt okumadan doğrulamak var.
