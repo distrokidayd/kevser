@@ -459,3 +459,7 @@ Yeni önizleme profili oturum kimliğiyle eşleşiyor. Hesaptan ad ve e-posta ak
 ## 20 Aralık 2026 · Suda Kalan Gök için çevrimdışı veri örneği
 
 `node scripts/studioExample.mjs` ikinci ve üçüncü baskı için yapay seçimleri ve örnek dönüşleri gösterir. Deneme dosyası seçim JSON’unun UTF-8 kopyasıdır. Gerçek EPUB, kalıcı kuyruk, yayın veya Studio bağlantısı yoktur. `tests/studioExchange.test.mjs` sıra, hedef, izin, yayınevi, önceki baskı, yanlış sonuç ve değişmiş dosyayı sınar. 292 test geçti. Studio’dan yeni yanıt yok. Sırada test oturumları ile gerçek hesapların ayrımını, özellikle girişle otomatik çalışan işlemleri denetlemek var.
+
+## 20 Aralık 2026 · Studio K02–K03 dosya doğrulama
+
+`python scripts/checkStudioBundle.py <paket.zip>` iki gerçek deneme EPUB’unun ham dosya özetini, istek ve tekrar kimliklerini, metinleri, sırayı, 12. rubai dizinini ve dönüş bağlantısını doğruladı. Değiştirilmiş bölüm ve değiştirilmiş dosya reddedildi. EPUBCheck raporu Studio’dan geldi. Sitede EPUBCheck yeniden çalıştırılmadı. Canlı bağ kurulmadı. Sırada test oturumları ve otomatik kayıt işlemlerinin ayrımı var.
