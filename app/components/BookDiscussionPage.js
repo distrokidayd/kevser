@@ -18,6 +18,7 @@ import RemoveReaderItem from "./RemoveReaderItem";
 import BookRoom from "./BookRoom";
 import DiscussionReply from "./DiscussionReply";
 import BookSections from "./BookSections";
+import {sampleKeyFor} from "../lib/sampleContributions.mjs";
 import SampleContributions from "./SampleContributions";
 import layout from "./discussionLayout.module.css";
 import VoteDialog from "./VoteDialog";
@@ -389,9 +390,9 @@ export default function BookPage({sample, credits, editions, relations=false, ti
   const issues=[...new Set(published.map(item=>item.edition))];
   const matches=published.filter(item=>publicationMatches(item,issue,phrase,onlyMine,userId));
   const [previewNotes,setPreviewNotes]=useState(null);
-  const allComments = sample ? (isLoaded && previewNotes?.member===userId ? previewNotes.rows : []) :
+  const allComments = sample ? (isLoaded && previewNotes?.key===sampleKeyFor(sample,userId,false) ? previewNotes.rows : []) :
     comments.filter(item=>item.edition==null && item.status==="active");
-  const localEditor=sample&&<SampleContributions key={JSON.stringify([userId,isLoaded,showTranslations])}
+  const localEditor=sample&&<SampleContributions key={JSON.stringify([isLoaded,sampleKeyFor(sample,userId,showTranslations)])}
     sample={sample} member={userId} ready={isLoaded} translation={showTranslations} onNotes={setPreviewNotes}/>;
   const heldReplies=isLoaded&&!switched&&!sample&&!trialVotes?suspendedReplies(threads,userId):[];
   function replyAppeal(reply){

@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
+import {replyPages} from "../lib/replyPages.mjs";
 import {kinds} from "../lib/commentDrafts.mjs";
 import {sampleKeyFor,readEntries,addEntry} from "../lib/sampleContributions.mjs";
 import styles from "./popularSample.module.css";
@@ -9,13 +10,15 @@ export default function SampleContributions({sample,member,ready,translation,onN
   const [rows,setRows]=useState(null);
   const [kind,setKind]=useState(translation?"":"Yorum");
   const [section,setSection]=useState("");
+  const [preview,setPreview]=useState(null);
+  const [page,setPage]=useState(0);
   const [text,setText]=useState("");
   const [message,notify]=useState("");
   useEffect(()=>{
-    if(!translation&&ready)onNotes({member,rows:(rows||[]).map(row=>({
+    if(!translation&&ready)onNotes({key,rows:(rows||[]).map(row=>({
       id:"demo-"+row.time,created_at:row.time,user_id:"Siz",type:row.kind,content:row.text
     }))});
-  },[rows,member,ready,translation,onNotes]);
+  },[rows,key,ready,translation,onNotes]);
   useEffect(()=>{
     if(!ready)return;
     function load(){
@@ -33,7 +36,7 @@ export default function SampleContributions({sample,member,ready,translation,onN
     if(!rows||!text.trim()||!kind.trim())return;
     try{
       setRows(addEntry(sessionStorage,key,{kind,text,section},translation));
-      setText("");setSection("");
+      setText("");setSection("");setPreview(null);
       notify(translation?"Çeviri bu sekmede kaydedildi.":"Katkı bu sekmede kaydedildi.");
     }catch{notify("Kayıt başarısız. Metninizi kopyalayıp saklayın.")}
   }
@@ -51,21 +54,33 @@ export default function SampleContributions({sample,member,ready,translation,onN
         </label>
       </div>
       <label>{translation?"Çeviriniz":"Yorum, şerh veya tahliliniz"}
-        <textarea id={translation?"ceviri-yaz":"katki-yaz"} rows={5} required maxLength={5000}
+        <textarea id={translation?"ceviri-yaz":"katki-yaz"} rows={5} required
           placeholder={sample[0]+(translation?" için çevirinizi yazın…":" hakkında yazın…")}
-          value={text} onChange={e=>setText(e.target.value)}/>
+          value={text} onChange={e=>{setText(e.target.value);setPreview(null)}}/>
       </label>
       <div className={styles.shortcuts}>
         <button disabled={!rows||!kind.trim()||!text.trim()}>{translation?"Çeviriyi kaydet":kind==="Yorum"?"Yorumu kaydet":"Katkıyı kaydet"}</button>
-        <small>{text.length} / 5000</small>
+        <button type="button" disabled={!text.trim()} aria-expanded={!!preview}
+          onClick={()=>{setPage(0);setPreview(preview?null:replyPages(text,180))}}>
+          {preview?"Önizlemeyi kapat":"Önizle"}
+        </button>
+        <small>{text.length.toLocaleString("tr-TR")} karakter</small>
       </div>
+      {preview&&<article aria-label="Metin önizlemesi">
+        <div className={styles.shortcuts}>
+          <button type="button" disabled={!page} onClick={()=>setPage(page-1)}>← Önceki</button>
+          <span aria-live="polite">Sayfa {page+1} / {preview.length}</span>
+          <button type="button" disabled={page+1>=preview.length} onClick={()=>setPage(page+1)}>Sonraki →</button>
+        </div>
+        <p key={page} dir="auto" tabIndex={0} style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",maxHeight:"40vh",overflow:"auto"}}>{preview[page]}</p>
+      </article>}
       <div role="status">{message}</div>
     </form>
     {rows?.length>0&&<h3>{translation?"Çevirilerim":"Katkılarım"} ({rows.length})</h3>}
     {rows?.map((row,i)=><article key={row.time+"-"+i}>
       <strong>{row.kind}{row.section?" · "+row.section:""}</strong>
       <small> · {new Date(row.time).toLocaleString("tr-TR")}</small>
-      <p>{row.text}</p>
+      <p dir="auto" style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{row.text}</p>
     </article>)}
   </div>;
 }

@@ -7,7 +7,7 @@ export function sampleKeyFor(sample,member,translation){
   ]);
 }
 function valid(row){
-  return row && typeof row.text==="string" && row.text.trim() && row.text.length<=5000 &&
+  return row && typeof row.text==="string" && row.text.trim() &&
     typeof row.kind==="string" && row.kind.trim() && row.kind.length<=60 &&
     typeof row.section==="string" && row.section.length<=100 && Number.isSafeInteger(row.time);
 }

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+import {replyPages} from "../app/lib/replyPages.mjs";
 import {sampleKeyFor,addEntry,readEntries} from "../app/lib/sampleContributions.mjs";
 const samples=JSON.parse(readFileSync(new URL("../app/lib/popularSamples.json",import.meta.url),"utf8"));
 const values=new Map();
@@ -19,11 +20,25 @@ test("Popüler kitapta yorumlar yalnız ilgili eser, dil, kişi ve sekme altınd
  addEntry(storage,translation,{...comment,kind:"English"},true);
  assert.equal(readEntries(storage,key).length,2);
 });
-test("Boş, çok uzun ya da bilinmeyen türdeki katkı reddedilir, bozuk veri korunur",()=>{
+test("Boş ya da bilinmeyen türdeki katkı reddedilir, bozuk veri korunur",()=>{
  const key=sampleKeyFor(samples[1],null,false);
- for(const data of [{kind:"başka"},{text:"   "},{text:"a".repeat(5001)}])
+ for(const data of [{kind:"başka"},{text:"   "},{section:"a".repeat(101)}])
    assert.throws(()=>addEntry(storage,key,{...comment,...data},false));
  values.set(key,"{}");
  assert.throws(()=>addEntry(storage,key,comment,false));
  assert.equal(values.get(key),"{}");
+});
+
+test("Uzun örnek katkılar ve çeviriler 180 kelimelik sayfalardan sonra tam okunur",()=>{
+ const text=("Gökyüzünün altında\n\n".repeat(300)+"son");
+ for(const translation of [false,true]){
+   const key=sampleKeyFor(samples[0],"long",translation);
+   addEntry(storage,key,{...comment,text},translation);
+   const pages=replyPages(readEntries(storage,key)[0].text,180);
+   assert.equal(pages.length,4);
+   assert.equal(pages.join(""),text);
+   const full={...storage,setItem(){throw Error("quota")}};
+   assert.throws(()=>addEntry(full,key,comment,translation),/quota/);
+   assert.equal(readEntries(storage,key)[0].text,text);
+ }
 });

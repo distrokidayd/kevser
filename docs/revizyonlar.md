@@ -705,3 +705,7 @@ Kitap sekmesine geri dönüldüğünde toplam katkı sayısı değişmemiş olsa
 ## 20 Aralık 2026 · Örnek kitap sohbeti
 
 Popüler kitap örneklerinde sohbet ve etkinlik yanıtları yalnız açık sayfada tutuluyor. Oda sunucusuna istek yapılmıyor. Misafir adları maskeli görüyor. Giriş yapan üye örnek profil puanı sıfırken duyuruya yanıt verebiliyor ve etkinlik açmayı denerse 400 puan koşulunu görüyor. 355 test geçti. Sırada örnek yazı katkılarında uzun metin ve önizleme sayfalamasını incelemek var.
+
+## 20 Aralık 2026 · Uzun örnek katkılar
+
+Popüler kitapların örnek yorum ve çeviri alanında 5.000 karakter sınırı kaldırıldı. Önizleme her 180 kelimede yeni sayfaya geçiyor. Önizleme ve kayıtlar kitap, baskı dili ve oturuma göre ayrılıyor. Sekme depolama alanı dolduğunda eski kayıt korunuyor ve yeni metin formda kalıyor. 356 test geçti. Sırada aynı sayfadaki iki katkı formunun işlevlerini ve örnek yazıların kartlara yansımasını karşılaştırmak var.
