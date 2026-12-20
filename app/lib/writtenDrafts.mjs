@@ -160,3 +160,22 @@ export function draftAccess(loaded,member,action){
 export function canSendReview(review,member,edition,trial){
   return !!member&&!trial&&review?.member===member&&!!edition&&review.edition===edition;
 }
+
+// List changes must never load a draft or replay a profile deep link.
+export function watchWritten(target,member,edition,refresh){
+  if(!member||!edition)return ()=>{};
+  const start=prefix(member,edition);
+  function changed(event){
+    if(event.type==="pageshow"){
+      if(event.persisted)refresh();
+    }else if(event.storageArea===target.localStorage&&(event.key===null||event.key?.startsWith(start))){
+      refresh();
+    }
+  }
+  target.addEventListener("pageshow",changed);
+  target.addEventListener("storage",changed);
+  return ()=>{
+    target.removeEventListener("pageshow",changed);
+    target.removeEventListener("storage",changed);
+  };
+}

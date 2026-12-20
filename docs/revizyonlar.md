@@ -725,3 +725,7 @@ Misafir, yazı kartını ve sayfalı metni kaydetmeden deneyebiliyor. Giriş ön
 ## 20 Aralık 2026 · Taslakta kamera ve mikrofonun kapanması
 
 Kitap sayfasından ayrılınca ya da katkı formu gizlenince açık kayıt durduruluyor. Kapanan formun gecikmiş cihaz izni yeni kaydın yerini alamıyor. Form, gizlenme mesajını yalnız aynı kaynaktaki kendi üst sayfasından kabul ediyor. Üye veya baskı değişiminde form yeniden kuruluyor. Sahte cihazlarla geciken izin, art arda iki kapanış ve farklı kaynaktan mesaj sınandı. 359 test geçti. Fiziksel cihaz kullanılmadı. Sırada geri dönüşte kayıtlı taslak listesinin güncellenmesi ve mevcut yazının korunması var.
+
+## 20 Aralık 2026 · Taslak listesini yenileme
+
+Tarayıcı önceki sayfayı belleğinden açtığında veya aynı üye başka sekmede aynı baskının yazı sürümlerini değiştirdiğinde yalnız sürüm listesi yenileniyor. Açık metin korunuyor. Seçili sürüm kaldırılırsa başka sürüm otomatik açılmıyor. Misafir, başka üye ve farklı baskı olaylarıyla birlikte bu davranışlar yapay tarayıcı olaylarıyla sınandı. 359 test ve formun sözdizimi kontrolü geçti. Sırada medya taslağının başka sekmedeki değişikliklerini açma ve silme sırasında doğrulamak var.

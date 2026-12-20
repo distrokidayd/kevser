@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {draftAccess,canSendReview,saveWritten,writtenList,readWritten} from "../app/lib/writtenDrafts.mjs";
+import {watchWritten,draftAccess,canSendReview,saveWritten,writtenList,readWritten} from "../app/lib/writtenDrafts.mjs";
 const store=new Map();
 const storage={get length(){return store.size},key:i=>[...store.keys()][i],getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
 const draft={kind:"Diğer",otherKind:"Deneme",body:"ü".repeat(18000),title:"Gül",summary:"Vakit",language:"Türkçe",scope:"one",section:"",ranges:[["6","16"],["54","65"]],links:["246-en","1497-en","246-fa"]};
@@ -61,3 +61,30 @@ ctx.busy6=true;ctx.stream6=stream(3);
 ctx.rec={state:"recording",stop(){stopped.push("stop");this.state="inactive"}};
 events.pagehide();events.pagehide();
 assert.deepEqual(stopped,[1,2,"stop",3]);
+
+const handlers=new Map(),win={localStorage:storage,
+ addEventListener:(type,fn)=>handlers.set(type,fn),
+ removeEventListener:(type,fn)=>{assert.equal(handlers.get(type),fn);handlers.delete(type)}};
+let changes=0;
+watchWritten(win,null,"246-fa",()=>changes++)();
+assert.equal(handlers.size,0);
+const cleanup=watchWritten(win,"a","246-fa",()=>changes++);
+const storedKey=storage.key(0);
+handlers.get("pageshow")({type:"pageshow",persisted:false});
+for(const key of [storedKey.replace('"a"','"b"'),storedKey.replace("246-fa","246-en"),"other"])
+ handlers.get("storage")({key,storageArea:storage});
+handlers.get("storage")({key:storedKey,storageArea:{}});
+assert.equal(changes,0);
+handlers.get("pageshow")({type:"pageshow",persisted:true});
+for(const key of [null,storedKey])handlers.get("storage")({key,storageArea:storage});
+assert.equal(changes,3);
+cleanup();
+assert.equal(handlers.size,0);
+const saved8={value:"old",options:[1],replaceChildren(...values){this.options=values;this.value=values[0]?.value||""}};
+const box={saved8,message8:{},el:()=>({}),Option:class{constructor(_,value){this.value=value}}};
+runInNewContext(html.slice(html.indexOf("function updateVersions8"),html.indexOf('el("restore8").onclick')),box);
+box.updateVersions8([{version:"new"},{version:"old"}],true);
+assert.equal(saved8.value,"old");
+box.updateVersions8([{version:"new"}],true);
+assert.equal(saved8.selectedIndex,-1);
+assert.match(box.message8.textContent,/korundu/);

@@ -287,6 +287,18 @@ el("guestCard8").onclick=el("submit9").onclick=()=>{
  send8("review",{draft})
 }
 el("store8").onclick=()=>{const draft=snapshot8();send8("save",{draft})}
+function updateVersions8(list,keep){
+ const previous=saved8.value
+ const hadOptions=saved8.options.length>0
+   saved8.replaceChildren(...list.map(r=>new Option(new Date(r.time).toLocaleString("tr-TR")+" · "+r.title,r.version)))
+ saved8.hidden=el("restore8").hidden=!list.length
+ if(!keep||!hadOptions)return
+ if(previous&&list.some(row=>row.version===previous))saved8.value=previous
+ else{
+   saved8.selectedIndex=-1
+   if(previous)message8.textContent="Seçtiğiniz sürüm artık listede yok. Formdaki yazınız korundu."
+ }
+}
 el("restore8").onclick=()=>{
  if(!saved8.value)return
  send8("read",{version:saved8.value})
@@ -301,6 +313,10 @@ el("jump12").onclick=()=>{
 }
 window.addEventListener("message",e=>{
  if(e.source!==parent||parent===window||e.origin!==location.origin||e.data?.type!=="written-result")return
+ if(e.data.refreshOnly){
+   if(Array.isArray(e.data.list))updateVersions8(e.data.list,true)
+   return
+ }
  if(e.data.guest){
    el("guest8").hidden=false
    el("guestCard8").hidden=!!tab
@@ -331,14 +347,14 @@ window.addEventListener("message",e=>{
      if(pending11)pending11.target=media.version
      requestAnimationFrame(()=>el("media11").scrollIntoView({block:"center"}))
    }else if(!changing13())refresh11()
-   saved8.replaceChildren(...list.map(r=>new Option(new Date(r.time).toLocaleString("tr-TR")+" · "+r.title,r.version)))
+   updateVersions8(list,false)
    if(version)saved8.value=version
    if(e.data.fromProfile&&!busy6){
      if(tab)select6(0)
      if(!version)saved8.selectedIndex=-1
      requestAnimationFrame(()=>draft8.scrollIntoView({block:"center"}))
    }
-   saved8.hidden=el("restore8").hidden=!list.length
+
  }
  if(draft&&!tab){
  const d=snapshot8()

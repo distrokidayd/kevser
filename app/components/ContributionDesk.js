@@ -5,7 +5,7 @@ import {writtenCardPreview} from "../lib/cardPreview.mjs";
 import {editionChoices} from "../lib/editionChoices.mjs";
 import {replyPages} from "../lib/replyPages.mjs";
 import {useAuth} from "@clerk/nextjs";
-import {draftAccess,canSendReview,exportWritten,importWritten,saveWritten,readWritten,writtenList,writtenSubmission,sectionLabel,writtenTarget} from "../lib/writtenDrafts.mjs";
+import {watchWritten,draftAccess,canSendReview,exportWritten,importWritten,saveWritten,readWritten,writtenList,writtenSubmission,sectionLabel,writtenTarget} from "../lib/writtenDrafts.mjs";
 import {mediaSlot,mediaTarget} from "../lib/mediaSlot.mjs";
 import {languageNames} from "../lib/classicLabels";
 export default function ContributionDesk({hidden,editionKey,editions,title,languageLabel,trial,slug,onSaved}){
@@ -105,10 +105,16 @@ export default function ContributionDesk({hidden,editionKey,editions,title,langu
      frame.current?.scrollIntoView({block:"center"});
      handle({action:"list"});
    }
+   const stopWatching=watchWritten(window,isLoaded&&userId,editionKey,()=>{
+     if(!active)return;
+     try{respond({refreshOnly:true,list:writtenList(localStorage,userId,editionKey)})}
+     catch{respond({message:"Sürüm listesi yenilenemedi. Formdaki yazınız korunuyor."})}
+   });
    window.addEventListener("hashchange",navigate);
    if(writtenTarget(location.hash)||mediaTarget(location.hash))navigate();else handle({action:"list"});
    return ()=>{
      active=false;
+     stopWatching();
      window.removeEventListener("hashchange",navigate);
      window.removeEventListener("message",listen);
    };
