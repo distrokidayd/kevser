@@ -1,7 +1,7 @@
 "use client";
 
 import { useUser } from "@clerk/nextjs";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 export default function CreateProfile() {
   const { user, isSignedIn, isLoaded } = useUser();
@@ -22,4 +22,39 @@ export default function CreateProfile() {
   }, [isLoaded, isSignedIn, user]);
 
   return null;
+}
+
+export function PreviewProfile(){
+ const {isLoaded,isSignedIn,user}=useUser();
+ if(!isLoaded||!isSignedIn||!user)return null;
+ return <TestAccount key={user.id} id={user.id}/>;
+}
+function TestAccount({id}){
+ const [state,set]=useState("loading");
+ useEffect(()=>{
+   const controller=new AbortController();
+   fetch("/api/get-my-profile",{cache:"no-store",signal:controller.signal}).then(async r=>{
+     const d=await r.json();
+     if(controller.signal.aborted)return;
+     set(r.ok&&d.success?(d.profile?"ready":"new"):"error");
+   }).catch(()=>{if(!controller.signal.aborted)set("error")});
+   return ()=>controller.abort();
+ },[]);
+ async function create(){
+   set("saving");
+   try{
+     const r=await fetch("/api/create-profile",{method:"POST",headers:{"Content-Type":"application/json"},
+       body:JSON.stringify({action:"create-test-profile",account:id})});
+     const d=await r.json();
+     set(r.ok&&d.ok&&d.data?.[0]?.id===id?"ready":"error");
+   }catch{set("error")}
+ }
+ return <aside style={{background:"#fff5de",color:"#173843",padding:"14px 5%"}} aria-live="polite">
+   <strong>Korumalı önizleme · </strong>
+   {state==="ready"?"Deneme profilin hazır. Yalnızca örnek bilgiler kullan.":
+    state==="new"?<>Yalnızca test hesabıyla devam et. Oturum kimliğin ve rastgele bir takma ad kaydedilir. Adın ve e-posta adresin aktarılmaz.{" "}
+    <button type="button" onClick={create}>Deneme profili oluştur</button></>:
+    state==="error"?"Profil doğrulanamadı. Oturumunu kontrol edip sayfayı yenile.":
+    state==="saving"?"Deneme profili oluşturuluyor…":"Deneme profili kontrol ediliyor…"}
+ </aside>;
 }

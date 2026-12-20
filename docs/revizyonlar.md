@@ -463,3 +463,7 @@ Yeni önizleme profili oturum kimliğiyle eşleşiyor. Hesaptan ad ve e-posta ak
 ## 20 Aralık 2026 · Studio K02–K03 dosya doğrulama
 
 `python scripts/checkStudioBundle.py <paket.zip>` iki gerçek deneme EPUB’unun ham dosya özetini, istek ve tekrar kimliklerini, metinleri, sırayı, 12. rubai dizinini ve dönüş bağlantısını doğruladı. Değiştirilmiş bölüm ve değiştirilmiş dosya reddedildi. EPUBCheck raporu Studio’dan geldi. Sitede EPUBCheck yeniden çalıştırılmadı. Canlı bağ kurulmadı. Sırada test oturumları ve otomatik kayıt işlemlerinin ayrımı var.
+
+## 20 Aralık 2026 · Giriş ve deneme profili
+
+Önizlemede giriş otomatik profil oluşturmaz. Profil sayfasındaki işlem oturum kimliğini ve takma ad kullanımını açıklar. Sunucu boş isteği ve hesap değişikliğinden sonra eski hesaptan gelen isteği reddeder. Önizleme profil sorgusu e-posta döndürmez. Bu adım tek başına hesabın deneme hesabı olduğunu kanıtlamaz. Gerçek hesap kullanılmadı. 293 test geçti. Sırada ayrı test oturumu doğrulanmadan diğer yazma yollarının çalışıp çalışmadığını denetlemek var.

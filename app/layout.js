@@ -16,7 +16,7 @@ export default function RootLayout({ children }) {
       <html lang="tr">
         <body style={{ margin: 0, background: "black" }}>
           <LanguageProvider trial={trial}>
-            {!trial&&<CreateProfile />}
+            {!trial&&process.env.VERCEL_ENV!=="preview"&&<CreateProfile />}
             <Navbar />
             {children}
           </LanguageProvider>

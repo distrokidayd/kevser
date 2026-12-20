@@ -20,7 +20,7 @@ export async function GET() {
 
     const { data, error } = await supabase
       .from("profiles")
-      .select("*")
+      .select(process.env.VERCEL_ENV==="preview"?"id,username,site_language,native_language,known_languages,role":"*")
       .eq("id", userId)
       .maybeSingle();
 
@@ -36,7 +36,7 @@ export async function GET() {
       profile: data || null,
       role: data?.role || "user",
       isPublisher: data?.role === "publisher",
-    });
+    },{headers:{"Cache-Control":"private, no-store"}});
   } catch (err) {
     return Response.json(
       { success: false, error: err.message },

@@ -13,3 +13,7 @@ export function previewProfile(userId,aliasId){
  if(typeof userId!=="string"||!userId.trim())return null;
  return {id:userId,email:null,username:"Deneme-"+aliasId.slice(0,8)};
 }
+
+export function explicitPreviewRequest(userId,input){
+ return typeof userId==="string"&&!!userId.trim()&&input?.action==="create-test-profile"&&input.account===userId;
+}
