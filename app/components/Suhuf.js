@@ -55,10 +55,11 @@ function Profile({handle,userId}){
      const d=await r.json();
      if(!signal.aborted){
        if(!handle&&!d.offline&&d.viewer!==userId)throw Error("Oturum değişti. Sayfayı yenileyin.");
+       if(handle)tell("");
        trial(!!d.offline);
        set(handle?d:{...initial,...d.page,items:d.items||[]});
      }
-   }).catch(e=>{if(!signal.aborted)tell(e.message)});
+   }).catch(e=>{if(!signal.aborted){if(handle)set(null);tell(e.message)}});
    },()=>flushSync(()=>{set(null);tell("");jump(null)}));
  },[handle]);
  useEffect(()=>{
@@ -66,9 +67,8 @@ function Profile({handle,userId}){
    function follow(){
      const hash=window.location.hash;
      const target=sharedTarget(page,hash);
-     jump(hash?{hash,found:!!target}:null);
-     choose(target?.section||null);
-     expand(!!target);
+     jump(old=>!hash?null:old?.hash===hash&&old.found===!!target?old:{hash,found:!!target});
+     if(hash){choose(target?.section||null);expand(!!target)}
    }
    follow();
    window.addEventListener("hashchange",follow);
@@ -173,7 +173,7 @@ function Profile({handle,userId}){
      update({items:[saved,...page.items.filter(i=>i.key!==saved.key)]});write(null);expand(true);
    }}/>}
    <div className={s.feed} data-two={page.two}>
-    {(all?items:items.slice(0,6)).map(i=><article key={i.key} id={i.section+"-"+i.key}>
+    {(all?items:items.slice(0,6)).map(i=><article key={i.section+"-"+i.key} id={i.section+"-"+i.key}>
      <small>{i.pinned?"★ Sabit · ":""}{(i.section==="posts"||i.network)&&!i.published?"Taslak · ":""}{kinds[i.kind]||tabs[i.section]} {i.added&&" · "+new Date(i.added).toLocaleDateString("tr-TR")}</small>
      <h2 dir="auto">{i.title}</h2><SuhufMedia item={i}/>{i.kind==="quote"?<blockquote dir="auto">{i.body}</blockquote>:<p dir="auto">{i.body}</p>}
      {i.section==="works"&&i.editions?.map(e=><p key={e.id+e.role}>

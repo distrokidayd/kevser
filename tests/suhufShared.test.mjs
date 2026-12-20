@@ -74,3 +74,33 @@ test("Share options carry only the canonical public profile or exact tab anchor"
    }
  }
 });
+
+test("Suhuf sekmesine dönünce gizlenen içerik yeniden denetlenir, sahibin düzenlemesi korunur",()=>{
+ for(const handle of ["ada",null]){
+   const events=new EventTarget(),requests=[];
+   events.document=new EventTarget();
+   let cleared=0;
+   const stop=watchSuhuf(handle,events,signal=>requests.push(signal),()=>cleared++);
+   function switchTab(hidden){
+     events.document.hidden=hidden;
+     events.document.dispatchEvent(new Event("visibilitychange"));
+   }
+   switchTab(true);
+   assert.equal(requests[0].aborted,!!handle);
+   assert.equal(cleared,0);
+   switchTab(false);switchTab(false);
+   assert.equal(requests.length,handle?2:1);
+   assert.equal(requests.at(-1).aborted,false);
+   stop();
+   switchTab(true);switchTab(false);
+   assert.equal(requests.length,handle?2:1);
+ }
+});
+test("Aynı aktarımın iki sekmesi ayrı adresler taşır ve gizlenen kopya açılamaz",()=>{
+ const origin="https://example.test";
+ const links=[post,source].map(item=>new URL(suhufShareLinks(origin,"ada",item).url).hash);
+ assert.notEqual(...links);
+ const updated={...page,tabs:["youtube"]};
+ assert.equal(sharedTarget(updated,links[0]),null);
+ assert.equal(sharedTarget(updated,links[1]),source);
+});

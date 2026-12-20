@@ -589,3 +589,7 @@ Sohbette veya duyuru yanıtlarında aşağı kaydıran okurun önceki sayfası, 
 ## 20 Aralık 2026 · Kitap grubunda Suhuf gizliliği
 
 İlişki bilgisi yalnız okur bir üye adını açınca isteniyor. Sekmeye dönülünce sohbet yenileniyor. Profil gizlendiğinde yenilemeyle bağlantı kalkıyor. Liste doğrulanamazsa eski adlar ve profil bağlantıları gizleniyor, taslak korunuyor. Misafir, farklı oturum ve görünürlüğü değişen sayfa denemeleri dahil 323 test geçti. Sonraki iş Suhuf sayfasında gizli sekme ve tekil katkıların paylaşım bağlantılarındaki görünürlüğünü denetlemek.
+
+## 20 Aralık 2026 · Suhuf bağlantıları ve gizlilik değişiklikleri
+
+Aynı aktarımın Suhuf ve kaynak sekmesindeki kartları ayrı paylaşım menüleri kullanıyor. Ziyaretçi tarayıcı sekmesine dönünce görünürlük tekrar kontrol ediliyor. Sayfa gizlenmişse veya yüklenemezse eski içerik kaldırılıyor. Sahip düzenleyicisindeki kaydedilmemiş değişiklikler bu yenilemenin dışında. 325 test geçti. Sırada Suhuf alıntılarının kaynağı gizlendiğinde metin ve medya bağlantılarının denetimi var.

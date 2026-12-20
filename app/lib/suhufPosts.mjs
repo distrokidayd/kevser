@@ -60,13 +60,19 @@ export function watchSuhuf(handle,events,load,clear){
  function show(event){
    if(event.persisted)refresh();
  }
+ function visibility(){
+   if(events.document.hidden)controller.abort();
+   else if(controller.signal.aborted)refresh();
+ }
  refresh();
  if(handle){
+   events.document?.addEventListener("visibilitychange",visibility);
    events.addEventListener("pagehide",hide);
    events.addEventListener("pageshow",show);
  }
  return ()=>{
    controller.abort();
+   events.document?.removeEventListener("visibilitychange",visibility);
    events.removeEventListener("pagehide",hide);
    events.removeEventListener("pageshow",show);
  };
