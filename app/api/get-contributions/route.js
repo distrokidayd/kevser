@@ -1,3 +1,4 @@
+import {editionRows} from "../../lib/readerMedia.mjs";
 import {centralProfiles,publicHandles} from "../../lib/readerSuhuf.mjs";
 import {sectionForEdition} from "../../lib/writtenDrafts.mjs";
 import {classicDb} from "../../lib/classicServer";
@@ -32,6 +33,8 @@ async function listComments(slug,edition) {
   const {userId}=await auth();
   let visible=visibleContributions(rows,userId);
   if(process.env.KEVSER_WRITTEN_V2==="enabled"){
+    try{visible=await editionRows(db,visible,edition)}
+    catch{return Response.json({ok:false,error:"Medya baskısı doğrulanamadı."},{status:503})}
     const metadata=new Map();
     for(let i=0;i<visible.length;i+=75){
       const {data,error}=await db.from("written_sections").select("contribution_id,origin,linked,title,summary,category,section").in("contribution_id",visible.slice(i,i+75).map(row=>row.id));

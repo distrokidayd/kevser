@@ -43,3 +43,25 @@ async function signEntry(db,entry){
   if(signed.error||!signed.data?.signedUrl)throw Error();
   return {url:signed.data.signedUrl,kind:entry.type,description:file.data.description,language:edition.data.language};
 }
+
+// Written links are processed separately. Media and its discussion stay on one edition.
+export async function editionRows(db,rows,edition,entry=row=>row){
+ const seen=new Set();
+ const unique=rows.filter(row=>{
+   const id=entry(row).id;
+   if(seen.has(id))return false;
+   seen.add(id);
+   return true;
+ });
+ if(!edition)return unique;
+ const media=unique.map(entry).filter(item=>["audio","video","image"].includes(item.type));
+ const excluded=new Set(media.map(item=>item.id));
+ for(let start=0;start<media.length;start+=75){
+   const ids=media.slice(start,start+75).map(item=>item.id);
+   const {data,error}=await db.from("contribution_media").select("contribution_id,edition_id")
+     .eq("edition_id",edition).in("contribution_id",ids);
+   if(error||!data)throw Error("MEDIA_EDITION");
+   for(const item of data)if(item.edition_id===edition)excluded.delete(item.contribution_id);
+ }
+ return unique.filter(row=>!excluded.has(entry(row).id));
+}

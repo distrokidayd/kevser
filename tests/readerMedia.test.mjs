@@ -76,3 +76,16 @@ test("Askıdaki veya başka kitaba, üyeye ya da baskıya bağlı dosya açılma
   assert.equal(await readerMedia(db,"platon-devlet",object),null);
   assert.equal(signed.length,0);
 });
+
+import {editionRows} from "../app/lib/readerMedia.mjs";
+test("Medya ve yanıtlar yalnız kaynak baskıda kalır, tekrarlar sıralamayı bozmaz",async()=>{
+ const rows=[{id:"1",type:"audio"},{id:"2",type:"commentary"},{id:"3",type:"video"},{id:"2",type:"commentary"},{id:"4",type:"image"}];
+ const db={from(){return this},select(){return this},eq(){return this},in(){return {data:[
+   {contribution_id:"1",edition_id:"246-en"},{contribution_id:"3",edition_id:"246-fa"}
+ ]}}};
+ assert.deepEqual((await editionRows(db,rows,"246-fa")).map(x=>x.id),["2","3"]);
+ const threads=rows.map(contributions=>({contributions}));
+ assert.deepEqual((await editionRows(db,threads,"246-en",t=>t.contributions)).map(t=>t.contributions.id),["1","2"]);
+ assert.deepEqual((await editionRows(db,rows,null)).map(x=>x.id),["1","2","3","4"]);
+ await assert.rejects(editionRows({...db,in(){return {error:true}}},rows,"246-fa"),/MEDIA_EDITION/);
+});

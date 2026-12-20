@@ -1,3 +1,4 @@
+import {editionRows} from "../../lib/readerMedia.mjs";
 import {databaseKey} from "../../lib/previewKey.mjs";
 import {attachReplyPeople} from "../../lib/replyPeople.mjs";
 import {replyMediaEnabled} from "../../lib/replyMedia.mjs";
@@ -25,7 +26,7 @@ export async function POST(req) {
       return Response.json({ ok: false, error: "Kitap bulunamadı" });
     }
 
-    const { data: threads, error } = await supabase
+    const { data: sourceThreads, error } = await supabase
       .from("discussion_threads")
       .select(`
         id,
@@ -49,8 +50,11 @@ export async function POST(req) {
       return Response.json({ ok: false, error: error.message });
     }
 
+    let threads=sourceThreads;
     const hidden=new Set();
     if(edition&&process.env.KEVSER_WRITTEN_V2==="enabled"){
+      try{threads=await editionRows(supabase,threads,edition,t=>t.contributions)}
+      catch{return Response.json({ok:false,error:"Medya baskısı doğrulanamadı."},{status:503})}
       for(let i=0;i<threads.length;i+=75){
         const ids=threads.slice(i,i+75).map(t=>t.contribution_id);
         const result=await supabase.from("written_sections").select("contribution_id,origin").in("contribution_id",ids);

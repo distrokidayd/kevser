@@ -543,3 +543,7 @@ Kitaplığım sekmesinde sayfa sahibi mühürlü eser sayısını ve ayarlarına
 ## 20 Aralık 2026 · Suhuf Eserlerim
 
 Eserlerim, klasikler kataloğunda doğrulanmış yazar ve çevirmen kayıtlarını aynı eser kartında topluyor. Her rol doğru dil ve baskıya bağlanıyor. Kitaplık ve Eserlerim gizleme seçimleri bağımsız. Gizli eser, kapalı sekme ve uyuşmayan adlar için kontroller eklendi. Çevirmen eşlemesi katalogdaki bilinen İngilizce çevirilerle sınırlı. 306 test geçti. Deneme baskı bağlantısı geri alındı. Sırada kitabın farklı baskılarına ait katkıların mükerrer gösterim ve sıralama denetimi var.
+
+## 20 Aralık 2026 · Baskılar arasında medya ve yanıt ayrımı
+
+Baskı seçili kitap sayfalarında ses, görüntü ve görsel katkıları ile bu katkıların yanıtları yalnız kaynak baskıda listeleniyor. Tekrarlanan kimlikler sıralama korunarak ayıklanıyor. Yazıların açıkça bağlandığı baskılar ve kitap genelindeki seçim hesabı değişmedi. Ayrı test veritabanında yapay ses ve görüntü kayıtlarının baskısı doğrulandı ve işlem geri alındı. 307 test ve yazılı baskı bağlantısı denemesi geçti. Sırada farklı baskıya aynı dosya yeniden gönderildiğinde gösterilen uyarının denetimi var.
