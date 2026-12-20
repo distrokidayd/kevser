@@ -551,3 +551,7 @@ Baskı seçili kitap sayfalarında ses, görüntü ve görsel katkıları ile bu
 ## 20 Aralık 2026 · Aynı medyanın farklı baskıya gönderilmesi
 
 Aynı üye dosyayı başka bir baskıya tekrar gönderdiğinde katkının yalnız ilk baskı seçimi altında göründüğünü ve yeni hak kullanılmadığını öğreniyor. Taslak korunuyor. Eşzamanlı gönderimlerde sadece yeni yüklenen kopya temizleniyor. 308 test geçti. Ayrı deneme veritabanında Yunanca ve İngilizce baskılara aynı ses kaydı kimliğiyle yapılan denemede ilk kayıt ve baskı değişmedi. İşlem geri alındı. Sırada medya dosyasını açarken baskı ve görünürlük kontrollerinin denetimi var.
+
+## 20 Aralık 2026 · Kitap sayfasında medya açma
+
+Güncel katkı kartı ve büyütülmüş görünüm seçili baskıyı oynatma isteğine ekliyor. Sunucu etkin katkı, kitap ve dosya eşleşmesine ek olarak gönderilen baskıyı da doğruluyor. Farklı baskıda geçici bağlantı oluşturulmuyor. Kitap genelindeki arşiv ve inceleme akışları kendi denetimlerini koruyor. Bu kontrol baskı tutarlılığı içindir. 309 test geçti. Sırada oturum değişiminde açık medya ve katkı taslaklarının denetimi var.

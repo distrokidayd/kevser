@@ -24,7 +24,7 @@ function ReplyPlayer({item}){
  const Player=item.media==="audio"?"audio":"video";
  return <Player controls playsInline preload="none" style={{width:"100%",maxHeight:480}} src={"/api/reply-media?id="+encodeURIComponent(item.id)}/>;
 }
-export default function ReaderBook({discussionLink=()=>null,title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,mainVote,round,showTranslations,people,replyPeople,removeItem,replyForm,authorForm,replyVote,retryReplies}){
+export default function ReaderBook({editionKey,discussionLink=()=>null,title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,mainVote,round,showTranslations,people,replyPeople,removeItem,replyForm,authorForm,replyVote,retryReplies}){
   const [windowState,move]=useState(null),[view,setView]=useState(null);
   const dialog=useRef(null),start=useRef(null),anchor=useRef(null);
   const total=rows.length;
@@ -83,7 +83,7 @@ export default function ReaderBook({discussionLink=()=>null,title,author,bookSlu
     </span>;
   }
   function replies(row){return groupSeries(rankedReplies(threads,row.id))}
-  function file(row,compact=false){return media&&["video","audio","image"].includes(row.type)?<ReaderMedia compact={compact} entry={row} slug={bookSlug}/>:null}
+  function file(row,compact=false){return media&&["video","audio","image"].includes(row.type)?<ReaderMedia edition={row.edition?undefined:editionKey} compact={compact} entry={row} slug={bookSlug}/>:null}
   function info(row){
     const {heading,copy}=cardPreview(row);
     return {name:row.author||(sample?"Siz":"Kevser okuru"),heading,copy,kind:row.category||({video:"Görüntü aktarımı",audio:"Ses",image:"Görsel",commentary:"Yazı"})[row.type]||row.type||"Yazı"}

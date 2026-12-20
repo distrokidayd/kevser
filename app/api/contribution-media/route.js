@@ -31,7 +31,7 @@ export async function GET(req){
     const query=new URL(req.url).searchParams;
     const file=query.has("report")
       ?await reportMedia(classicDb(),query.get("report"),(await auth()).userId,process.env)
-      :await readerMedia(classicDb(),query.get("book"),query.get("id"));
+      :await readerMedia(classicDb(),query.get("book"),query.get("id"),query.get("edition"));
     return file?Response.json(file,{headers}):new Response(null,{status:404,headers});
   }catch{
     return new Response(null,{status:503,headers});

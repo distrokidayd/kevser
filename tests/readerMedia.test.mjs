@@ -89,3 +89,14 @@ test("Medya ve yanıtlar yalnız kaynak baskıda kalır, tekrarlar sıralamayı 
  assert.deepEqual((await editionRows(db,rows,null)).map(x=>x.id),["1","2","3","4"]);
  await assert.rejects(editionRows({...db,in(){return {error:true}}},rows,"246-fa"),/MEDIA_EDITION/);
 });
+
+test("Baskıya ait medya için farklı baskı seçiliyken oynatma bağlantısı üretilmez",async()=>{
+  for(const kind of ["audio","video","image"]){
+    const {db,signed}=fixture(kind);
+    for(const edition of ["1497-grc","", "x".repeat(101)])
+      assert.equal(await readerMedia(db,"platon-devlet",id,edition),null);
+    assert.equal(signed.length,0);
+    assert.equal((await readerMedia(db,"platon-devlet",id,"1497-en")).language,"en");
+    assert.equal(signed.length,1);
+  }
+});

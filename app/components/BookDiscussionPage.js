@@ -351,7 +351,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
       <section style={styles.container}>
         {!isFullscreen && (
           <>
-            <ReaderBook discussionLink={row=>originDiscussion(row,editionKey,editions,lang,workUrl)} key={JSON.stringify([bookSlug,editionKey,userId])} {...{title,author,bookSlug,languageLabel,editionPanel,sample,published,issues,threads,showTranslations,round}}
+            <ReaderBook editionKey={editionKey} discussionLink={row=>originDiscussion(row,editionKey,editions,lang,workUrl)} key={JSON.stringify([bookSlug,editionKey,userId])} {...{title,author,bookSlug,languageLabel,editionPanel,sample,published,issues,threads,showTranslations,round}}
               removeItem={(row,r,close)=>removal&&(r||row).user_id===userId&&
                 canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
                 <RemoveReaderItem key={JSON.stringify([userId,row.id,r?.id])} main={row.id} reply={r?.id??null} onRemoved={()=>{
@@ -420,7 +420,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
               {matches[index-1]?.edition!==item.edition && <h3>{item.edition}. baskı</h3>}
               <p><strong dir="auto">{item.author||"Kevser üyesi"}</strong>{userId&&userId===item.user_id&&" · Sizin katkınız"}</p>
               {Object.hasOwn(mediaLabels,item.type)&&<strong>{mediaLabels[item.type]}</strong>}
-              {showMedia&&!trialVotes&&Object.hasOwn(mediaLabels,item.type)&&item.status==="active"&&<ReaderMedia entry={item} slug={bookSlug}/>}
+              {showMedia&&!trialVotes&&Object.hasOwn(mediaLabels,item.type)&&item.status==="active"&&<ReaderMedia edition={editionKey} entry={item} slug={bookSlug}/>}
               <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}} dir="auto">{item.content}</p>
               <small>Seçim puanı · {item.score}</small>
             </article>)}
@@ -508,7 +508,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
 
                       <div style={styles.commentText}>
                         {Object.hasOwn(mediaLabels,item.type)&&<strong>{mediaLabels[item.type]}</strong>}
-                        {showMedia&&!trialVotes&&Object.hasOwn(mediaLabels,item.type)&&item.status==="active"&&<ReaderMedia entry={item} slug={bookSlug}/>}
+                        {showMedia&&!trialVotes&&Object.hasOwn(mediaLabels,item.type)&&item.status==="active"&&<ReaderMedia edition={editionKey} entry={item} slug={bookSlug}/>}
                         {item.status==="suspended"?<p dir="auto">{item.content}</p>:<TranslatedContent contribution={item} />}
                       </div>
                     </div>
