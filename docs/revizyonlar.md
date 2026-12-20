@@ -633,3 +633,7 @@ Stüdyo, EPUB içindeki kapak görselini kitap adının üstünde gösteriyor. E
 ## 20 Aralık 2026 · Eski içindekiler ve yardımcı araç denemesi
 
 EPUB içindekileri okunamazsa stüdyo eski NCX başlıklarını, onlar da eksikse kitap sırasını kullanıyor. Eksik içindekilerin indirmede onarılmayacağı belirtiliyor. Chrome’da alt başlıklar, eksik dosya ve adsız bağlantı denendi. K01/K08 için hedef ve yol doğrulandı. K05 için iki dile ayrı örnek iş kimlikleri ortak günlüğe yazıldı. Yanlış dildeki iş kimliği ve eski kaynak reddedildi. Toplam 337 test geçti. Canlı aktarım yapılmadı. Sırada oturum değişiminde stüdyo taslaklarının hesaplar arasında görünmediğinin yeniden denetlenmesi var.
+
+## 20 Aralık 2026 · Stüdyoda hesap değişimi
+
+Yayıncı hesabı ile tarayıcı oturumu eşleşmediğinde plan kapansa da eski raf ve kişisel düzenleyici bağlantısı görünür kalabiliyordu. Artık doğrulama bitmeden çalışma masası açılmıyor. Hesap değiştiğinde yeni oturum için sunucu kontrolünü tekrarlayan yenileme düğmesi gösteriliyor. Plan, taslak ve bağlantı tek oturumdan belirleniyor. 338 test ve geçici Chrome profilinde örnek EPUB taslaklarının üye ayrımı geçti. Gerçek hesaba girilmedi. Sırada yayıncı başvurusunda ve şikâyet havuzunda oturum değişirken bekleyen işlemlerin denetimi var.

@@ -1,7 +1,7 @@
 "use client";
 import {useRouter} from "next/navigation";
 import {useEffect,useRef,useState,useTransition} from "react";
-import {studioPlanId,planKey,readPlan,savePlan,deadline,extensionOffer} from "../lib/studioPlan.mjs";
+import {studioPlanId,studioSession,readPlan,savePlan,deadline,extensionOffer} from "../lib/studioPlan.mjs";
 import catalog from "../lib/klasikler.json";
 import ReportReview from "../components/ReportReview";
 import {useAuth} from "@clerk/nextjs";
@@ -11,20 +11,21 @@ import s from "./studio.module.css";
 const menus=[["desk","Çalışma masası"],["pool","Havuz"],["earn","Gelirler"],["profile","Profil ve dosyalar"]];
 function dateText(ms){return new Date(ms).toLocaleString("tr-TR",{dateStyle:"medium",timeStyle:"short"})}
 export default function Studio(props){
- const {userId,isLoaded}=useAuth();
- const planId=planKey(props.account,props.demo,userId,isLoaded);
- return <Workspace key={planId||"pending"} {...props} planId={planId}/>;
+ const auth=useAuth();
+ const session=studioSession(props,auth);
+ if(!auth.isLoaded)return <p role="status">Stüdyo oturumu doğrulanıyor…</p>;
+ if(!session)return <section className={s.panel}><p role="alert">Oturum değişti. Stüdyoyu güncel hesabınla yeniden aç.</p>
+ <button className={s.primary} onClick={()=>window.location.reload()}>Oturumu yenile</button></section>;
+ return <Workspace key={session.planId} {...session} demo={props.demo} lang={props.lang} shelf={props.shelf}/>;
 }
-function Workspace({planId,lang="tr",account,ownerLink=null,demo=false,shelf}){
+function Workspace({planId,lang="tr",member,ownerLink=null,demo=false,shelf}){
  const books=demo?catalog:shelf;
  const router=useRouter();
  const [refreshing,transition]=useTransition();
  const [tab,tabTo]=useState("desk"),[query,setQuery]=useState(""),[request,setRequest]=useState(null),[job,setJob]=useState(null),[stored,setStored]=useState(false),[notice,say]=useState("");
  const desk=useRef(null),dirty=useRef(false);
- const {userId}=useAuth();
- const member=userId&&(demo||account===userId)?JSON.stringify([demo?"preview":"publisher",userId]):null;
  const [now,tick]=useState(Date.now);
- const storage=()=>demo&&!userId?sessionStorage:localStorage;
+ const storage=()=>demo&&!member?sessionStorage:localStorage;
  useEffect(()=>{
    if(!planId)return;
    function restore(){
@@ -71,7 +72,7 @@ function Workspace({planId,lang="tr",account,ownerLink=null,demo=false,shelf}){
  <div className={s.content}><header className={s.head}><div><p className={s.kicker}>Kevser Yayın Evi</p><h1>Yayıncı stüdyosu</h1></div>{ownerLink&&<a className={s.secondary} href={ownerLink} target="_blank" rel="noreferrer">Kitabımı düzenle ↗</a>}</header>
  {notice&&<p className={s.notice} role="status">{notice}</p>}
  <div hidden={tab!=="desk"}>
- {demo&&!userId&&planId&&<p>Misafir çalışma planı yalnızca bu sekmede tutulur.</p>}
+ {demo&&!member&&planId&&<p>Misafir çalışma planı yalnızca bu sekmede tutulur.</p>}
  {job&&!current&&<section className={s.notice} role="status">
    <h2>Planınızdaki baskı şu anda rafta yok</h2>
    <p>Baskı kodu {job.id} · {period.days} günlük plan · {dateText(period.end)}</p>
