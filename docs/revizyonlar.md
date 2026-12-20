@@ -701,3 +701,7 @@ Kitap sekmesine geri dönüldüğünde toplam katkı sayısı değişmemiş olsa
 ## 20 Aralık 2026 · Popüler kitaplarda seçim örneği
 
 Örnek kitabın 2. baskı kapağı açılınca 90 katkıdan kaçının puan eşiğini geçtiği kaydırıcıyla denenebiliyor. 39’dan 40’a geçildiğinde seçim başlıyor. 41 ve üzerinde de değerlendirme sayısı 20 kalıyor. Örnek sayılar ve üyenin deneme notları ayrı tutuluyor. Gerçek seçim kayıtlarına yazılmıyor. 354 test geçti. Sırada popüler örneklerde kitap sohbeti ve etkinlik akışının test verisinden ayrımını kontrol etmek var.
+
+## 20 Aralık 2026 · Örnek kitap sohbeti
+
+Popüler kitap örneklerinde sohbet ve etkinlik yanıtları yalnız açık sayfada tutuluyor. Oda sunucusuna istek yapılmıyor. Misafir adları maskeli görüyor. Giriş yapan üye örnek profil puanı sıfırken duyuruya yanıt verebiliyor ve etkinlik açmayı denerse 400 puan koşulunu görüyor. 355 test geçti. Sırada örnek yazı katkılarında uzun metin ve önizleme sayfalamasını incelemek var.

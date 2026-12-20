@@ -414,7 +414,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
 
   return (
     <main style={styles.page}>
-      {!isFullscreen&&<BookRoom key={JSON.stringify([userId,bookSlug])} {...{bookSlug,title,author,userId,relations}}/>}
+      {!isFullscreen&&<BookRoom sample={!!sample} key={JSON.stringify([userId,bookSlug,!!sample])} {...{bookSlug,title,author,userId,relations}}/>}
       <section style={styles.container}>
         {!isFullscreen && (
           <>

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {roomPerson,roomFeed,roomSessionMatches} from "../app/lib/roomPrivacy.mjs";
+import {exampleRoom,roomPerson,roomFeed,roomSessionMatches} from "../app/lib/roomPrivacy.mjs";
 const feed={signed:true,score:410,items:[{id:"a",member:"author",name:"Ad",body:"Metin",handle:"private",image_object:"secret"}]};
 const db=visible=>({from(){return this},select(){return this},eq(){return this},in(){return {data:[{member:"author",handle:"public_name",visible}]}}});
 test("Misafir kitap grubu ve duyurularda kimlik, profil, puan almaz",async()=>{
@@ -41,4 +41,17 @@ test("Sohbet kişi menüsü açılmadan ilişki sorgusu başlatmaz, gizlenen say
    assert.deepEqual(roomPerson(updated,updated.items[0],"viewer",true),{name:"Ad",target:"author"});
  }
  assert.equal(roomPerson({...page,signed:false},item,"viewer",true),null);
+});
+
+test("Örnek odada sohbet ve etkinlik yanıtları ayrılır, misafir yerel mesajları görmez",()=>{
+ const rows=[{id:"local-0",kind:"chat",body:"Merhaba"},{id:"local-1",kind:"answer",body:"Katılırım"}];
+ const events=exampleRoom("event","demo",rows);
+ assert.equal(events.items[0].replies,1);
+ assert.match(roomScoreWarning("event",events.score),/400/);
+ assert.equal(roomScoreWarning("answer",events.score),"");
+ assert.deepEqual(exampleRoom("answer","demo",rows).items.map(x=>x.body),["Katılırım"]);
+ assert.equal(exampleRoom("chat","demo",rows).items[0].body,"Merhaba");
+ assert.deepEqual(exampleRoom("chat",null,rows).items.map(x=>x.name),["***"]);
+ assert.equal(exampleRoom("answer",null,rows).items.length,0);
+ assert.equal(exampleRoom("event",null,rows).items[0].replies,0);
 });

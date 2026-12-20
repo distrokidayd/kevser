@@ -31,3 +31,10 @@ export function roomPerson(feed,item,viewer,expanded){
    person.href="/@"+item.handle;
  return person;
 }
+
+export function exampleRoom(kind,member,posts){
+ const seed={id:"example",created_at:"2026-12-20T12:00:00Z",name:member?"Deniz":"***"};
+ const items=kind==="event"?[{...seed,title:"Okuma buluşması",body:"Pazartesi saat 19.00’da ilk bölümü birlikte konuşalım.",replies:posts.filter(p=>p.kind==="answer").length}]:
+   [...posts.filter(p=>p.kind===kind).map(p=>({...p,name:"Siz"})),...(kind==="chat"?[{...seed,body:"Kitabın ilk bölümünde hangi cümle sizi durup düşünmeye çağırdı?"}]:[])];
+ return {example:true,signed:!!member,viewer:member||null,score:member?0:null,items:member?items:items.filter(m=>m.id===seed.id).map(m=>({...m,replies:0}))};
+}

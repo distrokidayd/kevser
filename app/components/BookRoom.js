@@ -3,7 +3,7 @@ import {useState,useRef,useEffect} from "react";
 import {localEventTimes,eventLabel} from "../lib/eventTime.mjs";
 import {SignInButton} from "@clerk/nextjs";
 import {eventContext,answerLabel,readingWindow,eventPosition,restoreEvent,roomDraftKey,updateRoomDraft} from "../lib/roomHistory.mjs";
-import {roomPerson,roomSessionMatches,roomScoreWarning} from "../lib/roomPrivacy.mjs";
+import {exampleRoom,roomPerson,roomSessionMatches,roomScoreWarning} from "../lib/roomPrivacy.mjs";
 import {Controls} from "./ReaderPeople";
 import s from "./bookRoom.module.css";
 
@@ -29,7 +29,8 @@ function RoomContent({m,book}){
  </>;
 }
 
-export default function BookRoom({bookSlug:book,title,author,userId,relations}){
+export default function BookRoom({sample=false,bookSlug:book,title,author,userId,relations}){
+ const examples=useRef([]);
  const attempts=useRef(new WeakMap()),sending=useRef(false);
  const panel=useRef(null);
  const [open,toggle]=useState(false),[tab,change]=useState("chat"),[event,select]=useState(null);
@@ -59,6 +60,10 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
  const query=new URLSearchParams({book,kind,before:cursors.at(-1)||"",event:event?.id||""}).toString();
  useEffect(()=>{
    if(!open)return;
+   if(sample){
+     setFeed({...exampleRoom(kind,userId,examples.current),query});
+     return;
+   }
    const ctrl=new AbortController();
    let pending=false,first=null,held=null;
    async function page(before,anchor){
@@ -105,7 +110,7 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
    document.addEventListener("visibilitychange",resume);
    const timer=setInterval(resume,15000);
    return ()=>{document.removeEventListener("visibilitychange",resume);clearInterval(timer);ctrl.abort()};
- },[open,query,tick,userId,kind,cursors.length]);
+ },[sample,open,query,tick,userId,kind,cursors.length]);
  const origin=useRef(null),returning=useRef(null);
  function go(next,item=null,button=null){
    if(!item&&!event&&next===tab)return;
@@ -120,6 +125,14 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
  async function send(e){
    e.preventDefault();
    if(busy||sending.current||scoreWarning)return;
+   if(sample){
+     if(!userId||kind==="event")return;
+     const body=draft.body?.trim();
+     if(!body){warn("Bir mesaj yazın.");return}
+     examples.current.unshift({id:"local-"+examples.current.length,kind,body,created_at:new Date().toISOString()});
+     edit(null);warn("");refresh(n=>n+1);panel.current.scrollTop=0;
+     return;
+   }
    const form=e.currentTarget,data=new FormData(form);
    sending.current=true;lock(true);warn("");
    try{
@@ -177,6 +190,7 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
     {current?.held&&<button className={s.gold} type="button" disabled={busy} onClick={()=>{panel.current.scrollTop=0;refresh(n=>n+1)}}>↑ Yeni mesajlar</button>}
     <button aria-label="Kapat" onClick={()=>panel.current.close()}>×</button></header>
    <nav>{["chat","event"].map(t=><button disabled={busy} key={t} onClick={()=>go(t)} aria-pressed={t===tab}>{t==="chat"?"Kitap Grubu":"Etkinlik / Duyuru"}</button>)}</nav>
+   {sample&&<p>Örnek sohbet · Mesajlar yalnızca size görünür ve sayfa yenilenince silinir.{userId?" Örnek profil puanı 0.":""}</p>}
    {event&&<>
      <button disabled={busy} onClick={()=>go("event")}>← Duyurulara dön</button>
      <details key={event.id}>
@@ -186,7 +200,7 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
    </>}
    {error&&<p role="alert">{error}</p>}
    {current?.signed&&kind==="event"&&(writing||showScore)&&<div aria-live="polite">
-     {scoreWarning?<p role="alert">{scoreWarning} <button type="button" onClick={()=>refresh(n=>n+1)}>Puanı yenile</button></p>:
+     {scoreWarning?<p role="alert">{scoreWarning} {!sample&&<button type="button" onClick={()=>refresh(n=>n+1)}>Puanı yenile</button>}</p>:
        <p>Profil puanınız {current.score} · Etkinlik oluşturabilirsiniz.</p>}
    </div>}
    {!current?!error&&<p>Yükleniyor…</p>:<>
@@ -213,7 +227,7 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
         <input {...field("link")} aria-label="Bağlantı" type="url" placeholder="https://…"/>
        </>}
        <textarea {...field("body")} required placeholder={kind==="chat"?"Kitap grubuna yaz…":kind==="event"?"Duyurunu yaz…":"Yanıtını yaz…"} aria-label="Mesaj"/>
-       <button className={s.gold} disabled={busy||!!scoreWarning||!!draft.start&&!instant}>Gönder</button>
+       <button className={s.gold} disabled={busy||!!scoreWarning||!!draft.start&&!instant}>{sample?"Örneğe ekle":"Gönder"}</button>
        {writing&&<button type="button" disabled={busy} onClick={()=>compose(false)}>Kapat</button>}
        {drafts.has(draftKey)&&<><button type="button" disabled={busy} onClick={()=>{
          if(window.confirm("Bu taslak silinsin mi?")){edit(null);warn("");compose(false)}
@@ -223,7 +237,7 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
     {!current.offline&&!current.items.length&&<p>{cursors.length?"Bu sayfada başka kayıt yok.":event?"Bu duyuruya henüz yanıt verilmedi.":"Henüz gönderi yok."}</p>}
     {current.items.map(m=><article key={m.id}>
      <time>{new Date(m.created_at).toLocaleString("tr-TR")}</time>
-     <RoomMember feed={current} item={m} userId={userId} relations={relations}/>
+     {sample?<strong>{m.name}</strong>:<RoomMember feed={current} item={m} userId={userId} relations={relations}/>}
      <RoomContent m={m} book={book}/>
      {kind==="event"&&<button disabled={busy} data-event={m.id} onClick={e=>go("event",m,e.currentTarget)}>{answerLabel(drafts,userId,book,m)}</button>}
     </article>)}
