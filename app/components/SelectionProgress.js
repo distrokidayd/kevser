@@ -1,21 +1,18 @@
 "use client";
+import {readSelectionProgress} from "../lib/editionShelf.mjs";
 import {useEffect,useState} from "react";
 
 export default function SelectionProgress({bookSlug,revision,onRound}) {
   const [round,setRound] = useState(null);
   const [retry,setRetry] = useState(0);
   useEffect(() => {
-    onRound?.(null);
-    const controller = new AbortController();
-    fetch("/api/book-selection?book="+encodeURIComponent(bookSlug), {signal:controller.signal})
-      .then(async response => {
-        if (!response.ok) throw Error();
-        const data = await response.json();
-        if (!controller.signal.aborted) {setRound(data);onRound?.(data)}
-      })
-      .catch(() => {if (!controller.signal.aborted) setRound(false)});
-    return () => controller.abort();
-  }, [bookSlug,revision,retry]);
+    const controller=new AbortController();
+    readSelectionProgress(bookSlug,controller.signal,data=>{
+      setRound(data);
+      onRound?.(data||null);
+    });
+    return ()=>controller.abort();
+  }, [bookSlug,revision,retry,onRound]);
   if (round === false) return <button onClick={()=>setRetry(n=>n+1)}>Baskı bilgisini yeniden yükle</button>;
   if (!round||onRound) return null;
   return <section aria-label="Sonraki baskı" style={{padding:"18px 22px",background:"#f7f4ea",color:"#183d36",borderRadius:14,marginBottom:18}}>

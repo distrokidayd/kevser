@@ -693,3 +693,7 @@ Katkılar yeniden yüklendiğinde büyütülmüş kart, ayrıntılar ve baskı l
 ## 20 Aralık 2026 · Kitap sekmesine dönüş
 
 Sekme görünür olduğunda veya tarayıcı geri dönüşte sayfayı belleğinden açtığında katkılarla yanıtlar yeniden isteniyor. Bu işlem taslak alanlarını sıfırlamıyor. Aynı dönüşte gelen iki tarayıcı olayı birleştiriliyor. Hesap ve baskı değişiminde eski isteklerin yanıtları yok sayılıyor. 352 test geçti. Tarayıcı olayları yapay olarak sınandı. Sırada puan ve seçim ilerlemesi göstergelerinin katkı sayısı sabitken de yenilenmesini doğrulamak var.
+
+## 20 Aralık 2026 · Kitaba dönüşte seçim göstergesi
+
+Kitap sekmesine geri dönüldüğünde toplam katkı sayısı değişmemiş olsa da nitelikli katkı sayısı ve baskı eşiği tekrar alınıyor. Geciken eski sonuçlar yeni sayıyı değiştirmiyor. 90 katkıdan 39 yerine 40 tanesinin eşiği geçtiği yapay örnek, toplam 353 test ve iki yalıtılmış seçim denemesi geçti. Sonraki adım popüler kitaplarda baskı ilerlemesi ve örnek verilerin gerçek seçim kayıtlarından ayrımını kontrol etmek.

@@ -167,6 +167,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
 
   useEffect(() => {
     if(sample||showTranslations)return;
+    setRound(null);
     setComments([]);
     setThreads([]);
     allowRemoval(false);allowReplyMedia(false);allowReplyVotes(false);allowAuthor(false);
@@ -174,6 +175,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
     loadComments();
     loadThreads().catch(()=>{});
     const stop=watchReaderReturn(window,document,()=>{
+      refreshVotes(n=>n+1);
       loadComments(true);
       loadThreads().catch(()=>{});
     });

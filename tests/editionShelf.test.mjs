@@ -18,3 +18,21 @@ test("No duplicate published cover while the progress request refreshes",()=>{
  assert.equal(result.current,4);
  assert.equal(result.progress,null);
 });
+
+import {readSelectionProgress} from "../app/lib/editionShelf.mjs";
+test("Katkı sayısı sabitken yeni nitelikli puan okunur, geciken eski yanıt yok sayılır",async()=>{
+ const first=new AbortController(),next=new AbortController(),results=[];
+ const receive=data=>results.push(data);
+ let finish;
+ const delayed=readSelectionProgress("platon-devlet",first.signal,receive,()=>new Promise(resolve=>{finish=resolve}));
+ first.abort();
+ const response=waiting=>({ok:true,json:async()=>({edition:2,waiting,threshold:40,remaining:40-waiting,total:90})});
+ let options;
+ await readSelectionProgress("platon-devlet",next.signal,receive,async(url,init)=>{options=init;return response(40)});
+ finish(response(39));await delayed;
+ assert.equal(options.cache,"no-store");
+ assert.deepEqual(results.map(r=>r.waiting),[40]);
+ assert.equal(editionShelf(results[0],[]).progress.remaining,0);
+ await readSelectionProgress("platon-devlet",next.signal,receive,async()=>({ok:false}));
+ assert.equal(results.at(-1),false);
+});

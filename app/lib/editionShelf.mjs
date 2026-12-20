@@ -18,3 +18,14 @@ export function editionShelf(round,published){
  const progress=round&&round.edition>latest?round:null;
  return {archive,current:progress?.edition??latest+1,progress};
 }
+
+export async function readSelectionProgress(bookSlug,signal,receive,request=fetch){
+  try{
+    const response=await request("/api/book-selection?book="+encodeURIComponent(bookSlug),{signal,cache:"no-store"});
+    if(!response.ok)throw Error();
+    const data=await response.json();
+    if(!signal.aborted)receive(data);
+  }catch{
+    if(!signal.aborted)receive(false);
+  }
+}
