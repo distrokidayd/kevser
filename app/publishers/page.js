@@ -1,8 +1,15 @@
 "use client";
+import {useAuth} from "@clerk/nextjs";
 
 import { useEffect, useState } from "react";
 
 export default function PublisherPanel() {
+  const {isLoaded,userId}=useAuth();
+  if(!isLoaded)return <p role="status">Oturum doğrulanıyor…</p>;
+  if(!userId)return <p>Panele erişmek için giriş yapın.</p>;
+  return <MemberPanel key={userId} userId={userId}/>;
+}
+function MemberPanel({userId}) {
   const [activeTab, setActiveTab] = useState("dashboard");
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -11,7 +18,7 @@ export default function PublisherPanel() {
     try {
       setLoading(true);
 
-      const res = await fetch("/api/get-reports");
+      const res = await fetch("/api/get-reports",{cache:"no-store",headers:{"x-kevser-member":userId}});
       const data = await res.json();
 
       if (data.success) {
@@ -33,6 +40,7 @@ export default function PublisherPanel() {
       const res = await fetch("/api/vote-report", {
         method: "POST",
         headers: {
+          "x-kevser-member":userId,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({

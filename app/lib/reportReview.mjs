@@ -45,3 +45,8 @@ export function reportReview(row,member,admin,now=Date.now(),publisher=false){
       && !row.admin_decision && !row.admin_decided_at && yes<2 && no<2,
     deadline:window?.end,appeal:appeal?{id:appeal.id,reason:appeal.reason,status:appeal.status}:null};
 }
+
+// This header only detects a stale tab. Server authentication still supplies the actor.
+export function sameReviewMember(request,userId){
+  return !!userId&&request.headers.get("x-kevser-member")===userId;
+}

@@ -36,11 +36,12 @@ export default function PublisherForm({demo=false,user,onSent,demoAgreement}){
      finish({name:values.get("fullName"),reason:values.get("reason"),agreement,url,acceptedAt:new Date().toISOString()});
      return;
    }
+   if(!user?.id){tell("Oturum değişti. Sayfayı yenileyin.");return}
    const body=new FormData(e.currentTarget);
    body.set("agreement",agreement);
    wait(true);tell("");
    try{
-     const r=await fetch("/api/publisher/apply",{method:"POST",body});
+     const r=await fetch("/api/publisher/apply",{method:"POST",headers:{"x-kevser-member":user.id},body});
      const result=await r.json();
      if(!r.ok||!result.success){tell(result.error||"Başvuru kaydedilemedi.");return}
      onSent();

@@ -4,7 +4,10 @@ import {useEffect,useState} from "react";
 import ReaderMedia from "./ReaderMedia";
 
 export default function ReportReview(){
-  const {userId}=useAuth();
+  const {userId,isLoaded}=useAuth();
+  return isLoaded&&userId?<MemberReview key={userId} userId={userId}/>:null;
+}
+function MemberReview({userId}){
   const [snapshot,setSnapshot]=useState(null);
   const [revision,refresh]=useState(0);
   const [choice,choose]=useState(null);
@@ -15,7 +18,7 @@ export default function ReportReview(){
     setBusy(true);
     tell("");
     try{
-      const response=await fetch(choice.appealId?"/api/admin/resolve-appeal":"/api/vote-report",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(choice)});
+      const response=await fetch(choice.appealId?"/api/admin/resolve-appeal":"/api/vote-report",{method:"POST",headers:{"x-kevser-member":userId,"Content-Type":"application/json"},body:JSON.stringify(choice)});
       const data=await response.json();
       if(choice.appealId){
         tell(data.success?(data.status==="accepted"?"İtiraz kabul edildi. Katkı yeniden görünür.":"İtiraz reddedildi. Katkı askıda kaldı."):data.error);
@@ -28,7 +31,7 @@ export default function ReportReview(){
   useEffect(()=>{
     if(!userId)return;
     const controller=new AbortController();
-    fetch("/api/get-reports",{cache:"no-store",signal:controller.signal}).then(async res=>{
+    fetch("/api/get-reports",{cache:"no-store",headers:{"x-kevser-member":userId},signal:controller.signal}).then(async res=>{
       if([401,403].includes(res.status)){
         if(!controller.signal.aborted)setSnapshot(null);
         return;

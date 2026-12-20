@@ -637,3 +637,7 @@ EPUB içindekileri okunamazsa stüdyo eski NCX başlıklarını, onlar da eksiks
 ## 20 Aralık 2026 · Stüdyoda hesap değişimi
 
 Yayıncı hesabı ile tarayıcı oturumu eşleşmediğinde plan kapansa da eski raf ve kişisel düzenleyici bağlantısı görünür kalabiliyordu. Artık doğrulama bitmeden çalışma masası açılmıyor. Hesap değiştiğinde yeni oturum için sunucu kontrolünü tekrarlayan yenileme düğmesi gösteriliyor. Plan, taslak ve bağlantı tek oturumdan belirleniyor. 338 test ve geçici Chrome profilinde örnek EPUB taslaklarının üye ayrımı geçti. Gerçek hesaba girilmedi. Sırada yayıncı başvurusunda ve şikâyet havuzunda oturum değişirken bekleyen işlemlerin denetimi var.
+
+## 20 Aralık 2026 · Yayıncı başvurusu ve şikâyet oturumu
+
+Başvuru, şikâyet listesi, yayıncı oyu ve itiraz kararı için formu açan hesap sunucudaki oturumla karşılaştırılıyor. Hesap değişmişse istek işlemden önce reddediliyor. Yönetim ve yayıncı panelleri ile inceleme penceresi hesap değişince eski seçimleri bırakıyor. Yetki kaynağı sunucudaki oturum. 339 test geçti. Gerçek başvuru, oy veya karar gönderilmedi. Sırada yönetici tarafındaki yayıncı başvuru listesi, sesli kabul kaydı ve karar formunun hesap değişimi denetimi var.

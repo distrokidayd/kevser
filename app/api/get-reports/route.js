@@ -1,13 +1,15 @@
+import {sameReviewMember} from "../../lib/reportReview.mjs";
 import {databaseKey} from "../../lib/previewKey.mjs";
 import { createClient } from "@supabase/supabase-js";
 import {auth} from "@clerk/nextjs/server";
 import {reportReview,reportFields,reviewMediaType} from "../../lib/reportReview.mjs";
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 
-export async function GET() {
+export async function GET(req) {
   try {
     const {userId}=await auth();
     if(!userId)return Response.json({success:false,error:"Giriş gerekli."},{status:401});
+    if(!sameReviewMember(req,userId))return Response.json({success:false,error:"Oturum değişti. Sayfayı yenileyin."},{status:409});
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL,
       databaseKey(process.env)

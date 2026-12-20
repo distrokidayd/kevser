@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {reportReview} from "../app/lib/reportReview.mjs";
+import {reportReview,sameReviewMember} from "../app/lib/reportReview.mjs";
 
 const row={id:"r",contribution_id:"c",contributions:{user_id:"author",content:"text",status:"suspended"},
   appeals:[{contribution_id:"c",user_id:"wrong",reason:"wrong"},{contribution_id:"c",user_id:"author",reason:"private",status:"pending"}],
@@ -26,4 +26,11 @@ test("Yanıt, üst katkının metnini ve itirazını devralmaz",()=>{
   assert.equal(data.text,"answer");
   assert.equal(data.appeal,null);
   assert.equal(data.deadline,undefined);
+});
+
+test("Başvuru ve şikâyet işlemleri yalnız formu açan oturumla eşleşir",()=>{
+ const req=new Request("https://example.invalid",{headers:{"x-kevser-member":"a"}});
+ assert.equal(sameReviewMember(req,"a"),true);
+ for(const id of ["b",null,undefined,""])assert.equal(sameReviewMember(req,id),false);
+ assert.equal(sameReviewMember(new Request(req.url),"a"),false);
 });

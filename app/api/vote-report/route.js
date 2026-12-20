@@ -1,3 +1,4 @@
+import {sameReviewMember} from "../../lib/reportReview.mjs";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../lib/classicServer";
 
@@ -7,6 +8,7 @@ export async function POST(req){
   if(previewSealsOnly(process.env))return Response.json({ok:false,success:false,error:"Ortak önizlemede kayıt değiştirilemez."},{status:409});
   const {userId}=await auth();
   if(!userId)return fail(401,"Giriş gerekli.");
+  if(!sameReviewMember(req,userId))return fail(409,"Oturum değişti. Sayfayı yenileyin.");
   if(process.env.KEVSER_PUBLISHER_REVIEW!=="enabled")return fail(503,"Yayıncı oylaması bu ortamda henüz etkinleştirilmedi.");
   const body=await req.json().catch(()=>null);
   if(typeof body?.reportId!=="string"||!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(body.reportId)

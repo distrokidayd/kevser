@@ -1,4 +1,5 @@
 "use client";
+import {useAuth} from "@clerk/nextjs";
 import PublisherReview from "../components/PublisherReview";
 import SealIssuer from "../components/SealIssuer";
 import CatalogAdmin from "../components/CatalogAdmin";
@@ -7,6 +8,12 @@ import SelectionAdmin from "../components/SelectionAdmin";
 import { useEffect, useState } from "react";
 
 export default function AdminPanel() {
+  const {isLoaded,userId}=useAuth();
+  if(!isLoaded)return <p role="status">Oturum doğrulanıyor…</p>;
+  if(!userId)return <p>Panele erişmek için giriş yapın.</p>;
+  return <MemberPanel key={userId} userId={userId}/>;
+}
+function MemberPanel({userId}) {
   const [activeTab, setActiveTab] = useState("dashboard");
 
   const [applications, setApplications] = useState([]);
@@ -103,7 +110,7 @@ export default function AdminPanel() {
   const loadReports = async () => {
     try {
       setReportsLoading(true);
-      const res = await fetch("/api/get-reports");
+      const res = await fetch("/api/get-reports",{cache:"no-store",headers:{"x-kevser-member":userId}});
       const data = await res.json();
       if (data.success) setReports(data.reports || []);
     } catch (error) {
@@ -157,6 +164,7 @@ export default function AdminPanel() {
       const res = await fetch("/api/admin/resolve-appeal", {
         method: "POST",
         headers: {
+          "x-kevser-member":userId,
           "Content-Type": "application/json"
         },
         body: JSON.stringify({ appealId, action })
