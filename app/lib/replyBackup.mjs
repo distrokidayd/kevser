@@ -37,3 +37,10 @@ export function editReplyMetadata(drafts,mode,change){
  const next=typeof change==="function"?change(previous):change;
  return {...drafts,[mode]:next};
 }
+
+export function checkedReply(signal,response,result){
+ if(signal.aborted)return null;
+ if(!response.ok||result?.ok!==true||typeof result.thread_id!=="string"||!result.thread_id.trim())
+   return {ok:false,error:result?.error||"Kayıt doğrulanamadı. Yanıtları kontrol edin."};
+ return result;
+}

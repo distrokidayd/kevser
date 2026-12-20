@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {replyKey,saveReply,readReply,forgetReply} from "../app/lib/replyBackup.mjs";
+import {checkedReply,replyKey,saveReply,readReply,forgetReply} from "../app/lib/replyBackup.mjs";
 const store=()=>{const m=new Map();return {getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
 const draft={text:"🌹\n".repeat(6000),title:"Türkçe",summary:"Bir açıklama",language:"tr"};
 test("Reply backups never cross accounts, contributions or branches",()=>{
@@ -23,4 +23,26 @@ test("Old submission cannot erase a newer draft",()=>{
  assert.equal(forgetReply(s,key,second),true);
  assert.equal(readReply(s,key,{tr:true}),null);
  assert.throws(()=>saveReply({setItem(){throw Error("quota")}},key,draft),/quota/);
+});
+
+test("Kapanan formun geç gelen onayı aynı içerikli yeni taslağı silemez",async()=>{
+ const s=store(),key=replyKey("a","b"),controller=new AbortController();
+ const raw=saveReply(s,key,draft);
+ const pending=Promise.resolve({ok:true,thread_id:"thread"}).then(result=>{
+   const accepted=checkedReply(controller.signal,{ok:true},result);
+   if(accepted?.ok)forgetReply(s,key,raw);
+   return accepted;
+ });
+ controller.abort();
+ saveReply(s,key,draft);
+ assert.equal(await pending,null);
+ assert.equal(s.getItem(key),raw);
+});
+test("Yanıt ancak başarılı HTTP sonucu ve dizi kimliğiyle doğrulanır",()=>{
+ const {signal}=new AbortController();
+ const success={ok:true,thread_id:"thread"};
+ assert.equal(checkedReply(signal,{ok:true},success).ok,true);
+ assert.equal(checkedReply(signal,{ok:false},success).ok,false);
+ for(const body of [null,{ok:true},{ok:true,thread_id:" "},{error:"Oturum değişti."}])
+   assert.equal(checkedReply(signal,{ok:true},body).ok,false);
 });

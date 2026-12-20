@@ -1,13 +1,13 @@
 "use client";
 import {useAuth} from "@clerk/nextjs";
-import {replyMetadata,editReplyMetadata,replyKey,replySnapshot,saveReply,readReply,forgetReply} from "../lib/replyBackup.mjs";
+import {checkedReply,replyMetadata,editReplyMetadata,replyKey,replySnapshot,saveReply,readReply,forgetReply} from "../lib/replyBackup.mjs";
 import ReplyCapture from "./ReplyCapture";
 import {languageNames} from "../lib/classicLabels";
 import {languageCode} from "../lib/readingLanguage.mjs";
 import {useLanguage} from "../context/LanguageContext";
 import {replyPages} from "../lib/replyPages.mjs";
 import s from "./discussionReply.module.css";
-import {useState,useRef} from "react";
+import {useState,useRef,useLayoutEffect} from "react";
 
 export default function DiscussionReply(props){
   const {userId,isLoaded}=useAuth();
@@ -19,6 +19,8 @@ function ReplyForm({userId,contributionId,onSaved,rootId,allowed=true,mediaEnabl
   const [recording,setRecording]=useState(false),[backupNote,note]=useState("");
   const dialog=useRef(null);
   const requestId=useRef(null);
+  const pending=useRef(null);
+  useLayoutEffect(()=>()=>pending.current?.abort(),[]);
   const [text,setText]=useState("");
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
@@ -57,6 +59,10 @@ function ReplyForm({userId,contributionId,onSaved,rootId,allowed=true,mediaEnabl
   }
   async function submitMedia(){
     if(!allowed||!mediaEnabled||!files[mode]||busy||recording||loadingLanguage)return;
+    if(pending.current)return;
+    const controller=new AbortController();
+    pending.current=controller;
+    const {signal}=controller;
     setBusy(true);setError("");
     try{
       requestId.current??=crypto.randomUUID();
@@ -66,27 +72,33 @@ function ReplyForm({userId,contributionId,onSaved,rootId,allowed=true,mediaEnabl
       form.set("request",requestId.current);
       form.set("title",fields.title);form.set("summary",fields.summary);
       form.set("language",language);form.set("file",files[mode]);
-      const res=await fetch("/api/reply-media",{method:"POST",headers:{"x-kevser-media":"reply"},body:form});
-      const result=await res.json();
+      const res=await fetch("/api/reply-media",{method:"POST",signal,headers:{"x-kevser-media":"reply"},body:form});
+      const result=checkedReply(signal,res,await res.json());
+      if(!result)return;
       if(!result.ok){setError(result.error);return}
       requestId.current=null;keep(prev=>({...prev,[mode]:null}));edit(null);
       try{await onSaved(result.thread_id);dialog.current?.close()}
       catch{setError("Kaydedildi. Listeyi yenileyin.")}
-    }catch{setError("Kayıt doğrulanamadı. Yanıtları kontrol edin.")}
-    finally{setBusy(false)}
+    }catch{if(!signal.aborted)setError("Kayıt doğrulanamadı. Yanıtları kontrol edin.")}
+    finally{pending.current=null;if(!signal.aborted)setBusy(false)}
   }
   async function submit(event){
     event.preventDefault();
     if(mode!=="text"||loadingLanguage||!allowed||busy || !text.trim())return;
+    if(pending.current)return;
+    const controller=new AbortController();
+    pending.current=controller;
+    const {signal}=controller;
     setBusy(true);
     setError("");
     try{
       requestId.current??=crypto.randomUUID();
       const response=await fetch("/api/reply-discussion",{
-        method:"POST",headers:{"Content-Type":"application/json"},
+        method:"POST",signal,headers:{"Content-Type":"application/json"},
         body:JSON.stringify({member:userId,contribution_id:contributionId,root_reply_id:rootId,content:text,fields:{...fields,language},request_id:requestId.current})
       });
-      const result=await response.json();
+      const result=checkedReply(signal,response,await response.json());
+      if(!result)return;
       if(!result.ok){setError(result.error);return}
       try{forgetReply(sessionStorage,key,replySnapshot(key,{text,...fields,language}))}catch{}
       note("");setText("");edit({title:"",summary:"",language:""});setPage(null);
@@ -95,8 +107,8 @@ function ReplyForm({userId,contributionId,onSaved,rootId,allowed=true,mediaEnabl
         await onSaved(result.thread_id);
         dialog.current?.close();
       }catch{setError("Yanıt kaydedildi. Görmek için sayfayı yenileyin.")}
-    }catch{setError("Gönderim doğrulanamadı. Tekrar deneyin.")}
-    finally{setBusy(false)}
+    }catch{if(!signal.aborted)setError("Gönderim doğrulanamadı. Tekrar deneyin.")}
+    finally{pending.current=null;if(!signal.aborted)setBusy(false)}
   }
   return <>
     <button type="button" style={{background:"#244f96",color:"white",padding:"10px 14px",borderRadius:10,border:0,cursor:"pointer"}}
