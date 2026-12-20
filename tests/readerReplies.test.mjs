@@ -24,3 +24,18 @@ test("Yanıt yazma yalnızca giriş yapılan kaynak baskıdaki güncel katkıda 
  for(const patch of [{edition:2},{type:"translation"},{id:null}])
    assert.ok(!canShowReplyForm({...row,...patch},ctx));
 });
+
+import {suspendedReplies} from "../app/lib/readerReplies.mjs";
+test("Askıdaki yanıtlar sadece sahibinin ayrı listesinde görünür ve sıralama puanına katılmaz",()=>{
+ const rows=[
+   {id:"a",status:"active",user_id:"reader",score:5},
+   {id:"b",status:"suspended",user_id:"reader",score:100,appeal:{state:"open",end:10}},
+   {id:"c",status:"suspended",user_id:"other",score:22},
+   {id:"d",root_reply_id:"a",status:"suspended",user_id:"reader",score:70,appeal:{state:"sent"}}
+ ];
+ const threads=[{contribution_id:"main",discussion_replies:[...rows,rows[1]]}];
+ assert.deepEqual(suspendedReplies(threads,null),[]);
+ assert.deepEqual(suspendedReplies(threads,"reader").map(r=>r.id),["b","d"]);
+ assert.deepEqual(suspendedReplies(threads,"other").map(r=>r.id),["c"]);
+ assert.deepEqual(rankedReplies(threads,"main").map(r=>r.score),[5]);
+});

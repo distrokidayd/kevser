@@ -8,7 +8,7 @@ import {originDiscussion} from "../lib/readerLinks.mjs";
 import {workUrl} from "../lib/classicLabels";
 import {useParams} from "next/navigation";
 import {SignInButton,useAuth} from "@clerk/nextjs";
-import {canShowReplyForm} from "../lib/readerReplies.mjs";
+import {canShowReplyForm,suspendedReplies} from "../lib/readerReplies.mjs";
 import ReplyAuthor from "./ReplyAuthor";
 import ReaderBook from "./ReaderBook";
 import ReaderPeople from "./ReaderPeople";
@@ -356,6 +356,17 @@ export default function BookPage({sample, credits, editions, relations=false, ti
     comments.filter(item=>item.edition==null && item.status==="active");
   const localEditor=sample&&<SampleContributions key={JSON.stringify([userId,isLoaded,showTranslations])}
     sample={sample} member={userId} ready={isLoaded} translation={showTranslations} onNotes={setPreviewNotes}/>;
+  const heldReplies=isLoaded&&!switched&&!sample&&!trialVotes?suspendedReplies(threads,userId):[];
+  function replyAppeal(reply){
+    return <div role="status">
+      <strong>Yanıtım askıda</strong>{" · "}
+      {reply.appeal?.state==="open"&&reply.appeal.end>Date.now()?
+      <button onClick={()=>createAppeal(null,reply.id)}>İtiraz et</button>:
+      ({sent:"İtirazınız kaydedildi.",expired:"24 saatlik itiraz süresi doldu.",open:"24 saatlik itiraz süresi doldu.",closed:"İtiraz süreci kapalı."}[reply.appeal?.state]||
+      <button onClick={()=>loadThreads().catch(()=>{})}>İtiraz durumunu yenile</button>)}
+      {reply.appeal?.end&&reply.appeal.state!=="sent"&&<p>Son başvuru · {new Date(reply.appeal.end).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})} (Türkiye saati)</p>}
+      </div>;
+  }
   const suspended=comments.filter(item=>userId && item.user_id===userId && item.status==="suspended");
   const visibleComments =
     expandedPanel === "commentary" ? allComments : allComments.slice(0, 2);
@@ -403,6 +414,17 @@ export default function BookPage({sample, credits, editions, relations=false, ti
               </details>}
               people={(row,name)=><ReaderPeople enabled={relations} key={userId||"guest"} name={name} person={row.user_id} author={author} credits={credits} edition={editions?.find(e=>e.id===editionKey)} suhufHandle={row.suhufHandle} source={!sample&&row.status!=="suspended"?row.id:null} trial={trialVotes}/>}
               openVote={id=>{setReturnId(id);setExpandedPanel("commentary")}}/>
+            {!showTranslations&&heldReplies.length>0&&<details key={JSON.stringify([userId,editionKey])} style={styles.suspendedBox}>
+              <summary style={{cursor:"pointer",fontWeight:700}}>Askıya alınan yanıtlarım ({heldReplies.length})</summary>
+              <p>Bu yanıtlar okurlara gösterilmez ve genel puana katılmaz.</p>
+              {appealMessage&&<p role="status">{appealMessage}</p>}
+              {heldReplies.map(reply=><article key={reply.id} style={{borderTop:"1px solid #dec495",paddingBlock:12,overflowWrap:"anywhere"}}>
+                <strong dir="auto">{reply.title||(reply.root_reply_id?"Yanıta yanıt":"Yanıt")}</strong>
+                {reply.created_at&&<small> · {new Date(reply.created_at).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})} (Türkiye saati)</small>}
+                <p dir="auto" style={{whiteSpace:"pre-wrap"}}>{reply.content}</p>
+                {replyAppeal(reply)}
+              </article>)}
+            </details>}
           </>
         )}
 
@@ -755,14 +777,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                               </div>
 
                               {trialVotes?<a href="/tr/inceleme-denemesi?tur=yanit">Yanıt şikâyeti denemesi</a>:reply.status==="suspended"?
-                              <div role="status">
-                                <strong>Yanıtım askıda</strong>{" · "}
-                                {reply.appeal?.state==="open"&&reply.appeal.end>Date.now()?
-                                  <button onClick={()=>createAppeal(null,reply.id)}>İtiraz et</button>:
-                                  ({sent:"İtirazınız kaydedildi.",expired:"24 saatlik itiraz süresi doldu.",open:"24 saatlik itiraz süresi doldu.",closed:"İtiraz süreci kapalı."}[reply.appeal?.state]||
-                                    <button onClick={()=>loadThreads().catch(()=>{})}>İtiraz durumunu yenile</button>)}
-                                {reply.appeal?.end&&reply.appeal.state!=="sent"&&<p>Son başvuru · {new Date(reply.appeal.end).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})} (Türkiye saati)</p>}
-                              </div>:<button disabled={reportBusy}
+                              replyAppeal(reply):<button disabled={reportBusy}
                                 onClick={() =>
                                   reportContent({
                                     reply_id: reply.id,

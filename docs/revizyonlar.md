@@ -673,3 +673,7 @@ Yayıncı paneli ve stüdyo aynı inceleme ekranını kullanıyor. Şikâyetler 
 ## 20 Aralık 2026 · Askıya alınan yanıtta itiraz durumu
 
 Yanıt sahibi son başvuru saatini Türkiye saatiyle ve itirazının durumunu görüyor. Gönderilmiş itiraz tekrar istenmiyor. Süre ikinci ayrı yayıncının onayından 24 saat sonra doluyor. Sorgu başarısız olursa durum yeniden yüklenebiliyor. Tarayıcıya inceleyen kişilerin oyları veya itiraz gerekçesi gönderilmiyor. 346 test geçti. Sırada yeni kart görünümündeki askıya alınan yanıtların sahibine ulaşmasını ve puan hesabının dışında kalmasını doğrulamak var.
+
+## 20 Aralık 2026 · Kitap sayfasında kişisel itiraz listesi
+
+Katkı kartlarının altında sadece ilgili üyeye görünen “Askıya alınan yanıtlarım” bölümü eklendi. Yanıt dizisinin içindeki askıya alınan iletiler de burada itiraz durumuyla birlikte görünüyor. Tekrarlanan kayıtlar bir kez gösteriliyor. Örnek veride başka üyenin yanıtı görünmedi ve askıdaki puanlar etkin yanıtların toplamına katılmadı. 347 test geçti. Sırada şikâyet ve itiraz işlemlerinin büyütülmüş katkı ve yanıt kartlarından erişilebilirliğini incelemek var.

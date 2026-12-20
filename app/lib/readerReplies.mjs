@@ -94,3 +94,14 @@ export function visibleThread(thread,userId){
    (r.status==="withdrawn"||r.status==="suspended"));
  return {...thread,started_by:hideStarter?null:thread.started_by,discussion_replies:visibleReplies(rows,userId)};
 }
+
+export function suspendedReplies(threads,member){
+  if(!member)return [];
+  const own=new Map();
+  for(const thread of threads){
+    for(const reply of thread.discussion_replies||[]){
+      if(reply.id&&reply.status==="suspended"&&reply.user_id===member)own.set(reply.id,reply);
+    }
+  }
+  return [...own.values()].sort((a,b)=>(b.appeal?.end||0)-(a.appeal?.end||0));
+}
