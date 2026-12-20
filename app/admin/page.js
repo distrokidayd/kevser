@@ -6,7 +6,8 @@ import SealIssuer from "../components/SealIssuer";
 import CatalogAdmin from "../components/CatalogAdmin";
 import SelectionAdmin from "../components/SelectionAdmin";
 
-import { useEffect, useState } from "react";
+import ReportReview from "../components/ReportReview";
+import { useState } from "react";
 
 export default function AdminPanel() {
   const {isLoaded,userId}=useAuth();
@@ -20,19 +21,8 @@ function MemberPanel({userId}) {
   const [applications, setApplications] = useState([]);
   const [applicationsLoading, setApplicationsLoading] = useState(false);
 
-  const [reports, setReports] = useState([]);
-  const [reportsLoading, setReportsLoading] = useState(false);
-
-  const [appeals, setAppeals] = useState([]);
-  const [appealsLoading, setAppealsLoading] = useState(false);
-
+  const [applicationError,setApplicationError]=useState("");
   const [editorOpened,openEditor]=useState(false);
-
-  useEffect(() => {
-    loadApplications();
-    loadReports();
-    loadAppeals();
-  }, []);
 
   const loadApplications = async () => {
     setApplicationsLoading(true);
@@ -57,90 +47,6 @@ function MemberPanel({userId}) {
     if(!data.success)throw Error(data.error||"Karar kaydedilemedi.");
     await loadApplications();
   }
-  const loadReports = async () => {
-    try {
-      setReportsLoading(true);
-      const res = await fetch("/api/get-reports",{cache:"no-store",headers:{"x-kevser-member":userId}});
-      const data = await res.json();
-      if (data.success) setReports(data.reports || []);
-    } catch (error) {
-      console.error("Admin şikayetleri alınamadı:", error);
-    } finally {
-      setReportsLoading(false);
-    }
-  };
-
-  const loadAppeals = async () => {
-    try {
-      setAppealsLoading(true);
-      const res = await fetch("/api/admin/get-appeals");
-      const data = await res.json();
-      if (data.success) setAppeals(data.appeals || []);
-    } catch (error) {
-      console.error("Admin itirazları alınamadı:", error);
-    } finally {
-      setAppealsLoading(false);
-    }
-  };
-
-  const resolveReport = async (reportId, action) => {
-    try {
-      const res = await fetch("/api/admin/resolve-report", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ reportId, action })
-      });
-
-      const data = await res.json();
-
-      if (!data.success) {
-        alert(data.error || "Admin kararı kaydedilemedi.");
-        return;
-      }
-
-      alert("Admin kararı kaydedildi.");
-      await loadReports();
-      await loadAppeals();
-    } catch (error) {
-      console.error("Admin karar hatası:", error);
-      alert("Admin kararı verilirken hata oluştu.");
-    }
-  };
-
-  const resolveAppeal = async (appealId, action) => {
-    try {
-      const res = await fetch("/api/admin/resolve-appeal", {
-        method: "POST",
-        headers: {
-          "x-kevser-member":userId,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ appealId, action })
-      });
-
-      const data = await res.json();
-
-      if (!data.success) {
-        alert(data.error || "İtiraz kararı kaydedilemedi.");
-        return;
-      }
-
-      alert("İtiraz kararı kaydedildi.");
-      await loadAppeals();
-      await loadReports();
-    } catch (error) {
-      console.error("İtiraz karar hatası:", error);
-      alert("İtiraz kararı verilirken hata oluştu.");
-    }
-  };
-
-  const countVotes = (votes, decision) => {
-    if (!Array.isArray(votes)) return 0;
-    return votes.filter((vote) => vote.decision === decision).length;
-  };
-
   return (
     <main style={styles.page}>
       <section style={styles.header}>
@@ -161,11 +67,11 @@ function MemberPanel({userId}) {
           Yayıncı Başvuruları
         </button>
 
-        <button style={activeTab === "reports" ? styles.activeTab : styles.tab} onClick={() => { setActiveTab("reports"); loadReports(); }}>
+        <button style={activeTab === "reports" ? styles.activeTab : styles.tab} onClick={() => { setActiveTab("reports"); }}>
           Şikayet Havuzu
         </button>
 
-        <button style={activeTab === "appeals" ? styles.activeTab : styles.tab} onClick={() => { setActiveTab("appeals"); loadAppeals(); }}>
+        <button style={activeTab === "appeals" ? styles.activeTab : styles.tab} onClick={() => { setActiveTab("appeals"); }}>
           İtirazlar
         </button>
 
@@ -255,113 +161,8 @@ function MemberPanel({userId}) {
         </section>
       )}
 
-      {activeTab === "reports" && (
-        <section style={styles.card}>
-          <div style={styles.sectionHeader}>
-            <div>
-              <h2 style={styles.sectionTitle}>Admin Şikayet Havuzu</h2>
-              <p style={styles.sectionDesc}>
-                Yayıncı havuzundan gelen şikayetler burada izlenir.
-              </p>
-            </div>
-
-            <button style={styles.refreshButton} onClick={loadReports}>
-              Yenile
-            </button>
-          </div>
-
-          {reportsLoading && <p style={styles.emptyText}>Şikayetler yükleniyor...</p>}
-
-          {!reportsLoading && reports.length === 0 && (
-            <p style={styles.emptyText}>Şikayet kaydı bulunamadı.</p>
-          )}
-
-          <div style={styles.reportList}>
-            {reports.map((report) => {
-              const approveCount = countVotes(report.publisher_votes, "approve");
-              const rejectCount = countVotes(report.publisher_votes, "reject");
-
-              return (
-                <div key={report.id} style={styles.reportCard}>
-                  <div style={styles.reportTop}>
-                    <span style={styles.badge}>Şikayet Kaydı</span>
-                    <span style={styles.status}>{report.status || "pending"}</span>
-                  </div>
-
-                  <p><strong>Report ID:</strong> {report.id}</p>
-                  <p><strong>İçerik ID:</strong> {report.content_id || "Belirtilmemiş"}</p>
-                  <p><strong>Şikayet Sebebi:</strong> {report.reason || "Sebep girilmemiş"}</p>
-
-                  <div style={styles.voteSummary}>
-                    <span style={styles.approveCount}>Onay: {approveCount}</span>
-                    <span style={styles.rejectCount}>Red: {rejectCount}</span>
-                  </div>
-
-                  <div style={styles.adminActions}>
-                    <button style={styles.keepSuspendedButton} onClick={() => resolveReport(report.id, "keep_suspended")}>
-                      Askıda Bırak
-                    </button>
-
-                    <button style={styles.restoreButton} onClick={() => resolveReport(report.id, "restore")}>
-                      İçeriği Geri Aç
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {activeTab === "appeals" && (
-        <section style={styles.card}>
-          <div style={styles.sectionHeader}>
-            <div>
-              <h2 style={styles.sectionTitle}>İtirazlar</h2>
-              <p style={styles.sectionDesc}>
-                Askıya alınan içeriklere gelen kullanıcı itirazları burada nihai karara bağlanır.
-              </p>
-            </div>
-
-            <button style={styles.refreshButton} onClick={loadAppeals}>
-              Yenile
-            </button>
-          </div>
-
-          {appealsLoading && <p style={styles.emptyText}>İtirazlar yükleniyor...</p>}
-
-          {!appealsLoading && appeals.length === 0 && (
-            <p style={styles.emptyText}>Henüz itiraz yok.</p>
-          )}
-
-          <div style={styles.reportList}>
-            {appeals.map((appeal) => (
-              <div key={appeal.id} style={styles.reportCard}>
-                <div style={styles.reportTop}>
-                  <span style={styles.badge}>Kullanıcı İtirazı</span>
-                  <span style={styles.status}>{appeal.status || "pending"}</span>
-                </div>
-
-                <p><strong>İtiraz ID:</strong> {appeal.id}</p>
-                <p><strong>Report ID:</strong> {appeal.report_id || "Belirtilmemiş"}</p>
-                <p><strong>Contribution ID:</strong> {appeal.contribution_id || "Belirtilmemiş"}</p>
-                <p><strong>Kullanıcı:</strong> {appeal.user_id || "Bilinmiyor"}</p>
-                <p><strong>İtiraz Sebebi:</strong> {appeal.reason || "Sebep girilmemiş"}</p>
-
-                <div style={styles.adminActions}>
-                  <button style={styles.keepSuspendedButton} onClick={() => resolveAppeal(appeal.id, "reject")}>
-                    İtirazı Reddet
-                  </button>
-
-                  <button style={styles.restoreButton} onClick={() => resolveAppeal(appeal.id, "accept")}>
-                    İtirazı Kabul Et
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      {activeTab === "reports" && <ReportReview key="reports" expanded/>}
+      {activeTab === "appeals" && <ReportReview key="appeals" expanded appealsOnly/>}
 
       {activeTab === "books" && (
         <section style={styles.card}>

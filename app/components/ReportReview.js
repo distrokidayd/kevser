@@ -3,11 +3,14 @@ import {useAuth} from "@clerk/nextjs";
 import {useEffect,useState} from "react";
 import ReaderMedia from "./ReaderMedia";
 
-export default function ReportReview(){
+import {reviewList} from "../lib/reportReview.mjs";
+
+export default function ReportReview({expanded=false,appealsOnly=false}){
   const {userId,isLoaded}=useAuth();
-  return isLoaded&&userId?<MemberReview key={userId} userId={userId}/>:null;
+  return isLoaded&&userId?<MemberReview key={JSON.stringify([userId,appealsOnly])} userId={userId} expanded={expanded} appealsOnly={appealsOnly}/>:null;
 }
-function MemberReview({userId}){
+function MemberReview({userId,expanded,appealsOnly}){
+  const [open,setOpen]=useState(expanded);
   const [snapshot,setSnapshot]=useState(null);
   const [revision,refresh]=useState(0);
   const [choice,choose]=useState(null);
@@ -29,26 +32,29 @@ function MemberReview({userId}){
     finally{choose(null);setBusy(false);refresh(n=>n+1);}
   }
   useEffect(()=>{
-    if(!userId)return;
+    if(!userId||!open)return;
     const controller=new AbortController();
     fetch("/api/get-reports",{cache:"no-store",headers:{"x-kevser-member":userId},signal:controller.signal}).then(async res=>{
       if([401,403].includes(res.status)){
-        if(!controller.signal.aborted)setSnapshot(null);
+        if(!controller.signal.aborted)setSnapshot({userId,revision,denied:true});
         return;
       }
       if(!res.ok)throw Error();
       const {reports,canResolve}=await res.json();
-      if(!controller.signal.aborted)setSnapshot({userId,revision,reports,canResolve});
+      if(!controller.signal.aborted)setSnapshot({userId,revision,reports:reviewList(reports,appealsOnly),canResolve});
     }).catch(()=>{if(!controller.signal.aborted)setSnapshot({userId,revision,error:true})});
     return ()=>controller.abort();
-  },[userId,revision]);
-  if(!userId||snapshot?.userId!==userId)return null;
-  const loading=snapshot.revision!==revision;
-  return <details style={{background:"#fffdf6",color:"#173d37",padding:18,borderRadius:12,marginBlock:12,overflowWrap:"anywhere"}}>
-    <summary style={{cursor:"pointer"}}>Şikâyet incelemesi {snapshot.reports&&"("+snapshot.reports.length+")"}</summary>
+  },[userId,revision,open,appealsOnly]);
+  const loading=snapshot?.revision!==revision;
+  return <details open={open} onToggle={e=>{
+    const next=e.currentTarget.open;
+    setOpen(next);
+    if(!next){choose(null);setSnapshot(null);tell("")}
+  }} style={{background:"#fffdf6",color:"#173d37",padding:18,borderRadius:12,marginBlock:12,overflowWrap:"anywhere"}}>
+    <summary style={{cursor:"pointer"}}>{appealsOnly?"İtirazlar":"Şikâyet incelemesi"} {snapshot?.reports&&"("+snapshot.reports.length+")"}</summary>
     <button type="button" disabled={loading||busy} onClick={()=>{choose(null);refresh(n=>n+1)}}>Listeyi yenile</button>
     <p role="status">{notice}</p>
-    {loading?<p>Yükleniyor…</p>:snapshot.error?<p role="alert">Kayıtlar yüklenemedi.</p>:!snapshot.reports.length?<p>Şikâyet bulunmuyor.</p>:
+    {loading?<p>Yükleniyor…</p>:snapshot.denied?<p role="alert">İnceleme yetkisi gerekiyor.</p>:snapshot.error?<p role="alert">Kayıtlar yüklenemedi.</p>:!snapshot.reports.length?<p>{appealsOnly?"İtiraz bulunmuyor.":"Şikâyet bulunmuyor."}</p>:
       snapshot.reports.map(r=><details key={r.id} style={{marginBlock:14}}>
         <summary style={{cursor:"pointer"}}>{r.kind} · {r.status} · {r.yes} onay, {r.no} ret</summary>
         <blockquote dir="auto" style={{whiteSpace:"pre-wrap"}}>{r.text||"İçeriğe ulaşılamadı."}</blockquote>

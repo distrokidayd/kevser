@@ -55,3 +55,7 @@ export function publisherReviewAccess(request,userId,adminId,sharedPreview){
  if(!userId||userId!==adminId||sharedPreview)return 403;
  return sameReviewMember(request,userId)?200:409;
 }
+
+export function reviewList(rows,appealsOnly){
+  return appealsOnly?rows.filter(row=>row.appeal?.id):rows;
+}

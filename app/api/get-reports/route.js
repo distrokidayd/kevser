@@ -9,6 +9,7 @@ export async function GET(req) {
   try {
     const {userId}=await auth();
     if(!userId)return Response.json({success:false,error:"Giriş gerekli."},{status:401});
+    if(previewSealsOnly(process.env))return Response.json({success:false,error:"Ortak önizlemede inceleme kapalı."},{status:403});
     if(!sameReviewMember(req,userId))return Response.json({success:false,error:"Oturum değişti. Sayfayı yenileyin."},{status:409});
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL,

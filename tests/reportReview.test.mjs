@@ -34,3 +34,10 @@ test("Başvuru ve şikâyet işlemleri yalnız formu açan oturumla eşleşir",(
  for(const id of ["b",null,undefined,""])assert.equal(sameReviewMember(req,id),false);
  assert.equal(sameReviewMember(new Request(req.url),"a"),false);
 });
+
+import {reviewList} from "../app/lib/reportReview.mjs";
+test("İtirazlar yalnız yöneticiye dönen bağlı itirazları içerir",()=>{
+ const rows=[{id:"a",appeal:null},{id:"b",appeal:{id:"1",status:"pending"}},{id:"c",appeal:{id:"2",status:"accepted"}}];
+ assert.deepEqual(reviewList(rows,true).map(r=>r.id),["b","c"]);
+ assert.equal(reviewList(rows,false).length,3);
+});

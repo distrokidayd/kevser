@@ -649,3 +649,7 @@ Başvuru, şikâyet listesi, yayıncı oyu ve itiraz kararı için formu açan h
 ## 20 Aralık 2026 · Sözleşme sürümü ve yönetici oturumu
 
 Eski yönetim ekranı önceki metni göndermediği için kaydetme başarısız oluyordu. İki ekran artık aynı önizleme ve taslak indirme seçeneklerini sunuyor. Düzenleyici, sözleşmeyi açarken ve kaydederken etkin yönetici hesabını denetliyor. Eski ekranda ayarlar açılmadan sözleşme istenmiyor. 340 test geçti. Yalıtılmış veritabanında hem yeni kurulum hem yükseltmede eski taslağın son metnin üzerine yazamadığı doğrulandı. Gerçek sözleşme değişmedi. Sırada yönetim ekranının itiraz ve şikâyet listelerinin açılışta otomatik sorgulanmasını ve hesap bağını incelemek var.
+
+## 20 Aralık 2026 · Şikâyet ve itiraz sekmeleri
+
+Yönetim paneli açılırken başvuru, şikâyet ve itiraz kayıtları otomatik istenmiyor. Başvuru hatasının görüntülenmesini engelleyen eksik durum tanımı düzeltildi. Kullanımdan kalkmış doğrudan şikâyet kararı düğmeleri kaldırıldı. İtiraz sekmesi bağlı şikâyeti ve gerekçesini aynı inceleme ekranında gösteriyor. Karar için ikinci onay gerekiyor. Eski itiraz listeleme yolu da hesap ve önizleme denetimine alındı. 341 test geçti. Gerçek kayıt okunmadı veya değiştirilmedi. Sırada yayıncı panelindeki inceleme ekranının aynı akışa uyumunu sınamak var.

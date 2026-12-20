@@ -1,11 +1,12 @@
+import {publisherReviewAccess} from "../../../lib/reportReview.mjs";
+import {previewSealsOnly} from "../../../lib/sealPreview.mjs";
 import {databaseKey} from "../../../lib/previewKey.mjs";
 import { auth } from "@clerk/nextjs/server";
 import { createClient } from "@supabase/supabase-js";
 
-export async function GET() {
+export async function GET(req) {
   try {
     const { userId } = await auth();
-    if(userId && userId!==process.env.ADMIN_USER_ID)return Response.json({success:false,error:"Yönetici erişimi gerekli."},{status:403});
 
     if (!userId) {
       return Response.json(
@@ -14,6 +15,8 @@ export async function GET() {
       );
     }
 
+    const status=publisherReviewAccess(req,userId,process.env.ADMIN_USER_ID,previewSealsOnly(process.env));
+    if(status!==200)return Response.json({success:false,error:"Yönetici oturumunu yenileyin."},{status});
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL,
       databaseKey(process.env)
@@ -21,12 +24,12 @@ export async function GET() {
 
     const { data, error } = await supabase
       .from("appeals")
-      .select("*")
+      .select("id,report_id,contribution_id,reply_id,reason,status,created_at")
       .order("created_at", { ascending: false });
 
     if (error) {
       return Response.json(
-        { success: false, error: error.message },
+        { success: false, error: "İtirazlar alınamadı." },
         { status: 500 }
       );
     }
@@ -37,7 +40,7 @@ export async function GET() {
     },{headers:{"Cache-Control":"private, no-store"}});
   } catch (err) {
     return Response.json(
-      { success: false, error: err.message },
+      { success: false, error: "İtirazlar alınamadı." },
       { status: 500 }
     );
   }
