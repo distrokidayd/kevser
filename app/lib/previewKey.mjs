@@ -6,3 +6,10 @@ export function databaseKey(env){
    throw Error("Önizleme veritabanı ayarları eksik veya uyuşmuyor.");
  return env.KEVSER_PREVIEW_SECRET_KEY;
 }
+
+// Only the authenticated subject is needed to associate a test profile.
+// The alias is generated once, without copying Clerk contact information.
+export function previewProfile(userId,aliasId){
+ if(typeof userId!=="string"||!userId.trim())return null;
+ return {id:userId,email:null,username:"Deneme-"+aliasId.slice(0,8)};
+}

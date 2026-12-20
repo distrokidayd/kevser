@@ -1,11 +1,23 @@
-import {databaseKey} from "../../lib/previewKey.mjs";
+import {randomUUID} from "node:crypto";
+import {databaseKey,previewProfile} from "../../lib/previewKey.mjs";
 import { createClient } from "@supabase/supabase-js";
-import { currentUser } from "@clerk/nextjs/server";
+import { auth, currentUser } from "@clerk/nextjs/server";
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 
 export async function POST() {
   if(previewSealsOnly(process.env))return Response.json({ok:false,error:"Denemede profil oluşturulmaz."},{status:409});
   try {
+    if(process.env.VERCEL_ENV==="preview"){
+      const {userId}=await auth();
+      const row=previewProfile(userId,randomUUID());
+      if(!row)return Response.json({ok:false,error:"Oturum gerekli."},{status:401});
+      const db=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL,databaseKey(process.env));
+      const saved=await db.from("profiles").upsert(row,{onConflict:"id",ignoreDuplicates:true});
+      if(saved.error)return Response.json({ok:false,error:"Deneme profili kaydedilemedi."},{status:503});
+      const result=await db.from("profiles").select("id, username").eq("id",userId);
+      if(result.error)return Response.json({ok:false,error:"Deneme profili okunamadı."},{status:503});
+      return Response.json({ok:true,data:result.data},{headers:{"Cache-Control":"private, no-store"}});
+    }
     const user = await currentUser();
 
     if (!user) {
@@ -43,6 +55,7 @@ export async function POST() {
 
     return Response.json({ ok: true, data });
   } catch (err) {
+    if(process.env.VERCEL_ENV==="preview")return Response.json({ok:false,error:"Deneme profili açılamadı."},{status:503});
     console.error("API ERROR:", err);
     return Response.json({ ok: false, error: err.message });
   }

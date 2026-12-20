@@ -451,3 +451,7 @@ Bağlı Supabase hesabında yalnız kevserapp var ve geliştirme dalı yok. Verc
 ## 19 Aralık 2026 · Bağımsız önizleme bağlantısı
 
 kevser-preview için ayrı şema, 20 eser ve 22 baskı hazırlandı. Deneme kayıtları geri alındı. Sunucu test dalında yalnız bu projenin adresi ve anahtarıyla çalışır. Derleme sırasında Devlet baskısının okunması denetlenir. 289 yerel test geçti. Sırada ayrı test hesapları ve ek özelliklerin denetlenmesi var. Üretim ayarlarını değiştirmeyin.
+
+## 20 Aralık 2026 · Önizleme profili
+
+Yeni önizleme profili oturum kimliğiyle eşleşiyor. Hesaptan ad ve e-posta aktarılmıyor. Aynı kimlikle tekrarlanan istekte ilk takma ad korunuyor. Eski kayıtlar değiştirilmedi. Bu işlem gerçek hesapların oturum açmasını engellemez. Yalnız test oturumları kullanılmalı. 290 test ve geri alınan çift kayıt denemesi geçti. Sırada ayrı VDS ile ortak örnek paketler ve bağımsız test oturumlarının denetimi var. Studio yanıtı beklenirken diğer site işleri sürecek.

@@ -45,3 +45,12 @@ test("Kevser test connection never falls back to the shared key",()=>{
    assert.throws(()=>databaseKey({...config,[k]:undefined}));
  assert.throws(()=>databaseKey({...config,NEXT_PUBLIC_SUPABASE_URL:"https://example.org"}));
 });
+
+import {previewProfile} from "../app/lib/previewKey.mjs";
+test("Test profiles keep the session subject but do not import name or email",()=>{
+ const row=previewProfile("user_fixture","abcd1234-0000-4000-8000-000000000000");
+ assert.deepEqual(row,{id:"user_fixture",email:null,username:"Deneme-abcd1234"});
+ assert.equal(previewProfile(null,""),null);
+ assert.equal(previewProfile(" ",""),null);
+ assert.equal(previewProfile({id:"user_fixture",email:"a@example.invalid"},""),null);
+});
