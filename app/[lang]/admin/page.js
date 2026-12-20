@@ -67,7 +67,7 @@ function AdminWorkspace({userId,trial=false}) {
           <h1 style={styles.title}>Yayıncı Başvuruları</h1>
           <details style={{marginBlock:18}}>
             <summary style={{cursor:"pointer"}}>Yayıncı sözleşmesini düzenle</summary>
-            <AgreementEditor/>
+            <AgreementEditor member={userId}/>
           </details>
           <SelectionAdmin/>
           <ReportReview/>

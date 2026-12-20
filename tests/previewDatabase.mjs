@@ -244,6 +244,11 @@ assert.equal(await one("select count(*)::int v from book_comment_sections($1) wh
 assert.equal((await one("select book_selection_progress($1) v",[slug])).waiting,20);
 await db.exec("insert into profiles(id) values('pub1'),('pub2')");
 assert.equal(await one("select kevser_change_agreement('','Test') v"),true);
+assert.equal(await one("select kevser_change_agreement('','Duplicate') v"),false);
+assert.equal(await one("select kevser_change_agreement('Test','Revised') v"),true);
+assert.equal(await one("select kevser_change_agreement('Test','Stale') v"),false);
+assert.equal(await one("select value v from platform_settings where key='publisher_agreement'"),"Revised");
+assert.equal(await one("select kevser_change_agreement('Revised','Test') v"),true);
 for(const member of ["pub1","pub2"]){
  assert.equal(await one("select kevser_submit_publisher($1,$2,$3,'audio/wav') v",
    [member,JSON.stringify({agreement:"Test",fullName:member}),Buffer.alloc(32).toString("base64")]),"submitted");

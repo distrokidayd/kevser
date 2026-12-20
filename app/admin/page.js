@@ -1,5 +1,6 @@
 "use client";
 import {useAuth} from "@clerk/nextjs";
+import AgreementEditor from "../components/AgreementEditor";
 import PublisherReview from "../components/PublisherReview";
 import SealIssuer from "../components/SealIssuer";
 import CatalogAdmin from "../components/CatalogAdmin";
@@ -25,65 +26,14 @@ function MemberPanel({userId}) {
   const [appeals, setAppeals] = useState([]);
   const [appealsLoading, setAppealsLoading] = useState(false);
 
-  const [agreementText, setAgreementText] = useState("");
-  const [agreementLoading, setAgreementLoading] = useState(false);
-  const [agreementMessage, setAgreementMessage] = useState("");
+  const [editorOpened,openEditor]=useState(false);
 
   useEffect(() => {
     loadApplications();
     loadReports();
     loadAppeals();
-    loadAgreement();
   }, []);
 
-  const loadAgreement = async () => {
-    try {
-      setAgreementLoading(true);
-      const res = await fetch("/api/get-agreement");
-      const data = await res.json();
-
-      if (data.success) {
-        setAgreementText(data.agreementText || "");
-      }
-    } catch (error) {
-      console.error("Anlaşma metni alınamadı:", error);
-    } finally {
-      setAgreementLoading(false);
-    }
-  };
-
-  const saveAgreement = async () => {
-    try {
-      setAgreementLoading(true);
-      setAgreementMessage("");
-
-      const res = await fetch("/api/admin/update-agreement", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          agreementText
-        })
-      });
-
-      const data = await res.json();
-
-      if (!data.success) {
-        setAgreementMessage(data.error || "Anlaşma metni kaydedilemedi.");
-        return;
-      }
-
-      setAgreementMessage("Anlaşma metni başarıyla güncellendi.");
-    } catch (error) {
-      console.error("Anlaşma kaydetme hatası:", error);
-      setAgreementMessage("Anlaşma metni kaydedilirken hata oluştu.");
-    } finally {
-      setAgreementLoading(false);
-    }
-  };
-
-  const [applicationError,setApplicationError]=useState("");
   const loadApplications = async () => {
     setApplicationsLoading(true);
     setApplicationError("");
@@ -227,7 +177,7 @@ function MemberPanel({userId}) {
           Mühür Kodu
         </button>
 
-        <button style={activeTab === "settings" ? styles.activeTab : styles.tab} onClick={() => { setActiveTab("settings"); loadAgreement(); }}>
+        <button style={activeTab === "settings" ? styles.activeTab : styles.tab} onClick={() => { setActiveTab("settings"); openEditor(true); }}>
           Platform Ayarları
         </button>
       </section>
@@ -421,41 +371,10 @@ function MemberPanel({userId}) {
       )}
 
       {activeTab === "seal" && <SealIssuer/>}
-      {activeTab === "settings" && (
-        <section style={styles.card}>
-          <div style={styles.sectionHeader}>
-            <div>
-              <h2 style={styles.sectionTitle}>Platform Ayarları</h2>
-              <p style={styles.sectionDesc}>
-                Yayıncı başvuru sözleşmesi ve platform metinleri buradan düzenlenir.
-              </p>
-            </div>
-
-            <button style={styles.refreshButton} onClick={loadAgreement}>
-              Yenile
-            </button>
-          </div>
-
-          <div style={styles.formBoxWide}>
-            <label style={styles.label}>Yayıncı / Stüdyo Anlaşma Metni</label>
-
-            <textarea
-              style={styles.textarea}
-              value={agreementText}
-              onChange={(e) => setAgreementText(e.target.value)}
-              placeholder="Yayıncı anlaşma metnini yazın..."
-            />
-
-            <button style={styles.primaryButton} onClick={saveAgreement} disabled={agreementLoading}>
-              {agreementLoading ? "Kaydediliyor..." : "Anlaşma Metnini Kaydet"}
-            </button>
-
-            {agreementMessage && (
-              <p style={styles.message}>{agreementMessage}</p>
-            )}
-          </div>
-        </section>
-      )}
+      {editorOpened&&<section hidden={activeTab!=="settings"} style={styles.card}>
+        <h2 style={styles.sectionTitle}>Yayıncı sözleşmesi</h2>
+        <AgreementEditor member={userId}/>
+      </section>}
     </main>
   );
 }

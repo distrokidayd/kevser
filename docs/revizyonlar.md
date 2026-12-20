@@ -645,3 +645,7 @@ Başvuru, şikâyet listesi, yayıncı oyu ve itiraz kararı için formu açan h
 ## 20 Aralık 2026 · Yayıncı başvurularını inceleyen yönetici
 
 İki yönetim ekranında da başvuru listesi, sesli kabul ve karar istekleri ekranı açan hesapla sunucu oturumunu karşılaştırıyor. Hesap değiştiğinde önceki inceleme kapanıyor. Test veritabanından ayrılmış ortak önizlemelerde bu kayıtlara erişim engelleniyor. Örnek başvuru ekranı yerel kalıyor. 340 test ve beş başvuru yolunun sözdizimi kontrolü geçti. Gerçek başvuru veya kayıt açılmadı. Sırada yönetim panelinde sözleşme düzenlenirken oturumun ve metin sürümünün değişmesi var.
+
+## 20 Aralık 2026 · Sözleşme sürümü ve yönetici oturumu
+
+Eski yönetim ekranı önceki metni göndermediği için kaydetme başarısız oluyordu. İki ekran artık aynı önizleme ve taslak indirme seçeneklerini sunuyor. Düzenleyici, sözleşmeyi açarken ve kaydederken etkin yönetici hesabını denetliyor. Eski ekranda ayarlar açılmadan sözleşme istenmiyor. 340 test geçti. Yalıtılmış veritabanında hem yeni kurulum hem yükseltmede eski taslağın son metnin üzerine yazamadığı doğrulandı. Gerçek sözleşme değişmedi. Sırada yönetim ekranının itiraz ve şikâyet listelerinin açılışta otomatik sorgulanmasını ve hesap bağını incelemek var.

@@ -5,23 +5,23 @@ import PublisherForm from "./PublisherForm";
 const action={padding:"10px 14px",border:"1px solid #b5c8be",borderRadius:8,background:"#fff",color:"#17473c",cursor:"pointer"};
 const primary={...action,color:"white",background:"#155647"};
 
-export default function AgreementEditor({demo=false}){
+export default function AgreementEditor({demo=false,member}){
  const [original,load]=useState(demo?"":null),[text,edit]=useState("");
  const [enabled,enable]=useState(false),[message,tell]=useState("");
  const [preview,show]=useState(false),[busy,wait]=useState(false);
  const draft=text.trim();
  const valid=draft.length>0&&text.length<=60000;
  useEffect(()=>{
-   if(demo)return;
+   if(demo||!member)return;
    const abort=new AbortController();
-   fetch("/api/admin/update-agreement",{cache:"no-store",signal:abort.signal}).then(async res=>{
+   fetch("/api/admin/update-agreement",{cache:"no-store",headers:{"x-kevser-member":member},signal:abort.signal}).then(async res=>{
      if(!res.ok)throw Error();
      const data=await res.json();
      if(abort.signal.aborted)return;
      load(data.agreementText);edit(data.agreementText);enable(data.enabled);
    }).catch(()=>{if(!abort.signal.aborted)tell("Sözleşme alınamadı. Sayfayı yenileyin.")});
    return ()=>abort.abort();
- },[demo]);
+ },[demo,member]);
  function download(){
    const a=document.createElement("a");
    const url=URL.createObjectURL(new Blob([draft],{type:"text/plain;charset=utf-8"}));
@@ -29,11 +29,11 @@ export default function AgreementEditor({demo=false}){
    setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
  async function save(){
-   if(demo||busy||!enabled||!valid||!preview||draft===original)return;
+   if(!member||demo||busy||!enabled||!valid||!preview||draft===original)return;
    if(!confirm("Yeni başvurularda bu metin kullanılacak. Önceki başvuruların kabul metni korunacak. Değişiklik kaydedilsin mi?"))return;
    wait(true);tell("");
    try{
-     const response=await fetch("/api/admin/update-agreement",{method:"POST",headers:{"Content-Type":"application/json"},
+     const response=await fetch("/api/admin/update-agreement",{method:"POST",headers:{"x-kevser-member":member,"Content-Type":"application/json"},
        body:JSON.stringify({agreementText:draft,previous:original})});
      const data=await response.json();
      if(!response.ok||!data.success){tell(data.error||"Değişiklik kaydedilemedi.");return}
