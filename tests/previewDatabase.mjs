@@ -203,6 +203,14 @@ assert.equal(await notices(),1);
 await db.query("update discussion_replies set reply_title='Gül',reply_summary='Kısa not',reply_language='tr',media_kind='audio',media_object=gen_random_uuid(),media_digest=repeat('a',64) where id=$1",[child]);
 const full=await one("select review_book_round($1) v",[slug]);
 assert.equal(full.selected[0].recommendedReplies.length,3);
+await db.exec("begin");
+try{
+ await nominate("writer",(await choices()).map(r=>({...r,selected:r.id===child})));
+ const standalone=await one("select review_book_round($1) v",[slug]);
+ const only=standalone.selected.find(r=>r.id===peer).recommendedReplies;
+ assert.deepEqual(only.map(r=>[r.id,r.root]),[[child,response]]);
+ assert.notEqual(standalone.version,full.version);
+}finally{await db.exec("rollback")}
 for(const status of ["withdrawn","suspended"]){
  for(const target of [child,response]){
    await db.exec("begin;reset role");

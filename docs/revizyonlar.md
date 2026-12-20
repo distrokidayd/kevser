@@ -773,3 +773,7 @@ Eser değiştirildiğinde, sayfa tarayıcı belleğinden açıldığında veya e
 ## 20 Aralık 2026 · Önerilen yanıtların güncelliği
 
 İlk yanıt geri çekilince veya askıya alınınca dizi, devam iletisi aynı duruma gelince yalnız o ileti inceleme listesinden çıktı. Önceki listeyle baskı kaydı reddedildi. Dört işlem de yalıtılmış veritabanında geri alındı. Suda Kalan Gök çevrimdışı denemesinde izin olsa bile geri çekilmiş, askıdaki veya önerisi kaldırılan yanıt eski paketi geçersiz kılıyor. Gerçek aktarım yapılmadı. 367 test ile temiz kurulum ve yükseltme sınamaları geçti. Sırada yalnız devamı önerilmiş bir yanıt dizisinin kök metin aktarılmadan nasıl işleneceğini Studio sözleşmesiyle karşılaştırmak var.
+
+## 20 Aralık 2026 · Tek başına seçilen devam yanıtı
+
+İlk yanıt görünür durumda olsa da yazar yalnız devamını önerebiliyor. Geri alınan seçim denemesinde sadece devam yanıtı seçildi ve seçim sürümü değişti. Suda Kalan Gök için hazırlanan çevrimdışı v3 örneğinde ilk yanıtın kimliği, metni ve yazarı pakete girmiyor. Studio’ya bu öneri soruldu. v2 değişmedi. Gerçek bağlantı kurulmadı. 368 test, temiz kurulum ve yükseltme sınamaları geçti. Sırada kitap sohbeti ve etkinliklerde oturum değiştiğinde önceki üyenin bilgilerinin ve taslaklarının korunmasını sınamak var.

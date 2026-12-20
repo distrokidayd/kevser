@@ -52,6 +52,21 @@ export function replyExample(recommendedReplies=sampleReplies,allowed=approvals)
  }
  return job;
 }
+// Separate synthetic proposal. Do not infer permission from a missing root.
+const continuation={...sampleReplies[1],status:"active",author_nomination:true};
+const context={id:"y1",status:"active",author_nomination:false};
+export function continuationExample(row=continuation,root=context,grant=approvals[1]){
+ if(!isDeepStrictEqual(row,continuation)||!isDeepStrictEqual(root,context))throw Error("STALE_REPLY");
+ if(!isDeepStrictEqual(grant,approvals[1]))throw Error("REPLY_PERMISSION");
+ const job=example(2);
+ job.eventId="deneme-002-devam";
+ job.selectionVersion=3;
+ job.approval.id="onay-02-devam";
+ job.contributions.find(c=>c.id==="serh").replies=[
+   {...grant,root:null,continuationOnly:true,paragraphs:[row.content]}
+ ];
+ return job;
+}
 function digest(bytes){return createHash("sha256").update(bytes).digest("hex")}
 
 // A transport fixture, not an EPUB or a successful EPUBCheck report.
@@ -64,7 +79,7 @@ export function mockReturn(job){
 }
 
 export function checkExample(job,result,bytes){
- const expected=job.selectionVersion===2?replyExample():example(job.editionNumber);
+ const expected=job.selectionVersion===3?continuationExample():job.selectionVersion===2?replyExample():example(job.editionNumber);
  if(job.publisherId!==expected.publisherId)throw Error("PUBLISHER_MISMATCH");
  if(job.contributions.some(c=>c.permission!=="test-only")||job.approval?.publish!==false)throw Error("PERMISSION");
  if(!Array.isArray(result.outputs)||result.outputs.length!==1)throw Error("OUTPUT_COUNT");

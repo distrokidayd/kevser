@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {example,replyExample,mockReturn,checkExample} from "../scripts/studioExample.mjs";
+import {example,continuationExample,replyExample,mockReturn,checkExample} from "../scripts/studioExample.mjs";
 function run(job){
  const {result,bytes}=mockReturn(job);
  return checkExample(job,result,bytes);
@@ -124,4 +124,21 @@ test("İzinli metin geri çekilir, askıya alınır veya öneri kalkarsa eski pa
    }
  }
  assert.throws(()=>replyExample(rows.slice(1)),/MISSING_REPLY_ROOT/);
+});
+
+test("Bağımsız devam örneği ilk yanıtın kimliğini, metnini ve sahibini dışarı taşımaz",()=>{
+ const job=continuationExample();
+ const [root,child]=replyExample().contributions[1].replies;
+ const wire=JSON.stringify(job);
+ for(const value of [root.id,root.byline,...root.paragraphs])assert.ok(!wire.includes(value));
+ assert.deepEqual(job.contributions[1].replies,[{...child,root:null,continuationOnly:true}]);
+ assert.equal(run(job).publish,false);
+ for(const status of ["withdrawn","suspended"]){
+   assert.throws(()=>continuationExample(undefined,{id:"y1",status,author_nomination:false}),/STALE_REPLY/);
+ }
+ assert.throws(()=>continuationExample(undefined,undefined,null),/REPLY_PERMISSION/);
+ const earlier=mockReturn(replyExample());
+ assert.throws(()=>checkExample(job,earlier.result,earlier.bytes),/STALE_RESULT/);
+ job.contributions[1].replies[0].root=root.id;
+ assert.throws(()=>run(job),/SELECTION_MISMATCH/);
 });
