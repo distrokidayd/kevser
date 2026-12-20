@@ -6,6 +6,24 @@ import {prepareStudioBook} from "../lib/studioOpen.mjs";
 import {studioVersions,watchStudioVersions} from "../lib/studioVersions.mjs";
 import s from "./studio.module.css";
 
+function BookCover({book}){
+ const [preview,setPreview]=useState(null);
+ useEffect(()=>{
+   let active=true,url;
+   book.cover().then(blob=>{
+     if(!active||!blob)return;
+     url=URL.createObjectURL(blob);
+     setPreview({book,url});
+   });
+   return ()=>{active=false;if(url)URL.revokeObjectURL(url)};
+ },[book]);
+ if(preview?.book!==book)return null;
+ return <figure style={{margin:"12px 0"}}>
+   <img src={preview.url} alt={book.title+" kapağı"} width="104" height="148" style={{objectFit:"contain",objectPosition:"left"}} onError={()=>setPreview(null)}/>
+   <figcaption>EPUB içindeki kapak</figcaption>
+ </figure>;
+}
+
 export default function EpubDesk({member,request,choose,dirtyRef}){
  const [book,setBook]=useState(null),[title,setTitle]=useState(""),[index,setIndex]=useState(0),[blocks,setBlocks]=useState([]),[page,setPage]=useState(0),[selected,setSelected]=useState(null),[values,setValues]=useState([]),[message,setMessage]=useState(""),[busy,setBusy]=useState(false),[revision,update]=useState(0);
  const loader=useRef(0),section=useRef(0);
@@ -152,6 +170,7 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
  {dirtyRef.current&&<p role="status">{selected!==null&&paragraphChanged(blocks[selected].parts,values)?"Paragraf düzenlemesini kaydetmeden önce uygula.":member?"Kaydedilmemiş değişiklikler var. Yeni sürüm kaydet veya EPUB kopyasını indir.":"Değişikliklerini saklamak için EPUB kopyasını indir."}</p>}
  {!title.trim()&&<p role="alert">Kitap adı boş olamaz.</p>}
  {edition&&!edition.startsWith("file-")&&<p>Baskı kodu <strong>{edition}</strong></p>}
+ <BookCover book={book}/>
  <label>Kitap adı<input value={title} disabled={busy} onChange={e=>{setTitle(e.target.value);dirtyRef.current=hasStudioChanges(savedTitle.current,e.target.value,applied.current,selected===null?null:blocks[selected].parts,values)}}/></label>
  <div className={s.controls}><label>Bölüm<select value={index} disabled={busy||selected!==null} onChange={e=>go(+e.target.value)}>{book.chapters.map((c,i)=><option key={i} value={i}>{i+1} · {c.label}</option>)}</select></label><button className={s.primary} disabled={busy||selected!==null||!title.trim()} onClick={download}>EPUB kopyasını indir</button></div>
  {member&&<button className={s.secondary} disabled={!title.trim()||busy||selected!==null} onClick={save}>Yeni sürüm kaydet</button>}

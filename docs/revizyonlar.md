@@ -621,3 +621,7 @@ Yönetim panelinde üyenin tarayıcıda kaydettiği taslaklar Klasikler ve Popü
 ## 20 Aralık 2026 · Stüdyo kapağını katalogda karşılaştırma
 
 Yönetici, stüdyo rafındaki ücretsiz yerel EPUB ile eşleşen baskının kapağını görüp yerel taslağında kullanabiliyor. Eser, dil ve kaynak eşleşmesi aranıyor. Özel depolama adresleri ve harici dosyalar bu alana taşınmıyor. Görsel açılmazsa önceki taslak korunuyor. Mevcut 20 kapak adı uyumlu. 335 test geçti. Gerçek yönetici hesabıyla işlem yapılmadı. Sırada stüdyoda dışarıdan açılan EPUB dosyalarının kapak önizlemesi ve düzenleme sonrası kapağın korunması var.
+
+## 20 Aralık 2026 · EPUB çalışma masasında kapak
+
+Stüdyo, EPUB içindeki kapak görselini kitap adının üstünde gösteriyor. EPUB 3 ve eski kapak tanımı destekleniyor. PNG, JPEG, GIF ve WebP için önizleme sınırı 8 MiB. Eksik, haricî veya desteklenmeyen kapaklar düzenlemeyi engellemiyor. 335 test geçti. Chrome’da yapay bir kitapla kapağın açıldığı, dışa aktarılan dosyada baytlarının korunduğu ve yeniden göründüğü doğrulandı. Sonraki iş içindekilerdeki bölüm bağlantılarını, özellikle aynı dosyada farklı başlıklara gidenleri sınamak.

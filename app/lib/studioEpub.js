@@ -18,6 +18,24 @@ function serialize(doc,label){
   try{parse(xml)}catch{throw Error(label+" kaydedilemedi. XML yapısını kontrol edin.")}
   return xml;
 }
+async function readCover(zip,path,metadata,items){
+  const legacy=all(metadata,"meta").find(n=>n.getAttribute("name")==="cover")?.getAttribute("content");
+  const item=Array.from(items.values()).find(n=>(n.getAttribute("properties")||"").split(/\s+/).includes("cover-image"))||(legacy&&items.get(legacy));
+  if(!item)return null;
+  const type=item.getAttribute("media-type"),href=item.getAttribute("href")?.trim();
+  if(!/^image\/(png|jpeg|webp|gif)$/.test(type)||!href||/^[a-z][\w+.-]*:|^\/\/|\\/i.test(href))return null;
+  const entry=zip.file(resolve(path,href));
+  if(!entry||entry.dir)return null;
+  return new Promise(done=>{
+    const stream=entry.internalStream("uint8array"),parts=[];
+    let size=0;
+    stream.on("data",bytes=>{
+      size+=bytes.length;
+      if(size>8*1024*1024){stream.pause();done(null);return}
+      parts.push(bytes);
+    }).on("error",()=>done(null)).on("end",()=>done(size?new Blob(parts,{type}):null)).resume();
+  });
+}
 export async function openEpub(file){
   const zip=await JSZip.loadAsync(file);
   async function xml(path){
@@ -53,6 +71,7 @@ export async function openEpub(file){
   const docs=new Map(),changed=new Set();
   return {
     title:title.textContent, chapters, filename:file.name||"Kevser.epub",
+    cover:()=>readCover(zip,path,metadata,items).catch(()=>null),
     async chapter(index){
       const {name}=chapters[index];let doc=docs.get(name);
       if(!doc){doc=await xml(name);docs.set(name,doc)}

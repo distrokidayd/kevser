@@ -63,6 +63,24 @@ try{
  zip.file("OPS/a.xhtml",html('<p>Bir <em>gül</em></p>'));
  const untouched=html("<p>Son bölüm</p>");
  zip.file("OPS/b.xhtml",untouched);
+ const pkg=await zip.file("OPS/package.opf").async("string");
+ const image="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+ zip.file("OPS/art/front cover.png",image,{base64:true});
+ const withCover=pkg.replace("<manifest>",'<manifest><item id="front" properties="cover-image" href="art/front%20cover.png" media-type="image/png"/>');
+ async function testCover(xml){
+   zip.file("OPS/package.opf",xml);
+   return (await openEpub(await zip.generateAsync({type:"blob"}))).cover();
+ }
+ check(!await testCover(pkg),"no cover");
+ check(!await testCover(withCover.replace("art/front","https://example.invalid/front")),"remote cover");
+ check(!await testCover(withCover.replace("image/png","image/svg+xml")),"unsupported cover");
+ check(!await testCover(withCover.replace("art/front","art/missing")),"missing cover");
+ const legacy=withCover.replace(' properties="cover-image"','').replace('</metadata>','<meta name="cover" content="front"/></metadata>');
+ check((await testCover(legacy)).type==="image/png","legacy cover");
+ const picture=await testCover(withCover);
+ check(picture.size===atob(image).length,"cover size");
+ const bitmap=await createImageBitmap(picture);
+ check(bitmap.width===1,"decode cover");bitmap.close();
  const original=new File([await zip.generateAsync({type:"blob"})],"deneme.epub",{type:source.type});
  const book=await openEpub(original),part=(await book.chapter(0))[0].parts[1];
  check(book.chapters[0].label==="Giriş"&&part.value==="gül","contents");
@@ -101,6 +119,8 @@ try{
  URL.revokeObjectURL(url);
  check(new DataView(download).getUint16(8,true)===0&&new TextDecoder().decode(download.slice(30,58))==="mimetype"+source.type,"first stored entry");
  const result=await JSZip.loadAsync(download);
+ check(await result.file("OPS/art/front cover.png").async("base64")===image,"original cover bytes");
+ check((await (await openEpub(download)).cover()).size===picture.size,"reopened cover");
  check(await result.file("OPS/b.xhtml").async("string")===untouched,"unchanged chapter");
  check((await result.file("OPS/a.xhtml").async("string")).includes("<em>gül &amp; &lt;bülbül"),"markup");
  const before=await openEpub(original);
