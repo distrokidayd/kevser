@@ -39,3 +39,26 @@ test("Askıdaki yanıtlar sadece sahibinin ayrı listesinde görünür ve sıral
  assert.deepEqual(suspendedReplies(threads,"other").map(r=>r.id),["c"]);
  assert.deepEqual(rankedReplies(threads,"main").map(r=>r.score),[5]);
 });
+
+import {activeDiscussions,currentReaderView} from "../app/lib/readerReplies.mjs";
+test("Askıya alınan ana katkı, açık kart, arşiv ve yanıtlardan güncellemede çıkar",()=>{
+ const row={id:"a",status:"active",score:10,content:"önceki metin"};
+ const held={...row,status:"suspended"};
+ const archive={...row,id:"b",edition:2};
+ const list={list:[row]};
+ const card={row,parent:list};
+ const answer={answer:{id:"reply"},parent:card};
+ const threads=[{contribution_id:"a",discussion_replies:[{id:"reply",score:20}]}];
+ const visible=activeDiscussions(threads,[held]);
+ assert.deepEqual(rankedReplies(visible,"a"),[]);
+ for(const view of [card,answer,{details:row,parent:card}]){
+   const current=currentReaderView(view,[held],[archive]);
+   assert.ok(current.missing);
+   assert.doesNotMatch(JSON.stringify(current),/önceki metin/);
+ }
+ assert.deepEqual(currentReaderView({list:[archive]},[],[]).list,[]);
+ assert.deepEqual(currentReaderView(list,[],[{...row,edition:2}]).list,[]);
+ const restored={...row,score:50};
+ assert.equal(currentReaderView(answer,[restored]).parent.row.score,50);
+ assert.equal(activeDiscussions(threads,[restored]).length,1);
+});

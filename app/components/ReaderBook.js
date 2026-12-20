@@ -5,7 +5,7 @@ import {editionShelf} from "../lib/editionShelf.mjs";
 import {findContribution} from "../lib/readerLinks.mjs";
 import {useState,useRef,useEffect} from "react";
 import {sectionLabel} from "../lib/writtenDrafts.mjs";
-import {rankedReplies,groupSeries} from "../lib/readerReplies.mjs";
+import {rankedReplies,groupSeries,currentReaderView} from "../lib/readerReplies.mjs";
 import {linkedSummary,scoreSummary,replyPoints,scoreExplanation} from "../lib/scoreSummary.mjs";
 import VoteHistory from "./VoteHistory";
 import ReaderMedia from "./ReaderMedia";
@@ -25,7 +25,8 @@ function ReplyPlayer({item}){
  return <Player controls playsInline preload="none" style={{width:"100%",maxHeight:480}} src={"/api/reply-media?id="+encodeURIComponent(item.id)}/>;
 }
 export default function ReaderBook({editionKey,discussionLink=()=>null,title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,mainVote,round,showTranslations,people,replyPeople,reportItem,removeItem,replyForm,authorForm,replyVote,retryReplies}){
-  const [windowState,move]=useState(null),[view,setView]=useState(null);
+  const [windowState,move]=useState(null),[snapshot,setView]=useState(null);
+  const view=sample?snapshot:currentReaderView(snapshot,rows,published);
   const dialog=useRef(null),start=useRef(null),anchor=useRef(null);
   const total=rows.length;
   const {archive,current,progress}=editionShelf(round,published);
@@ -100,8 +101,7 @@ export default function ReaderBook({editionKey,discussionLink=()=>null,title,aut
       <div className={s.foot}><span>{countLabel(row)}</span><button onClick={()=>open({row,parent:view?.list?view:null})}>⛶　Sayfayı büyüt</button></div>
     </article>
   }
-  const latest=item=>item?.id?(rows.find(r=>r.id===item.id)||published?.find?.(r=>r.id===item.id)||item):item;
-  const row=latest(view?.row);
+  const row=view?.row;
   const answer=view?.answer&&replies(view.parent.row).find(r=>r.id===view.answer.id);
   return <div className={s.root}>
     <div className={s.hero}>
@@ -163,7 +163,7 @@ export default function ReaderBook({editionKey,discussionLink=()=>null,title,aut
         }}>Sayfayı küçült　×</button></div>
       {view?.answer&&!answer&&<p>Yanıt artık görüntülenemiyor.</p>}
       {answer&&<article className={s.read} style={{overflowWrap:"anywhere"}}>
-        <div className={s.line}><strong>Asıl yorum</strong>{scores(latest(view.parent.row))}</div>
+        <div className={s.line}><strong>Asıl yorum</strong>{scores(view.parent.row)}</div>
         <details key={answer.id}><summary style={{cursor:"pointer"}}>＋ Asıl yorumu göster</summary>
           <h2>{info(view.parent.row).heading}</h2>
           {file(view.parent.row)}<p>{view.parent.row.content}</p>

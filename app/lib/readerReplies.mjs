@@ -105,3 +105,28 @@ export function suspendedReplies(threads,member){
   }
   return [...own.values()].sort((a,b)=>(b.appeal?.end||0)-(a.appeal?.end||0));
 }
+
+export function activeDiscussions(threads,comments){
+  const visible=new Set(comments.filter(row=>row.status==="active").map(row=>row.id));
+  return threads.filter(thread=>visible.has(thread.contribution_id));
+}
+
+// A dialog can outlive the contribution it was opened from.
+export function currentReaderView(snapshot,rows,published=[]){
+  if(!snapshot)return null;
+  const active=new Map([...rows,...published].filter(row=>row.status==="active").map(row=>[row.id,row]));
+  function resolve(view){
+    if(!view)return null;
+    const parent=resolve(view.parent);
+    if(view.answer&&!parent?.row)return {missing:true,parent:parent?.parent};
+    if(view.row||view.details){
+      const key=view.row?"row":"details";
+      const item=active.get(view[key].id);
+      if(!item)return {missing:true,parent:view.details?parent?.parent:parent};
+      return {...view,[key]:item,parent};
+    }
+    if(view.list)return {...view,list:view.list.map(r=>active.get(r.id)).filter((r,i)=>r&&r.edition===view.list[i].edition)};
+    return {...view,parent};
+  }
+  return resolve(snapshot);
+}

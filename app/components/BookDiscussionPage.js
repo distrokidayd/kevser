@@ -8,7 +8,7 @@ import {originDiscussion} from "../lib/readerLinks.mjs";
 import {workUrl} from "../lib/classicLabels";
 import {useParams} from "next/navigation";
 import {SignInButton,useAuth} from "@clerk/nextjs";
-import {canShowReplyForm,suspendedReplies} from "../lib/readerReplies.mjs";
+import {canShowReplyForm,suspendedReplies,activeDiscussions} from "../lib/readerReplies.mjs";
 import ReplyAuthor from "./ReplyAuthor";
 import ReaderBook from "./ReaderBook";
 import ReaderPeople from "./ReaderPeople";
@@ -91,7 +91,8 @@ export default function BookPage({sample, credits, editions, relations=false, ti
   useEffect(()=>{
     if(receipt&&commentState!=="loading")receiptBox.current?.scrollIntoView({block:"nearest"});
   },[receipt,commentState]);
-  const [threads, setThreads] = useState([]);
+  const [threadRows, setThreads] = useState([]);
+  const threads=activeDiscussions(threadRows,comments);
   const [commentText, setCommentText] = useState("");
   const [passage,setPassage]=useState(null);
   const [kind,setKind]=useState("Yorum");

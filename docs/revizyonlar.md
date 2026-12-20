@@ -685,3 +685,7 @@ Giriş yapan okur, başka bir üyenin katkısını, yanıtını veya yanıt dizi
 ## 20 Aralık 2026 · Aynı şikâyetin yeniden gönderilmesi
 
 Aynı açık kitap ekranında, aynı üyeden aynı hedef ve gerekçeyle yinelenen gönderim önceki kayıt numarasını kullanıyor. Bağlantı koptuktan sonra tekrar denendiğinde ikinci kayıt oluşturulmuyor. Sayfa yenilendiğinde bu eşleme sıfırlanıyor. Ayrı şikâyetlerdeki tekil oyların birleşmediği ve itiraz süresinin uzamadığı doğrulandı. 350 test ve yalıtılmış yeni kurulum ile yükseltme denemeleri geçti. Sonraki adım yeni kartlarda ana katkının askıya alınmasıyla ilişkili yanıtların ve puanların görünürlüğünü denetlemek.
+
+## 20 Aralık 2026 · Açık kartta güncel görünürlük
+
+Katkılar yeniden yüklendiğinde büyütülmüş kart, ayrıntılar ve baskı listesi artık eski metni göstermiyor. Ana katkı askıya alındığında ona bağlı diziler ve yanıt puanları görünümden çıkarılıyor. İtiraz kabul edilip kayıt yeniden yüklendiğinde güncel puan kullanılıyor. Bu denetim veri yenilendiğinde çalışıyor. 351 test geçti. Sonraki adım kitap sayfasına geri dönüldüğünde açık kartların ve yanıtların güncellenmesini, taslaklara dokunmadan sınamak.
