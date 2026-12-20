@@ -527,3 +527,7 @@ Ana katkı ve yanıt oylarında tüm kitaplarda gün içinde kullanılan ve kala
 ## 20 Aralık 2026 · Nitelikli katkı sayacı ve seçim sırası
 
 Yanıt kaldırıldığında ve alt listedeki oylama tamamlandığında baskı sayacı da yenileniyor. Açıklamada değerlendirilecek sayının baskı eşiğine göre belirlendiği netleştirildi. Yalıtılmış denemede 90 katkıdan 41’i nitelik kazandığında 40 eşiğinde yine asıl puanla ilk 20 seçildi. İki yanıt geri çekilince 39 kaldı ve seçim durdu. 303 test ve seçim turları geçti. Sırada sonraki baskı için Studio paketine seçilen yanıtların sırasının ve izinlerinin aktarımını çevrimdışı doğrulamak var.
+
+## 20 Aralık 2026 · Studio için yanıtlı taslak denemesi
+
+Suda Kalan Gök için mevcut iki örneğin dışında replyExample() ile yapay bir metin dizisi sınandı. Yalnız test izni olan iki yanıt şerhin altında sırasıyla kalıyor. Eksik ilk yanıt, izni değişmiş kayıt, eski sürüm ve değişmiş sıra reddedildi. İzinler yapaydır, baskı önerisi tek başına izin sayılmadı. 304 test geçti. Yalnız yerel JSON denemesidir. EPUB üretilmedi. Studio’ya günlükte sıralı replies alanı soruldu. Bağımsız sonraki iş, Suhuf kaynak tercihlerinin üç kipini bağlantı açmadan sınamak.

@@ -17,6 +17,37 @@ export function example(n){
    approval:{id:"onay-0"+n,scope:"draft-only",publish:false},
    contributions:structuredClone(n===2?ordered.slice(0,3):ordered.slice(3))};
 }
+// Optional local experiment. An editorial nomination alone grants no permission.
+// The review query already supplies thread order. Never reorder by votes.
+const sampleReplies=[
+ {id:"y1",root:null,content:"Gök, su durulunca yeniden görünür."},
+ {id:"y2",root:"y1",content:"Ben de son dizeyi böyle okudum."},
+ {id:"y3",root:null,content:"Taslakta bulunmaması gereken yanıt."}
+];
+const approvals=[
+ {id:"y1",byline:"Okur A",permission:"test-only"},
+ {id:"y2",byline:"Okur B",permission:"test-only"}
+];
+export function replyExample(recommendedReplies=sampleReplies,allowed=approvals){
+ const job=example(2);
+ job.eventId="deneme-002-yanit";
+ job.selectionVersion=2;
+ job.approval.id="onay-02-yanit";
+ const main=job.contributions.find(row=>row.id==="serh");
+ const seen=new Set();
+ main.replies=[];
+ for(const row of recommendedReplies){
+   if(!sampleReplies.some(r=>r.id===row.id&&r.root===row.root&&r.content===row.content)||
+      seen.has(row.id)||row.media||row.legacyAnswer)throw Error("INVALID_REPLY");
+   seen.add(row.id);
+   const grants=allowed.filter(g=>g.id===row.id);
+   if(!grants.length)continue;
+   if(grants.length!==1||!approvals.some(g=>isDeepStrictEqual(g,grants[0])))throw Error("REPLY_PERMISSION");
+   if(row.root&&!main.replies.some(r=>r.id===row.root))throw Error("MISSING_REPLY_ROOT");
+   main.replies.push({...grants[0],root:row.root,paragraphs:[row.content]});
+ }
+ return job;
+}
 function digest(bytes){return createHash("sha256").update(bytes).digest("hex")}
 
 // A transport fixture, not an EPUB or a successful EPUBCheck report.
@@ -29,7 +60,7 @@ export function mockReturn(job){
 }
 
 export function checkExample(job,result,bytes){
- const expected=example(job.editionNumber);
+ const expected=job.selectionVersion===2?replyExample():example(job.editionNumber);
  if(job.publisherId!==expected.publisherId)throw Error("PUBLISHER_MISMATCH");
  if(job.contributions.some(c=>c.permission!=="test-only")||job.approval?.publish!==false)throw Error("PERMISSION");
  if(!Array.isArray(result.outputs)||result.outputs.length!==1)throw Error("OUTPUT_COUNT");

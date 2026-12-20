@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {example,mockReturn,checkExample} from "../scripts/studioExample.mjs";
+import {example,replyExample,mockReturn,checkExample} from "../scripts/studioExample.mjs";
 function run(job){
  const {result,bytes}=mockReturn(job);
  return checkExample(job,result,bytes);
@@ -24,4 +24,19 @@ test("Reject unauthorized, reordered, invalid or mismatched fixture results",()=
  assert.throws(()=>checkExample(example(3),result,bytes),/STALE/);
  result.outputs[0].report.epubcheck="pass";
  assert.throws(()=>checkExample(job,result,bytes),/OUTPUT/);
+});
+
+test("Yanıtlı çevrimdışı taslak yalnız izinli diziyi ana katkının altında tutar",()=>{
+ const job=replyExample(),rows=job.contributions[1].replies;
+ assert.deepEqual(rows.map(r=>[r.id,r.root]),[["y1",null],["y2","y1"]]);
+ assert.equal(JSON.stringify(job).includes("y3"),false);
+ assert.equal(run(job).publish,false);
+ assert.equal(example(2).contributions[1].replies,undefined);
+ const plain=mockReturn(example(2));
+ assert.throws(()=>checkExample(job,plain.result,plain.bytes),/STALE_RESULT/);
+ assert.throws(()=>replyExample(undefined,[{id:"y2",permission:"test-only",byline:"Okur B"}]),/MISSING_REPLY_ROOT/);
+ assert.throws(()=>replyExample(undefined,[{id:"y1",permission:"publish",byline:"Okur A"}]),/REPLY_PERMISSION/);
+ assert.throws(()=>run(replyExample(undefined,[])),/SELECTION_MISMATCH/);
+ rows.reverse();
+ assert.throws(()=>run(job),/SELECTION_MISMATCH/);
 });
