@@ -110,3 +110,18 @@ test("K05 · Geciken iki v1 teslimi yeni v2 işlerini etkilemez",()=>{
    assert.equal(save(source,job,{...delivery,text:"v2!"}).code,"RESULT_CONFLICT");
  }
 });
+
+test("İzinli metin geri çekilir, askıya alınır veya öneri kalkarsa eski paket kullanılamaz",()=>{
+ const rows=replyExample().contributions[1].replies.map(({id,root,paragraphs})=>({
+   id,root,content:paragraphs[0],status:"active",author_nomination:true
+ }));
+ assert.equal(run(replyExample(rows)).publish,false);
+ for(const patch of [{status:"withdrawn"},{status:"suspended"},{status:null},{deleted:true},{withdrawn:true},{author_nomination:false}]){
+   for(const i of [0,1]){
+     const changed=structuredClone(rows);
+     Object.assign(changed[i],patch);
+     assert.throws(()=>replyExample(changed),/STALE_REPLY/);
+   }
+ }
+ assert.throws(()=>replyExample(rows.slice(1)),/MISSING_REPLY_ROOT/);
+});

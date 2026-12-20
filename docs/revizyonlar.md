@@ -769,3 +769,7 @@ Seçim listesi, eşik güncellemesi ve baskı kaydında yönetici yetkisinin yan
 ## 20 Aralık 2026 · Yönetici eşiklerinde çakışma denetimi
 
 Eser değiştirildiğinde, sayfa tarayıcı belleğinden açıldığında veya eski sürümle kaydetme reddedildiğinde aynı oturumdaki düzenlemeler korunuyor. Değiştirilmemiş alanlar güncelleniyor. Aynı alan başka yerde değiştiyse kayıtlı değerle taslak yan yana gösteriliyor. Her çakışma çözülmeden kaydetme düğmesi açılmıyor. Taslak yalnız bileşen belleğinde, oturum değişince temizleniyor. 366 test ve iki yalıtılmış seçim denemesi geçti. Sırada seçimde önerilen yanıtların ve silinmiş içeriklerin paketlemedeki durumunu karşılaştırmak var.
+
+## 20 Aralık 2026 · Önerilen yanıtların güncelliği
+
+İlk yanıt geri çekilince veya askıya alınınca dizi, devam iletisi aynı duruma gelince yalnız o ileti inceleme listesinden çıktı. Önceki listeyle baskı kaydı reddedildi. Dört işlem de yalıtılmış veritabanında geri alındı. Suda Kalan Gök çevrimdışı denemesinde izin olsa bile geri çekilmiş, askıdaki veya önerisi kaldırılan yanıt eski paketi geçersiz kılıyor. Gerçek aktarım yapılmadı. 367 test ile temiz kurulum ve yükseltme sınamaları geçti. Sırada yalnız devamı önerilmiş bir yanıt dizisinin kök metin aktarılmadan nasıl işleneceğini Studio sözleşmesiyle karşılaştırmak var.

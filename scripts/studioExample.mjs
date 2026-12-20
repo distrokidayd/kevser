@@ -37,6 +37,10 @@ export function replyExample(recommendedReplies=sampleReplies,allowed=approvals)
  const seen=new Set();
  main.replies=[];
  for(const row of recommendedReplies){
+   if(!row||row.withdrawn||row.deleted||row.suspended||
+      (Object.hasOwn(row,"status")&&row.status!=="active")||
+      (Object.hasOwn(row,"author_nomination")&&row.author_nomination!==true))
+     throw Error("STALE_REPLY");
    if(!sampleReplies.some(r=>r.id===row.id&&r.root===row.root&&r.content===row.content)||
       seen.has(row.id)||row.media||row.legacyAnswer)throw Error("INVALID_REPLY");
    seen.add(row.id);
