@@ -36,7 +36,9 @@ function TestAccount({id}){
    fetch("/api/get-my-profile",{cache:"no-store",signal:controller.signal}).then(async r=>{
      const d=await r.json();
      if(controller.signal.aborted)return;
-     set(r.ok&&d.success?(d.profile?"ready":"new"):"error");
+     if(!r.ok||!d.success)return set("error");
+     if(d.previewStatus==="ready")return set(d.profile?.id===id?"ready":"error");
+     set(["new","ineligible"].includes(d.previewStatus)?d.previewStatus:"error");
    }).catch(()=>{if(!controller.signal.aborted)set("error")});
    return ()=>controller.abort();
  },[]);
@@ -46,6 +48,7 @@ function TestAccount({id}){
      const r=await fetch("/api/create-profile",{method:"POST",headers:{"Content-Type":"application/json"},
        body:JSON.stringify({action:"create-test-profile",account:id})});
      const d=await r.json();
+     if(d.previewStatus==="ineligible")return set("ineligible");
      set(r.ok&&d.ok&&d.data?.[0]?.id===id?"ready":"error");
    }catch{set("error")}
  }
@@ -54,6 +57,7 @@ function TestAccount({id}){
    {state==="ready"?"Deneme profilin hazır. Yalnızca örnek bilgiler kullan.":
     state==="new"?<>Yalnızca test hesabıyla devam et. Oturum kimliğin ve rastgele bir takma ad kaydedilir. Adın ve e-posta adresin aktarılmaz.{" "}
     <button type="button" onClick={create}>Deneme profili oluştur</button></>:
+    state==="ineligible"?"Mevcut profil deneme işlemlerine uygun değil. Kayıt değiştirilmedi. Ayrı bir test hesabıyla giriş yap.":
     state==="error"?"Profil doğrulanamadı. Oturumunu kontrol edip sayfayı yenile.":
     state==="saving"?"Deneme profili oluşturuluyor…":"Deneme profili kontrol ediliyor…"}
  </aside>;

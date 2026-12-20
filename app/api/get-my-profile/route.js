@@ -1,4 +1,4 @@
-import {databaseKey} from "../../lib/previewKey.mjs";
+import {databaseKey,previewProfileResponse} from "../../lib/previewKey.mjs";
 import { auth } from "@clerk/nextjs/server";
 import { createClient } from "@supabase/supabase-js";
 
@@ -20,7 +20,7 @@ export async function GET() {
 
     const { data, error } = await supabase
       .from("profiles")
-      .select(process.env.VERCEL_ENV==="preview"?"id,username,site_language,native_language,known_languages,role":"*")
+      .select(process.env.VERCEL_ENV==="preview"?"id,username,email,site_language,native_language,known_languages,role":"*")
       .eq("id", userId)
       .maybeSingle();
 
@@ -31,11 +31,11 @@ export async function GET() {
       );
     }
 
+    const details=process.env.VERCEL_ENV==="preview"?previewProfileResponse(data,userId):{profile:data||null};
     return Response.json({
-      success: true,
-      profile: data || null,
-      role: data?.role || "user",
-      isPublisher: data?.role === "publisher",
+      success: true,...details,
+      role: details.profile?.role || "user",
+      isPublisher: details.profile?.role === "publisher",
     },{headers:{"Cache-Control":"private, no-store"}});
   } catch (err) {
     return Response.json(

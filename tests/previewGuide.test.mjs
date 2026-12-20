@@ -92,3 +92,15 @@ test("Only the current test alias passes, with no fallback on failure",async()=>
  assert.equal(await hasTestProfile(cfg,null,()=>assert.fail()),false);
  await assert.rejects(hasTestProfile(cfg,id,async()=>new Response(null,{status:503})));
 });
+
+import {previewProfileResponse} from "../app/lib/previewKey.mjs";
+test("Profile badge and write checks agree and never expose contact details",()=>{
+ const id="user_Example",row={id,email:null,username:"Deneme-abc12345",role:"user",extra:"private"};
+ assert.equal(previewProfileResponse(null,id).previewStatus,"new");
+ const view=previewProfileResponse(row,id);
+ assert.equal(view.previewStatus,"ready");
+ assert.equal("email" in view.profile||"extra" in view.profile,false);
+ for(const patch of [{id:"user_Other"},{email:"fixture@example.invalid"},{email:undefined},{username:"Other"}]){
+   assert.deepEqual(previewProfileResponse({...row,...patch},id),{profile:null,previewStatus:"ineligible"});
+ }
+});

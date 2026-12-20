@@ -1,5 +1,5 @@
 import {randomUUID} from "node:crypto";
-import {databaseKey,previewProfile,explicitPreviewRequest} from "../../lib/previewKey.mjs";
+import {databaseKey,previewProfile,matchesTestAlias,explicitPreviewRequest} from "../../lib/previewKey.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
@@ -16,8 +16,10 @@ export async function POST(request) {
       const db=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL,databaseKey(process.env));
       const saved=await db.from("profiles").upsert(row,{onConflict:"id",ignoreDuplicates:true});
       if(saved.error)return Response.json({ok:false,error:"Deneme profili kaydedilemedi."},{status:503});
-      const result=await db.from("profiles").select("id, username").eq("id",userId);
+      const result=await db.from("profiles").select("id, username").eq("id",userId).is("email",null);
       if(result.error)return Response.json({ok:false,error:"Deneme profili okunamadı."},{status:503});
+      if(!matchesTestAlias(result.data?.[0],userId))
+        return Response.json({ok:false,previewStatus:"ineligible"},{status:409});
       return Response.json({ok:true,data:result.data},{headers:{"Cache-Control":"private, no-store"}});
     }
     const user = await currentUser();

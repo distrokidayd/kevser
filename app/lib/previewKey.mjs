@@ -19,6 +19,17 @@ export function explicitPreviewRequest(userId,input){
 }
 
 // Additional consent check for preview writes. Route-level authorization still applies.
+export function matchesTestAlias(row,userId){
+ return typeof userId==="string"&&/^user_[A-Za-z0-9]+$/.test(userId)&&row?.id===userId&&
+   typeof row.username==="string"&&/^Deneme-[0-9a-f]{8}$/.test(row.username);
+}
+export function previewProfileResponse(row,userId){
+ if(row===null)return {profile:null,previewStatus:"new"};
+ if(row?.email!==null||!matchesTestAlias(row,userId))return {profile:null,previewStatus:"ineligible"};
+ const {id,username,site_language,native_language,known_languages,role}=row;
+ return {profile:{id,username,site_language,native_language,known_languages,role},previewStatus:"ready"};
+}
+
 export async function hasTestProfile(env,userId,read=fetch){
  if(env.VERCEL_ENV!=="preview"||env.KEVSER_TEST_SUPABASE_REF!=="bkrywohaiusdzdiljadp"||
    typeof userId!=="string"||!/^user_[A-Za-z0-9]+$/.test(userId))return false;
@@ -32,5 +43,5 @@ export async function hasTestProfile(env,userId,read=fetch){
  const response=await read(url,{headers,cache:"no-store",redirect:"error",signal:AbortSignal.timeout(6000)});
  if(!response.ok)throw Error("Test profili kontrol edilemedi.");
  const rows=await response.json();
- return Array.isArray(rows)&&rows.length===1&&rows[0]?.id===userId&&/^Deneme-[0-9a-f]{8}$/.test(rows[0].username);
+ return Array.isArray(rows)&&rows.length===1&&matchesTestAlias(rows[0],userId);
 }
