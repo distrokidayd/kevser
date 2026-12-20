@@ -297,12 +297,17 @@ export default function BookPage({sample, credits, editions, relations=false, ti
 
       if(current!==reviewVersion.current)return;
       if (!data.success) {
+        if(replyId&&[409,410].includes(res.status))await loadThreads().catch(()=>{});
+        if(current!==reviewVersion.current)return;
         setAppealMessage(data.error || "İtiraz gönderilemedi.");
         return;
       }
 
       setAppealMessage(data.message || "İtirazınız yöneticiye iletildi.");
-      setComments(rows=>rows.map(row=>row.id===contributionId?{...row,appeal:{state:"sent"}}:row));
+      if(replyId){
+        setThreads(rows=>rows.map(t=>({...t,discussion_replies:t.discussion_replies?.map(r=>
+          r.id===replyId&&r.user_id===userId?{...r,appeal:{state:"sent"}}:r)})));
+      }else setComments(rows=>rows.map(row=>row.id===contributionId?{...row,appeal:{state:"sent"}}:row));
     } catch (error) {
       if(current!==reviewVersion.current)return;
       setAppealMessage("İtiraz gönderilirken hata oluştu.");
@@ -750,7 +755,14 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                               </div>
 
                               {trialVotes?<a href="/tr/inceleme-denemesi?tur=yanit">Yanıt şikâyeti denemesi</a>:reply.status==="suspended"?
-                              <button onClick={()=>createAppeal(null,reply.id)}>Yanıtım askıda · İtiraz et</button>:<button disabled={reportBusy}
+                              <div role="status">
+                                <strong>Yanıtım askıda</strong>{" · "}
+                                {reply.appeal?.state==="open"&&reply.appeal.end>Date.now()?
+                                  <button onClick={()=>createAppeal(null,reply.id)}>İtiraz et</button>:
+                                  ({sent:"İtirazınız kaydedildi.",expired:"24 saatlik itiraz süresi doldu.",open:"24 saatlik itiraz süresi doldu.",closed:"İtiraz süreci kapalı."}[reply.appeal?.state]||
+                                    <button onClick={()=>loadThreads().catch(()=>{})}>İtiraz durumunu yenile</button>)}
+                                {reply.appeal?.end&&reply.appeal.state!=="sent"&&<p>Son başvuru · {new Date(reply.appeal.end).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul"})} (Türkiye saati)</p>}
+                              </div>:<button disabled={reportBusy}
                                 onClick={() =>
                                   reportContent({
                                     reply_id: reply.id,

@@ -669,3 +669,7 @@ Yayıncı paneli ve stüdyo aynı inceleme ekranını kullanıyor. Şikâyetler 
 ## 20 Aralık 2026 · Okurun şikâyet ve itirazı
 
 Şikâyet ve itirazda etkin hesap ile açık formun hesabı karşılaştırılıyor. Yalnız bir katkı veya bir yanıt seçilebiliyor. Hesap ya da baskı değiştiğinde önceki isteğin sonucu yeni ekrana taşınmıyor. Şikâyet kaydının tamamı tarayıcıya geri gönderilmiyor. İkinci ayrı yayıncı onayından 24 saat sonra itirazın kapanması dahil 345 test geçti. Gerçek kayıt oluşturulmadı. Sırada askıya alınan yanıtların itiraz süresini ve gönderilmiş itiraz durumunu ana katkılardaki gibi göstermek var.
+
+## 20 Aralık 2026 · Askıya alınan yanıtta itiraz durumu
+
+Yanıt sahibi son başvuru saatini Türkiye saatiyle ve itirazının durumunu görüyor. Gönderilmiş itiraz tekrar istenmiyor. Süre ikinci ayrı yayıncının onayından 24 saat sonra doluyor. Sorgu başarısız olursa durum yeniden yüklenebiliyor. Tarayıcıya inceleyen kişilerin oyları veya itiraz gerekçesi gönderilmiyor. 346 test geçti. Sırada yeni kart görünümündeki askıya alınan yanıtların sahibine ulaşmasını ve puan hesabının dışında kalmasını doğrulamak var.

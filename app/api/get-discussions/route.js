@@ -1,3 +1,4 @@
+import {attachReplyAppeals} from "../../lib/appealWindow.mjs";
 import {editionRows} from "../../lib/readerMedia.mjs";
 import {databaseKey} from "../../lib/previewKey.mjs";
 import {attachReplyPeople} from "../../lib/replyPeople.mjs";
@@ -64,6 +65,7 @@ export async function POST(req) {
     }
     const {userId}=await auth();
     const visible=(threads||[]).filter(t=>!hidden.has(t.contribution_id)).map(t=>visibleThread(t,userId));
+    if(!previewSealsOnly(process.env))await attachReplyAppeals(supabase,visible,userId);
     if(process.env.VERCEL_ENV==='preview'&&!previewSealsOnly(process.env)&&process.env.KEVSER_SUHUF==='enabled')await attachReplyPeople(supabase,visible,userId);
     return Response.json({
       ok: true,

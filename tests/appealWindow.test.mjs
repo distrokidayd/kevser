@@ -41,3 +41,25 @@ test("Şikâyet ve itiraz tam bir hedef gerektirir",()=>{
  for(const args of [[null,null],[id,id],[id,""],[[],id],[false,id],["invalid",null]])
    assert.equal(validReviewTarget(...args),false);
 });
+
+import {attachReplyAppeals} from "../app/lib/appealWindow.mjs";
+test("Yanıt itirazı yalnız ilgili askıdaki yanıtın sahibine ve doğru karara bağlanır",async()=>{
+ const replies=["a","b","c","d"].map(id=>({id,status:"suspended",user_id:"owner"}));
+ replies[2].status="active";replies[3].user_id="other";
+ const threads=[{discussion_replies:replies}];
+ const appeal={reply_id:"a",user_id:"owner"};
+ const rows=["a","b"].map(id=>({...report,id,reply_id:id,appeals:[appeal]}));
+ let queries=0;
+ const db={from(){return this},select(){return this},is(){return this},in(key,ids){
+   queries++;assert.equal(key,"reply_id");assert.deepEqual(ids,["a","b"]);return {data:rows};
+ }};
+ await attachReplyAppeals(db,threads,null,start);
+ assert.equal(queries,0);
+ await attachReplyAppeals(db,threads,"owner",start);
+ assert.deepEqual(replies.map(r=>r.appeal?.state),["sent","open",undefined,undefined]);
+ await attachReplyAppeals(db,threads,"owner",start+86400000);
+ assert.deepEqual(replies[1].appeal,{state:"expired",end:start+86400000});
+ db.in=()=>({error:true});
+ await attachReplyAppeals(db,threads,"owner",start);
+ assert.deepEqual(replies[1].appeal,{state:"unavailable"});
+});

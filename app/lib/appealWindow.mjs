@@ -7,7 +7,7 @@ export function authorAppeal(reports,member,now=Date.now()){
   const window=appealWindow(reports,now);
   if(!window)return {state:"closed"};
   const matching=reports.find(report=>report.id===window.reportId);
-  const sent=matching.appeals?.some(a=>a.user_id===member&&a.contribution_id===matching.contribution_id);
+  const sent=matching.appeals?.some(a=>a.user_id===member&&(matching.reply_id?a.reply_id===matching.reply_id&&!a.contribution_id:a.contribution_id===matching.contribution_id&&!a.reply_id));
   return {state:sent?"sent":window.expired?"expired":"open",end:window.end};
 }
 export function appealWindow(reports, now = Date.now()) {
@@ -39,4 +39,20 @@ export function validReviewTarget(contribution,reply){
  const id=contribution??reply;
  return (contribution==null)!==(reply==null)&&typeof id==="string"&&
    /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id);
+}
+
+export async function attachReplyAppeals(db,threads,member,now=Date.now()){
+  if(!member)return;
+  const replies=threads.flatMap(t=>t.discussion_replies||[])
+    .filter(r=>r.status==="suspended"&&r.user_id===member&&r.id);
+  for(let start=0;start<replies.length;start+=75){
+    const batch=replies.slice(start,start+75);
+    const {data,error}=await db.from("reports")
+      .select("id,reply_id,publisher_votes,admin_decision,admin_decided_at,appeals(user_id,reply_id,contribution_id)")
+      .is("contribution_id",null).in("reply_id",batch.map(r=>r.id));
+    for(const reply of batch){
+      reply.appeal=error||!Array.isArray(data)?{state:"unavailable"}:
+        authorAppeal(data.filter(r=>r.reply_id===reply.id),member,now);
+    }
+  }
 }
