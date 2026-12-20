@@ -5,12 +5,64 @@ import books from "../lib/klasikler.json";
 import samples from "../lib/popularSamples.json";
 import {languageNames,priceText} from "../lib/classicLabels";
 import shelf from "./illustrated.module.css";
-import {watchCatalog,draftChanged,savedCatalogIds,previewShelf,adminEditionLabel,catalogRows,editablePrice,amount,catalogDraft,checkDraft} from "../lib/catalogDraft.mjs";
+import {draftShelfPage,savedCard,watchCatalog,draftChanged,savedCatalogIds,previewShelf,adminEditionLabel,catalogRows,editablePrice,amount,catalogDraft,checkDraft} from "../lib/catalogDraft.mjs";
 import {Cover} from "./IllustratedCatalog";
 
 const field={padding:10,maxWidth:"100%",borderRadius:8,color:"#0f3641",background:"#fff",border:"1px solid #9fafa9"};
 const button={...field,background:"#145553",color:"white",cursor:"pointer"};
 const asPrice=n=>(n/100).toFixed(2).replace(".",",");
+
+function SavedCard({row,member,ids,busy,choose}){
+ const [snapshot,set]=useState(null);
+ const [original,showOriginal]=useState(false);
+ useEffect(()=>{
+   let active=true,url;
+   savedCard(member,row).then(data=>{
+     if(!active)return;
+     if(data?.file)url=URL.createObjectURL(data.file);
+     set({ids,data,url});
+   });
+   return ()=>{active=false;if(url)URL.revokeObjectURL(url)};
+ },[member,row,ids]);
+ if(snapshot?.ids!==ids)return <p role="status">Taslak yükleniyor…</p>;
+ if(!snapshot.data)return <p>{row.title} · Taslak okunamadı.</p>;
+ const price=original?row.price_kurus:snapshot.data.price;
+ return <article className={shelf.card} style={{minWidth:0,overflowWrap:"anywhere",background:"var(--card)"}}>
+   {!original&&snapshot.url?<img src={snapshot.url} alt={row.title+" taslak kapağı"}
+     style={{width:150,maxWidth:"100%",height:204,objectFit:"contain",margin:"0 auto 18px"}}/>:<Cover {...row}/>}
+   <small>{languageNames[row.language]||row.language} · {original?"Mevcut":"Taslak"}</small>
+   <h3>{row.title}</h3><p>{row.author}</p>
+   <strong style={{marginTop:"auto"}}>{price?priceText(price):"Ücretsiz"}</strong>
+   <button type="button" style={field} onClick={()=>showOriginal(!original)}>{original?"Taslağı göster":"Mevcut hâlini göster"}</button>
+   <button type="button" style={button} disabled={busy} onClick={()=>choose(row.id)}>Baskıyı düzenle</button>
+ </article>;
+}
+
+function SavedShelf({member,rows,ids,busy,choose}){
+ const [open,toggle]=useState(false);
+ const [group,pickGroup]=useState(()=>rows.some(r=>!r.sample&&ids.has(r.id))?"classic":"popular");
+ const [index,move]=useState(0);
+ const result=draftShelfPage(rows,ids,group,index);
+ return <details style={{marginBlock:16}} onToggle={e=>toggle(e.currentTarget.open)}>
+   <summary style={{cursor:"pointer"}}>Kayıtlı taslakları rafta karşılaştır</summary>
+   {open&&<>
+    <p>Bu rafta yalnızca kaydettiğiniz kapaklar ve fiyatlar gösterilir. Her kartı mevcut baskıyla karşılaştırabilirsiniz.</p>
+    {[["classic","Klasikler"],["popular","Popüler Kitaplar"]].map(([id,label])=>
+     <button type="button" key={id} aria-pressed={id===group} style={id===group?button:field}
+      onClick={()=>{pickGroup(id);move(0)}}>{label}</button>)}
+    <p role="status">{result.total?result.total+" taslak · Sayfa "+(result.page+1)+" / "+result.pages:"Bu bölümde kayıtlı taslak yok."}</p>
+    <div className={group==="popular"?shelf.day:shelf.night} style={{background:"var(--bg)",color:"var(--text)",borderRadius:12}}>
+     <div className={shelf.grid} style={{gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,210px),1fr))"}}>
+      {result.rows.map(row=><SavedCard key={row.id} {...{row,member,ids,busy,choose}}/>)}
+     </div>
+    </div>
+    {result.pages>1&&<>
+     <button type="button" style={field} disabled={!result.page} onClick={()=>move(result.page-1)}>← Önceki</button>
+     <button type="button" style={field} disabled={result.page+1>=result.pages} onClick={()=>move(result.page+1)}>Sonraki →</button>
+    </>}
+   </>}
+ </details>;
+}
 
 function ShelfPreview({rows,row,value,url}){
  const [showDraft,toggle]=useState(true);
@@ -164,9 +216,10 @@ export default function CatalogAdmin(){
  if(result.error)return <p>Yönetici önizlemesi açılamadı. Yetkinizi ve bağlantınızı kontrol edin.</p>;
  const saved=index?.result===result?index:null;
  function chooseEdition(next){
-   if(!next||next===row?.id)return;
+   if(!next)return;
+   if(next===row?.id)return true;
    if(dirty&&!confirm("Kaydedilmemiş değişikliklerden vazgeçilsin mi?"))return;
-   pick(next);change(false);
+   pick(next);change(false);return true;
  }
  const row=result.rows.find(r=>r.id===id)||result.rows[0];
  return <section style={{padding:20,borderRadius:14,background:"#fff8e9",color:"#113547"}}>
@@ -181,7 +234,10 @@ export default function CatalogAdmin(){
        </select>
      </label>
    </div>}
-   <label>Baskı <select disabled={busy} style={field} value={row?.id} onChange={e=>chooseEdition(e.target.value)}>
+   {!!saved?.ids?.size&&<SavedShelf key={userId} member={userId} rows={result.rows} ids={saved.ids} busy={busy} choose={next=>{
+     if(chooseEdition(next))requestAnimationFrame(()=>document.getElementById("catalog-edition")?.scrollIntoView({block:"center"}));
+   }}/>}
+   <label>Baskı <select id="catalog-edition" disabled={busy} style={field} value={row?.id} onChange={e=>chooseEdition(e.target.value)}>
      {[false,true].map(sample=><optgroup key={String(sample)} label={sample?"Popüler Kitaplar · Örnek":"Klasikler"}>
        {result.rows.filter(r=>!!r.sample===sample).map(r=><option key={r.id} value={r.id}>{saved?.ids?.has(r.id)?"★ Taslak · ":""}{adminEditionLabel(r,languageNames)}</option>)}
      </optgroup>)}

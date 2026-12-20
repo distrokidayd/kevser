@@ -31,3 +31,24 @@ test("Only local image blobs can be selected as covers",()=>{
  for(const invalid of [new Blob(),new Blob(["svg"],{type:"image/svg+xml"}),"URL"])
    assert.throws(()=>checkDraft(original,{file:invalid,price:0}));
 });
+
+import {draftShelfPage,savedCard} from "../app/lib/catalogDraft.mjs";
+test("Kayıtlı taslak rafı yalnız seçili bölüm ve üyenin baskılarını sayfalar",()=>{
+ const rows=Array.from({length:12},(_,i)=>({id:String(i),sample:i>9}));
+ const ids=new Set(rows.slice(1).map(r=>r.id));
+ const first=draftShelfPage(rows,ids,"classic",0);
+ assert.equal(first.total,9);
+ assert.deepEqual(first.rows,rows.slice(1,9));
+ assert.deepEqual(draftShelfPage(rows,ids,"classic",1).rows,[rows[9]]);
+ ids.delete("9");
+ assert.equal(draftShelfPage(rows,ids,"classic",1).page,0);
+ assert.deepEqual(draftShelfPage(rows,ids,"popular",0).rows,rows.slice(10));
+ assert.equal(draftShelfPage(rows,new Set(),"classic",0).pages,0);
+});
+test("Taslak karşılaştırması geçersiz fiyatı veya okunamayan kapağı göstermez",async()=>{
+ const read=async(member,row)=>({price:member==="a"?0:45,file:null,private:"hidden",id:row.id});
+ assert.deepEqual(await savedCard("a",original,read),{price:0,file:null});
+ assert.equal(await savedCard("b",original,read),null);
+ assert.equal(await savedCard("a",original,async()=>({price:0,file:"url"})),null);
+ assert.equal(await savedCard("a",original,async()=>{throw Error()}),null);
+});

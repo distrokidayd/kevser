@@ -134,3 +134,18 @@ export async function draftChanged(member,row,version){
  const latest=await catalogDraft(member,row);
  return (latest?.version??null)!==version;
 }
+
+export function draftShelfPage(rows,ids,group,index){
+ const matches=rows.filter(row=>ids.has(row.id)&&!!row.sample===(group==="popular"));
+ const pages=Math.ceil(matches.length/8);
+ const page=Math.max(0,Math.min(index,pages-1));
+ return {page,pages,total:matches.length,rows:matches.slice(page*8,page*8+8)};
+}
+
+export async function savedCard(member,row,read=catalogDraft){
+ try{
+   const saved=await read(member,row);
+   if(!saved)return null;
+   return checkDraft(row,saved);
+ }catch{return null}
+}

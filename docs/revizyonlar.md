@@ -613,3 +613,7 @@ Katalog kartı, örnek raf ve kitap sayfası yazar, eser ve dil adresini kullan�
 ## 20 Aralık 2026 · Popüler baskıların Okur Alanı ve taslak bağlantıları
 
 Okur Alanı kartı ve katkı sayacı, kitap sayfası, yönetim listesi, yazı ve medya taslakları aynı baskı kimliğini kullanıyor. Katalogda dili belirtilmeyen eski dört örnek Türkçe kalıyor. Aynı eser adının farklı dildeki örnek baskısı da ayrı sayılıyor. 332 test geçti. Sırada katalogda yöneticiye ait fiyat ve kapak taslaklarının okuyucu görünümüne nasıl yansıdığının denetimi var.
+
+## 20 Aralık 2026 · Kayıtlı kapak ve fiyatları rafta karşılaştırma
+
+Yönetim panelinde üyenin tarayıcıda kaydettiği taslaklar Klasikler ve Popüler Kitaplar olarak sekizerli gösteriliyor. Her kartta mevcut görünümle karşılaştırma ve baskı düzenleyicisine dönüş var. Geçersiz fiyat ve kapaklar gösterilmiyor. Okur kataloğu ve satış fiyatları değişmedi. 334 test geçti. Sonraki adım katalog taslağı seçimi ile stüdyoda hazırlanan baskının kapak önizlemesini ve dosya uyumluluğunu denetlemek.
