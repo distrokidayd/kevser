@@ -56,3 +56,11 @@ export async function attachReplyAppeals(db,threads,member,now=Date.now()){
     }
   }
 }
+
+export function cardReportTarget(row,reply,member){
+ const entry=reply??row;
+ if(!member||!entry||entry.user_id===member||entry.withdrawn||
+    (entry.status&&entry.status!=="active")||row?.status==="suspended")return null;
+ const target=reply?{reply_id:reply.id}:{contribution_id:row.id};
+ return validReviewTarget(target.contribution_id,target.reply_id)?target:null;
+}

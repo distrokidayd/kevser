@@ -63,3 +63,16 @@ test("Yanıt itirazı yalnız ilgili askıdaki yanıtın sahibine ve doğru kara
  await attachReplyAppeals(db,threads,"owner",start);
  assert.deepEqual(replies[1].appeal,{state:"unavailable"});
 });
+
+import {cardReportTarget} from "../app/lib/appealWindow.mjs";
+test("Büyütülmüş kartta şikâyet seçili katkıya veya ilgili dizi yanıtına yönelir",()=>{
+ const row={id:"00000000-0000-4000-a000-000000000001",user_id:"a"};
+ const reply={id:"00000000-0000-4000-a000-000000000002",user_id:"b",root_reply_id:"root"};
+ assert.deepEqual(cardReportTarget(row,null,"b"),{contribution_id:row.id});
+ assert.deepEqual(cardReportTarget(row,reply,"a"),{reply_id:reply.id});
+ assert.equal(cardReportTarget(row,reply,"b"),null);
+ assert.equal(cardReportTarget(row,null,null),null);
+ assert.equal(cardReportTarget(row,null,"a"),null);
+ for(const state of [{withdrawn:true},{status:"suspended"},{id:"demo"}])
+   assert.equal(cardReportTarget(row,{...reply,...state},"a"),null);
+});

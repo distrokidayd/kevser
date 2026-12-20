@@ -24,7 +24,7 @@ function ReplyPlayer({item}){
  const Player=item.media==="audio"?"audio":"video";
  return <Player controls playsInline preload="none" style={{width:"100%",maxHeight:480}} src={"/api/reply-media?id="+encodeURIComponent(item.id)}/>;
 }
-export default function ReaderBook({editionKey,discussionLink=()=>null,title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,mainVote,round,showTranslations,people,replyPeople,removeItem,replyForm,authorForm,replyVote,retryReplies}){
+export default function ReaderBook({editionKey,discussionLink=()=>null,title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,mainVote,round,showTranslations,people,replyPeople,reportItem,removeItem,replyForm,authorForm,replyVote,retryReplies}){
   const [windowState,move]=useState(null),[view,setView]=useState(null);
   const dialog=useRef(null),start=useRef(null),anchor=useRef(null);
   const total=rows.length;
@@ -178,6 +178,7 @@ export default function ReaderBook({editionKey,discussionLink=()=>null,title,aut
         {answer.author_answer&&<><h3>Katkı sahibinin karşılığı</h3><p>{answer.author_answer}</p></>}
         {answer.author_nomination&&<p>Katkı sahibi bu yanıtı sonraki baskıya önerdi.</p>}
         {removeItem?.(view.parent.row,answer,close)}
+        {reportItem?.(view.parent.row,answer)}
         {retryReplies&&<p role="alert">Güncel puan yüklenemedi. <button onClick={retryReplies}>Tekrar dene</button></p>}
         {authorForm?.(view.parent.row,answer)}
         {answer.series.length>0&&<section><h3>Yanıt dizisi ({answer.series.length})</h3>
@@ -188,6 +189,7 @@ export default function ReaderBook({editionKey,discussionLink=()=>null,title,aut
             <p dir="auto" lang={child.language} style={{whiteSpace:"pre-wrap"}}>{child.content}</p>
             <ReplyPlayer item={child}/>
             {!answer.withdrawn&&replyForm?.(view.parent.row,answer)} {replyVote?.(view.parent.row,child)} {removeItem?.(view.parent.row,child,close)}
+        {reportItem?.(view.parent.row,child)}
           </article>)}
         </section>}
       </article>}
@@ -212,6 +214,7 @@ export default function ReaderBook({editionKey,discussionLink=()=>null,title,aut
         {discussionLink(row)&&<p>Bu katkı başka bir baskıdan bağlandı. Yanıt dizisine katkının yazıldığı baskıdan ulaşabilirsiniz. <a style={{color:"#075338"}} href={discussionLink(row)}>Tartışmayı aç →</a></p>}
         {retryReplies&&<p role="alert">Yanıtlar yüklenemedi. <button onClick={retryReplies}>Tekrar dene</button></p>}
         {removeItem?.(row,null,close)}
+        {reportItem?.(row,null)}
         {replies(row).map(r=><article key={r.id} style={{maxWidth:870,margin:"20px auto",borderTop:"1px solid #dac9ab",paddingTop:15,overflowWrap:"anywhere"}}>
           <small>{new Date(r.created_at).toLocaleString("tr-TR")}</small>
           {replyBadges(r)}

@@ -677,3 +677,7 @@ Yanıt sahibi son başvuru saatini Türkiye saatiyle ve itirazının durumunu g�
 ## 20 Aralık 2026 · Kitap sayfasında kişisel itiraz listesi
 
 Katkı kartlarının altında sadece ilgili üyeye görünen “Askıya alınan yanıtlarım” bölümü eklendi. Yanıt dizisinin içindeki askıya alınan iletiler de burada itiraz durumuyla birlikte görünüyor. Tekrarlanan kayıtlar bir kez gösteriliyor. Örnek veride başka üyenin yanıtı görünmedi ve askıdaki puanlar etkin yanıtların toplamına katılmadı. 347 test geçti. Sırada şikâyet ve itiraz işlemlerinin büyütülmüş katkı ve yanıt kartlarından erişilebilirliğini incelemek var.
+
+## 20 Aralık 2026 · Büyütülmüş kartta şikâyet
+
+Giriş yapan okur, başka bir üyenin katkısını, yanıtını veya yanıt dizisindeki tek bir iletiyi büyütülmüş görünümden çıkmadan şikâyet edebilir. Gerekçe isteğe bağlı. Gönderim öncesinde etkin kayıt denetleniyor. Askıdaki yanıtlar için itiraz bağlantısı kişisel listede kalıyor. 348 test geçti. Son form düzenlemesinden sonra yedi ilgili test tekrar geçti. Gerçek şikâyet gönderilmedi. Sırada aynı kayda yinelenen şikâyetlerin iki yayıncı kuralı ve itiraz süresine etkisini incelemek var.

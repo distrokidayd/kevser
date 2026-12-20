@@ -32,6 +32,11 @@ export async function POST(req){
       databaseKey(process.env)
     );
 
+    const entry=await supabase.from(reply_id?"discussion_replies":"contributions")
+      .select("id").eq("id",reply_id||contribution_id).eq("status","active").maybeSingle();
+    if(entry.error)throw entry.error;
+    if(!entry.data)return Response.json(
+      {ok:false,error:"Bu içerik şikâyete açık değil."},{status:409});
     const { error } = await supabase
       .from("reports")
       .insert({

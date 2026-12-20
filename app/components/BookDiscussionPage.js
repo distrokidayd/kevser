@@ -33,6 +33,28 @@ import CommentFile from "./CommentFile";
 import {kinds} from "../lib/commentDrafts.mjs";
 const mediaLabels={video:"Video anlatısı",audio:"Sesli açıklama",image:"Görsel katkı"};
 
+import {cardReportTarget} from "../lib/appealWindow.mjs";
+
+function CardReport({target,busy,send}){
+  const [message,tell]=useState("");
+  const [sent,finish]=useState(false);
+  if(sent)return <p role="status">{message}</p>;
+  return <details style={{marginBlock:12}}>
+    <summary style={{cursor:"pointer",color:"#86394b"}}>{target.reply_id?"Yanıtı":"Katkıyı"} şikâyet et</summary>
+    <form onSubmit={async e=>{
+      e.preventDefault();
+      const reason=new FormData(e.currentTarget).get("reason").trim();
+      const result=await send({...target,reason},tell);
+      if(result)finish(true);
+    }}>
+      <label>Şikâyet gerekçesi (isteğe bağlı)<textarea name="reason" disabled={busy} rows={3} style={{display:"block",width:"100%",boxSizing:"border-box"}}/></label>
+      <button type="submit" disabled={busy}>İncelemeye gönder</button>
+      <button type="button" disabled={busy} onClick={e=>{e.currentTarget.form.reset();e.currentTarget.closest("details").open=false;tell("")}}>Vazgeç</button>
+      <p role="status">{message}</p>
+    </form>
+  </details>;
+}
+
 export default function BookPage({sample, credits, editions, relations=false, title="Rubailer", author="Ömer Hayyam", bookSlug="omerhayyam-rubailer", editionPanel, languageLabel, showTranslations=false, showMedia=false, trialVotes=false, editionKey="246-fa"}) {
   const [round,setRound]=useState(null);
   const [lastVote,setLastVote]=useState(null);
@@ -243,11 +265,11 @@ export default function BookPage({sample, credits, editions, relations=false, ti
     setSelectedReport(null);setAppealMessage("");setReportBusy(false);
     return ()=>{reviewVersion.current++};
   },[userId,editionKey,isLoaded]);
-  async function reportContent(payload) {
+  async function reportContent(payload,notify=setSelectedReport) {
     if(trialVotes||reportBusy||!isLoaded||switched)return;
-    if(!userId){setSelectedReport("Şikâyet göndermek için giriş yapın.");return}
+    if(!userId){notify("Şikâyet göndermek için giriş yapın.");return}
     const current=reviewVersion.current;
-    setReportBusy(true);setSelectedReport(null);
+    setReportBusy(true);notify("");
     try{
     const response=await fetch("/api/report-content", {
       method: "POST",
@@ -260,11 +282,11 @@ export default function BookPage({sample, credits, editions, relations=false, ti
 
     const result=await response.json();
     if(current!==reviewVersion.current)return;
-    if(response.status===409)setSelectedReport(result.error);
-    else if(response.status===401)setSelectedReport("Şikâyet göndermek için giriş yapın.");
-    else if(response.ok&&result.ok===true)setSelectedReport("Şikâyet yayıncı havuzuna iletildi.");
-    else setSelectedReport("Şikâyetin kaydedildiği doğrulanamadı.");
-    }catch{if(current===reviewVersion.current)setSelectedReport("Şikâyetin kaydedildiği doğrulanamadı.")}
+    if(response.status===409)notify(result.error);
+    else if(response.status===401)notify("Şikâyet göndermek için giriş yapın.");
+    else if(response.ok&&result.ok===true){notify("Şikâyet yayıncı havuzuna iletildi.");return true}
+    else notify("Şikâyetin kaydedildiği doğrulanamadı.");
+    }catch{if(current===reviewVersion.current)notify("Şikâyetin kaydedildiği doğrulanamadı.")}
     finally{if(current===reviewVersion.current)setReportBusy(false)}
   }
 
@@ -382,6 +404,11 @@ export default function BookPage({sample, credits, editions, relations=false, ti
         {!isFullscreen && (
           <>
             <ReaderBook editionKey={editionKey} discussionLink={row=>originDiscussion(row,editionKey,editions,lang,workUrl)} key={JSON.stringify([bookSlug,editionKey,userId])} {...{title,author,bookSlug,languageLabel,editionPanel,sample,published,issues,threads,showTranslations,round}}
+              reportItem={(row,r)=>{
+                if(sample||trialVotes||switched||!isLoaded)return null;
+                const target=cardReportTarget(row,r,userId);
+                return target?<CardReport key={JSON.stringify([userId,row.id,r?.id])} target={target} busy={reportBusy} send={reportContent}/>:null;
+              }}
               removeItem={(row,r,close)=>removal&&(r||row).user_id===userId&&
                 canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
                 <RemoveReaderItem key={JSON.stringify([userId,row.id,r?.id])} main={row.id} reply={r?.id??null} onRemoved={()=>{
