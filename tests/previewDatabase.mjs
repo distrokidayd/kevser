@@ -370,10 +370,15 @@ const illustrated=who=>one("select create_room_event($1,$2,'okuma','kitap',null,
 await assert.rejects(illustrated("listener"),{code:"P1402"});
 const newEvent=await illustrated("speaker");
 const roomRequest=await one("select gen_random_uuid() v");
-const postOnce=(body="deneme",member="speaker")=>one("select post_room_once($1,$2,'event',$3,$4,null,'test',null,null,null,gen_random_uuid(),repeat('a',64)) v",[member,slug,body,roomRequest]);
+const postOnce=(body="deneme",member="speaker",digit="a")=>one("select post_room_once($1,$2,'event',$3,$4,null,'test',null,null,null,gen_random_uuid(),repeat($5,64)) v",[member,slug,body,roomRequest,digit]);
 await assert.rejects(postOnce("deneme","listener"),{code:"P1402"});
 const sentOnce=await postOnce();
 assert.equal(sentOnce.duplicate,false);
+const originalPhoto=()=>one("select image_object v from book_room_posts where id=$1",[sentOnce.id]);
+const firstPhoto=await originalPhoto();
+assert.ok(firstPhoto);
+await assert.rejects(postOnce("deneme","speaker","b"),{code:"P1404"});
+assert.equal(await originalPhoto(),firstPhoto);
 assert.deepEqual(await postOnce(),{id:sentOnce.id,duplicate:true});
 await assert.rejects(postOnce("değişti"),{code:"P1404"});
 assert.equal(await one("select count(*)::int v from book_room_posts where request_id=$1",[roomRequest]),1);

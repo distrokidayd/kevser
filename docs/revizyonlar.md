@@ -785,3 +785,7 @@ Kitap grubu kapandığında veya sekme gizlendiğinde önceki adlar, puan ve for
 ## 20 Aralık 2026 · Kitap grubuna aynı satırdan dönüş
 
 Sekme gizlenince görünen ilk iletinin kimliği ve ekrandaki yeri bellekte tutuluyor. Yeniden doğrulama sonrası liste bu konuma dönüyor. Geç açılan duyuru görselleri yer değiştirirse konum okur etkileşimine kadar en fazla beş saniye düzeltiliyor. Duyuru yanıtlarından dönüşte bekleyen yeni kayıtlar varsa eski sayfa sınırı da korunuyor. 371 test geçti. Son düzenlemenin ardından 14 oda testi tekrar geçti. Tarayıcıda gerçek hesap kullanılmadı. Sırada sohbet ve etkinliklerde dosya yüklemesinin yinelenen gönderimlerle ilişkisini denetlemek var.
+
+## 20 Aralık 2026 · Görselli duyuruyu yeniden gönderme
+
+Duyuru kaydedilmişse aynı üyenin aynı isteği yeniden denemesi görseli depoya tekrar yazmıyor. Veritabanı içerik ve görsel eşleşmesini denetliyor. Değişmiş görsel reddedildi ve ilk kayıt korundu. Eşzamanlı ikinci yüklemede yalnız fazladan oluşan kopya temizleniyor. Kayıt sonucu belirsizse görsel silinmiyor, bu durumda sahipsiz dosya kalabilir. 374 test, temiz kurulum ve yükseltme geçti. Depolama taklidi ve yalıtılmış veritabanı kullanıldı. Sırada Suhuf görünürlüğü değiştiğinde kitap grubundaki kişi menüsü ve profil bağlantılarının güncellenmesini denetlemek var.
