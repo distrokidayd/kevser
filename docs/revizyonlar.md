@@ -523,3 +523,7 @@ Basit ve ayrıntılı yazı formuyla çeviri önerisinin hesap bilgisi, sunucuda
 ## 20 Aralık 2026 · Oylama penceresindeki ortak bakiye
 
 Ana katkı ve yanıt oylarında tüm kitaplarda gün içinde kullanılan ve kalan puanlar iki satırda gösteriliyor. Sıfır yanıt puanı çizgiyle gösteriliyor. Her iki uç nokta da hesap eşleşmesini zaten doğruluyor. Ayrı test veritabanında mühürlü 20 puan ana katkıya 80 yansıdı. Yanıta +5 verilince olumlu bakiye 75 oldu. Yanıt oyu −8 olarak değiştirilince olumlu 80, olumsuz 92 kaldı. İşlem geri alındı. 303 test, replyVote ve voteCandles geçti. Sırada seçim sıralaması ve nitelikli katkı göstergesini birlikte doğrulamak var.
+
+## 20 Aralık 2026 · Nitelikli katkı sayacı ve seçim sırası
+
+Yanıt kaldırıldığında ve alt listedeki oylama tamamlandığında baskı sayacı da yenileniyor. Açıklamada değerlendirilecek sayının baskı eşiğine göre belirlendiği netleştirildi. Yalıtılmış denemede 90 katkıdan 41’i nitelik kazandığında 40 eşiğinde yine asıl puanla ilk 20 seçildi. İki yanıt geri çekilince 39 kaldı ve seçim durdu. 303 test ve seçim turları geçti. Sırada sonraki baskı için Studio paketine seçilen yanıtların sırasının ve izinlerinin aktarımını çevrimdışı doğrulamak var.

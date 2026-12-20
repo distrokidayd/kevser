@@ -48,6 +48,16 @@ try{
  assert.equal(ready.selected.length,20);
  assert.deepEqual(ready.selected.map(x=>x.content),Array.from({length:20},(_,i)=>String(39-i)));
  assert.equal(ready.flagged,1);
+ const progress=async()=> (await db.query("select book_selection_progress('work') as p")).rows[0].p;
+ await db.exec("begin; insert into discussion_threads select 2,id from contributions where content='41'; insert into discussion_replies values(2,400,'active')");
+ const extra=await progress();
+ assert.deepEqual([extra.waiting,extra.threshold,extra.remaining,extra.places],[41,40,0,20]);
+ assert.deepEqual((await review()).selected,ready.selected);
+ await db.exec("update discussion_replies set status='withdrawn' where thread_id=2 or score=1");
+ const withdrawn=await progress();
+ assert.deepEqual([withdrawn.waiting,withdrawn.remaining],[39,1]);
+ assert.equal((await review()).selected.length,0);
+ await db.exec("rollback");
  assert.equal(roundImpact(ready,-200).carried,20);
  await db.exec("update selection_policy set minimum_main=201,minimum_overall=301");
  assert.equal((await review()).waiting,0);

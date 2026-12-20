@@ -149,8 +149,8 @@ export default function ReaderBook({discussionLink=()=>null,title,author,bookSlu
           </button>)}
         <button className={s.next} onClick={()=>open({guide:true})}><Cover {...cover} number={current}/>
           <span><strong>{current}. baskı hazırlanıyor</strong>
-          {progress&&<><progress aria-label="Baskı için toplanan katkılar" value={progress.waiting} max={progress.threshold}/>{progress.waiting} / {progress.threshold} {round?.minimumMain!=null?"nitelikli":"özgün"} katkı<br/>
-            {progress.remaining?progress.remaining+" katkı daha gerekiyor":"Seçim eşiğine ulaşıldı"}<br/></>}
+          {progress&&<><progress aria-label="Baskı için toplanan katkılar" value={Math.min(progress.waiting,progress.threshold)} max={progress.threshold}/>{progress.waiting} / {progress.threshold} {round?.minimumMain!=null?"nitelikli":"özgün"} katkı<br/>
+            {progress.remaining?progress.remaining+(round?.minimumMain!=null?" nitelikli katkı daha gerekiyor":" katkı daha gerekiyor"):"Seçim eşiğine ulaşıldı"}<br/></>}
           Bu baskı nasıl hazırlanır? →</span></button>
       </div>
     </>}
@@ -195,8 +195,8 @@ export default function ReaderBook({discussionLink=()=>null,title,author,bookSlu
       {view?.guide&&<><h2>{current}. baskı için seçim</h2>
         <p>Kitabını mühürle ekleyen üyeler günde üç özgün katkı sunabilir. Her 24 saatte 100 olumlu ve 100 olumsuz puan yenilenir. Kitabın mührüne sahip okurun asıl katkıya verdiği oy dört kat ağırlık taşır. Yanıt oyları bir kat sayılır.</p>
         {round?.minimumMain!=null&&<p>En az {round.minimumMain} asıl puan veya {round.minimumOverall} genel puan alan katkılar sayılır. Sıralamada yalnızca asıl puan kullanılır.</p>}
-        {progress&&<p>Kitap genelinde {progress.waiting} / {progress.threshold} {round?.minimumMain!=null?"nitelikli katkı":"katkı"} toplandı. {progress.remaining?"Seçim için "+progress.remaining+" katkı daha gerekiyor.":"Seçim eşiğine ulaşıldı."} Asıl puan sırasındaki ilk {progress.places} katkı değerlendirmeye alınacak.</p>}
-        <p>Eşiğe ulaşıldığında asıl puan sırasındaki nitelikli katkıların üst yarısı yayın değerlendirmesine alınır. Tek sayıda yukarı yuvarlanır. Baskı yayımlandığında buradan açılabilir.</p></>}
+        {progress&&<p>Kitap genelinde {progress.waiting} / {progress.threshold} {round?.minimumMain!=null?"nitelikli katkı":"katkı"} toplandı. {progress.remaining?"Seçim için "+progress.remaining+(round?.minimumMain!=null?" nitelikli katkı daha gerekiyor.":" katkı daha gerekiyor."):"Seçim eşiğine ulaşıldı."} Asıl puan sırasındaki ilk {progress.places} katkı değerlendirmeye alınacak.</p>}
+        <p>Değerlendirilecek katkı sayısı, baskı eşiğinin yarısıdır. Eşik tek sayıysa sonuç yukarı yuvarlanır. Örneğin eşik 40 iken 41 nitelikli katkı da olsa ilk 20 değerlendirilir. Baskı yayımlandığında kapağına dokunarak seçilen katkıları görebilirsiniz.</p></>}
       {view?.list&&(view.list.length?<div className={s.gallery}>{view.list.map(card)}</div>:<p>Bu baskıda seçtiğiniz dilde görüntülenebilen katkı yok.</p>)}
       {row&&<><div className={s.line}>{scores(row)}<h2>{info(row).heading}</h2><button onClick={()=>open({details:row,parent:view})}>Yazar ve Ayrıntılar</button></div>
         {explain(row)}

@@ -356,6 +356,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                 canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
                 <RemoveReaderItem key={JSON.stringify([userId,row.id,r?.id])} main={row.id} reply={r?.id??null} onRemoved={()=>{
                   close();
+                  refreshVotes(n=>n+1);
                   if(!r)setComments(list=>list.filter(entry=>entry.id!==row.id));
                   setThreads([]);
                   loadThreads().catch(()=>{});
@@ -538,6 +539,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                       <div style={styles.actions}>
                         {trialVotes ? <a href="/tr/oy-denemesi" target="_blank" rel="noopener noreferrer">Örnek katkılarla oylamayı dene ↗</a> : <VoteDialog edition={editionKey} title={title} total={item.score} id={item.id} onSaved={result=>{
                           setReturnId(null);
+                          refreshVotes(n=>n+1);
                           setReceipt({...result,id:item.id,member:userId});
                           return loadComments();
                         }} />}
