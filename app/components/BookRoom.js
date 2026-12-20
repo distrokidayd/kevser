@@ -3,9 +3,20 @@ import {useState,useRef,useEffect} from "react";
 import {localEventTimes,eventLabel} from "../lib/eventTime.mjs";
 import {SignInButton} from "@clerk/nextjs";
 import {eventContext,answerLabel,readingWindow,eventPosition,restoreEvent,roomDraftKey,updateRoomDraft} from "../lib/roomHistory.mjs";
-import {roomSessionMatches,roomScoreWarning} from "../lib/roomPrivacy.mjs";
+import {roomPerson,roomSessionMatches,roomScoreWarning} from "../lib/roomPrivacy.mjs";
 import {Controls} from "./ReaderPeople";
 import s from "./bookRoom.module.css";
+
+function RoomMember({feed,item,userId,relations}){
+ const [expanded,setExpanded]=useState(false);
+ const person=roomPerson(feed,item,userId,expanded);
+ if(!person)return <strong>***</strong>;
+ return <details onToggle={e=>setExpanded(e.currentTarget.open)}>
+   <summary>{person.name}</summary>
+   {person.target&&<Controls target={person.target} name={person.name} kind="member" enabled={relations} userId={userId}/>}
+   {person.href&&<a href={person.href}>Sayfasına git →</a>}
+ </details>;
+}
 
 function RoomContent({m,book}){
  return <>
@@ -81,13 +92,19 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
        if(ctrl.signal.aborted)return;
        if(err.message==="session"){
          setFeed(null);warn("Oturum değişti. Sayfayı yenileyin.");
-       }else warn("Sohbet yüklenemedi.");
+       }else{
+         setFeed(old=>old?.query===query?{...old,score:null,
+           items:old.items.map(({member,handle,...item})=>({...item,name:"***"}))}:old);
+         warn("Sohbet yüklenemedi.");
+       }
      }
      finally{pending=false}
    }
    load();
-   const timer=setInterval(()=>{if(!document.hidden)load()},15000);
-   return ()=>{clearInterval(timer);ctrl.abort()};
+   const resume=()=>{if(!document.hidden)load()};
+   document.addEventListener("visibilitychange",resume);
+   const timer=setInterval(resume,15000);
+   return ()=>{document.removeEventListener("visibilitychange",resume);clearInterval(timer);ctrl.abort()};
  },[open,query,tick,userId,kind,cursors.length]);
  const origin=useRef(null),returning=useRef(null);
  function go(next,item=null,button=null){
@@ -206,10 +223,7 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
     {!current.offline&&!current.items.length&&<p>{cursors.length?"Bu sayfada başka kayıt yok.":event?"Bu duyuruya henüz yanıt verilmedi.":"Henüz gönderi yok."}</p>}
     {current.items.map(m=><article key={m.id}>
      <time>{new Date(m.created_at).toLocaleString("tr-TR")}</time>
-     {current.signed?<details><summary>{m.name}</summary>
-      <Controls target={m.member} name={m.name} kind="member" enabled={relations} userId={userId}/>
-      {m.handle&&<a href={"/@"+m.handle}>Sayfasına git →</a>}
-     </details>:<strong>***</strong>}
+     <RoomMember feed={current} item={m} userId={userId} relations={relations}/>
      <RoomContent m={m} book={book}/>
      {kind==="event"&&<button disabled={busy} data-event={m.id} onClick={e=>go("event",m,e.currentTarget)}>{answerLabel(drafts,userId,book,m)}</button>}
     </article>)}

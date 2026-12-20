@@ -585,3 +585,7 @@ Yanıt ekranında duyurunun metni, görseli, saati, yeri ve bağlantısı açıl
 ## 20 Aralık 2026 · Yoğun sohbetlerde okuma konumu
 
 Sohbette veya duyuru yanıtlarında aşağı kaydıran okurun önceki sayfası, 50 ve üzeri yeni mesajla görünümden çıksa bile ilk mesaj kimliğiyle yeniden bulunuyor. Yalnız ilgili kitap ve duyurunun kayıtları kullanılıyor. Yeni mesajlara geçiş düğmesi korunuyor. 322 test, 43 adımlı temiz kurulum ve yükseltme geçti. Ayrı önizleme veritabanında 170 yapay yanıtla 110 yeni mesaj sonrasında 60–11 aralığı ve misafirlerde ad gizleme doğrulandı. İşlem geri alındı. Sırada Suhuf gizliliğinin kitap sohbeti profil bağlantılarına yansımasını denetlemek var.
+
+## 20 Aralık 2026 · Kitap grubunda Suhuf gizliliği
+
+İlişki bilgisi yalnız okur bir üye adını açınca isteniyor. Sekmeye dönülünce sohbet yenileniyor. Profil gizlendiğinde yenilemeyle bağlantı kalkıyor. Liste doğrulanamazsa eski adlar ve profil bağlantıları gizleniyor, taslak korunuyor. Misafir, farklı oturum ve görünürlüğü değişen sayfa denemeleri dahil 323 test geçti. Sonraki iş Suhuf sayfasında gizli sekme ve tekil katkıların paylaşım bağlantılarındaki görünürlüğünü denetlemek.

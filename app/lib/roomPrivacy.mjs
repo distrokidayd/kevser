@@ -20,3 +20,14 @@ export function roomScoreWarning(kind,score){
  if(!Number.isSafeInteger(score))return "Profil puanı doğrulanamadı. Etkinlik için en az 400 profil puanı gerekiyor.";
  return score>=400?"":"Etkinlik oluşturmak için en az 400 profil puanı gerekiyor. Puanınız "+score+". Eksik puan "+(400-score)+". Etkinliklere yanıt verebilirsiniz.";
 }
+
+// Only the clicked name should initiate a relationship lookup.
+export function roomPerson(feed,item,viewer,expanded){
+ if(!feed?.signed||!roomSessionMatches(feed,viewer)||!item?.member)return null;
+ const person={name:item.name};
+ if(!expanded)return person;
+ person.target=item.member;
+ if(typeof item.handle==="string"&&/^[a-z0-9_]{3,32}$/.test(item.handle))
+   person.href="/@"+item.handle;
+ return person;
+}
