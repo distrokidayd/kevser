@@ -689,3 +689,7 @@ Aynı açık kitap ekranında, aynı üyeden aynı hedef ve gerekçeyle yinelene
 ## 20 Aralık 2026 · Açık kartta güncel görünürlük
 
 Katkılar yeniden yüklendiğinde büyütülmüş kart, ayrıntılar ve baskı listesi artık eski metni göstermiyor. Ana katkı askıya alındığında ona bağlı diziler ve yanıt puanları görünümden çıkarılıyor. İtiraz kabul edilip kayıt yeniden yüklendiğinde güncel puan kullanılıyor. Bu denetim veri yenilendiğinde çalışıyor. 351 test geçti. Sonraki adım kitap sayfasına geri dönüldüğünde açık kartların ve yanıtların güncellenmesini, taslaklara dokunmadan sınamak.
+
+## 20 Aralık 2026 · Kitap sekmesine dönüş
+
+Sekme görünür olduğunda veya tarayıcı geri dönüşte sayfayı belleğinden açtığında katkılarla yanıtlar yeniden isteniyor. Bu işlem taslak alanlarını sıfırlamıyor. Aynı dönüşte gelen iki tarayıcı olayı birleştiriliyor. Hesap ve baskı değişiminde eski isteklerin yanıtları yok sayılıyor. 352 test geçti. Tarayıcı olayları yapay olarak sınandı. Sırada puan ve seçim ilerlemesi göstergelerinin katkı sayısı sabitken de yenilenmesini doğrulamak var.

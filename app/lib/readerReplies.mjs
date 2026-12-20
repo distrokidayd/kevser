@@ -130,3 +130,25 @@ export function currentReaderView(snapshot,rows,published=[]){
   }
   return resolve(snapshot);
 }
+
+// Browser back/forward restoration can also dispatch visibilitychange.
+export function watchReaderReturn(win,doc,refresh){
+  let timer=null;
+  function schedule(event){
+    if(event.type==="pageshow"&&!event.persisted)return;
+    if(timer!==null)win.clearTimeout(timer);
+    timer=null;
+    if(doc.visibilityState!=="visible")return;
+    timer=win.setTimeout(()=>{
+      timer=null;
+      if(doc.visibilityState==="visible")refresh();
+    },150);
+  }
+  doc.addEventListener("visibilitychange",schedule);
+  win.addEventListener("pageshow",schedule);
+  return ()=>{
+    if(timer!==null)win.clearTimeout(timer);
+    doc.removeEventListener("visibilitychange",schedule);
+    win.removeEventListener("pageshow",schedule);
+  };
+}

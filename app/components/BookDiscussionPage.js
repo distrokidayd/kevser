@@ -8,7 +8,7 @@ import {originDiscussion} from "../lib/readerLinks.mjs";
 import {workUrl} from "../lib/classicLabels";
 import {useParams} from "next/navigation";
 import {SignInButton,useAuth} from "@clerk/nextjs";
-import {canShowReplyForm,suspendedReplies,activeDiscussions} from "../lib/readerReplies.mjs";
+import {canShowReplyForm,suspendedReplies,activeDiscussions,watchReaderReturn} from "../lib/readerReplies.mjs";
 import ReplyAuthor from "./ReplyAuthor";
 import ReaderBook from "./ReaderBook";
 import ReaderPeople from "./ReaderPeople";
@@ -166,17 +166,27 @@ export default function BookPage({sample, credits, editions, relations=false, ti
     expandedPanel === "commentary" || expandedPanel === "discussion";
 
   useEffect(() => {
-    if (!showTranslations && !sample) {
-      loadComments();
-      setThreads([]);
+    if(sample||showTranslations)return;
+    setComments([]);
+    setThreads([]);
+    allowRemoval(false);allowReplyMedia(false);allowReplyVotes(false);allowAuthor(false);
+    if(!isLoaded)return;
+    loadComments();
+    loadThreads().catch(()=>{});
+    const stop=watchReaderReturn(window,document,()=>{
+      loadComments(true);
       loadThreads().catch(()=>{});
-    }
-      return ()=>{threadSequence.current++};
-  }, [showTranslations,bookSlug,userId,sample,editionKey]);
+    });
+    return ()=>{
+      stop();
+      threadSequence.current++;
+      commentSequence.current++;
+    };
+  }, [showTranslations,bookSlug,userId,isLoaded,sample,editionKey]);
 
-  async function loadComments() {
+  async function loadComments(background=false) {
     const sequence=++commentSequence.current;
-    setCommentState("loading");
+    if(background!==true)setCommentState("loading");
     try {
     const res = await fetch("/api/get-contributions", {
       method: "POST",

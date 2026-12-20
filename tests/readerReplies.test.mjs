@@ -62,3 +62,23 @@ test("Askıya alınan ana katkı, açık kart, arşiv ve yanıtlardan güncellem
  assert.equal(currentReaderView(answer,[restored]).parent.row.score,50);
  assert.equal(activeDiscussions(threads,[restored]).length,1);
 });
+
+import {watchReaderReturn} from "../app/lib/readerReplies.mjs";
+test("Sayfaya dönüşte tek yenileme yapılır, ayrılınca bekleyen işlem iptal edilir",()=>{
+ const win=new EventTarget(),doc=new EventTarget(),queue=new Map();
+ let next=0,calls=0;
+ win.setTimeout=fn=>{queue.set(++next,fn);return next};
+ win.clearTimeout=id=>queue.delete(id);
+ const stop=watchReaderReturn(win,doc,()=>calls++);
+ const visible=state=>{doc.visibilityState=state;doc.dispatchEvent(new Event("visibilitychange"))};
+ const restore=()=>win.dispatchEvent(Object.assign(new Event("pageshow"),{persisted:true}));
+ doc.visibilityState="visible";
+ win.dispatchEvent(new Event("pageshow"));
+ assert.equal(queue.size,0);
+ visible("hidden");assert.equal(queue.size,0);
+ visible("visible");restore();assert.equal(queue.size,1);
+ queue.get(next)();queue.clear();assert.equal(calls,1);
+ restore();visible("hidden");assert.equal(queue.size,0);
+ visible("visible");stop();restore();visible("visible");
+ assert.equal(queue.size,0);assert.equal(calls,1);
+});
