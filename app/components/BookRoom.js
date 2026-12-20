@@ -8,6 +8,7 @@ import {Controls} from "./ReaderPeople";
 import s from "./bookRoom.module.css";
 
 export default function BookRoom({bookSlug:book,title,author,userId,relations}){
+ const attempts=useRef(new WeakMap()),sending=useRef(false);
  const panel=useRef(null);
  const [open,toggle]=useState(false),[tab,change]=useState("chat"),[event,select]=useState(null);
  const [feed,setFeed]=useState(null),[error,warn]=useState(""),[tick,refresh]=useState(0);
@@ -89,20 +90,22 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
  }
  async function send(e){
    e.preventDefault();
-   if(busy||scoreWarning)return;
+   if(busy||sending.current||scoreWarning)return;
    const form=e.currentTarget,data=new FormData(form);
-   lock(true);warn("");
+   sending.current=true;lock(true);warn("");
    try{
      if(kind==="event"&&data.get("start")){
        if(!instant){warn("Etkinlik saatini kontrol edin.");return}
        data.set("start",instant);
      }
+     if(!attempts.current.has(draft))attempts.current.set(draft,crypto.randomUUID());
+     data.set("request",attempts.current.get(draft));
      data.set("member",userId);data.set("book",book);data.set("kind",kind);
      if(event)data.set("event",event.id);
      if(kind==="event"&&draft.photo)data.set("photo",draft.photo);
      const res=await fetch("/api/book-room",{method:"POST",body:data});
      const result=await res.json();
-     if(!result.ok){
+     if(!res.ok||!result.ok){
        if(result.refreshScore){
          setFeed(old=>old?{...old,score:null}:old);
          refresh(n=>n+1);
@@ -112,7 +115,7 @@ export default function BookRoom({bookSlug:book,title,author,userId,relations}){
      }
      panel.current.scrollTop=0;edit(null);setCursors([]);compose(false);refresh(n=>n+1);
    }catch{warn("Gönderim doğrulanamadı. Taslağınız burada duruyor. Tekrar göndermeden önce listeyi kontrol edin.")}
-   finally{lock(false)}
+   finally{sending.current=false;lock(false)}
  }
  const current=feed?.query===query?feed:null;
  const scoreWarning=roomScoreWarning(kind,current?.score);

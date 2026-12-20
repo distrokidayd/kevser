@@ -573,3 +573,7 @@ Katkı ve yanıt formlarında izin verildiği anda aygıtın kaydı tutuluyor. �
 ## 20 Aralık 2026 · Yanıt sekmeleri arasında tekrar gönderim
 
 Aynı formda yazı, ses ve görüntü için son gönderim kimlikleri ayrı tutuluyor. Onay kaybolursa başka sekmeye geçip geri dönen üye aynı içeriği aynı kimlikle tekrar deneyebiliyor. Metin, dosya, dil veya açıklama değişirse yeni işlem başlıyor. Form kapanınca bellek temizlenir. 319 test geçti. Ayrı test veritabanında aynı kimlikle iki yazılı yanıt tek kayıt bıraktı, aynı kimlikle dil değişimi reddedildi ve işlem geri alındı. Sırada kitap sohbeti ve etkinliklerde yinelenen gönderim denetimi var.
+
+## 20 Aralık 2026 · Kitap sohbeti ve etkinliklerin tekrarı
+
+Aynı açık formda değişmemiş sohbet, duyuru veya yanıt yeniden gönderilirse ilk kaydın kimliği dönüyor. Aynı işlem numarasıyla farklı içerik reddediliyor. Görselin aynı olduğu dosya özetiyle doğrulanıyor ve tekrarda yalnız yeni yüklenen kopya temizleniyor. Sayfa yenilenince taslak kimliği korunmaz. Yeni şema sadece ayrı önizleme veritabanına uygulandı. Yapay sohbet denemesi geri alındı. 319 test, 42 adımlı temiz kurulum ve yükseltme geçti. Görselli etkinlik ve 400 puan denetimi yerel veritabanında sınandı. Sırada etkinlik yanıtlarının görünürlüğü ve sayfalama sırasında taslakların korunması var.
