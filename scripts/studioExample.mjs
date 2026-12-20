@@ -1,0 +1,55 @@
+// Offline proposal only. Synthetic book from the supplied Suda Kalan Gök example.
+// No database, account, publisher credentials, files or network required.
+import {pathToFileURL} from "node:url";
+import {createHash} from "node:crypto";
+
+const ordered=[
+ {"id":"genel","target":"book","title":"Kuyudan denize","type":"İnceleme","byline":"Eylül A.","paragraphs":["Avlu, kuyu ve akarsu. Her biri bir öncekinden biraz daha geniş bir göğe açılıyor. Bu üç şiiri birbirine bağlayan, suyun aldığı biçimler kadar okurun her seferinde başka bir yere bakması."],"permission":"test-only"},
+ {"id":"serh","target":["r12","r12"],"title":"İki ayrı gök","type":"Şerh","byline":"Selin T.","paragraphs":["Üçüncü dizede gök hâlâ yerinde. Öyleyse kaybolan ne?","Son dize beni yeniden ilk dizeye, suya eğilen kişiye götürüyor. Kaybolan, göğün bir anlığına avucuna sığdığı o kısa an."],"quote":"Ben hangi göğü kaybettim bu gece?","permission":"test-only"},
+ {"id":"aralik","target":["r11","r13"],"title":"Akşamdan sabaha","type":"İnceleme","byline":"Suna K.","paragraphs":["İlkinde bir taş, ikincisinde rüzgâr, üçüncüsünde bir kanat suya dokunuyor. Üç şiiri bir arada okurken zamanı bu üç küçük hareketle ölçtüm."],"permission":"test-only"},
+ {"id":"avuc","target":["r12","r12"],"title":"Avuca sığan yıldız","type":"İnceleme","byline":"Cem D.","paragraphs":["Bir yıldızı tutmak için avucumu kapattığımda içindeki suyun parmaklarımın arasından geçtiğini düşündüm. Şiirin en küçük hareketinde kaybın ilk işareti var."],"permission":"test-only"}
+];
+const series={publisherId:"yayin-01",workId:"eser-01",translationId:"ceviri-tr-01"};
+export function example(n){
+ if(n!==2&&n!==3)throw Error("UNKNOWN_EDITION");
+ return {...series,eventId:"deneme-00"+n,previousEditionId:"baski-0"+(n-1),editionId:"baski-0"+n,
+   editionNumber:n,selectionVersion:1,language:"tr",
+   approval:{id:"onay-0"+n,scope:"draft-only",publish:false},
+   contributions:structuredClone(n===2?ordered.slice(0,3):ordered.slice(3))};
+}
+function digest(bytes){return createHash("sha256").update(bytes).digest("hex")}
+
+// A transport fixture, not an EPUB or a successful EPUBCheck report.
+export function mockReturn(job){
+ const bytes=Buffer.from(JSON.stringify(job));
+ const result={eventId:job.eventId,editionId:job.editionId,selectionVersion:job.selectionVersion,
+   status:"draft_ready",outputs:[{target:"kevser",language:job.language,
+   fileRef:"fixture/"+job.eventId+".json",sha256:digest(bytes),report:{epubcheck:"not_run"}}]};
+ return {result,bytes};
+}
+
+export function checkExample(job,result,bytes){
+ const expected=example(job.editionNumber);
+ if(job.publisherId!==expected.publisherId)throw Error("PUBLISHER_MISMATCH");
+ if(job.contributions.some(c=>c.permission!=="test-only")||job.approval?.publish!==false)throw Error("PERMISSION");
+ if(!Array.isArray(result.outputs)||result.outputs.length!==1)throw Error("OUTPUT_COUNT");
+ for(const key of ["eventId","editionId","selectionVersion"]){
+   if(result[key]!==expected[key])throw Error("STALE_RESULT");
+ }
+ const out=result.outputs[0];
+ if(result.status!=="draft_ready"||out.target!=="kevser"||out.language!=="tr"||
+   out.fileRef!=="fixture/"+expected.eventId+".json"||out.report?.epubcheck!=="not_run")throw Error("OUTPUT_MISMATCH");
+ if(out.sha256!==digest(bytes))throw Error("DIGEST_MISMATCH");
+ const restored=JSON.parse(bytes.toString("utf8"));
+ // Compare the source and echo to the independent reference, preserving array order.
+ if(!isDeepStrictEqual(job,expected)||!isDeepStrictEqual(restored,expected))throw Error("SELECTION_MISMATCH");
+ return {editionId:job.editionId,ids:restored.contributions.map(c=>c.id),publish:false};
+}
+import {isDeepStrictEqual} from "node:util";
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+ const exchange=[2,3].map(n=>{
+   const job=example(n),{result,bytes}=mockReturn(job);
+   return {job,mockResult:result,checked:checkExample(job,result,bytes)};
+ });
+ console.log(JSON.stringify({fixtureOnly:true,book:"Suda Kalan Gök",exchange},null,2));
+}

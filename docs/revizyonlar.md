@@ -455,3 +455,7 @@ kevser-preview için ayrı şema, 20 eser ve 22 baskı hazırlandı. Deneme kay�
 ## 20 Aralık 2026 · Önizleme profili
 
 Yeni önizleme profili oturum kimliğiyle eşleşiyor. Hesaptan ad ve e-posta aktarılmıyor. Aynı kimlikle tekrarlanan istekte ilk takma ad korunuyor. Eski kayıtlar değiştirilmedi. Bu işlem gerçek hesapların oturum açmasını engellemez. Yalnız test oturumları kullanılmalı. 290 test ve geri alınan çift kayıt denemesi geçti. Sırada ayrı VDS ile ortak örnek paketler ve bağımsız test oturumlarının denetimi var. Studio yanıtı beklenirken diğer site işleri sürecek.
+
+## 20 Aralık 2026 · Suda Kalan Gök için çevrimdışı veri örneği
+
+`node scripts/studioExample.mjs` ikinci ve üçüncü baskı için yapay seçimleri ve örnek dönüşleri gösterir. Deneme dosyası seçim JSON’unun UTF-8 kopyasıdır. Gerçek EPUB, kalıcı kuyruk, yayın veya Studio bağlantısı yoktur. `tests/studioExchange.test.mjs` sıra, hedef, izin, yayınevi, önceki baskı, yanlış sonuç ve değişmiş dosyayı sınar. 292 test geçti. Studio’dan yeni yanıt yok. Sırada test oturumları ile gerçek hesapların ayrımını, özellikle girişle otomatik çalışan işlemleri denetlemek var.
