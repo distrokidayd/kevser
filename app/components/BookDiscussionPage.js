@@ -260,10 +260,10 @@ export default function BookPage({sample, credits, editions, relations=false, ti
     setExpandedPanel("discussion");
     requestAnimationFrame(()=>document.getElementById("thread-"+threadId)?.scrollIntoView({block:"start"}));
   }
-  const reviewVersion=useRef(0);
+  const reviewVersion=useRef(0),reportRequests=useRef(new Map());
   useEffect(()=>{
     setSelectedReport(null);setAppealMessage("");setReportBusy(false);
-    return ()=>{reviewVersion.current++};
+    return ()=>{reviewVersion.current++;reportRequests.current.clear()};
   },[userId,editionKey,isLoaded]);
   async function reportContent(payload,notify=setSelectedReport) {
     if(trialVotes||reportBusy||!isLoaded||switched)return;
@@ -271,20 +271,22 @@ export default function BookPage({sample, credits, editions, relations=false, ti
     const current=reviewVersion.current;
     setReportBusy(true);notify("");
     try{
+    const key=JSON.stringify([userId,payload.contribution_id,payload.reply_id,payload.reason?.trim()||"Uygunsuz içerik"]);
+    if(!reportRequests.current.has(key))reportRequests.current.set(key,crypto.randomUUID());
     const response=await fetch("/api/report-content", {
       method: "POST",
       headers: {
           "x-kevser-member":userId,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({...payload,requestId:reportRequests.current.get(key)}),
     });
 
     const result=await response.json();
     if(current!==reviewVersion.current)return;
     if(response.status===409)notify(result.error);
     else if(response.status===401)notify("Şikâyet göndermek için giriş yapın.");
-    else if(response.ok&&result.ok===true){notify("Şikâyet yayıncı havuzuna iletildi.");return true}
+    else if(response.ok&&result.ok===true){notify(result.duplicate?"Bu şikâyet zaten kayıtlı.":"Şikâyet yayıncı havuzuna iletildi.");return true}
     else notify("Şikâyetin kaydedildiği doğrulanamadı.");
     }catch{if(current===reviewVersion.current)notify("Şikâyetin kaydedildiği doğrulanamadı.")}
     finally{if(current===reviewVersion.current)setReportBusy(false)}

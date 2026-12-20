@@ -255,6 +255,7 @@ for(const member of ["pub1","pub2"]){
  assert.equal(await one("select kevser_review_application(id,'admin','approve','') v from publisher_applications where user_id=$1",[member]),"approved");
 }
 const report=await one("insert into reports(id,contribution_id) values(gen_random_uuid(),$1) returning id v",[peer]);
+await assert.rejects(db.query("insert into reports(id,contribution_id) values($1,$2)",[report,peer]),{code:"23505"});
 const review=publisher=>one("select review_contribution_report($1,$2,'approve') v",[publisher,report]);
 assert.equal(await review("pub1"),"pending");
 await assert.rejects(review("pub1"),{code:"P1303"});

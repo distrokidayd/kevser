@@ -76,3 +76,17 @@ test("Büyütülmüş kartta şikâyet seçili katkıya veya ilgili dizi yanıt�
  for(const state of [{withdrawn:true},{status:"suspended"},{id:"demo"}])
    assert.equal(cardReportTarget(row,{...reply,...state},"a"),null);
 });
+
+import {sameComplaint} from "../app/lib/appealWindow.mjs";
+test("Yinelenen isteğin üyesi, gerekçesi ve hedefi aynı olmalı",()=>{
+ const data={reported_by:"u",contribution_id:null,reply_id:"r",reason:"metin"};
+ assert.ok(sameComplaint({...data},data));
+ for(const change of [{reported_by:"x"},{reply_id:"s"},{reason:"yeni"},{contribution_id:"c",reply_id:null}])
+   assert.equal(sameComplaint(data,{...data,...change}),false);
+});
+test("Ayrı şikâyetlerin tekil oyları birleşmez ve geç gelen tek oy süreyi uzatmaz",()=>{
+ const a={id:"a",publisher_votes:[vote("one")]},b={id:"b",publisher_votes:[vote("two","approve",500)]};
+ assert.equal(appealWindow([a,b],start+500),null);
+ a.publisher_votes.push(vote("three","approve",100));
+ assert.equal(appealWindow([b,a],start+500).end,start+100+86400000);
+});

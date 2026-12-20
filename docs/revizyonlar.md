@@ -681,3 +681,7 @@ Katkı kartlarının altında sadece ilgili üyeye görünen “Askıya alınan 
 ## 20 Aralık 2026 · Büyütülmüş kartta şikâyet
 
 Giriş yapan okur, başka bir üyenin katkısını, yanıtını veya yanıt dizisindeki tek bir iletiyi büyütülmüş görünümden çıkmadan şikâyet edebilir. Gerekçe isteğe bağlı. Gönderim öncesinde etkin kayıt denetleniyor. Askıdaki yanıtlar için itiraz bağlantısı kişisel listede kalıyor. 348 test geçti. Son form düzenlemesinden sonra yedi ilgili test tekrar geçti. Gerçek şikâyet gönderilmedi. Sırada aynı kayda yinelenen şikâyetlerin iki yayıncı kuralı ve itiraz süresine etkisini incelemek var.
+
+## 20 Aralık 2026 · Aynı şikâyetin yeniden gönderilmesi
+
+Aynı açık kitap ekranında, aynı üyeden aynı hedef ve gerekçeyle yinelenen gönderim önceki kayıt numarasını kullanıyor. Bağlantı koptuktan sonra tekrar denendiğinde ikinci kayıt oluşturulmuyor. Sayfa yenilendiğinde bu eşleme sıfırlanıyor. Ayrı şikâyetlerdeki tekil oyların birleşmediği ve itiraz süresinin uzamadığı doğrulandı. 350 test ve yalıtılmış yeni kurulum ile yükseltme denemeleri geçti. Sonraki adım yeni kartlarda ana katkının askıya alınmasıyla ilişkili yanıtların ve puanların görünürlüğünü denetlemek.

@@ -64,3 +64,9 @@ export function cardReportTarget(row,reply,member){
  const target=reply?{reply_id:reply.id}:{contribution_id:row.id};
  return validReviewTarget(target.contribution_id,target.reply_id)?target:null;
 }
+
+export function sameComplaint(saved,request){
+  return !!saved&&saved.reported_by===request.reported_by&&
+    saved.contribution_id===request.contribution_id&&saved.reply_id===request.reply_id&&
+    saved.reason===request.reason;
+}
