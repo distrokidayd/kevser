@@ -1,5 +1,7 @@
 "use client";
 import {useState,useEffect,useRef} from "react";
+import {WrittenCard} from "./ReaderBook";
+import {writtenCardPreview} from "../lib/cardPreview.mjs";
 import {editionChoices} from "../lib/editionChoices.mjs";
 import {replyPages} from "../lib/replyPages.mjs";
 import {useAuth} from "@clerk/nextjs";
@@ -8,6 +10,7 @@ import {mediaSlot,mediaTarget} from "../lib/mediaSlot.mjs";
 import {languageNames} from "../lib/classicLabels";
 export default function ContributionDesk({editionKey,editions,title,languageLabel,trial,slug,onSaved}){
  const {userId,isLoaded}=useAuth();
+ const [compact,setCompact]=useState(false);
  const [page,setPage]=useState(0);
  const dialog=useRef(null),[review,setReview]=useState(null);
  const [busy,setBusy]=useState(false),[message,notify]=useState("");
@@ -55,7 +58,7 @@ export default function ContributionDesk({editionKey,editions,title,languageLabe
          try{
            const fields=writtenSubmission(draft);
            if(fields.p_linked.some(id=>!allowed.includes(id)))throw Error("Bağlı baskıları kontrol edin.");
-           setPage(0);setReview({draft,fields,pages:replyPages(fields.p_content,180)});notify("");
+           setCompact(false);setPage(0);setReview({draft,fields,card:writtenCardPreview(fields),pages:replyPages(fields.p_content,180)});notify("");
            dialog.current.showModal();dialog.current.scrollTop=0;
          }catch(e){respond({message:e.message})}
        }else if(action==="read"){
@@ -110,6 +113,8 @@ export default function ContributionDesk({editionKey,editions,title,languageLabe
    <button disabled={busy} onClick={()=>dialog.current.close()}>Kapat ×</button>
    {review&&<>
     <p>{title} · {languageLabel} · {sectionLabel(review.fields.p_section)}</p>
+    {compact?<WrittenCard preview={review.card} onExpand={()=>{setCompact(false);dialog.current.scrollTop=0}}/>:<>
+    <button type="button" disabled={busy} onClick={()=>{setCompact(true);dialog.current.scrollTop=0}}>Kart görünümünü dene</button>
     <h2>{review.fields.p_title}</h2>
     <p>{review.fields.p_category} · {review.fields.p_language}</p>
     <i>{review.fields.p_summary}</i>
@@ -122,6 +127,7 @@ export default function ContributionDesk({editionKey,editions,title,languageLabe
     <p>{review.fields.p_linked.length?"Bağlı baskılar · "+review.fields.p_linked.map(id=>choices.get(id)||"Baskı artık mevcut değil").join(" / "):"Yalnız bu baskı"}</p>
     {trial?<p>Önizlemede yayımlama kapalı. Taslağınızı bu cihazda saklayabilirsiniz.</p>:
       <button disabled={busy} onClick={submit}>{busy?"Kaydediliyor…":"Onayla ve gönder"}</button>}
+    </>}
    </>}
    <p role="status">{message}</p>
  </dialog>

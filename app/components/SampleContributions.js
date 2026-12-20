@@ -41,7 +41,8 @@ export default function SampleContributions({sample,editionKey,member,ready,tran
     }catch{notify("Kayıt başarısız. Metninizi kopyalayıp saklayın.")}
   }
   return <div className={styles.contributions}>
-    <h2>{translation?"Çeviriler":"Şerh / Tahlil / Yorum Yaz"}</h2>
+    <h2>{translation?"Çeviriler":"Hızlı örnek kart oluştur"}</h2>
+    {!translation&&<p>Kaydettiğiniz yazı yukarıdaki “Örnek katkılarım” bölümünde bir kart olarak görünür. Ayrıntılı formdaki taslağınız ayrı tutulur.</p>}
     <small>Önizleme · Yazdıklarınızı yalnızca siz bu sekmede görebilirsiniz. Sekme kapandığında kayıtlar silinir.</small>
     <form onSubmit={save} onChange={()=>notify("")}>
       <div className={styles.fields}>

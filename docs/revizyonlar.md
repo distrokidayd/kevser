@@ -713,3 +713,7 @@ Popüler kitapların örnek yorum ve çeviri alanında 5.000 karakter sınırı 
 ## 20 Aralık 2026 · Örnek katkı kartları ve Studio K05
 
 Popüler kitaplarda ayrıntılı form taslak hazırlıyor, kısa form sekmedeki örnek kartı oluşturuyor. Kısa formda 60 karakterlik başlık ve 140 karakterlik açıklama eklenebiliyor. Bölüm, tür ve tam metin büyütülmüş görünümde korunuyor. Önceki kayıtlar okunabiliyor. Studio ile ikinci kaynak sürümünün iki dilde çevrimdışı teslim kimlikleri paylaşıldı. Geciken eski sonuçlar, tekrar ve çakışma denendi. 358 test geçti. Sırada iki formun amacını arayüzde ayırmak ve ayrıntılı taslağın güvenli şekilde örnek kart olarak denenmesini sağlamak var.
+
+## 20 Aralık 2026 · Gönderim öncesi kart görünümü
+
+Yazılı taslağı inceleyen üye kart görünümünü deneyip tam metinde kaldığı sayfaya dönebiliyor. Kart başlığı ve alıntısı okur kartıyla aynı şekilde hazırlanıyor. Kartı denemek kayıt oluşturmaz. Popüler kitaplarda hızlı kart ile ayrıntılı taslağın farkı açıklandı. 359 test geçti. Sırada misafirlerin ayrıntılı formdaki yerel önizlemesini ve oturum açılmadan gösterilen kayıt seçeneklerini denetlemek var.

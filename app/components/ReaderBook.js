@@ -12,6 +12,25 @@ import ReaderMedia from "./ReaderMedia";
 import TranslatedContent from "./TranslatedContent";
 import s from "./readerBook.module.css";
 
+function CardBody({heading,copy,player}){
+  return <>
+      <h3 dir="auto">{heading}</h3>
+      {player}
+      {copy&&<p dir="auto" className={player?s.caption:s.excerpt}>{copy}</p>}
+  </>;
+}
+
+export function WrittenCard({preview,onExpand}){
+  return <article className={s.card} style={{maxWidth:365,margin:"20px auto"}}>
+    <div className={s.line}><span>{preview.kind}</span><b>Taslak</b></div>
+    <div className={s.by}><strong>Siz</strong></div>
+    <CardBody {...preview}/>
+    <div className={s.foot}><span>Yayımlanmadı</span>
+      <button type="button" onClick={onExpand}>⛶　Sayfayı büyüt</button>
+    </div>
+  </article>
+}
+
 export function Cover({title,author,number,tone}){
   return <span className={s.cover} style={{"--tone":tone||"#782317"}}>
     <strong>{title}</strong><span aria-hidden="true">✥</span><i>{author}</i>
@@ -97,9 +116,7 @@ export default function ReaderBook({editionKey,discussionLink=()=>null,title,aut
     return <article className={s.card} key={row.id}>
       <div className={s.line}><span>{i+1}　·　{kind}</span>{scores(row)}</div>
       <div className={s.by}><strong>{name}</strong>　{row.created_at&&new Date(row.created_at).toLocaleDateString("tr-TR",{timeZone:"Europe/Istanbul"})}</div>
-      <h3 dir="auto">{heading}</h3>
-      {player}
-      {copy&&<p dir="auto" className={player?s.caption:s.excerpt}>{copy}</p>}
+      <CardBody {...{heading,copy,player}}/>
       <div className={s.foot}><span>{countLabel(row)}</span><button onClick={()=>open({row,parent:view?.list?view:null})}>⛶　Sayfayı büyüt</button></div>
     </article>
   }

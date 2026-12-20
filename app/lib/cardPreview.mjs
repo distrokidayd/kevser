@@ -22,3 +22,7 @@ export function cardPreview(row){
  return {heading:heading||row.category||({audio:"Ses",image:"Görsel",video:"Görüntü aktarımı"})[row.type]||"Okur katkısı",
    copy:excerpt(summary||rest)};
 }
+
+export function writtenCardPreview({p_title,p_content,p_summary,p_category}){
+ return {...cardPreview({title:p_title,content:p_content,summary:p_summary}),kind:p_category};
+}
