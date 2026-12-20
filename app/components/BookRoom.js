@@ -1,8 +1,8 @@
 "use client";
-import {useState,useRef,useEffect} from "react";
+import {useState,useRef,useEffect,useLayoutEffect} from "react";
 import {localEventTimes,eventLabel} from "../lib/eventTime.mjs";
 import {SignInButton} from "@clerk/nextjs";
-import {eventContext,answerLabel,readingWindow,eventPosition,restoreEvent,roomDraftKey,updateRoomDraft} from "../lib/roomHistory.mjs";
+import {roomBookmark,restoreRoomPost,eventContext,answerLabel,readingWindow,eventPosition,restoreEvent,roomDraftKey,updateRoomDraft} from "../lib/roomHistory.mjs";
 import {watchRoomVisibility,visibleRoom,exampleRoom,roomPerson,roomSessionMatches,roomScoreWarning} from "../lib/roomPrivacy.mjs";
 import {Controls} from "./ReaderPeople";
 import s from "./bookRoom.module.css";
@@ -58,18 +58,20 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
    }
    warn("");edit({photo});
  }
+ const bookmark=useRef(null);
  const query=new URLSearchParams({book,kind,before:cursors.at(-1)||"",event:event?.id||""}).toString();
  useEffect(()=>{
    if(!open)return;
    return watchRoomVisibility(document,window,shown=>{
      if(!shown){
+       bookmark.current??=roomBookmark(panel.current,query);
        generation.current++;
        setFeed(null);
        refresh(n=>n+1);
      }
      setVisible(shown);
    });
- },[open]);
+ },[open,query]);
  useEffect(()=>{
    if(!open||!visible)return;
    if(sample){
@@ -78,7 +80,8 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
    }
    const ctrl=new AbortController(),version=generation.current;
    const stale=()=>ctrl.signal.aborted||version!==generation.current;
-   let pending=false,first=null,held=null;
+   const resume=bookmark.current?.query===query?bookmark.current:null;
+   let pending=false,first=resume?.first,held=null;
    async function page(before,anchor){
      const params=new URLSearchParams(query);
      if(anchor)params.set("anchor",anchor);
@@ -95,8 +98,8 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
      try{
        let data=await page(held);
        if(stale())return;
-       if(!held&&!cursors.length&&kind!=="event"){
-         const windowPage=readingWindow(first,data,panel.current?.scrollTop);
+       if(!held&&!cursors.length&&(kind!=="event"||bookmark.current)){
+         const windowPage=readingWindow(first,data,bookmark.current?.top??panel.current?.scrollTop);
          if(windowPage){
            data=await page(windowPage.before,windowPage.anchor);
            if(stale())return;
@@ -124,7 +127,7 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
  const origin=useRef(null),returning=useRef(null);
  function go(next,item=null,button=null){
    if(!item&&!event&&next===tab)return;
-   if(item)origin.current=eventPosition(panel.current,button,cursors);
+   if(item)origin.current=eventPosition(panel.current,button,current?.held?[...cursors,current.held]:cursors);
    const back=event&&next==="event"&&!item?origin.current:null;
    returning.current=back;
    if(!item)origin.current=null;
@@ -171,15 +174,20 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
  }
  const current=visibleRoom(feed,query,userId,open&&visible);
  const scoreWarning=roomScoreWarning(kind,current?.score);
- useEffect(()=>{
-   if(!open||!current||!returning.current||kind!=="event")return;
-   const position=returning.current;
+ useLayoutEffect(()=>{
+   if(!open||!current)return;
+   const saved=bookmark.current;
+   bookmark.current=null;
+   const back=kind==="event"&&returning.current;
+   const position=back||(saved?.query===query?saved:null);
+   if(!position)return;
    returning.current=null;
-   const box=panel.current,button=restoreEvent(box,position);
-   if(!button)return;
-   button.focus({preventScroll:true});
+   const restore=back?restoreEvent:restoreRoomPost;
+   const box=panel.current,target=restore(box,position);
+   if(!target)return;
+   if(back)target.focus({preventScroll:true});
    // Late event images can move the reply button. Stop following on user input.
-   const observer=new ResizeObserver(()=>restoreEvent(box,position));
+   const observer=new ResizeObserver(()=>restore(box,position));
    box.querySelectorAll("article").forEach(article=>observer.observe(article));
    const events=["wheel","touchstart","keydown","pointerdown"];
    const timer=setTimeout(stop,5000);
@@ -189,15 +197,15 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
    }
    events.forEach(name=>box.addEventListener(name,stop));
    return stop;
- },[open,current,kind]);
+ },[open,current,kind,query]);
  return <>
   <button type="button" className={s.bubble} onClick={()=>{toggle(true);panel.current.showModal()}} aria-label={title+" sohbetini aç"}>
    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 17 2 22l6-2a10 9 0 1 0-4-3Z"/><path d="M7 11h2m2 0h2m2 0h2"/></svg>
    <span>{author}<br/>{title}</span>
   </button>
-  <dialog ref={panel} className={s.panel} aria-label={title+" kitap grubu"} onClose={()=>{generation.current++;toggle(false);setFeed(null);setVisible(false)}}>
+  <dialog ref={panel} className={s.panel} aria-label={title+" kitap grubu"} onClose={()=>{bookmark.current=null;generation.current++;toggle(false);setFeed(null);setVisible(false)}}>
    <header><div>{author} / {title}</div>
-    {current?.held&&<button className={s.gold} type="button" disabled={busy} onClick={()=>{panel.current.scrollTop=0;refresh(n=>n+1)}}>↑ Yeni mesajlar</button>}
+    {current?.held&&<button className={s.gold} type="button" disabled={busy} onClick={()=>{panel.current.scrollTop=0;refresh(n=>n+1)}}>↑ {kind==="event"?"Yeni duyurular":"Yeni mesajlar"}</button>}
     <button aria-label="Kapat" onClick={()=>panel.current.close()}>×</button></header>
    <nav>{["chat","event"].map(t=><button disabled={busy} key={t} onClick={()=>go(t)} aria-pressed={t===tab}>{t==="chat"?"Kitap Grubu":"Etkinlik / Duyuru"}</button>)}</nav>
    {sample&&<p>Örnek sohbet · Mesajlar yalnızca size görünür ve sayfa yenilenince silinir.{userId?" Örnek profil puanı 0.":""}</p>}
@@ -245,7 +253,7 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
        <small style={{display:"block"}}>Taslak bu kitap sayfasında sekme değiştirirken korunur. Sayfayı yenilerseniz silinir.</small></>}
      </form>}
     {!current.offline&&!current.items.length&&<p>{cursors.length?"Bu sayfada başka kayıt yok.":event?"Bu duyuruya henüz yanıt verilmedi.":"Henüz gönderi yok."}</p>}
-    {current.items.map(m=><article key={m.id}>
+    {current.items.map(m=><article key={m.id} data-post={m.id}>
      <time>{new Date(m.created_at).toLocaleString("tr-TR")}</time>
      {sample?<strong>{m.name}</strong>:<RoomMember feed={current} item={m} userId={userId} relations={relations}/>}
      <RoomContent m={m} book={book}/>

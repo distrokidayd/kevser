@@ -49,3 +49,22 @@ export function readingWindow(first,page,scrollTop){
  if(page.more&&!page.items.some(item=>item.id===first))return {anchor:first};
  return null;
 }
+
+export function roomBookmark(panel,query){
+ if(!panel||panel.scrollTop<=0)return null;
+ const posts=Array.from(panel.querySelectorAll("article[data-post]"));
+ const top=panel.getBoundingClientRect().top;
+ const edge=panel.querySelector("header")?.getBoundingClientRect().bottom??top;
+ const post=posts.find(row=>row.getBoundingClientRect().bottom>edge);
+ if(!post)return null;
+ return {query,first:posts[0].dataset.post,id:post.dataset.post,
+   top:panel.scrollTop,offset:post.getBoundingClientRect().top-top};
+}
+
+export function restoreRoomPost(panel,position){
+ const post=Array.from(panel.querySelectorAll("article[data-post]")).find(row=>row.dataset.post===position.id);
+ if(!post){panel.scrollTop=position.top;return}
+ const offset=post.getBoundingClientRect().top-panel.getBoundingClientRect().top;
+ panel.scrollTop+=offset-position.offset;
+ return post;
+}

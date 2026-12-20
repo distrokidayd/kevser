@@ -75,3 +75,21 @@ test("Bir turda en az 50 yeni ileti gelirse eski okuma başlangıcı sunucudan i
  assert.equal(readingWindow("50",page,0),null);
  assert.equal(readingWindow("50",{...page,more:false},50),null);
 });
+
+import {roomBookmark,restoreRoomPost} from "../app/lib/roomHistory.mjs";
+test("Sekme dönüşünde sabit başlık altındaki uzun iletinin okunan satırı korunur",()=>{
+ let shift=0;
+ const panel={scrollTop:320,getBoundingClientRect:()=>({top:10}),
+   querySelector:()=>({getBoundingClientRect:()=>({bottom:80})}),
+   querySelectorAll:()=>[["a",100,380],["b",390,1020]].map(([post,y,end])=>({
+     dataset:{post,name:"özel"},getBoundingClientRect:()=>({top:y+shift-panel.scrollTop,bottom:end+shift-panel.scrollTop})}))};
+ const mark=roomBookmark(panel,"book=test&kind=chat");
+ assert.deepEqual(mark,{query:"book=test&kind=chat",first:"a",id:"b",top:320,offset:60});
+ panel.scrollTop=0;
+ assert.equal(roomBookmark(panel,mark.query),null);
+ shift=150;restoreRoomPost(panel,mark);assert.equal(panel.scrollTop,470);
+ shift=200;restoreRoomPost(panel,mark);assert.equal(panel.scrollTop,520);
+ panel.querySelectorAll=()=>[];
+ restoreRoomPost(panel,mark);assert.equal(panel.scrollTop,320);
+ assert.equal(roomBookmark(panel,mark.query),null);
+});

@@ -781,3 +781,7 @@ Eser değiştirildiğinde, sayfa tarayıcı belleğinden açıldığında veya e
 ## 20 Aralık 2026 · Kitap grubunda oturum kontrolü
 
 Kitap grubu kapandığında veya sekme gizlendiğinde önceki adlar, puan ve form ekrandan kalkıyor. Geri dönüldüğünde güncel oturum doğrulanana kadar gönderim kapalı. Eski sorgudan geç gelen sonuç dikkate alınmıyor. Bağlantı hatasında yeniden deneme var. Taslaklar aynı üyenin açık kitap sayfasında bellekte kalıyor. Sohbet, duyuru ve yanıt için görünürlük ve hesap ayrımı dahil 370 test geçti. Gerçek hesapla işlem yapılmadı. Sırada görünürlük değişiminde sohbetin kaydırma konumunun ve geçmişte okunan iletinin korunmasını sınamak var.
+
+## 20 Aralık 2026 · Kitap grubuna aynı satırdan dönüş
+
+Sekme gizlenince görünen ilk iletinin kimliği ve ekrandaki yeri bellekte tutuluyor. Yeniden doğrulama sonrası liste bu konuma dönüyor. Geç açılan duyuru görselleri yer değiştirirse konum okur etkileşimine kadar en fazla beş saniye düzeltiliyor. Duyuru yanıtlarından dönüşte bekleyen yeni kayıtlar varsa eski sayfa sınırı da korunuyor. 371 test geçti. Son düzenlemenin ardından 14 oda testi tekrar geçti. Tarayıcıda gerçek hesap kullanılmadı. Sırada sohbet ve etkinliklerde dosya yüklemesinin yinelenen gönderimlerle ilişkisini denetlemek var.
