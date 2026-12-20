@@ -757,3 +757,7 @@ Katalog, kitap sayfası ve profildeki örnek kitaplık aynı fiyat denetimini ku
 ## 20 Aralık 2026 · Örnek metin ve ayraç ayrımı
 
 Popüler kitapların örnek metinleri ve okuma konumları artık yazar, eser ve dil içeren tam kitap yoluyla eşleşiyor. İlk dört Türkçe kitabın eski ayraçları yalnız kendi baskılarında kullanılabiliyor. Aynı isimli ikinci yazar, İngilizce baskı ve ayrı üye denemeleriyle 363 test geçti. Sırada ana seçim kurallarını, yönetici eşiklerini ve seçim belgesini son kullanıcı kararlarıyla yeniden karşılaştırmak var.
+
+## 20 Aralık 2026 · Seçim koşullarını örneklerle sınama
+
+Deneme yönetim ekranı seçim kayıtlarını sorgulamak yerine 90 yapay katkının bulunduğu oy denemesine yönlendiriyor. Asıl ve genel puan eşikleri burada geçici değiştirilebiliyor. 200 veya 300 puanla adaylık, 40 nitelikli katkıda yalnız asıl puanla ilk 20 ve eşitlikte yeninin önceliği belgeyle karşılaştırıldı. 364 test ve iki yalıtılmış seçim denemesi geçti. Kalıcı ayarlar değiştirilmedi. Sırada yönetici onayının oturum yenilenince korunmaması ve güncel olmayan seçim listesinin reddi var.

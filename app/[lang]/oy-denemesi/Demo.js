@@ -13,20 +13,28 @@ const examples=[
 const action={background:"#fffdf7",color:"#16473e",border:"1px solid #bdbaaa",borderRadius:9,padding:"10px 16px",cursor:"pointer"};
 function Qualification(){
  const [main,changeMain]=useState(10),[net,changeNet]=useState(390);
- const {sample,count,included,selected}=selectionDemo(main,net);
- return <section style={{marginTop:32,padding:"18px 4%",background:"#103a40",color:"#fff9ec",borderRadius:16}}>
+ const [minimumMain,setMain]=useState(200),[minimumOverall,setOverall]=useState(300);
+ const {sample,count,included,selected,remaining,eligible}=selectionDemo(main,net,{minimumMain,minimumOverall});
+ return <section id="secim-kosullari" style={{scrollMarginTop:140,marginTop:32,padding:"18px 4%",background:"#103a40",color:"#fff9ec",borderRadius:16}}>
    <h2 style={{fontFamily:"Georgia,serif"}}>90 katkıdan hangileri seçime girer?</h2>
    <p>Bu örnekte 39 katkının asıl puanı 200, diğer 50 katkının puanı sıfır. Son katkının puanlarını değiştirin. Bu deneme günlük bakiyenizi etkilemez.</p>
-   <p>Asıl puan en az 200 veya genel puan en az 300 olursa katkı bir kez sayılır. Yanıtlar ayrı aday olmaz. Mühür yalnız ana katkıya verilen oyu dörtle çarpar.</p>
+   <details style={{marginBottom:16}}><summary style={{cursor:"pointer"}}>Puan eşiklerini örnek verilerle dene</summary>
+    <p>Bu ayarlar yalnızca buradaki 90 örneği etkiler. Sayfayı yenilediğinizde başlangıç değerleri geri gelir.</p>
+    <label>En az asıl puan · {minimumMain}<input style={{display:"block",width:"100%"}} type="range" min="0" max="500" value={minimumMain} onChange={e=>setMain(Number(e.target.value))}/></label>
+    <label>En az genel puan · {minimumOverall}<input style={{display:"block",width:"100%"}} type="range" min="0" max="800" value={minimumOverall} onChange={e=>setOverall(Number(e.target.value))}/></label>
+    <button type="button" style={action} onClick={()=>{setMain(200);setOverall(300)}}>200 ve 300 puana dön</button>
+   </details>
+   <p>Asıl puan en az {minimumMain} veya genel puan en az {minimumOverall} olursa katkı bir kez sayılır. Yanıtlar ayrı aday olmaz. Mühür yalnız ana katkıya verilen oyu dörtle çarpar.</p>
    <label>Asıl puan · {main}<input style={{display:"block",width:"100%"}} type="range" min="0" max="400" value={main} onChange={e=>changeMain(Number(e.target.value))}/></label>
    <label>Yanıtların toplam etkisi · {net}<input style={{display:"block",width:"100%"}} type="range" min="-100" max="400" value={net} onChange={e=>changeNet(Number(e.target.value))}/></label>
+   <p>Hazır örnekler eşikleri 200 ve 300 puana döndürür.</p>
    <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:14}}>
-    {[[10,289,"Eşiğin hemen altı"],[10,390,"Genel puanla aday"],[210,0,"Asıl puanla ilk 20"]].map(([m,n,label])=><button key={label} style={action} onClick={()=>{changeMain(m);changeNet(n)}}>{label}</button>)}
+    {[[10,289,"Eşiğin hemen altı"],[10,390,"Genel puanla aday"],[210,0,"Asıl puanla ilk 20"]].map(([m,n,label])=><button key={label} style={action} onClick={()=>{setMain(200);setOverall(300);changeMain(m);changeNet(n)}}>{label}</button>)}
    </div>
    <div aria-live="polite">
     <h3 style={{color:"#ffdb8c"}}>Asıl puan {sample.main} · Genel puan {sample.display}</h3>
-    <progress style={{width:"100%",accentColor:"#f6c775"}} aria-label="Nitelikli katkı" value={count} max={40}/>
-    <p>{count} / 40 nitelikli katkı · {!selected.length?"Seçim için bir nitelikli katkı daha gerekiyor.":included?"Örnek katkı ilk 20’ye girdi.":"Örnek katkı eşiğe sayıldı. Asıl puanı düşük olduğu için ilk 20’ye giremedi."}</p>
+    <progress style={{width:"100%",accentColor:"#f6c775"}} aria-label="Nitelikli katkı" value={Math.min(count,40)} max={40}/>
+    <p>{count} / 40 nitelikli katkı · {!selected.length?"Seçim için "+remaining+" nitelikli katkı daha gerekiyor.":included?"Örnek katkı ilk 20’ye girdi.":!eligible?"Örnek katkı puan koşulunu karşılamadı.":"Örnek katkı eşiğe sayıldı. Asıl puanı düşük olduğu için ilk 20’ye giremedi."}</p>
    </div>
    <p>Sıralamada yalnız asıl puan kullanılır. Eşitlikte yeni katkı öne geçer. Bu örnekte son katkı en yenisidir. Yanıtların net etkisi pozitif değilse genel puan alanında iki çizgi görünür.</p>
  </section>

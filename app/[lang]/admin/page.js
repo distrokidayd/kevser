@@ -56,7 +56,7 @@ function AdminWorkspace({userId,trial=false}) {
       <p>Başvuru ve itiraz kararları örnek kayıtlarla denenir. Gerçek üyelerin durumu değişmez.</p>
       <p><a href="/tr/basvuru-denemesi">Başvuru ve yönetici kararını dene →</a></p>
       <p><a href="/tr/inceleme-denemesi">Şikâyet ve itiraz sürecini dene →</a></p>
-      <SelectionAdmin/>
+      <p><a href="/tr/oy-denemesi#secim-kosullari">90 örnek katkıyla puan eşiklerini ve ilk 20 seçimini dene →</a></p>
     </div></section>
   </main>;
   return (

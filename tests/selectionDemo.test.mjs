@@ -17,3 +17,17 @@ test("Main score wins ties by date and negative reply totals stay hidden",()=>{
  assert.equal(selectionDemo(210,-90).included,true);
  assert.equal(selectionDemo(210,390).count,40);
 });
+
+test("Örnek eşik değişimleri günlük oyları ve gerçek ayarları kullanmadan hesaplanır",()=>{
+ const strict=selectionDemo(10,390,{minimumMain:201,minimumOverall:400});
+ assert.equal(strict.count,1);
+ assert.equal(strict.remaining,39);
+ assert.equal(strict.eligible,true);
+ assert.equal(strict.selected.length,0);
+ const all=selectionDemo(10,390,{minimumMain:0,minimumOverall:300});
+ assert.equal(all.count,90);
+ assert.equal(all.selected.length,20);
+ assert.equal(all.included,false);
+ assert.equal(all.remaining,0);
+ assert.equal(selectionDemo(10,390).count,40);
+});
