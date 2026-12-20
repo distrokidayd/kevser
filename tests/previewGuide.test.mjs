@@ -64,3 +64,31 @@ test("Preview profile creation requires an explicit request for the active sessi
  assert.equal(explicitPreviewRequest("test-b",body),false);
  assert.equal(explicitPreviewRequest(null,body),false);
 });
+
+import {needsTestProfile} from "../app/lib/sealPreview.mjs";
+import {hasTestProfile} from "../app/lib/previewKey.mjs";
+test("Isolated member writes require a test profile, including PATCH and deletion",()=>{
+ for(const method of ["POST","PATCH","DELETE","PUT"])
+  for(const path of ["vote-reply","classic-library","notifications","suhuf","admin/selection"])
+   assert.equal(needsTestProfile(env,method,"/api/"+path,true),true);
+ for(const path of ["create-profile","get-contributions","get-discussions"])
+   assert.equal(needsTestProfile(env,"POST","/api/"+path,false),false);
+ assert.equal(needsTestProfile(env,"POST","/api/suhuf-import",true),false);
+ assert.equal(needsTestProfile(env,"POST","/api/suhuf-import",false),true);
+ assert.equal(needsTestProfile({...env,VERCEL_ENV:"production"},"POST","/api/suhuf"),false);
+});
+test("Only the current test alias passes, with no fallback on failure",async()=>{
+ const ref="bkrywohaiusdzdiljadp",id="user_Example",username="Deneme-1234abcd";
+ const cfg={VERCEL_ENV:"preview",NEXT_PUBLIC_SUPABASE_URL:"https://"+ref+".supabase.co",KEVSER_TEST_SUPABASE_REF:ref,KEVSER_PREVIEW_SECRET_KEY:"fixture"};
+ const data=rows=>async(url,options)=>{
+   assert.equal(url.searchParams.get("id"),"eq."+id);
+   assert.equal(url.searchParams.get("email"),"is.null");
+   assert.equal(options.cache,"no-store");
+   return Response.json(rows);
+ };
+ assert.equal(await hasTestProfile(cfg,id,data([{id,username}])),true);
+ for(const rows of [[],[{id,username:"Real"}],[{id:"user_other",username}]])
+   assert.equal(await hasTestProfile(cfg,id,data(rows)),false);
+ assert.equal(await hasTestProfile(cfg,null,()=>assert.fail()),false);
+ await assert.rejects(hasTestProfile(cfg,id,async()=>new Response(null,{status:503})));
+});

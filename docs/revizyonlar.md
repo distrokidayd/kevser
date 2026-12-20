@@ -467,3 +467,7 @@ Yeni önizleme profili oturum kimliğiyle eşleşiyor. Hesaptan ad ve e-posta ak
 ## 20 Aralık 2026 · Giriş ve deneme profili
 
 Önizlemede giriş otomatik profil oluşturmaz. Profil sayfasındaki işlem oturum kimliğini ve takma ad kullanımını açıklar. Sunucu boş isteği ve hesap değişikliğinden sonra eski hesaptan gelen isteği reddeder. Önizleme profil sorgusu e-posta döndürmez. Bu adım tek başına hesabın deneme hesabı olduğunu kanıtlamaz. Gerçek hesap kullanılmadı. 293 test geçti. Sırada ayrı test oturumu doğrulanmadan diğer yazma yollarının çalışıp çalışmadığını denetlemek var.
+
+## 20 Aralık 2026 · Deneme profili ve yazma işlemleri
+
+Bağımsız önizlemede üye yazma istekleri için oturumla eşleşen, e-postasız deneme profili aranıyor. Profil oluşturma, salt okuma ve kendi doğrulaması olan IFTTT teslimi ayrı ele alınıyor. Profil sorgusu başarısızsa yazma duruyor. Bu kontrol deneme profili seçimini doğrular, kimlik hizmetindeki hesabın ayrı bir test hesabı olduğunu kanıtlamaz. 295 test geçti. Sırada profil ekranındaki mevcut kayıtların uygunluk bilgisiyle yazma denetiminin tutarlılığı ve ayrı oturum sınaması var.

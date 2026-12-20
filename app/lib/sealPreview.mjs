@@ -37,3 +37,11 @@ export function tryCopy(copies, sample, target) {
   if (copies.includes(sample)) return {copies,message:"Bu nüsha zaten deneme kitaplığınızda."};
   return {copies:[...copies,sample],message:sample.label + " eklendi."};
 }
+
+export function needsTestProfile(env,method,path,webhook){
+ if(env.VERCEL_ENV!=="preview"||previewSealsOnly(env)||!path.startsWith("/api/"))return false;
+ if(["GET","HEAD","OPTIONS"].includes(method))return false;
+ if(method==="POST"&&(readPosts.has(path.slice(5))||path==="/api/create-profile"||
+   (path==="/api/suhuf-import"&&webhook)))return false;
+ return true;
+}

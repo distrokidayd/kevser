@@ -17,3 +17,20 @@ export function previewProfile(userId,aliasId){
 export function explicitPreviewRequest(userId,input){
  return typeof userId==="string"&&!!userId.trim()&&input?.action==="create-test-profile"&&input.account===userId;
 }
+
+// Additional consent check for preview writes. Route-level authorization still applies.
+export async function hasTestProfile(env,userId,read=fetch){
+ if(env.VERCEL_ENV!=="preview"||env.KEVSER_TEST_SUPABASE_REF!=="bkrywohaiusdzdiljadp"||
+   typeof userId!=="string"||!/^user_[A-Za-z0-9]+$/.test(userId))return false;
+ const key=databaseKey(env);
+ const url=new URL("/rest/v1/profiles",env.NEXT_PUBLIC_SUPABASE_URL);
+ url.searchParams.set("select","id,username");
+ url.searchParams.set("id","eq."+userId);
+ url.searchParams.set("email","is.null");
+ const headers={apikey:key};
+ if(key.startsWith("eyJ"))headers.Authorization="Bearer "+key;
+ const response=await read(url,{headers,cache:"no-store",redirect:"error",signal:AbortSignal.timeout(6000)});
+ if(!response.ok)throw Error("Test profili kontrol edilemedi.");
+ const rows=await response.json();
+ return Array.isArray(rows)&&rows.length===1&&rows[0]?.id===userId&&/^Deneme-[0-9a-f]{8}$/.test(rows[0].username);
+}
