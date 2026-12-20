@@ -182,6 +182,7 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
  {dirtyRef.current&&<p role="status">{selected!==null&&paragraphChanged(blocks[selected].parts,values)?"Paragraf düzenlemesini kaydetmeden önce uygula.":member?"Kaydedilmemiş değişiklikler var. Yeni sürüm kaydet veya EPUB kopyasını indir.":"Değişikliklerini saklamak için EPUB kopyasını indir."}</p>}
  {!title.trim()&&<p role="alert">Kitap adı boş olamaz.</p>}
  {edition&&!edition.startsWith("file-")&&<p>Baskı kodu <strong>{edition}</strong></p>}
+ {book.tocWarning&&<p role="status">İçindekiler tam olarak okunamadı. Bölümler kitap sırasıyla açılır. İndirilen kopyada içindekiler otomatik onarılmaz.</p>}
  <BookCover book={book}/>
  <label>Kitap adı<input value={title} disabled={busy} onChange={e=>{setTitle(e.target.value);dirtyRef.current=hasStudioChanges(savedTitle.current,e.target.value,applied.current,selected===null?null:blocks[selected].parts,values)}}/></label>
  <div className={s.controls}><label>Bölüm<select value={index} disabled={busy||selected!==null} onChange={e=>go(+e.target.value)}>{book.chapters.map((c,i)=><option key={i} value={i}>{i+1} · {c.label}</option>)}</select></label><button className={s.primary} disabled={busy||selected!==null||!title.trim()} onClick={download}>EPUB kopyasını indir</button></div>

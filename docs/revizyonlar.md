@@ -629,3 +629,7 @@ Stüdyo, EPUB içindeki kapak görselini kitap adının üstünde gösteriyor. E
 ## 20 Aralık 2026 · Stüdyoda bölüm içi başlıklar
 
 İçindekiler aynı dosyada farklı başlıklara gidiyorsa çalışma masasında ilgili başlık seçilerek metnin bulunduğu sayfaya geçilebiliyor. Sayfa listesi ve yer işaretleri yerine asıl içindekiler kullanılıyor. Chrome’da örnek EPUB ile Türkçe karakterli hedef, boş bağlantı işareti, bozuk ve eksik hedefler, 24. paragraftan sonraki başlık ve düzenlemeden sonra bağlantıların korunması sınandı. 335 test geçti. Sonraki iş eski NCX içindekilerinde alt başlıkları ve içindekiler dosyası eksik kitaplardaki düzenleme akışını denetlemek.
+
+## 20 Aralık 2026 · Eski içindekiler ve yardımcı araç denemesi
+
+EPUB içindekileri okunamazsa stüdyo eski NCX başlıklarını, onlar da eksikse kitap sırasını kullanıyor. Eksik içindekilerin indirmede onarılmayacağı belirtiliyor. Chrome’da alt başlıklar, eksik dosya ve adsız bağlantı denendi. K01/K08 için hedef ve yol doğrulandı. K05 için iki dile ayrı örnek iş kimlikleri ortak günlüğe yazıldı. Yanlış dildeki iş kimliği ve eski kaynak reddedildi. Toplam 337 test geçti. Canlı aktarım yapılmadı. Sırada oturum değişiminde stüdyo taslaklarının hesaplar arasında görünmediğinin yeniden denetlenmesi var.

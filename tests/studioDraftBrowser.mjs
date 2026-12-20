@@ -81,9 +81,19 @@ try{
  check(picture.size===atob(image).length,"cover size");
  const bitmap=await createImageBitmap(picture);
  check(bitmap.width===1,"decode cover");bitmap.close();
+ const fallback=withCover.replace('href="nav.xhtml"','href="missing.xhtml"');
+ zip.file("OPS/package.opf",fallback);
+ const noNav=await openEpub(await zip.generateAsync({type:"blob"}));
+ check(noNav.tocWarning&&noNav.chapters[0].label==="Bölüm 1"&&(await noNav.chapter(1)).length===1,"spine fallback");
+ zip.file("OPS/package.opf",fallback.replace('<spine>','<spine toc="legacy">').replace('</manifest>','<item id="legacy" href="toc.ncx" media-type="application/x-dtbncx+xml"/></manifest>'));
+ zip.file("OPS/toc.ncx",'<ncx><navMap><navPoint><navLabel><text>Eski giriş</text></navLabel><content src="a.xhtml"/><navPoint><navLabel><text>Alt bölüm</text></navLabel><content src="a.xhtml#son"/></navPoint></navPoint><navPoint><content src="b.xhtml"/></navPoint></navMap></ncx>');
+ const ncx=await openEpub(await zip.generateAsync({type:"blob"}));
+ check(ncx.tocWarning&&ncx.chapters[0].label==="Eski giriş"&&(await ncx.chapter(0))[25].links[0]==="Alt bölüm","legacy nested links");
+ zip.remove("OPS/toc.ncx");
+ zip.file("OPS/package.opf",withCover);
  const original=new File([await zip.generateAsync({type:"blob"})],"deneme.epub",{type:source.type});
  const book=await openEpub(original),part=(await book.chapter(0))[0].parts[1];
- check(book.chapters[0].label==="Giriş"&&part.value==="gül","contents");
+ check(!book.tocWarning&&book.chapters[0].label==="Giriş"&&part.value==="gül","contents");
  const blocks=await book.chapter(0);
  check(blocks[24].links[0]==="Çiçek"&&blocks[25].links[0]==="Son söz"&&blocks.flatMap(b=>b.links||[]).length===2,"nested targets");
  for(const [name,value,label] of [["Deneme","gül"+String.fromCharCode(1),"Giriş"],["A"+String.fromCharCode(11)+"B","gül","Kitap adı"]]){

@@ -53,3 +53,17 @@ export function sectionLocation(manifest,ref){
   if(rows.length!==1||!rows[0].href)throw Error("INVALID_SECTION");
   return rows[0].href;
 }
+
+// Local test jobs only. No delivery, storage or network access.
+export function sampleTranslationJobs(){
+  return ["en","fr"].map(targetLanguage=>({
+    jobId:"deneme-serh-v1-"+targetLanguage,contributionId:"serh",sourceVersion:1,targetLanguage
+  }));
+}
+
+export function verifyLocation(manifest,notice){
+  if(!manifest.target||manifest.target!==notice?.target)throw Error("TARGET_MISMATCH");
+  const href=sectionLocation(manifest,notice);
+  if(href!==notice.href)throw Error("LOCATION_MISMATCH");
+  return href;
+}

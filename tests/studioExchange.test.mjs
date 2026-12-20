@@ -41,7 +41,7 @@ test("Yanıtlı çevrimdışı taslak yalnız izinli diziyi ana katkının altı
  assert.throws(()=>run(job),/SELECTION_MISMATCH/);
 });
 
-import {firstApprovalExample,previousApproval,renew,translationInbox,sectionLocation} from "../scripts/studioDelivery.mjs";
+import {firstApprovalExample,previousApproval,renew,translationInbox,sectionLocation,sampleTranslationJobs,verifyLocation} from "../scripts/studioDelivery.mjs";
 test("İlk baskı v1, sonraki baskının önceki onayı yayımlanan sürümü izler",()=>{
   assert.deepEqual(firstApprovalExample(),{editionId:"baski-01",selectionVersion:1,publicationId:"deneme-yayin-01",status:"published"});
   const previous={...replyExample(),status:"published",publicationId:"p2"};
@@ -75,4 +75,24 @@ test("Bölüm bağlantısı paket adı değişse de aynı kaynak sürümünü iz
     assert.equal(sectionLocation(manifest,ref),href);
     assert.throws(()=>sectionLocation(manifest,{...ref,sourceVersion:2}),/STALE_SOURCE/);
   }
+});
+
+test("K05 · Bir dilin teslimi diğer dilin işini tamamlamaz",()=>{
+ const source={id:"serh",version:1,language:"tr"},save=translationInbox();
+ const [en,fr]=sampleTranslationJobs();
+ assert.notEqual(en.jobId,fr.jobId);
+ assert.equal(save(source,fr,{...fr,jobId:en.jobId,text:"Deux ciels"}).status,400);
+ for(const job of [en,fr]){
+   const result={...job,text:job===en?"Two skies":"Deux ciels"};
+   assert.deepEqual(save(source,job,result),{status:200,body:{...job,stored:true}});
+   assert.equal(save({...source,version:2},job,result).code,"STALE_SOURCE");
+ }
+});
+test("K01/K08 · Konum bildirimi yalnız doğru hedef ve paket yoluyla geçer",()=>{
+ const notice={workId:"eser-01",translationId:"ceviri-tr-01",sourceVersion:1,sectionId:"r12",target:"kevser",href:"EPUB/r12.xhtml#r12"};
+ const manifest={...notice,sections:[{sectionId:"r12",href:notice.href}]};
+ assert.equal(verifyLocation(manifest,notice),notice.href);
+ assert.throws(()=>verifyLocation(manifest,{...notice,target:"kobo"}),/TARGET_MISMATCH/);
+ assert.throws(()=>verifyLocation(manifest,{...notice,href:"Text/p12.xhtml#r12"}),/LOCATION_MISMATCH/);
+ assert.throws(()=>verifyLocation(manifest,{...notice,sourceVersion:2}),/STALE_SOURCE/);
 });

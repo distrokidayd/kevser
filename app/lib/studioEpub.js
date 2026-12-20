@@ -54,14 +54,19 @@ export async function openEpub(file){
   const nav=Array.from(items.values()).find(n=>(n.getAttribute("properties")||"").split(/\s+/).includes("nav"));
   const ncx=items.get(all(pkg,"spine")[0]?.getAttribute("toc"));
   const labels=new Map(),anchors=new Map();
-  if(nav||ncx){
-    const tocPath=resolve(path,(nav||ncx).getAttribute("href"));
-    const toc=await xml(tocPath);
+  let tocWarning=false;
+  for(const candidate of [nav,ncx]){
+    if(!candidate)continue;
+    let tocPath,toc;
+    try{
+      tocPath=resolve(path,candidate.getAttribute("href"));
+      toc=await xml(tocPath);
+    }catch{tocWarning=true;continue}
     const navs=all(toc,"nav");
     const contents=navs.find(n=>(n.getAttributeNS("http://www.idpf.org/2007/ops","type")||"").split(/\s+/).includes("toc")||n.getAttribute("role")==="doc-toc");
-    const links=nav?all(contents||navs[0]||toc,"a").map(a=>[a.getAttribute("href"),a.textContent]):all(toc,"navPoint").map(n=>[all(n,"content")[0]?.getAttribute("src"),all(n,"text")[0]?.textContent]);
+    const links=candidate===nav?all(contents||navs[0]||toc,"a").map(a=>[a.getAttribute("href"),a.textContent]):all(toc,"navPoint").map(n=>[all(n,"content")[0]?.getAttribute("src"),all(n,"text")[0]?.textContent]);
     for(const [href,label] of links){
-      if(!href||!label.trim()||/^(?:[a-z][\w+.-]*:|\/\/)/i.test(href.trim()))continue;
+      if(!href||!label?.trim()||/^(?:[a-z][\w+.-]*:|\/\/)/i.test(href.trim()))continue;
       try{
         const key=resolve(tocPath,href),id=decodeURIComponent(href.split("#")[1]||"");
         if(!labels.has(key))labels.set(key,label.trim());
@@ -70,6 +75,8 @@ export async function openEpub(file){
         if(!anchors.get(key).has(id))anchors.get(key).set(id,label.trim());
       }catch{ /* A malformed optional link must not block editing. */ }
     }
+    if(labels.size)break;
+    tocWarning=true;
   }
   const chapters=[];
   for(const ref of all(pkg,"itemref")){
@@ -81,7 +88,7 @@ export async function openEpub(file){
   if(!chapters.length)throw Error("Düzenlenebilir XHTML bölümü bulunamadı.");
   const docs=new Map(),changed=new Set();
   return {
-    title:title.textContent, chapters, filename:file.name||"Kevser.epub",
+    title:title.textContent, tocWarning, chapters, filename:file.name||"Kevser.epub",
     cover:()=>readCover(zip,path,metadata,items).catch(()=>null),
     async chapter(index){
       const {name}=chapters[index];let doc=docs.get(name);
