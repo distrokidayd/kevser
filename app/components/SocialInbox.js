@@ -12,8 +12,20 @@ export default function SocialInbox({member,trial}){
  async function call(data,signal){
    const res=await fetch("/api/reader-relations",{method:"POST",signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({...data,member})});
    if(!res.ok)throw Error();
-   return res.json();
+   const value=await res.json();
+   if(data.operation==="list"&&value.viewer!==member)throw Error();
+   return value;
  }
+ useEffect(()=>{
+   function clear(){setList(null);tell("")}
+   function restore(event){if(event.persisted){clear();reload(n=>n+1)}}
+   window.addEventListener("pagehide",clear);
+   window.addEventListener("pageshow",restore);
+   return ()=>{
+     window.removeEventListener("pagehide",clear);
+     window.removeEventListener("pageshow",restore);
+   };
+ },[]);
  useEffect(()=>{
    const ctrl=new AbortController();
    async function read(){
@@ -62,6 +74,8 @@ export default function SocialInbox({member,trial}){
      {list.rows.map(row=><div key={JSON.stringify([row.kind,row.target])}
        style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:6,borderTop:"1px solid #dfd0af",paddingBlock:10,marginTop:8}}>
        <span style={{flex:"1 1 160px",overflowWrap:"anywhere"}}><b>{row.name}</b> · {row.kind==="author"?"Eser yazarı":"Üye"}</span>
+       {!trial&&row.kind==="member"&&row.handle&&<a href={"/@"+encodeURIComponent(row.handle)}
+         style={{color:"#125653",textDecoration:"underline"}}>@{row.handle} · Sayfasına git →</a>}
        {tab==="received"?<>{button("Kabul et",()=>change(row,"accept"))}{button("Reddet",()=>change(row,"decline"))}</>:
          tab==="sent"?button("İsteği geri al",()=>change(row,"cancel")):button("Takipten çık",()=>change(row,"unfollow"))}
        {!!row.updates?.length&&<div style={{flexBasis:"100%"}}>

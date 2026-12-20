@@ -26,3 +26,15 @@ test("Only own pending requests are shown and private fields stay server-side",a
  await assert.rejects(socialPage(db,"","sent",0));
  await assert.rejects(socialPage(db,"a","other",0));
 });
+
+import {socialProfileLinks} from "../app/lib/readerSuhuf.mjs";
+test("Sosyal listede yalnız açık üyeye Suhuf bağlantısı verilir",async()=>{
+ const rows=[{kind:"member",target:"a"},{kind:"member",target:"b",handle:"old"},{kind:"author",target:"a"}];
+ const db={from(){return this},select(){return this},eq(){return this},in(key,ids){
+   assert.deepEqual(ids,["a","b"]);
+   return {data:[{member:"a",visible:true,handle:"acik"},{member:"b",visible:false,handle:"gizli"}]};
+ }};
+ const values=await socialProfileLinks(db,rows);
+ assert.deepEqual(values.map(r=>r.handle),["acik",undefined,undefined]);
+ assert.equal((await socialProfileLinks({},values)).some(r=>"handle" in r),false);
+});

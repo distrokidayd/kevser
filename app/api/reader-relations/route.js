@@ -1,3 +1,4 @@
+import {centralProfiles,socialProfileLinks} from "../../lib/readerSuhuf.mjs";
 import works from "../../lib/klasikler.json";
 import {workPaths} from "../../lib/classicLabels";
 import {authorUpdates} from "../../lib/authorUpdates.mjs";
@@ -19,7 +20,8 @@ export async function POST(request){
         try{page.rows=await authorUpdates(db,page.rows,works,workPaths)}
         catch{page.updatesUnavailable=true}
       }
-      return Response.json(page,{headers:{"Cache-Control":"private, no-store"}});
+      if(centralProfiles(process.env))page.rows=await socialProfileLinks(db,page.rows);
+      return Response.json({...page,viewer:userId},{headers:{"Cache-Control":"private, no-store"}});
     }catch{return Response.json({error:"Liste alınamadı."},{status:409})}
   }
   if(!["member","author"].includes(input?.kind)||typeof input.target!=="string"||!input.target.trim()||input.target.length>256||

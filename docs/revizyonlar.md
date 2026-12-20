@@ -503,3 +503,7 @@ Ayrı kevser-preview veritabanında eksik olan reader_connections, reader_follow
 ## 20 Aralık 2026 · Baskıda doğrulanan üyeler
 
 Yalnız kevser-preview veritabanına boş edition_member_credits tablosu eklendi. Korumalı dalda KEVSER_EDITION_CREDITS açıldı. Doğrulanmış yazar ve çevirmenin Suhuf bağlantısı sayfası açıksa gösteriliyor. Gizli sayfa için eski bağlantı da gösterilmiyor. İsim benzerliği üyelik sayılmıyor. Yapay ilişki geri alındı. Gerçek bir yazara veya çevirmene hesap atanmadı. 298 test, iki kurulum ve izole baskı testi geçti. Sırada profil sosyal listelerindeki Suhuf bağlantıları ve hesap geçişi denetimi var.
+
+## 20 Aralık 2026 · Sosyal listelerden Suhuf’a geçiş
+
+Gelen ve gönderilen isteklerde ve takiplerde yalnız sayfası açık üyelerin Suhuf bağlantısı gösterilir. Aynı isimde bir eser yazarına üye bağlantısı taşınmaz. İstemci listeyi gösterirken oturum sahibini kontrol ediyor, tarayıcı geçmişinden dönüşte yeniden yüklüyor. 299 test ve izole ilişki testi geçti. Test veritabanında yapay üyelerle deneme geri alındı. Gerçek oturum veya tarayıcı geçişi denenmedi. Sırada ses ve görüntü yanıtlarının gizlilik ve oturum denetimi var.

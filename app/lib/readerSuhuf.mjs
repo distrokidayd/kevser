@@ -27,3 +27,11 @@ export async function readerDestination(db,source){
  const handle=(await publicHandles(db,[anchor.user_id])).get(anchor.user_id);
  return handle?"/@"+handle:null;
 }
+
+export async function socialProfileLinks(db,rows){
+ const handles=await publicHandles(db,rows.filter(row=>row.kind==="member").map(row=>row.target));
+ return rows.map(({handle:previous,...row})=>{
+   const handle=row.kind==="member"&&handles.get(row.target);
+   return handle?{...row,handle}:row;
+ });
+}
