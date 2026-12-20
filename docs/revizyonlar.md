@@ -729,3 +729,7 @@ Kitap sayfasından ayrılınca ya da katkı formu gizlenince açık kayıt durdu
 ## 20 Aralık 2026 · Taslak listesini yenileme
 
 Tarayıcı önceki sayfayı belleğinden açtığında veya aynı üye başka sekmede aynı baskının yazı sürümlerini değiştirdiğinde yalnız sürüm listesi yenileniyor. Açık metin korunuyor. Seçili sürüm kaldırılırsa başka sürüm otomatik açılmıyor. Misafir, başka üye ve farklı baskı olaylarıyla birlikte bu davranışlar yapay tarayıcı olaylarıyla sınandı. 359 test ve formun sözdizimi kontrolü geçti. Sırada medya taslağının başka sekmedeki değişikliklerini açma ve silme sırasında doğrulamak var.
+
+## 20 Aralık 2026 · Medya taslağını seçilen sürümle açma
+
+Başka sekmede değişen medya taslağı eski seçimle açıldığında yeni dosya forma aktarılmıyor. Güncel dosya adı gösteriliyor ve okurun yeniden açması gerekiyor. İndirme de aynı sürüm denetimini kullanıyor. Chrome’da geçici profilde sunum ve ses dosyalarıyla eski sürümü açma, silme, indirme, doğru sürümü geri alma ve üye ayrımı sınandı. Tarayıcı testi ve 359 test geçti. Sırada kayıtlı sürümlere profilden dönüş ve yazı kartı önizlemesini aynı tarayıcı denemesine eklemek var.

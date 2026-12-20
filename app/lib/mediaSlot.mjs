@@ -31,11 +31,12 @@ export async function mediaSlot(member,edition,request){
      let current,conflict=false;
      r.onsuccess=()=>{
        current=r.result;
-       if(!row&&action!=="remove")return;
+       if(action==="check")return;
        if((current?.version??(current?"legacy":null))!==request.version){
          conflict=true;
          return;
        }
+       if(action==="read")return;
        if(row){
          current={...row,version:crypto.randomUUID(),savedAt:Date.now()};
          s.put(current,key);
@@ -50,7 +51,7 @@ export async function mediaSlot(member,edition,request){
    const {current,conflict}=value;
    if(!conflict&&(row||action==="remove"))announceMediaChange();
    const info=current?{name:current.name,size:current.blob.size,savedAt:current.savedAt,version:current.version??"legacy"}:null;
-   return {exists:!!current,info,conflict,row:action==="read"&&current?mediaRow(tab,current):null};
+   return {exists:!!current,info,conflict,row:action==="read"&&!conflict&&current?mediaRow(tab,current):null};
  }finally{db.close()}
 }
 function openClips(){
@@ -129,7 +130,7 @@ export function watchMediaIndex(refresh){
 }
 
 export async function mediaDownload(member,{edition,mediaTab,version}){
- const result=await mediaSlot(member,edition,{action:"read",tab:mediaTab});
+ const result=await mediaSlot(member,edition,{action:"read",tab:mediaTab,version});
  if(!result.row||result.info.version!==version)throw Error("stale");
  const {blob,name}=result.row;
  const ext=name.split(".").pop().toLowerCase();

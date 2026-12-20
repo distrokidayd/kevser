@@ -6,7 +6,7 @@ import {join} from "node:path";
 import {execFile} from "node:child_process";
 import {promisify} from "node:util";
 import assert from "node:assert/strict";
-const files={"/form":readFileSync("public/kevser/katki.html"),"/slot":readFileSync("app/lib/mediaSlot.mjs")};
+const files={"/popularLibrary.mjs":readFileSync("app/lib/popularLibrary.mjs"),"/form":readFileSync("public/kevser/katki.html"),"/slot":readFileSync("app/lib/mediaSlot.mjs")};
 const page=`<!doctype html><meta charset="utf-8"><body><output></output>
 <script async src="/hold"></script><script type="module">
 import {mediaSlot,mediaIndex,watchMediaIndex,mediaDownload} from "/slot"
@@ -92,6 +92,7 @@ try{
    field("read11").click()
    await wait(()=>field("title6").value==="Başlık","restore")
    expect(field("body6").value==="Korunmalı"&&field("download6").download===name,"restore fields")
+   read.version=index[0].version
    const {row,info}=await mediaSlot(member,edition,read)
    expect(await row.blob.text()==="test","bytes")
    await mediaSlot(member,edition,{action:"save",tab,...row,version:info.version,name:"new-"+name})
@@ -99,7 +100,11 @@ try{
    await wait(()=>latest?.[0]?.version!==index[0].version,"live profile update")
    field("remove11").click()
    await wait(()=>field("msg11").textContent.includes("başka bir sekmede"),"conflict")
-   expect((await mediaSlot(member,edition,read)).row.name==="new-"+name,"stale delete")
+   const stale=await mediaSlot(member,edition,read)
+   expect(stale.conflict&&!stale.row&&stale.info.name==="new-"+name,"stale read and delete")
+   expect(!(await mediaSlot(member,edition,{action:"read",tab})).row,"missing version")
+   const next=await mediaSlot(member,edition,{...read,version:stale.info.version})
+   expect(next.row.name==="new-"+name,"confirmed read")
    field("remove11").click()
    await wait(()=>field("read11").hidden,"remove")
    expect(!(await mediaSlot(member,edition,read)).exists,"remove persisted")
@@ -138,7 +143,7 @@ const server=createServer(({url},res)=>{
  const path=url.split("?")[0];
  if(path==="/hold"){release=()=>res.end("");return}
  if(path==="/finish")release?.();
- res.setHeader("Content-Type",path==="/slot"?"text/javascript":"text/html;charset=utf-8");
+ res.setHeader("Content-Type",path==="/slot"||path==="/popularLibrary.mjs"?"text/javascript":"text/html;charset=utf-8");
  res.end(path==="/"?page:files[path]||"");
 });
 server.listen(0,"127.0.0.1");
