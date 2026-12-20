@@ -3,7 +3,7 @@ import {useState,useRef,useEffect} from "react";
 import {localEventTimes,eventLabel} from "../lib/eventTime.mjs";
 import {SignInButton} from "@clerk/nextjs";
 import {eventContext,answerLabel,readingWindow,eventPosition,restoreEvent,roomDraftKey,updateRoomDraft} from "../lib/roomHistory.mjs";
-import {exampleRoom,roomPerson,roomSessionMatches,roomScoreWarning} from "../lib/roomPrivacy.mjs";
+import {watchRoomVisibility,visibleRoom,exampleRoom,roomPerson,roomSessionMatches,roomScoreWarning} from "../lib/roomPrivacy.mjs";
 import {Controls} from "./ReaderPeople";
 import s from "./bookRoom.module.css";
 
@@ -30,9 +30,10 @@ function RoomContent({m,book}){
 }
 
 export default function BookRoom({sample=false,bookSlug:book,title,author,userId,relations}){
+ const [visible,setVisible]=useState(false);
  const examples=useRef([]);
  const attempts=useRef(new WeakMap()),sending=useRef(false);
- const panel=useRef(null);
+ const panel=useRef(null),generation=useRef(0);
  const [open,toggle]=useState(false),[tab,change]=useState("chat"),[event,select]=useState(null);
  const [feed,setFeed]=useState(null),[error,warn]=useState(""),[tick,refresh]=useState(0);
  const [showScore,explainScore]=useState(false);
@@ -60,11 +61,23 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
  const query=new URLSearchParams({book,kind,before:cursors.at(-1)||"",event:event?.id||""}).toString();
  useEffect(()=>{
    if(!open)return;
+   return watchRoomVisibility(document,window,shown=>{
+     if(!shown){
+       generation.current++;
+       setFeed(null);
+       refresh(n=>n+1);
+     }
+     setVisible(shown);
+   });
+ },[open]);
+ useEffect(()=>{
+   if(!open||!visible)return;
    if(sample){
      setFeed({...exampleRoom(kind,userId,examples.current),query});
      return;
    }
-   const ctrl=new AbortController();
+   const ctrl=new AbortController(),version=generation.current;
+   const stale=()=>ctrl.signal.aborted||version!==generation.current;
    let pending=false,first=null,held=null;
    async function page(before,anchor){
      const params=new URLSearchParams(query);
@@ -77,40 +90,37 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
      return data;
    }
    async function load(){
-     if(pending)return;
+     if(pending||stale())return;
      pending=true;
      try{
        let data=await page(held);
-       if(ctrl.signal.aborted)return;
+       if(stale())return;
        if(!held&&!cursors.length&&kind!=="event"){
          const windowPage=readingWindow(first,data,panel.current?.scrollTop);
          if(windowPage){
            data=await page(windowPage.before,windowPage.anchor);
-           if(ctrl.signal.aborted)return;
+           if(stale())return;
            held=windowPage.before||data.held||null;
          }
        }
        first=data.items[0]?.id;
        setFeed({...data,query,held});
-       warn(old=>old==="Sohbet yüklenemedi."?"":old);
+       warn(old=>old==="Sohbet yüklenemedi."||old==="Oturum değişti. Sayfayı yenileyin."?"":old);
       }catch(err){
-       if(ctrl.signal.aborted)return;
+       if(stale())return;
        if(err.message==="session"){
          setFeed(null);warn("Oturum değişti. Sayfayı yenileyin.");
        }else{
-         setFeed(old=>old?.query===query?{...old,score:null,
-           items:old.items.map(({member,handle,...item})=>({...item,name:"***"}))}:old);
+         setFeed(null);
          warn("Sohbet yüklenemedi.");
        }
      }
      finally{pending=false}
    }
    load();
-   const resume=()=>{if(!document.hidden)load()};
-   document.addEventListener("visibilitychange",resume);
-   const timer=setInterval(resume,15000);
-   return ()=>{document.removeEventListener("visibilitychange",resume);clearInterval(timer);ctrl.abort()};
- },[sample,open,query,tick,userId,kind,cursors.length]);
+   const timer=setInterval(load,15000);
+   return ()=>{clearInterval(timer);ctrl.abort()};
+ },[sample,open,visible,query,tick,userId,kind,cursors.length]);
  const origin=useRef(null),returning=useRef(null);
  function go(next,item=null,button=null){
    if(!item&&!event&&next===tab)return;
@@ -124,7 +134,7 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
  }
  async function send(e){
    e.preventDefault();
-   if(busy||sending.current||scoreWarning)return;
+   if(!current?.signed||busy||sending.current||scoreWarning)return;
    if(sample){
      if(!userId||kind==="event")return;
      const body=draft.body?.trim();
@@ -159,7 +169,7 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
    }catch{warn("Gönderim doğrulanamadı. Taslağınız burada duruyor. Tekrar göndermeden önce listeyi kontrol edin.")}
    finally{sending.current=false;lock(false)}
  }
- const current=feed?.query===query?feed:null;
+ const current=visibleRoom(feed,query,userId,open&&visible);
  const scoreWarning=roomScoreWarning(kind,current?.score);
  useEffect(()=>{
    if(!open||!current||!returning.current||kind!=="event")return;
@@ -185,7 +195,7 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 17 2 22l6-2a10 9 0 1 0-4-3Z"/><path d="M7 11h2m2 0h2m2 0h2"/></svg>
    <span>{author}<br/>{title}</span>
   </button>
-  <dialog ref={panel} className={s.panel} aria-label={title+" kitap grubu"} onClose={()=>{toggle(false);setFeed(prev=>prev?{...prev,items:[],more:false}:null)}}>
+  <dialog ref={panel} className={s.panel} aria-label={title+" kitap grubu"} onClose={()=>{generation.current++;toggle(false);setFeed(null);setVisible(false)}}>
    <header><div>{author} / {title}</div>
     {current?.held&&<button className={s.gold} type="button" disabled={busy} onClick={()=>{panel.current.scrollTop=0;refresh(n=>n+1)}}>↑ Yeni mesajlar</button>}
     <button aria-label="Kapat" onClick={()=>panel.current.close()}>×</button></header>
@@ -198,7 +208,7 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
        <article><RoomContent m={event} book={book}/></article>
      </details>
    </>}
-   {error&&<p role="alert">{error}</p>}
+   {error&&<p role="alert">{error} {!current&&<button type="button" onClick={()=>refresh(n=>n+1)}>Yeniden dene</button>}</p>}
    {current?.signed&&kind==="event"&&(writing||showScore)&&<div aria-live="polite">
      {scoreWarning?<p role="alert">{scoreWarning} {!sample&&<button type="button" onClick={()=>refresh(n=>n+1)}>Puanı yenile</button>}</p>:
        <p>Profil puanınız {current.score} · Etkinlik oluşturabilirsiniz.</p>}
@@ -239,7 +249,7 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
      <time>{new Date(m.created_at).toLocaleString("tr-TR")}</time>
      {sample?<strong>{m.name}</strong>:<RoomMember feed={current} item={m} userId={userId} relations={relations}/>}
      <RoomContent m={m} book={book}/>
-     {kind==="event"&&<button disabled={busy} data-event={m.id} onClick={e=>go("event",m,e.currentTarget)}>{answerLabel(drafts,userId,book,m)}</button>}
+     {kind==="event"&&<button disabled={busy} data-event={m.id} onClick={e=>go("event",m,e.currentTarget)}>{answerLabel(drafts,current.signed?userId:null,book,m)}</button>}
     </article>)}
     {(current.more||cursors.length>0)&&<nav aria-label="Sohbet geçmişi">
       <button disabled={busy||!cursors.length} onClick={()=>{setCursors(prev=>prev.slice(0,-1));panel.current.scrollTop=0}}>← Daha yeni</button>

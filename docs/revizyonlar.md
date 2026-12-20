@@ -777,3 +777,7 @@ Eser değiştirildiğinde, sayfa tarayıcı belleğinden açıldığında veya e
 ## 20 Aralık 2026 · Tek başına seçilen devam yanıtı
 
 İlk yanıt görünür durumda olsa da yazar yalnız devamını önerebiliyor. Geri alınan seçim denemesinde sadece devam yanıtı seçildi ve seçim sürümü değişti. Suda Kalan Gök için hazırlanan çevrimdışı v3 örneğinde ilk yanıtın kimliği, metni ve yazarı pakete girmiyor. Studio’ya bu öneri soruldu. v2 değişmedi. Gerçek bağlantı kurulmadı. 368 test, temiz kurulum ve yükseltme sınamaları geçti. Sırada kitap sohbeti ve etkinliklerde oturum değiştiğinde önceki üyenin bilgilerinin ve taslaklarının korunmasını sınamak var.
+
+## 20 Aralık 2026 · Kitap grubunda oturum kontrolü
+
+Kitap grubu kapandığında veya sekme gizlendiğinde önceki adlar, puan ve form ekrandan kalkıyor. Geri dönüldüğünde güncel oturum doğrulanana kadar gönderim kapalı. Eski sorgudan geç gelen sonuç dikkate alınmıyor. Bağlantı hatasında yeniden deneme var. Taslaklar aynı üyenin açık kitap sayfasında bellekte kalıyor. Sohbet, duyuru ve yanıt için görünürlük ve hesap ayrımı dahil 370 test geçti. Gerçek hesapla işlem yapılmadı. Sırada görünürlük değişiminde sohbetin kaydırma konumunun ve geçmişte okunan iletinin korunmasını sınamak var.

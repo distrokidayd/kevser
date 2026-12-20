@@ -55,3 +55,27 @@ test("Örnek odada sohbet ve etkinlik yanıtları ayrılır, misafir yerel mesaj
  assert.equal(exampleRoom("answer",null,rows).items.length,0);
  assert.equal(exampleRoom("event",null,rows).items[0].replies,0);
 });
+
+import {watchRoomVisibility,visibleRoom} from "../app/lib/roomPrivacy.mjs";
+test("Sekme ve tarayıcı geçmişi dönüşünde sohbet yeniden doğrulanır",()=>{
+ const doc=new EventTarget(),win=new EventTarget(),states=[];
+ const stop=watchRoomVisibility(doc,win,value=>states.push(value));
+ doc.hidden=true;doc.dispatchEvent(new Event("visibilitychange"));
+ win.dispatchEvent(new Event("pagehide"));win.dispatchEvent(new Event("pageshow"));
+ doc.hidden=false;doc.dispatchEvent(new Event("visibilitychange"));
+ win.dispatchEvent(new Event("pagehide"));win.dispatchEvent(new Event("pageshow"));
+ stop();win.dispatchEvent(new Event("pagehide"));doc.dispatchEvent(new Event("visibilitychange"));
+ assert.deepEqual(states,[true,false,false,false,true,false,true]);
+});
+test("Oturum, kitap, bölüm veya görünürlük değişince eski oda formu ve puanı kapalıdır",()=>{
+ for(const kind of ["chat","event","answer"]){
+   const query="book=rubailer&kind="+kind;
+   const prior={...feed,viewer:"one",query};
+   assert.equal(visibleRoom(prior,query,"one",true),prior);
+   for(const viewer of [null,"two"])assert.equal(visibleRoom(prior,query,viewer,true),null);
+   assert.equal(visibleRoom(prior,query,"one",false),null);
+   assert.equal(visibleRoom(null,query,"one",true),null);
+   assert.equal(visibleRoom(prior,"book=devlet&kind="+kind,"one",true),null);
+   assert.equal(visibleRoom(prior,query+"&event=other","one",true),null);
+ }
+});

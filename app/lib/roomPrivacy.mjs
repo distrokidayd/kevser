@@ -38,3 +38,22 @@ export function exampleRoom(kind,member,posts){
    [...posts.filter(p=>p.kind===kind).map(p=>({...p,name:"Siz"})),...(kind==="chat"?[{...seed,body:"Kitabın ilk bölümünde hangi cümle sizi durup düşünmeye çağırdı?"}]:[])];
  return {example:true,signed:!!member,viewer:member||null,score:member?0:null,items:member?items:items.filter(m=>m.id===seed.id).map(m=>({...m,replies:0}))};
 }
+
+export function watchRoomVisibility(doc,win,onChange){
+ const hide=()=>onChange(false);
+ const sync=()=>onChange(!doc.hidden);
+ doc.addEventListener("visibilitychange",sync);
+ win.addEventListener("pagehide",hide);
+ win.addEventListener("pageshow",sync);
+ sync();
+ return ()=>{
+   doc.removeEventListener("visibilitychange",sync);
+   win.removeEventListener("pagehide",hide);
+   win.removeEventListener("pageshow",sync);
+ };
+}
+
+export function visibleRoom(feed,query,member,active){
+ if(!active||!feed||feed.query!==query||!roomSessionMatches(feed,member))return null;
+ return feed;
+}
