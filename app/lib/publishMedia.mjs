@@ -55,11 +55,13 @@ export async function publishMedia(db,member,form){
   if(seal.error)return unknown;
   if(!seal.data)return sealError;
   const digest=createHash("sha256").update(bytes).digest("hex");
-  const existing=()=>db.from("contribution_media").select("contribution_id,object_id")
+  const existing=()=>db.from("contribution_media").select("contribution_id,object_id,edition_id")
     .eq("member_id",member).eq("book_id",work).eq("digest",digest).maybeSingle();
+  const repeated=row=>row.edition_id===edition?{status:200,duplicate:true}:
+    fail(409,"Bu dosyayı aynı eserin başka bir baskısına eklediniz. Katkınız yalnızca o baskıda görünür. Yeni bir katkı hakkı kullanılmadı.");
   const before=await existing();
   if(before.error)return unknown;
-  if(before.data)return {status:200,duplicate:true};
+  if(before.data)return repeated(before.data);
   const usage=await db.from("contributions").select("id").eq("user_id",member)
     .gte("created_at",contributionDayStart()).limit(3);
   if(usage.error)return fail(503,"Katkı hakkınız kontrol edilemedi. Dosya yüklenmedi.");
@@ -80,6 +82,9 @@ export async function publishMedia(db,member,form){
   const after=await existing();
   if(after.error||!after.data||after.data.contribution_id!==result.data)return unknown;
   const duplicate=after.data.object_id!==object;
-  if(duplicate)await bucket.remove([object]);
+  if(duplicate){
+    await bucket.remove([object]);
+    return repeated(after.data);
+  }
   return {status:200,duplicate};
 }

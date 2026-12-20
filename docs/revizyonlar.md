@@ -547,3 +547,7 @@ Eserlerim, klasikler kataloğunda doğrulanmış yazar ve çevirmen kayıtların
 ## 20 Aralık 2026 · Baskılar arasında medya ve yanıt ayrımı
 
 Baskı seçili kitap sayfalarında ses, görüntü ve görsel katkıları ile bu katkıların yanıtları yalnız kaynak baskıda listeleniyor. Tekrarlanan kimlikler sıralama korunarak ayıklanıyor. Yazıların açıkça bağlandığı baskılar ve kitap genelindeki seçim hesabı değişmedi. Ayrı test veritabanında yapay ses ve görüntü kayıtlarının baskısı doğrulandı ve işlem geri alındı. 307 test ve yazılı baskı bağlantısı denemesi geçti. Sırada farklı baskıya aynı dosya yeniden gönderildiğinde gösterilen uyarının denetimi var.
+
+## 20 Aralık 2026 · Aynı medyanın farklı baskıya gönderilmesi
+
+Aynı üye dosyayı başka bir baskıya tekrar gönderdiğinde katkının yalnız ilk baskı seçimi altında göründüğünü ve yeni hak kullanılmadığını öğreniyor. Taslak korunuyor. Eşzamanlı gönderimlerde sadece yeni yüklenen kopya temizleniyor. 308 test geçti. Ayrı deneme veritabanında Yunanca ve İngilizce baskılara aynı ses kaydı kimliğiyle yapılan denemede ilk kayıt ve baskı değişmedi. İşlem geri alındı. Sırada medya dosyasını açarken baskı ve görünürlük kontrollerinin denetimi var.

@@ -10,7 +10,7 @@ function draft(type="audio/wav",bytes="RIFF1234WAVEdata"){
   form.set("section","Kitap I");form.set("note","Açıklama");
   return form;
 }
-function setup({sealed=true,reject,race=false,usage={data:[]}}={}){
+function setup({sealed=true,reject,race=false,otherEdition=false,usage={data:[]}}={}){
   const uploads=[],removed=[],calls=[];
   const rows={books:{slug:"platon-devlet",id:"work"},classic_editions:{book_id:"work",id:"1497-en"},
     active_book_seals:sealed?{user_id:"member",book_id:"work",copy_id:"copy"}:null};
@@ -35,7 +35,7 @@ function setup({sealed=true,reject,race=false,usage={data:[]}}={}){
       assert.equal(name,"register_media_entry");calls.push(args);
       if(reject)return {error:{code:reject}};
       rows.contribution_media={book_id:"work",member_id:args.p_member,digest:args.p_digest,
-        contribution_id:"comment",object_id:race?"existing":args.p_object};
+        edition_id:otherEdition?"1497-grc":args.p_edition,contribution_id:"comment",object_id:race?"existing":args.p_object};
       return {data:"comment"};
     }
   };
@@ -52,6 +52,17 @@ test("Ses, görsel ve video ilgili baskıda tek kez kaydedilir",async()=>{
     assert.equal(args.p_kind,kind);assert.equal(args.p_edition,"1497-en");
     assert.equal(args.p_content,"Kitap I\n\nAçıklama");assert.match(args.p_digest,/^[0-9a-f]{64}$/);
   }
+});
+test("Başka baskıdaki dosya aynı anda veya daha sonra gönderildiğinde ikinci kayıt yapılmaz",async()=>{
+  const {db,uploads,removed,calls}=setup({race:true,otherEdition:true});
+  for(let i=0;i<2;i++){
+    const result=await publishMedia(db,"member",draft());
+    assert.equal(result.status,409);
+    assert.match(result.error,/başka bir baskısına/);
+  }
+  assert.equal(calls.length,1);
+  assert.equal(uploads.length,1);
+  assert.deepEqual(removed,uploads);
 });
 test("Mühür, baskı, boyut ve biçim aktarım öncesinde kontrol edilir",async()=>{
   const {db,uploads}=setup({sealed:false});
