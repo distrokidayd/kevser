@@ -8,9 +8,10 @@ import {promisify} from "node:util";
 import assert from "node:assert/strict";
 
 const moduleFile=readFileSync("app/lib/catalogDraft.mjs");
+const library=readFileSync("app/lib/popularLibrary.mjs");
 const page=`<!doctype html><meta charset="utf-8"><body><output></output>
 <script async src="/hold"></script><script type="module">
-import {catalogDraft,draftKey,savedCatalogIds,watchCatalog,draftChanged} from "/draft";
+import {catalogDraft,draftKey,savedCatalogIds,watchCatalog,draftChanged,savedCard,previewShelf} from "/draft";
 function check(value,message){if(!value)throw Error(message)}
 async function conflict(operation){
  try{await operation}catch(err){if(err.message==="draft-conflict")return;throw err}
@@ -20,6 +21,15 @@ const member="test-admin", row={id:"246-en",source_kind:"private",is_original:fa
 const read=()=>catalogDraft(member,row);
 const save=(price,file,version)=>catalogDraft(member,row,{price,file},version);
 try{
+ let restored=0;
+ const unsubscribe=watchCatalog(()=>restored++);
+ window.dispatchEvent(new PageTransitionEvent("pageshow",{persisted:false}));
+ check(restored===0,"normal navigation");
+ window.dispatchEvent(new PageTransitionEvent("pageshow",{persisted:true}));
+ check(restored===1,"cached page");
+ unsubscribe();
+ window.dispatchEvent(new PageTransitionEvent("pageshow",{persisted:true}));
+ check(restored===1,"closed session");
  const canvas=document.createElement("canvas");
  canvas.width=48;canvas.height=72;
  const ctx=canvas.getContext("2d");ctx.fillStyle="#e6c371";ctx.fillRect(0,0,48,72);
@@ -37,6 +47,13 @@ try{
  check(ids.size===1&&ids.has(row.id),"saved edition list");
  check(!(await savedCatalogIds("other",choices)).size,"private index");
  check(!(await savedCatalogIds(member,[{...row,sample:true}])).size,"separate sample index");
+ const card=await savedCard(member,row);
+ check(card.price===950&&card.file.size===file.size,"draft preview");
+ check(!await savedCard("other",row),"no card in other session");
+ const original={...row,work_id:246,price_kurus:0};
+ const shelf=previewShelf([original],original,{price:card.price,url:"blob:example"});
+ check(shelf[0].price===950&&original.price_kurus===0,"only preview price");
+ check(previewShelf([original],original,null)[0].url===null,"original cover");
  const copy=await read();
  const bitmap=await createImageBitmap(copy.file);
  check(bitmap.width===48&&bitmap.height===72&&copy.price===950&&copy.version===first.version,"restore");
@@ -78,8 +95,8 @@ let release;
 const server=createServer(({url},res)=>{
  if(url==="/hold"){release=()=>res.end("");return}
  if(url==="/finish")release?.();
- res.setHeader("Content-Type",url==="/draft"?"text/javascript":"text/html;charset=utf-8");
- res.end(url==="/"?page:url==="/draft"?moduleFile:"");
+ res.setHeader("Content-Type",url==="/draft"||url==="/popularLibrary.mjs"?"text/javascript":"text/html;charset=utf-8");
+ res.end(url==="/"?page:url==="/draft"?moduleFile:url==="/popularLibrary.mjs"?library:"");
 });
 server.listen(0,"127.0.0.1");
 await new Promise(r=>server.once("listening",r));

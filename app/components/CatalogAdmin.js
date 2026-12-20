@@ -200,7 +200,13 @@ function Draft({member,row,rows,dirty,change,busy,lock}){
  </div>
 }
 export default function CatalogAdmin(){
- const {userId,isLoaded}=useAuth();
+ const {userId,isLoaded,sessionId}=useAuth();
+ if(!isLoaded)return <p>Oturum kontrol ediliyor…</p>;
+ if(!userId||!sessionId)return <p>Yönetici girişi gerekli.</p>;
+ return <CatalogSession key={JSON.stringify([userId,sessionId])} userId={userId}/>;
+}
+
+function CatalogSession({userId}){
  const [busy,lock]=useState(false);
  const [index,updateIndex]=useState(null);
  const [result,set]=useState(null),[id,pick]=useState(""),[dirty,change]=useState(false);
@@ -228,7 +234,7 @@ export default function CatalogAdmin(){
    const stop=watchCatalog(refreshIndex);
    return ()=>{revision++;stop()};
  },[userId,result,busy]);
- if(!isLoaded||!userId||result?.member!==userId)return <p>{isLoaded&&!userId?"Yönetici girişi gerekli.":"Baskılar yükleniyor…"}</p>;
+ if(result?.member!==userId)return <p>Baskılar yükleniyor…</p>;
  if(result.error)return <p>Yönetici önizlemesi açılamadı. Yetkinizi ve bağlantınızı kontrol edin.</p>;
  const saved=index?.result===result?index:null;
  function chooseEdition(next){

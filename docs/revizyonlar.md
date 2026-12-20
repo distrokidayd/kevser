@@ -741,3 +741,7 @@ Yerel Chrome denemesi, katkı formunun ürettiği yazı verisini kart ve sayfala
 ## 20 Aralık 2026 · Stüdyoda son EPUB sürümü
 
 Aynı anda kaydedilen veya cihaz saati geri alındıktan sonra oluşturulan sürümler artık üye bazında kayıt sırasıyla karşılaştırılıyor. Liste, son sürüm etiketi ve kitap açılışı aynı sıralamayı kullanıyor. Eski kopyalar kendi aralarında tarihe göre sıralanıyor. Chrome’da yapay EPUB ile eşzamanlı kayıt, silme, geri açma, dışa aktarma, üye ve baskı ayrımı geçti. 360 test geçti. Sırada katalog tarayıcı denemesi ve yönetici taslaklarının görünürlük kontrolü var.
+
+## 20 Aralık 2026 · Katalog taslaklarında oturum değişimi
+
+Yönetici paneli oturum değiştiğinde önceki formu kaldırıyor ve yeni oturum için katalog yetkisini tekrar sorguluyor. Tarayıcı belleğinden dönüldüğünde taslaklar ve açık sürüm yeniden kontrol ediliyor. Chrome’da örnek hesaplarla kapak ve fiyat ayrımı, mevcut kataloğun korunması, eşzamanlı değişiklikler ve geri dönüş olayları sınandı. Gerçek yönetici hesabı kullanılmadı. 360 test geçti. Sırada özgün ve çeviri baskılarında ücretsiz kitap ve fiyat kurallarını katalog, kitap sayfası ve kitaplık arasında karşılaştırmak var.

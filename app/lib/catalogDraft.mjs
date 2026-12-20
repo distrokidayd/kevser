@@ -124,10 +124,16 @@ export function watchCatalog(refresh){
  let channel;
  try{
    channel=new BroadcastChannel(draftChannel);
-   channel.onmessage=()=>refresh();
+   channel.onmessage=e=>{if(e.data==="refresh")refresh()};
  }catch{}
+ const restored=event=>{if(event.persisted)refresh()};
+ window.addEventListener("pageshow",restored);
  window.addEventListener("focus",refresh);
- return ()=>{channel?.close();window.removeEventListener("focus",refresh)};
+ return ()=>{
+   if(channel){channel.onmessage=null;channel.close()}
+   window.removeEventListener("pageshow",restored);
+   window.removeEventListener("focus",refresh);
+ };
 }
 
 export async function draftChanged(member,row,version){
