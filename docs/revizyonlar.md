@@ -811,3 +811,7 @@ Kevser önizlemesindeki inceleme ve kayıt işlevleri önceki sürümle eşleşt
 Çevrimdışı denemede kayıtlı 20 katkıyı yanıt bağlarıyla birlikte okuduk. Tek başına seçilmiş devam yanıtının ilk iletisi geri çekildiğinde ilgili seçimi bulduk. Yayınevi, eser veya çeviri farklıysa o seçimin kimliği çıkışa girmiyor. Eksik kayıt, tutarsız sürüm veya eksik sıra sayısı iç incelemeye ayrılıyor. Doğrulanmış boş yanıt dizisi geçerli. Bildirim örneğinde yalnız olay türü ve etkilenen seçim kimlikleri var. Denemede yayınevi ve çeviri kimlikleri yapaydı. Gerçek bildirim veya aktarım yapılmadı.
 
 379 test, 44 adımlı temiz kurulum ve yükseltme geçti. Sırada seçim yönetiminde yöneticinin önerilen devam yanıtını tek başına gördüğünde ilk yanıtın baskıya alınmadığını ayırt edebilmesini denetlemek var.
+
+## 21 Aralık 2026 · Yönetimde devam yanıtlarını inceleme
+
+İlk yanıtın önerilmediği bilgisi daha önce yalnız katkı açıldığında görünüyordu. Artık kapalı satırda da uyarı var. Toplu özette önerilen yanıtların sayısı, ilk yanıtı önerilmeyen devamların sayısı ve ilgili katkıyı açan düğmeler yer alıyor. Öneriler ana katkı sayısını ve sıralamasını değiştirmiyor. İzin ile öneri ayrımı ekranda açıklandı. 380 test geçti. Sırada seçim yönetiminde başka eser açıldığında önceki eserin açık satır ve onay durumunun temizlendiğini doğrulamak var.

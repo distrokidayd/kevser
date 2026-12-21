@@ -51,3 +51,17 @@ export function policyForm(policy,draft){
   }
   return {saved,values,pending,conflicts};
 }
+
+export function replyReview(entries){
+  const result={total:0,continuations:0,ranks:[]};
+  entries.forEach((entry,index)=>{
+    const replies=entry.recommendedReplies||[];
+    result.total+=replies.length;
+    const before=result.continuations;
+    for(const group of recommendedGroups(replies)){
+      if(!group.hasRoot)result.continuations+=group.rows.length;
+    }
+    if(result.continuations>before)result.ranks.push(index+1);
+  });
+  return result;
+}

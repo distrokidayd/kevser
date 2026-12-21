@@ -1,22 +1,27 @@
 "use client";
-import {useState,useEffect} from "react";
+import {useState,useEffect,useRef} from "react";
 import {useAuth} from "@clerk/nextjs";
-import {policyForm,watchSelectionReview,roundImpact,recommendedGroups} from "../lib/roundImpact.mjs";
+import {policyForm,watchSelectionReview,roundImpact,recommendedGroups,replyReview} from "../lib/roundImpact.mjs";
 import ReaderMedia from "./ReaderMedia";
 
 const mediaNames={video:"Video",audio:"Ses kaydı",image:"Görsel"};
 function Candidate({entry,slug,mediaEnabled,replyPlayback}){
+  const groups=recommendedGroups(entry.recommendedReplies||[]);
   const media=Object.hasOwn(mediaNames,entry.type);
   return <details style={{marginBlock:10,overflowWrap:"anywhere"}}>
     <summary style={{cursor:"pointer"}}>
       {media&&<strong>{mediaNames[entry.type]} · </strong>}
       {entry.author||"Katkı sahibi"} · {entry.score} puan · {entry.excerpt??entry.content.slice(0,120)}
+      {groups.length>0&&<span style={{display:"block",color:"#195d51",marginBlock:5}}>
+        {entry.recommendedReplies.length} yanıt önerisi
+        {groups.some(g=>!g.hasRoot)&&<strong style={{color:"#853c13"}}> · İlk yanıtı önerilmeyen devam var</strong>}
+      </span>}
     </summary>
     <p dir="auto" style={{whiteSpace:"pre-wrap"}}>{entry.content}</p>
     {media&&(mediaEnabled?<ReaderMedia entry={entry} slug={slug}/>:<p>Medya yalnız ayrı test ortamında açılabilir.</p>)}
     {entry.recommendedReplies?.length>0&&<section>
       <h4>Katkı sahibinin baskıya önerdiği yanıtlar ({entry.recommendedReplies.length})</h4>
-      {recommendedGroups(entry.recommendedReplies).map((group,index)=>
+      {groups.map((group,index)=>
       <section key={group.id} style={{border:"1px solid #bf9356",borderRadius:12,padding:14,marginBlock:16}}>
         <strong>Yanıt dizisi {index+1} · {group.rows.length} öneri</strong>
         {!group.hasRoot&&<p>İlk yanıt baskıya önerilmedi. Yalnız seçilen devamlar gösteriliyor.</p>}
@@ -43,6 +48,7 @@ export default function SelectionAdmin(){
 }
 
 function SelectionReview({sessionId}){
+  const candidates=useRef(null);
   const [slug,setSlug]=useState("");
   const [data,setData]=useState(null);
   const [draft,setDraft]=useState({});
@@ -110,6 +116,7 @@ function SelectionReview({sessionId}){
   }
   const labels={main:"Asıl puan",overall:"Genel puan",floor:"Silme baremi"};
   const r=data.round;
+  const replies=replyReview(r?.selected||[]);
   const impact=roundImpact(r,Number(floor));
   const available=data.policy.minimum_main!=null&&data.policy.minimum_overall!=null;
   const limitsChanged=available&&(main===""||overall===""||Number(main)!==data.policy.minimum_main||Number(overall)!==data.policy.minimum_overall);
@@ -163,7 +170,21 @@ function SelectionReview({sessionId}){
       {r.remaining>0?<p>İlk {r.places} çalışmanın seçimi için {r.remaining} katkı daha gerekiyor.</p>:<>
         <p>Yayımlanmış katkılar ve adayların puan ortalaması {r.mean.toLocaleString("tr-TR")}. Sonraki eşik {r.nextThreshold}.</p>
         <p>{r.cutoff===null?"Bu turda otomatik silme uygulanmaz.":"Silme sınırı "+r.cutoff+" puan. Sınırda veya altında kalan "+r.flagged+" bekleyen katkı var."}</p>
-        <ol>{r.selected.map(row=><li key={row.id}><Candidate entry={row} slug={data.selected} mediaEnabled={data.mediaEnabled} replyPlayback={data.replyPlayback}/></li>)}</ol>
+        {replies.total>0&&<aside style={{background:"#f5f1e7",borderLeft:"4px solid #ab773c",padding:14,marginBlock:14}}>
+          <strong>Baskıya önerilen yanıtlar · {replies.total}</strong>
+          <p>Bu sayı ana katkı sayısına eklenmez. Öneri, yanıt sahibinin yayımlama izni yerine geçmez.</p>
+          {replies.continuations>0&&<div>
+            <p>{replies.continuations} devam yanıtı için dizinin ilk yanıtı önerilmedi. İlgili katkıları inceleyin.</p>
+            {replies.ranks.map(rank=><button type="button" key={rank} style={{margin:4}} onClick={()=>{
+              const item=candidates.current?.children[rank-1]?.querySelector("details");
+              if(!item)return;
+              item.open=true;
+              item.querySelector("summary")?.focus({preventScroll:true});
+              item.querySelector("summary")?.scrollIntoView({block:"center"});
+            }}>{rank}. katkıya git</button>)}
+          </div>}
+        </aside>}
+        <ol ref={candidates}>{r.selected.map(row=><li key={row.id}><Candidate entry={row} slug={data.selected} mediaEnabled={data.mediaEnabled} replyPlayback={data.replyPlayback}/></li>)}</ol>
         {r.excluded.length>0 && <details><summary>Seçimden çıkarılacak kayıtlar ({r.excluded.length})</summary>
           {r.excluded.map(row=><Candidate key={row.id} entry={row} slug={data.selected} mediaEnabled={data.mediaEnabled} replyPlayback={data.replyPlayback}/>)}
         </details>}
