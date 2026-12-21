@@ -1,7 +1,7 @@
 "use client";
 import {useState,useEffect,useRef} from "react";
 import {useAuth} from "@clerk/nextjs";
-import {policyForm,watchSelectionReview,roundImpact,recommendedGroups,replyReview} from "../lib/roundImpact.mjs";
+import {canConfirmRound,policyForm,watchSelectionReview,roundImpact,recommendedGroups,replyReview} from "../lib/roundImpact.mjs";
 import ReaderMedia from "./ReaderMedia";
 
 const mediaNames={video:"Video",audio:"Ses kaydı",image:"Görsel"};
@@ -55,9 +55,11 @@ function SelectionReview({sessionId}){
   const [busy,setBusy]=useState(false);
   const [notice,setNotice]=useState("");
   const [revision,setRevision]=useState(0);
-  const [confirmed,setConfirmed]=useState(false);
+  const [approval,setApproval]=useState(null);
+  const ready=canConfirmRound(data,slug);
+  const confirmed=ready&&approval===data;
   const [expanded,setExpanded]=useState(false);
-  useEffect(()=>watchSelectionReview(window,document,()=>setConfirmed(false),()=>{
+  useEffect(()=>watchSelectionReview(window,document,()=>setApproval(null),()=>{
     setData(null);
     setNotice("Sayfaya geri döndünüz. Güncel listeyi yeniden kontrol edin.");
     setRevision(n=>n+1);
@@ -65,13 +67,14 @@ function SelectionReview({sessionId}){
   useEffect(()=>{
     const controller=new AbortController();
     setData(null);
-    setConfirmed(false);
+    setApproval(null);
     async function load(){
       const result=await fetch("/api/admin/selection?book="+encodeURIComponent(slug),{signal:controller.signal,cache:"no-store",headers:{"x-kevser-session":sessionId}});
       if(result.status===403)return;
       if(!result.ok)throw Error();
       const snapshot=await result.json();
       if(!controller.signal.aborted){
+        if(slug&&snapshot.selected!==slug)throw Error();
         setData(snapshot);
         setDraft(previous=>policyForm(snapshot.policy,previous).pending);
       }
@@ -95,7 +98,7 @@ function SelectionReview({sessionId}){
   }
   async function record(){
     if(data.readOnly||!confirmed||busy||changed||document.hidden)return;
-    setConfirmed(false);
+    setApproval(null);
     setBusy(true);
     try{
       const response=await fetch("/api/admin/selection",{method:"POST",headers:{"Content-Type":"application/json","x-kevser-session":sessionId},
@@ -112,7 +115,7 @@ function SelectionReview({sessionId}){
   const {saved,values:{main,overall,floor},conflicts}=policyForm(data.policy,draft);
   function edit(key,value){
     setDraft(previous=>policyForm(data.policy,{...previous,[key]:{base:previous[key]?.base??saved[key],value}}).pending);
-    setConfirmed(false);setNotice("");
+    setApproval(null);setNotice("");
   }
   const labels={main:"Asıl puan",overall:"Genel puan",floor:"Silme baremi"};
   const r=data.round;
@@ -121,7 +124,7 @@ function SelectionReview({sessionId}){
   const available=data.policy.minimum_main!=null&&data.policy.minimum_overall!=null;
   const limitsChanged=available&&(main===""||overall===""||Number(main)!==data.policy.minimum_main||Number(overall)!==data.policy.minimum_overall);
   const changed=limitsChanged||Number(floor)!==data.policy.removal_floor;
-  return <details open={expanded} onToggle={event=>setExpanded(event.currentTarget.open)} style={{background:"#fffefa",color:"#153931",padding:18,marginBlock:16,borderRadius:12}}>
+  return <details open={expanded} onToggle={event=>{setExpanded(event.currentTarget.open);if(!event.currentTarget.open)setApproval(null)}} style={{background:"#fffefa",color:"#153931",padding:18,marginBlock:16,borderRadius:12}}>
     <summary style={{cursor:"pointer"}}>Baskı seçimi ve silme baremi</summary>
     <form onSubmit={save}>
       <fieldset disabled={busy||!available||data.readOnly}>
@@ -133,7 +136,7 @@ function SelectionReview({sessionId}){
       </fieldset>
       <label>Tüm kitaplar için alt barem <input type="number" disabled={busy} min="-2147483648" max="-1" required value={floor} onChange={e=>{edit("floor",e.target.value)}}/></label>
       {data.readOnly&&<p>Deneme modunda baremi değiştirebilir ve etkisini inceleyebilirsiniz. Ayarlar ve baskılar kaydedilmez.</p>}
-      {changed&&<button type="button" disabled={busy} onClick={()=>{setDraft({});setConfirmed(false);setNotice("")}}>Kayıtlı değere dön</button>}
+      {changed&&<button type="button" disabled={busy} onClick={()=>{setDraft({});setApproval(null);setNotice("")}}>Kayıtlı değere dön</button>}
       {changed&&!limitsChanged&&r?.remaining===0&&!impact&&<p role="status">Deneme hesaplanamadı. Geçerli bir negatif tam sayı girin. Sorun sürerse baskı verilerinin güncellenmesi gerekir.</p>}
       {changed&&!limitsChanged&&impact&&<aside aria-live="polite" style={{padding:16,background:"#fff2d1",borderRadius:12,marginBlock:12}}>
         <strong>{data.books.find(book=>book.slug===data.selected)?.title} · Kaydedilmemiş barem denemesi</strong>
@@ -150,7 +153,7 @@ function SelectionReview({sessionId}){
     </form>
     <p role="status">{notice}</p>
     {r && <>
-      <label>Eser <select disabled={busy} value={data.selected} onChange={e=>{setNotice("");setSlug(e.target.value)}}>
+      <label>Eser <select disabled={busy} value={data.selected} onChange={e=>{setNotice("");setApproval(null);setData(null);setSlug(e.target.value)}}>
         {data.books.map(book=><option key={book.slug} value={book.slug}>{book.author} — {book.title}</option>)}
       </select></label>
       <details style={{marginBlock:16,padding:14,background:"#f5f1e7",borderRadius:10}}>
@@ -184,12 +187,13 @@ function SelectionReview({sessionId}){
             }}>{rank}. katkıya git</button>)}
           </div>}
         </aside>}
-        <ol ref={candidates}>{r.selected.map(row=><li key={row.id}><Candidate entry={row} slug={data.selected} mediaEnabled={data.mediaEnabled} replyPlayback={data.replyPlayback}/></li>)}</ol>
+        <ol key={JSON.stringify([data.selected,r.edition,r.version])} ref={candidates}>{r.selected.map(row=><li key={row.id}><Candidate entry={row} slug={data.selected} mediaEnabled={data.mediaEnabled} replyPlayback={data.replyPlayback}/></li>)}</ol>
         {r.excluded.length>0 && <details><summary>Seçimden çıkarılacak kayıtlar ({r.excluded.length})</summary>
           {r.excluded.map(row=><Candidate key={row.id} entry={row} slug={data.selected} mediaEnabled={data.mediaEnabled} replyPlayback={data.replyPlayback}/>)}
         </details>}
         {!data.readOnly&&!changed&&<><p>Bu işlem yayımlanmış baskıyı Kevser’e kaydeder. Seçilen katkılar oylamadan çıkar ve sınırdaki kayıtlar arşivlenir.</p>
-        <label><input type="checkbox" disabled={busy} autoComplete="off" checked={confirmed} onChange={event=>setConfirmed(event.target.checked)}/> Bu listedeki katkılarla {r.edition}. baskının yayımlandığını doğruluyorum.</label>
+        {!ready&&<p role="alert">Seçim listesi doğrulanamadı. <button type="button" disabled={busy} onClick={()=>setRevision(n=>n+1)}>Listeyi yenile</button></p>}
+        <label><input type="checkbox" disabled={busy||!ready} autoComplete="off" checked={confirmed} onChange={event=>setApproval(event.target.checked&&ready?data:null)}/> Bu listedeki katkılarla {r.edition}. baskının yayımlandığını doğruluyorum.</label>
         <button disabled={!confirmed||busy||changed} onClick={record}>Yayımlanan baskıyı kaydet</button>
         </>}
       </>}

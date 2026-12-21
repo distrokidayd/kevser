@@ -65,3 +65,11 @@ export function replyReview(entries){
   });
   return result;
 }
+
+export function canConfirmRound(snapshot,requested){
+ const round=snapshot?.round;
+ return snapshot?.readOnly===false&&!!snapshot.selected&&(!requested||snapshot.selected===requested)&&
+   round?.remaining===0&&Number.isInteger(round.edition)&&round.edition>=2&&
+   typeof round.version==="string"&&round.version.length>0&&Array.isArray(round.selected)&&
+   round.selected.length>0&&round.places===round.selected.length;
+}

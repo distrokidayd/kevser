@@ -2,6 +2,7 @@
 import {readFileSync,readdirSync} from "node:fs";
 import {pathToFileURL} from "node:url";
 import assert from "node:assert/strict";
+import {canConfirmRound} from "../app/lib/roundImpact.mjs";
 import {selectionImpact} from "../scripts/studioExample.mjs";
 import {searchClassics} from "../app/lib/classicSearch.mjs";
 import {previewUpgrade} from "../scripts/previewUpgrade.mjs";
@@ -261,6 +262,8 @@ assert.equal(await notices(),2);
 await assert.rejects(one("select record_book_round($1,$2,'admin') v",[slug,full.version]),{code:"P1201"});
 const round=await one("select review_book_round($1) v",[slug]);
 assert.equal(round.waiting,40);
+assert.equal(canConfirmRound({selected:slug,readOnly:false,round},slug),true);
+assert.equal(canConfirmRound({selected:slug,readOnly:false,round},"other-book"),false);
 assert.deepEqual(round.selected[0].recommendedReplies.map(r=>r.id),[response]);
 assert.equal(round.selected[0].id,peer);
 for(const [target,type] of [[video,"video"],[audio,"audio"],[image,"image"]]){

@@ -65,3 +65,16 @@ test("Eşik taslağı yalnız değiştirilen alanları korur ve çakışmaları 
  assert.deepEqual(policyForm({...policy,minimum_main:250},draft).pending,{floor:draft.floor});
  assert.deepEqual(policyForm(policy,{}).values,policyForm(policy,{}).saved);
 });
+
+import {canConfirmRound} from "../app/lib/roundImpact.mjs";
+test("Baskı onayı yalnız istenen kitabın tam ve sürümlü seçimine açılır",()=>{
+ const round={version:"review",edition:2,remaining:0,places:20,selected:Array.from({length:20},(_,id)=>({id}))};
+ const snapshot={selected:"rubailer",readOnly:false,round};
+ assert.equal(canConfirmRound(snapshot,""),true);
+ assert.equal(canConfirmRound(snapshot,"rubailer"),true);
+ assert.equal(canConfirmRound(snapshot,"devlet"),false);
+ for(const value of [null,false,{...snapshot,readOnly:true},{...snapshot,round:null}])
+   assert.equal(canConfirmRound(value,"rubailer"),false);
+ for(const change of [{version:null},{edition:1},{remaining:1},{places:21},{selected:[]},{selected:round.selected.slice(1)}])
+   assert.equal(canConfirmRound({...snapshot,round:{...round,...change}},"rubailer"),false);
+});

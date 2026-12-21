@@ -815,3 +815,7 @@ Kevser önizlemesindeki inceleme ve kayıt işlevleri önceki sürümle eşleşt
 ## 21 Aralık 2026 · Yönetimde devam yanıtlarını inceleme
 
 İlk yanıtın önerilmediği bilgisi daha önce yalnız katkı açıldığında görünüyordu. Artık kapalı satırda da uyarı var. Toplu özette önerilen yanıtların sayısı, ilk yanıtı önerilmeyen devamların sayısı ve ilgili katkıyı açan düğmeler yer alıyor. Öneriler ana katkı sayısını ve sıralamasını değiştirmiyor. İzin ile öneri ayrımı ekranda açıklandı. 380 test geçti. Sırada seçim yönetiminde başka eser açıldığında önceki eserin açık satır ve onay durumunun temizlendiğini doğrulamak var.
+
+## 21 Aralık 2026 · Eser değişiminde baskı onayı
+
+Onay yalnızca incelenen liste için geçerli. Eser değiştirildiğinde eski liste hemen kaldırılıyor ve panel kapanınca onay temizleniyor. Farklı bir kitaba ait yanıt, eksik liste veya sürümü bulunmayan seçim kaydedilemiyor. Katkı satırları kitap, baskı ve seçim sürümü değiştiğinde yeniden oluşturuluyor. 381 test, temiz kurulum ve yükseltme geçti. Yalıtılmış 40 adaylı örnekte 20 katkılık seçim doğru eser için doğrulandı. Sırada yönetim ekranında açılmayan veya kaldırılmış bir kitabın tekrar deneme döngüsünden çıkabilmesini sağlamak var.
