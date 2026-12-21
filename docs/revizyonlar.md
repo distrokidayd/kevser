@@ -886,3 +886,7 @@ Misafir, kısa yorumunu ve okuma ekranından aldığı bölümü Yazı formuna a
 ## 21 Aralık 2026 · Medya açıkken misafir alıntısı
 
 6c2dfe4 önizlemesi doğrulandı. Ses veya görüntü sekmesinde gelen alıntı geçici olarak bekler. Misafir kopyadan vazgeçebilir veya işlem bitince Yazı sekmesinde açabilir. Mevcut metin ve ortak alanlar değiştirilmeden önce onay istenir. 400 test ve geçici Chrome profilinde yapay sunum ile ses dosyası denemeleri geçti. İptalde yazı ve geçişte her iki medya dosyası korundu. Ortak günlük değişmedi. Sonraki iş, Studio için seçim geçmişinde eksik ve yinelenen sürüm kayıtlarının çevrimdışı denetimi.
+
+## 21 Aralık 2026 · Seçim geçmişinin yeniden kontrolü
+
+Önceki aab46db önizlemesi hazır. Çevrimdışı Studio denemesinde yeniden onay anında yayınevi, eser ve çeviriye ait seçim kimlikleri, baskılar, sürümler ve onaylar kayda alınıyor. Sonradan eksilen, eklenen veya değişen kayıt yeniden inceleme gerektiriyor. Yinelenen sürüm, olay veya onay reddediliyor. Kayıt sırası değişebilir. Metin taşınmıyor. Bu karşılaştırma ilk kayıt alınmadan önceki kayıpları tespit edemez. 401 test geçti. Girişte deneme profili durumunun okunduğu, kayıt için ayrıca düğme gerektiği kodda doğrulandı. Sonraki iş, profil durum sorgusunda eski oturuma dönen yanıtları ve hata bilgilerinin sınırlandırılmasını sınamak.

@@ -186,7 +186,7 @@ test("Geçmiş eksik kayıtlar yalnız iç incelemeye ayrılır, doğrulanmış 
  assert.deepEqual(selectionImpact(scope,jobs,"main","selection.suspended").notice.affectedSelectionIds,["s0","s2","s3","s4"]);
 });
 
-import {checkReselection} from "../scripts/studioExample.mjs";
+import {checkReselection,selectionCheckpoint} from "../scripts/studioExample.mjs";
 test("Studio ilk paketi almadan gelen askıda site kendi geçmişi ve yeni onayıyla sınar",()=>{
  const history=[example(2),replyExample(),continuationExample(),example(3)];
  const notice={type:"selection.suspended",eventId:"aski-002",publisherId:"yayin-01",workId:"eser-01",
@@ -195,7 +195,7 @@ test("Studio ilk paketi almadan gelen askıda site kendi geçmişi ve yeni onay�
  next.eventId="deneme-002-yeni";
  next.selectionVersion=4;
  next.approval.id="onay-02-yeni";
- const clearance={restored:true,suspensionId:notice.eventId,approvedSelection:structuredClone(next)};
+ const clearance={checkpoint:selectionCheckpoint(history,notice),restored:true,suspensionId:notice.eventId,approvedSelection:structuredClone(next)};
  const run=(patch={},decision=clearance)=>checkReselection(history,notice,decision,{...next,...patch});
  assert.deepEqual(run(),{eventId:next.eventId,selectionVersion:4,publish:false});
  assert.throws(()=>run({eventId:history[1].eventId}),/STALE_EVENT/);
@@ -220,4 +220,23 @@ test("Askı ve izin iptali için yalnız kararlaştırılan alanlar çıkar",()=
      ...(type==="permission.revoked"?{contributionId:"private"}:{})});
    assert.throws(()=>selectionNotice(scope,[{...manifest,rows:[]}],"private",type,"e"),/REVIEW_REQUIRED/);
  }
+});
+
+test("Site onayındaki geçmişte kayıp, çakışma ve sonradan verilmiş seçim ayırt edilir",()=>{
+ const first=example(2),last=continuationExample();
+ const history=[first,replyExample(),last];
+ const {publisherId,workId,translationId}=first;
+ const notice={publisherId,workId,translationId,eventId:"askı",type:"selection.suspended",affectedSelectionIds:[first.eventId]};
+ const next={...last,eventId:"new",selectionVersion:4,approval:{...last.approval,id:"approved"}};
+ const clearance={checkpoint:selectionCheckpoint(history,notice),restored:true,suspensionId:notice.eventId,approvedSelection:structuredClone(next)};
+ const run=rows=>checkReselection(rows,notice,clearance,next);
+ assert.equal(run([last,first,history[1],{...first,workId:"another"}]).publish,false);
+ for(const rows of [[first,last],history.slice(0,2),[...history,next],
+   [first,history[1],{...last,approval:{id:"changed"}}]]){
+   assert.throws(()=>run(rows),/REVIEW_REQUIRED/);
+ }
+ for(const patch of [{eventId:first.eventId},{approval:first.approval},{selectionVersion:1},{editionId:""},{selectionVersion:0}]){
+   assert.throws(()=>selectionCheckpoint([first,{...last,...patch}],notice),/REVIEW_REQUIRED/);
+ }
+ assert.equal(JSON.stringify(clearance.checkpoint).includes("paragraphs"),false);
 });

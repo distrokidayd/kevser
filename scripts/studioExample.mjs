@@ -178,6 +178,29 @@ export function selectionImpact(scope,manifests,source,type){
 
 // Offline preflight. The site retains every issued selection, including undelivered ones.
 // The clearance is a separate site-side decision made AFTER reviewing the suspension.
+// Capture at review time from the site's complete issuance log. Do not derive
+// this from the candidate or from an incoming Studio acknowledgement.
+export function selectionCheckpoint(history,scope){
+ const valid=x=>typeof x==="string"&&x.trim()===x&&!!x;
+ const fields=["publisherId","workId","translationId"];
+ if(!Array.isArray(history)||!fields.every(k=>valid(scope?.[k])))throw Error("REVIEW_REQUIRED");
+ const events=new Set(),approvals=new Set(),versions=new Set(),entries=[];
+ for(const row of history){
+   if(!fields.every(k=>scope[k]===row?.[k]))continue;
+   const {editionId,eventId,selectionVersion,approval}=row;
+   const key=JSON.stringify([editionId,selectionVersion]);
+   if(!valid(editionId)||!valid(eventId)||!valid(approval?.id)||
+      !Number.isSafeInteger(selectionVersion)||selectionVersion<1||
+      events.has(eventId)||approvals.has(approval.id)||versions.has(key))throw Error("REVIEW_REQUIRED");
+   events.add(eventId);
+   approvals.add(approval.id);
+   versions.add(key);
+   entries.push({eventId,editionId,selectionVersion,approvalId:approval.id});
+ }
+ const {publisherId,workId,translationId}=scope;
+ return {publisherId,workId,translationId,entries:entries.sort((a,b)=>a.eventId<b.eventId?-1:1)};
+}
+
 export function checkReselection(history,notice,clearance,candidate){
  const id=v=>typeof v==="string"&&v.trim()===v&&v.length>0;
  const sameWork=row=>["publisherId","workId","translationId"].every(k=>id(notice?.[k])&&row?.[k]===notice[k]);
@@ -185,11 +208,13 @@ export function checkReselection(history,notice,clearance,candidate){
  if(notice?.type!=="selection.suspended"||!id(notice.eventId)||!sameWork(candidate)||!id(candidate.editionId))throw Error("INVALID_SCOPE");
  const affected=notice.affectedSelectionIds;
  if(!Array.isArray(affected)||!affected.length||new Set(affected).size!==affected.length||!affected.every(id))throw Error("INVALID_SELECTION");
+ const checkpoint=selectionCheckpoint(history,notice);
+ if(!isDeepStrictEqual(checkpoint,clearance?.checkpoint))throw Error("REVIEW_REQUIRED");
  const scoped=history.filter(sameWork);
  const prior=scoped.filter(row=>row.editionId===candidate.editionId);
- if(!affected.every(key=>scoped.filter(r=>r.eventId===key).length===1)||
-    !prior.some(r=>affected.includes(r.eventId))||
-    prior.some(r=>!id(r.eventId)||!id(r.approval?.id)||!Number.isSafeInteger(r.selectionVersion)||r.selectionVersion<1))
+ const known=new Set(scoped.map(r=>r.eventId));
+ if(known.has(notice.eventId)||!affected.every(key=>known.has(key))||
+    !prior.some(r=>affected.includes(r.eventId)))
    throw Error("REVIEW_REQUIRED");
  if(!id(candidate.eventId)||candidate.eventId===notice.eventId||scoped.some(r=>r.eventId===candidate.eventId))throw Error("STALE_EVENT");
  if(!Number.isSafeInteger(candidate.selectionVersion)||prior.some(r=>candidate.selectionVersion<=r.selectionVersion))throw Error("STALE_VERSION");
