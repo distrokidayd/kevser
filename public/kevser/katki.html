@@ -36,6 +36,11 @@
 <div id="guest8" hidden style="padding:18px 24px;background:#e7f1eb">
 <button type="button" id="guestCard8" class="primary6" style="padding:10px 16px;border-radius:8px">Kart görünümünü dene</button>
 <p>Misafir önizlemesi · Taslağınız kaydedilmez. Giriş yapmadan önce metninizi ve varsa dosyanızı indirin.</p>
+<div id="pendingGuest" hidden>
+<p role="status">Alıntınız bekliyor. Kayıt veya dosya işlemi bitince Yazı sekmesine geçebilirsiniz. Seçtiğiniz medya dosyası korunur.</p>
+<button type="button" id="acceptGuest" class="primary6" style="padding:10px 16px;border-radius:8px">Alıntıyı Yazı sekmesinde aç</button>
+<button type="button" id="discardGuest" style="padding:10px 16px">Kopyadan vazgeç</button>
+</div>
 <div role="status" id="guestMessage8"></div></div>
 <div id="draft8" hidden style="padding:18px 24px;background:#e7f1eb">
 <b>Yazı taslaklarım</b> · Yalnızca bu tarayıcıda ve bu baskıda
@@ -201,7 +206,7 @@ function suspendCapture(){
    status6.textContent="Cihaz kapatıldı. Devam etmek için yeniden açın."
  }
 }
-function lock6(on){busy6=on;el("jump12").disabled=on;el("media11").hidden=on||!tab||el("draft8").dataset.ready!=="yes";document.querySelectorAll('.modes button,.sub7 button,.base6 button,#load6,#remove6').forEach(x=>x.disabled=on);el('stop6').hidden=!on}
+function lock6(on){busy6=on;el("acceptGuest").disabled=on;el("jump12").disabled=on;el("media11").hidden=on||!tab||el("draft8").dataset.ready!=="yes";document.querySelectorAll('.modes button,.sub7 button,.base6 button,#load6,#remove6').forEach(x=>x.disabled=on);el('stop6').hidden=!on}
 function finish6(){release6();rec=null;lock6(false);record.disabled=false;record.classList.remove('recording');el('live6').hidden=true;showClip()}
 el('stop6').onclick=()=>{if(!rec)finish6()}
 record.onclick=async()=>{
@@ -304,6 +309,28 @@ el("restore8").onclick=()=>{
  send8("read",{version:saved8.value})
 }
 let waiting12=null
+let guestPending=null
+function discardGuest(){
+ guestPending=null
+ el("pendingGuest").hidden=true
+}
+function applyGuest(){
+ if(!guestPending||busy6||changing13())return
+ const info=el("guestMessage8"),old=snapshot8()
+ const changed=old.title||old.body||old.summary||old.section||old.ranges.length||old.links.length||old.otherKind||old.kind!==el("type6").options[0].value||old.language!==el("lang6").options[0].value
+ if(changed&&!confirm("Alıntı ve kısa yorum mevcut yazının ve ortak form bilgilerinin yerini alacak. Devam edilsin mi?")){
+   info.textContent="Mevcut yazı korundu."
+   discardGuest()
+   return
+ }
+ if(tab)select6(0)
+ restore8(guestPending)
+ discardGuest()
+ info.textContent="Metin forma kopyalandı. Kaydedilmedi. Ayrılmadan önce metni indirin."
+ el("title6").focus()
+}
+el("acceptGuest").onclick=applyGuest
+el("discardGuest").onclick=discardGuest
 function clear12(){waiting12=null;el("waiting12").hidden=true}
 el("stay12").onclick=clear12
 el("jump12").onclick=()=>{
@@ -314,20 +341,13 @@ el("jump12").onclick=()=>{
 window.addEventListener("message",e=>{
  if(e.source!==parent||parent===window||e.origin!==location.origin||e.data?.type!=="written-result")return
  if(e.data.guestPassage){
-   const info=el("guestMessage8")
    el("guest8").hidden=false
+   guestPending=e.data.guestPassage
    if(tab||busy6||changing13()){
-     info.textContent="Yazı sekmesine geçip kısa yorum alanından yeniden kopyalayın."
-     return
-   }
-   const old=snapshot8()
-   if((old.title||old.body||old.summary||old.section||old.ranges.length||old.links.length||old.otherKind)&&!confirm("Alıntı ve kısa yorum formdaki yazının yerini alacak. Devam edilsin mi?")){
-     info.textContent="Mevcut yazı korundu."
-     return
-   }
-   restore8(e.data.guestPassage)
-   info.textContent="Metin forma kopyalandı. Kaydedilmedi. Ayrılmadan önce metni indirin."
-   el("title6").focus()
+     el("pendingGuest").hidden=false
+     el("acceptGuest").disabled=!!(busy6||changing13())
+     el("pendingGuest").scrollIntoView({block:"nearest"})
+   }else applyGuest()
    return
  }
  if(e.data.refreshOnly){
@@ -357,6 +377,7 @@ window.addEventListener("message",e=>{
    setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  }
  if(list){
+   discardGuest()
    el("guest8").hidden=true;draft8.dataset.ready="yes";draft8.hidden=!!tab
    const media=e.data.mediaTarget
    if(media&&[1,2].includes(media.tab)&&!busy6){
@@ -383,7 +404,7 @@ window.addEventListener("message",e=>{
 var pending11,version11
 function changing13(){return pending11&&pending11.action!=="check"}
 function protect13(on){
- document.querySelectorAll(".modes button,#jump12,#record6,#load6,#remove6,#save11,#read11,#remove11").forEach(b=>b.disabled=on)
+ document.querySelectorAll(".modes button,#jump12,#acceptGuest,#record6,#load6,#remove6,#save11,#read11,#remove11").forEach(b=>b.disabled=on)
 }
 function release13(){
  clearTimeout(pending11?.timer)

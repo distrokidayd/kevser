@@ -882,3 +882,7 @@ Misafir, kısa yorumunu ve okuma ekranından aldığı bölümü Yazı formuna a
 ## 21 Aralık 2026 · Studio K03 · Teslim öncesi askı
 
 Önceki df7df1f önizlemesi hazır. Studio askı ilk paketten önce gelirse yeni onay ve sürümün site tarafından doğrulanmasını sordu. Çevrimdışı denemede sitenin gönderilmemiş paketleri de içeren geçmişi kullanıldı. Aynı baskının en yüksek sürümünü aşan seçim, farklı olay ve yeni onay kimliği, askı kaldırma kararı ve onaylanan içerikle tam eşleşme aranıyor. İzin iptaline bu yol uygulanmıyor. Eksik geçmişte manuel inceleme gerekiyor. 400 test geçti ve günlüğe yanıt verildi. Kalıcı olay geçmişi ve dış aktarım etkinleştirilmedi. Sırada misafir alıntısının medya sekmesinde bekletilmesi ve seçim geçmişinin yerel denetimi var.
+
+## 21 Aralık 2026 · Medya açıkken misafir alıntısı
+
+6c2dfe4 önizlemesi doğrulandı. Ses veya görüntü sekmesinde gelen alıntı geçici olarak bekler. Misafir kopyadan vazgeçebilir veya işlem bitince Yazı sekmesinde açabilir. Mevcut metin ve ortak alanlar değiştirilmeden önce onay istenir. 400 test ve geçici Chrome profilinde yapay sunum ile ses dosyası denemeleri geçti. İptalde yazı ve geçişte her iki medya dosyası korundu. Ortak günlük değişmedi. Sonraki iş, Studio için seçim geçmişinde eksik ve yinelenen sürüm kayıtlarının çevrimdışı denetimi.

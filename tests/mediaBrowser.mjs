@@ -180,6 +180,28 @@ try{
  frame.contentWindow.postMessage({type:"written-result",guestPassage:{...guestPassage,body:"Yeni"}},location.origin)
  await wait(()=>field("guestMessage8").textContent.includes("korundu"),"guest decline")
  expect(field("body6").value==="Okur seçimi","preserved guest text")
+ const guestMode=i=>frame.contentDocument.querySelectorAll(".modes button")[i].click()
+ for(const tab of [1,2]){
+   guestMode(tab)
+   const dt=new DataTransfer()
+   dt.items.add(new File(["demo"],tab===1?"test.pptx":"test.wav"))
+   field("file6").files=dt.files
+   field("file6").dispatchEvent(new Event("change"))
+   const send=()=>frame.contentWindow.postMessage({type:"written-result",guestPassage:{...guestPassage,body:"Alıntı "+tab}},location.origin)
+   const previous=field("body6").value
+   send()
+   await wait(()=>!field("pendingGuest").hidden,"pending guest")
+   field("discardGuest").click()
+   expect(field("pendingGuest").hidden&&field("body6").value===previous,"cancel preserves draft")
+   send()
+   await wait(()=>!field("pendingGuest").hidden,"second guest copy")
+   frame.contentWindow.confirm=()=>true
+   field("acceptGuest").click()
+   expect(!field("write6").hidden&&field("body6").value==="Alıntı "+tab,"transfer to writing")
+   guestMode(tab)
+   expect(!field("download6").hidden,"guest media remains")
+   guestMode(0)
+ }
  field("title6").value="Misafir"
  field("body6").value=long
  field("guestCard8").click()
