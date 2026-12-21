@@ -854,3 +854,7 @@ Türkçe yönetim ekranında katalog izni, yayıncı başvurularından bağıms�
 ## 21 Aralık 2026 · Yayıncı çalışma takvimi
 
 15 günlük planın ve tek seferlik 5 günlük uzatmanın bitişi başlangıç saatinden hesaplanıyor. Sekmeye veya tarayıcı geçmişinden stüdyoya dönünce yerel plan ve saat güncelleniyor. Başka hesap ve farklı depolama alanı aynı planı değiştirmiyor. Boş masada süre denetimi çalışmıyor. 390 test geçti. Geçici Chrome profilinde yapay EPUB düzenleme, dışa aktarma, hesap ve baskı ayrımı sınandı. Sonraki iş, stüdyoda çeviri önerilerinin yayıncı tarafından karşılaştırılabileceği mevcut ekran ve yetkilerin kapsamını denetlemek. Gerçek çeviri aracı bağlantısı kurulmayacak.
+
+## 21 Aralık 2026 · Yayıncı stüdyosunda çeviri karşılaştırması
+
+Çeviri önerileri sekmesinde kaynak baskı, hedef dil ve metin araması var. Aynı bölüm ve kaynak için birden fazla seçenek yan yana görülebiliyor. Aramada bir önerinin eşleşmesi aynı kaynakta seçili dildeki diğer seçenekleri gizlemiyor. Yayıncı görünümü yalnız kitap sayfasında zaten açık olan önerileri okuyor. Deneme görünümü üç kurmaca örnekle ağsız çalışıyor. Kişisel taslaklar eklenmiyor, EPUB değişmiyor, Studio aracına veri gönderilmiyor. 392 test ve Chrome EPUB sınamaları geçti. Sırada öneri metinlerinin uzun listelerde incelenmesi ve aynı baskıda kaldığı yere dönüş var.
