@@ -20,3 +20,19 @@ test("Only translations for this exact text, language and contribution are displ
  for(const changes of [{original_content:"Gün"},{translated_content:" "},{target_language:"فارسی"},{contribution_id:"other"}])
    assert.equal(verifiedReading({...t,...changes},row,"English"),null);
 });
+
+import {readingActions,translationCreationEnabled} from "../app/lib/readingLanguage.mjs";
+test("Deneme ve korumalı önizleme yalnız kayıtlı metni okur",()=>{
+ for(const env of ["preview","development",undefined,""]){
+   assert.equal(translationCreationEnabled(env),false);
+   assert.deepEqual(readingActions(translationCreationEnabled(env),false),["get"]);
+ }
+ assert.deepEqual(readingActions(true,true),["get"]);
+ assert.deepEqual(readingActions(undefined,false),["get"]);
+});
+test("Aynı içerik için kaynak dili değişen çeviri gösterilmez",()=>{
+ const t={target_language:"English",contribution_id:"r",translated_content:"Rose",original_content:"Gül",source_language:"tr"};
+ assert.equal(verifiedReading(t,row,"English",names),"Rose");
+ assert.equal(verifiedReading(t,{...row,source_language:"فارسی"},"English",names),null);
+ assert.equal(verifiedReading({...t,source_language:"auto"},{...row,source_language:null},"English",names),"Rose");
+});

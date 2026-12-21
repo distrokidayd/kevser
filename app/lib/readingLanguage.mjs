@@ -13,8 +13,10 @@ export function readingPlan(row,target,names){
  const eligible=!!row.id&&row.type==="commentary"&&(!row.status||row.status==="active")&&!!row.content?.trim();
  return {source,to,lookup:eligible&&!!to&&source!==to};
 }
-export function verifiedReading(row,contribution,target){
+export function verifiedReading(row,contribution,target,names={}){
  if(!row||row.original_content!==contribution.content)return null;
+ const source=value=>languageCode(value,names)||value?.trim().toLowerCase()||"auto";
+ if(row.source_language&&source(row.source_language)!==source(contribution.source_language))return null;
  return readingTranslation(row,contribution.id,target);
 }
 export function sourceLabel(code){
@@ -22,4 +24,11 @@ export function sourceLabel(code){
  const labels={tr:"Türkçeden",en:"İngilizceden",de:"Almancadan",fr:"Fransızcadan",ar:"Arapçadan",fa:"Farsçadan"};
  if(Object.hasOwn(labels,code))return labels[code]+" çevrildi";
  return "Kaynak dil · "+new Intl.DisplayNames(["tr"],{type:"language"}).of(code);
+}
+
+export function translationCreationEnabled(environment){
+ return environment==="production";
+}
+export function readingActions(allowCreation,trial){
+ return allowCreation===true&&!trial?["get","create"]:["get"];
 }

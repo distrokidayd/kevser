@@ -32,7 +32,7 @@ export async function POST(req) {
 
     if (error) {
       return Response.json(
-        { success: false, error: error.message },
+        { success: false, error: "Çeviri okunamadı." },
         { status: 500 }
       );
     }
@@ -40,10 +40,10 @@ export async function POST(req) {
     return Response.json({
       success: true,
       translation: data?.original_content===active.data.content?data:null,
-    });
+    },{headers:{"Cache-Control":"private, no-store"}});
   } catch (err) {
     return Response.json(
-      { success: false, error: err.message },
+      { success: false, error: "Çeviri okunamadı." },
       { status: 500 }
     );
   }

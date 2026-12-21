@@ -898,3 +898,7 @@ Misafir, kısa yorumunu ve okuma ekranından aldığı bölümü Yazı formuna a
 ## 21 Aralık 2026 · Dil seçiminde oturum değişimi
 
 5226d75 önizlemesi hazır. Üye değişince eski dil isteği iptal ediliyor. Geç dönen yanıt yeni seçimi değiştiremiyor. Sekmeye özel deneme dili profil sorgusu yapmadan yükleniyor. Korumalı önizlemede sunucu okuma ve kayıtta üye ve oturumu, güncellemede ayrıca deneme takma adını ve e-posta alanının boş olduğunu kontrol ediyor. 405 test geçti. Gerçek hesap kullanılmadı. Ortak günlük değişmedi. Sonraki denetim okuma dili değişirken katkı ve yanıt çevirilerinin doğru kaynakla gösterilmesi.
+
+## 21 Aralık 2026 · Korumalı önizlemede otomatik çeviriyi sınırlandırma
+
+7273c87 önizlemesi hazır. Ayrı test veritabanı bağlıyken eski okuma akışının eksik çeviri için oluşturma isteği başlatabildiği kodda görüldü. Önizlemede hem okuma bileşeni hem oluşturma yolu yalnız mevcut çevirinin kullanılmasına izin verecek şekilde sınırlandı. Kaynak dil değişmişse eski çeviri gösterilmiyor. 407 test geçti, dış sağlayıcı çağrılmadı. Önceden bir aktarım gerçekleşip gerçekleşmediği bu kod denetiminden anlaşılamaz. Yanıtlar hâlâ özgün metinle gösteriliyor. Sonraki iş, yanıt çevirisinin katkıdan ayrı kimlikle ve doğru kaynakla eşleşmesi için yapay veri denemesi.

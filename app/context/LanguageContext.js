@@ -13,7 +13,7 @@ const LanguageContext = createContext({
   reloadLanguage: async () => {},
 });
 
-export function LanguageProvider({ children,trial=false }) {
+export function LanguageProvider({ children,trial=false,allowCreation=false }) {
   const {isLoaded,userId,sessionId}=useAuth();
   const owner=JSON.stringify([isLoaded,userId,sessionId,trial]);
   const reader=useRef(null);
@@ -46,7 +46,7 @@ export function LanguageProvider({ children,trial=false }) {
   return (
     <LanguageContext.Provider
       value={{
-        trial,
+        trial,allowCreation,
         siteLanguage:current?.siteLanguage||"Türkçe",readingLanguage:current?.readingLanguage||"Türkçe",
         loadingLanguage:!current,
         reloadLanguage: loadSiteLanguage,

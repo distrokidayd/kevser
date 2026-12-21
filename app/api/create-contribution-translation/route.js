@@ -1,10 +1,10 @@
 import {databaseKey} from "../../lib/previewKey.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { translateText } from "../../lib/translate";
-import {previewSealsOnly} from "../../lib/sealPreview.mjs";
+import {translationCreationEnabled} from "../../lib/readingLanguage.mjs";
 
 export async function POST(req) {
-  if(previewSealsOnly(process.env))return Response.json({success:false,error:"Denemede yeni çeviri oluşturulmaz."},{status:409});
+  if(!translationCreationEnabled(process.env.VERCEL_ENV))return Response.json({success:false,error:"Denemede yeni çeviri oluşturulmaz."},{status:409});
   try {
     const { contributionId, targetLanguage } = await req.json();
 

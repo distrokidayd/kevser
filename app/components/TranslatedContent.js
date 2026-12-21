@@ -1,12 +1,12 @@
 "use client";
 import {useEffect,useState} from "react";
 import {useLanguage} from "../context/LanguageContext";
-import {readingPlan,verifiedReading,sourceLabel} from "../lib/readingLanguage.mjs";
+import {readingPlan,readingActions,verifiedReading,sourceLabel} from "../lib/readingLanguage.mjs";
 import {languageNames} from "../lib/classicLabels";
 
 export default function TranslatedContent({contribution}){
-  const {readingLanguage:target,trial,loadingLanguage}=useLanguage();
-  const {id,content}=contribution;
+  const {readingLanguage:target,trial,allowCreation,loadingLanguage}=useLanguage();
+  const {id,content,source_language}=contribution;
   const {source,to,lookup}=readingPlan(contribution,target,languageNames);
   const [result,setResult]=useState(null);
   const [original,setOriginal]=useState(false);
@@ -17,10 +17,10 @@ export default function TranslatedContent({contribution}){
     if(!active)return;
     const controller=new AbortController();
     function finish(text,error=false){
-      if(!controller.signal.aborted)setResult({id,target,content,text,error});
+      if(!controller.signal.aborted)setResult({id,target,content,source_language,text,error,attempt});
     }
     async function load(){
-      for(const action of trial?["get"]:["get","create"]){
+      for(const action of readingActions(allowCreation,trial)){
         const response=await fetch("/api/"+action+"-contribution-translation",{
           method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json"},
           body:JSON.stringify({contributionId:id,targetLanguage:target})
@@ -29,14 +29,14 @@ export default function TranslatedContent({contribution}){
         const data=await response.json();
         if(controller.signal.aborted)return;
         if(!data.success)return finish(null,true);
-        if(data.translation)return finish(verifiedReading(data.translation,{id,content},target));
+        if(data.translation)return finish(verifiedReading(data.translation,{id,content,source_language},target,languageNames));
       }
       finish(null);
     }
     load().catch(()=>finish(null,true));
     return ()=>controller.abort();
-  },[id,content,active,target,trial,attempt]);
-  const current=active&&result?.id===id&&result.target===target&&result.content===content?result:null;
+  },[id,content,source_language,active,target,trial,allowCreation,attempt]);
+  const current=active&&result?.id===id&&result.target===target&&result.content===content&&result.source_language===source_language&&result.attempt===attempt?result:null;
   const translated=current?.text&&!original;
   const style={color:"#155849",border:0,background:"transparent",textDecoration:"underline",cursor:"pointer",padding:4};
   return <div>
