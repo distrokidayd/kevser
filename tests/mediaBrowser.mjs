@@ -172,6 +172,14 @@ try{
  await new Promise(resolve=>frame.onload=resolve)
  await wait(()=>!field("guest8").hidden,"guest form")
  expect(field("draft8").hidden&&field("saved8").options.length===0&&!field("body6").value,"no member data")
+ const guestPassage={kind:"Yorum",title:"",otherKind:"",summary:"",body:"Okur seçimi",scope:"other",section:"VII",links:[],ranges:[],language:"Türkçe"}
+ frame.contentWindow.postMessage({type:"written-result",guestPassage},location.origin)
+ await wait(()=>field("body6").value==="Okur seçimi","guest passage")
+ expect(field("place6").value==="VII"&&field("draft8").hidden,"guest section")
+ frame.contentWindow.confirm=()=>false
+ frame.contentWindow.postMessage({type:"written-result",guestPassage:{...guestPassage,body:"Yeni"}},location.origin)
+ await wait(()=>field("guestMessage8").textContent.includes("korundu"),"guest decline")
+ expect(field("body6").value==="Okur seçimi","preserved guest text")
  field("title6").value="Misafir"
  field("body6").value=long
  field("guestCard8").click()

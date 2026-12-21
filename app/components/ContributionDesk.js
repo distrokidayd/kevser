@@ -8,7 +8,7 @@ import {useAuth} from "@clerk/nextjs";
 import {watchWritten,draftAccess,canSendReview,exportWritten,importWritten,saveWritten,readWritten,writtenList,writtenSubmission,sectionLabel,writtenTarget} from "../lib/writtenDrafts.mjs";
 import {mediaSlot,mediaTarget} from "../lib/mediaSlot.mjs";
 import {languageNames} from "../lib/classicLabels";
-export default function ContributionDesk({hidden,editionKey,editions,title,languageLabel,trial,slug,onSaved}){
+export default function ContributionDesk({guestCopy,clearCopy,hidden,editionKey,editions,title,languageLabel,trial,slug,onSaved}){
  const {userId,isLoaded}=useAuth();
  const [compact,setCompact]=useState(false);
  const [page,setPage]=useState(0);
@@ -38,6 +38,14 @@ export default function ContributionDesk({hidden,editionKey,editions,title,langu
    params.append("edition",label);
  }
  const query=params.toString();
+ const [readyQuery,ready]=useState(null);
+ useEffect(()=>{
+   if(!guestCopy||hidden||!isLoaded||userId||guestCopy.edition!==editionKey)return;
+   frame.current?.scrollIntoView({block:"start"});
+   if(readyQuery!==query||!frame.current?.contentWindow)return;
+   frame.current.contentWindow.postMessage({type:"written-result",guestPassage:guestCopy.draft},location.origin);
+   clearCopy(null);
+ },[guestCopy,clearCopy,hidden,isLoaded,userId,editionKey,readyQuery,query]);
  useEffect(()=>{
    const allowed=new URLSearchParams(query).getAll("editionId");
    function respond(result){
@@ -142,5 +150,5 @@ export default function ContributionDesk({hidden,editionKey,editions,title,langu
    </>}
    <p role="status">{message}</p>
  </dialog>
- <iframe title="Katkı taslağı" ref={frame} loading="lazy" allow="camera 'self'; microphone 'self'" src={"/kevser/katki.html?"+query} style={{border:0,width:"100%",height,marginBlock:24}}/></>;
+ <iframe onLoad={()=>ready(query)} title="Katkı taslağı" ref={frame} loading="lazy" allow="camera 'self'; microphone 'self'" src={"/kevser/katki.html?"+query} style={{border:0,width:"100%",height,marginBlock:24}}/></>;
 }

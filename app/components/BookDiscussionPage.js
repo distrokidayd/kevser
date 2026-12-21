@@ -12,7 +12,7 @@ import {canShowReplyForm,suspendedReplies,activeDiscussions,watchReaderReturn} f
 import ReplyAuthor from "./ReplyAuthor";
 import ReaderBook from "./ReaderBook";
 import ReaderPeople from "./ReaderPeople";
-import {copyToWritten} from "../lib/legacyWritten.mjs";
+import {copyToWritten,passageToWritten} from "../lib/legacyWritten.mjs";
 import ContributionDesk from "./ContributionDesk";
 import RemoveReaderItem from "./RemoveReaderItem";
 import BookRoom from "./BookRoom";
@@ -153,9 +153,16 @@ export default function BookPage({sample, credits, editions, relations=false, ti
   const [appealMessage, setAppealMessage] = useState("");
 
   const [sending,setSending]=useState(false), [sendStatus,setSendStatus]=useState("");
+  const [guestCopy,setGuestCopy]=useState(null);
+  useEffect(()=>{setGuestCopy(null)},[isLoaded,userId,editionKey,sessionId]);
   function transferDraft(){
-    if(!isLoaded||!userId||switched||sending)return;
+    if(!isLoaded||switched||sending)return;
     try{
+      if(!userId){
+        setGuestCopy({edition:editionKey,draft:passageToWritten(editionKey,{kind,text:commentText,passage})});
+        setExpandedPanel(null);
+        return;
+      }
       const version=copyToWritten(localStorage,userId,editionKey,{kind,text:commentText,passage});
       setExpandedPanel(null);
       setSendStatus("Yazı ayrı bir sürüme kopyalandı. Asıl taslak korunuyor.");
@@ -473,7 +480,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
 
         <div hidden={isFullscreen||showTranslations}>
           {sample&&<p style={{color:"#fff6e4"}}>Ayrıntılı taslak · Yazı sekmesinde kart görünümünü deneyebilirsiniz. Taslağınız örnek kartlar arasına eklenmez.</p>}
-          <ContributionDesk hidden={isFullscreen||showTranslations} trial={trialVotes||!!sample} slug={bookSlug} onSaved={loadComments} key={JSON.stringify([editionKey,userId])} {...{editionKey,editions,title,languageLabel}}/></div>
+          <ContributionDesk guestCopy={isLoaded&&!userId&&guestCopy?.edition===editionKey?guestCopy:null} clearCopy={setGuestCopy} hidden={isFullscreen||showTranslations} trial={trialVotes||!!sample} slug={bookSlug} onSaved={loadComments} key={JSON.stringify([editionKey,userId])} {...{editionKey,editions,title,languageLabel}}/></div>
         {!isFullscreen && <BookSections showTranslations={showTranslations}/>}
         {showTranslations && (localEditor || <BookTranslationDraft key={editionKey} trial={trialVotes} edition={editionKey} storageKey={"kevser-ceviri-taslagi:"+editionKey} title={title} sealUrl={sealUrl} bookSlug={bookSlug}/>)}
         {showMedia && !isFullscreen && !showTranslations && <p><a href="/tr/oy-denemesi" target="_blank" rel="noopener noreferrer">Örnek oylarla günlük puan hesabını dene ↗</a></p>}
@@ -683,8 +690,8 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                 {isLoaded&&userId&&!switched&&<CommentDrafts key={userId+":"+editionKey} member={userId} busy={sending}
                   draft={{edition:editionKey,text:commentText,passage,kind}}
                   restore={row=>{setCommentText(row.text);setPassage(row.passage);setKind(row.kind);setSendStatus("");setNeedsSeal(false)}}/>}
-                {isLoaded&&userId&&!switched&&<>
-                  <p>Uzun yazılar için metninizi ve varsa alıntıyı sayfalı yazı formuna kopyalayabilirsiniz. Mevcut taslak değişmez.</p>
+                {isLoaded&&!switched&&<>
+                  <p>{userId?"Uzun yazılar için metninizi ve varsa alıntıyı sayfalı yazı formuna kopyalayabilirsiniz. Mevcut taslak değişmez.":"Misafir olarak alıntınızı ve yazınızı sayfalı formda deneyebilirsiniz. Kopya kaydedilmez. Giriş yapmadan önce metninizi indirin."}</p>
                   <button type="button" style={styles.blackButton} disabled={sending||(!commentText.trim()&&!passage?.quote?.trim())} onClick={transferDraft}>Yazı formuna kopyala</button>
                 </>}
                 {content.length>maxChars&&<p>Kısa yorum alanının sınırı aşıldı. Uzun yazı formundan devam edebilirsiniz.</p>}

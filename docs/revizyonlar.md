@@ -874,3 +874,7 @@ Baskı veya deneme modu değiştiğinde düzenleyici yeniden açılır. Oturum d
 ## 21 Aralık 2026 · Okur seçimleri ve kaldığım yer
 
 943cd63 önizlemesi hazır. Klasik EPUB okuyucusunda seçilen bölüm ve alıntılar katkıya veya çeviriye yalnız aynı hesap, oturum, hedef ve baskıda bir kez aktarılır. Oturum değişince açık seçim sıfırlanır. Okuma konumu üye ve baskıya göre ayrıldı. Önceki ortak konum misafir görünümünde kaldı. 397 test geçti. Gerçek oturum kullanılmadı. Sıradaki kontrol, okur seçiminden katkı ekranına geçişin deneme oturumunda ve yeni katkı formunda görünürlüğü.
+
+## 21 Aralık 2026 · Misafir okurun alıntı önizlemesi
+
+Misafir, kısa yorumunu ve okuma ekranından aldığı bölümü Yazı formuna açıkça kopyalayabilir. İşlem sürüm kaydetmez ve paylaşım yapmaz. Formda yazı varsa değiştirmeden önce sorulur. Üyelerin ayrı sürüme kaydetme yolu korunur. 398 test geçti. Geçici Chrome profilinde alıntı, bölüm bilgisi, değişimi reddetme ve üye taslaklarına dokunulmaması sınandı. Önceki f4fcc7b dağıtımı oluşmadı. Sonraki kontrol, etkin medya sekmesinde bekleyen kopyayı kaybetmeden Yazı sekmesine geçiş.

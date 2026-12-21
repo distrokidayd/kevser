@@ -313,6 +313,23 @@ el("jump12").onclick=()=>{
 }
 window.addEventListener("message",e=>{
  if(e.source!==parent||parent===window||e.origin!==location.origin||e.data?.type!=="written-result")return
+ if(e.data.guestPassage){
+   const info=el("guestMessage8")
+   el("guest8").hidden=false
+   if(tab||busy6||changing13()){
+     info.textContent="Yazı sekmesine geçip kısa yorum alanından yeniden kopyalayın."
+     return
+   }
+   const old=snapshot8()
+   if((old.title||old.body||old.summary||old.section||old.ranges.length||old.links.length||old.otherKind)&&!confirm("Alıntı ve kısa yorum formdaki yazının yerini alacak. Devam edilsin mi?")){
+     info.textContent="Mevcut yazı korundu."
+     return
+   }
+   restore8(e.data.guestPassage)
+   info.textContent="Metin forma kopyalandı. Kaydedilmedi. Ayrılmadan önce metni indirin."
+   el("title6").focus()
+   return
+ }
  if(e.data.refreshOnly){
    if(Array.isArray(e.data.list))updateVersions8(e.data.list,true)
    return
