@@ -16,24 +16,28 @@ function values(profile){
     siteLanguage:profile.site_language||(menus.includes(nativeLanguage)?nativeLanguage:"Türkçe")};
 }
 export default function MemberLanguages(){
+  const {isLoaded,userId,sessionId}=useAuth();
+  if(!isLoaded||!userId||!sessionId)return null;
+  return <LanguageForm key={JSON.stringify([userId,sessionId])} userId={userId} sessionId={sessionId}/>;
+}
+function LanguageForm({userId,sessionId}){
   const {reloadLanguage,trial}=useLanguage();
-  const {userId}=useAuth();
   const [saved,setSaved]=useState(null),[form,setForm]=useState(null);
   const [busy,setBusy]=useState(false),[message,tell]=useState("");
   const [revision,reload]=useState(0);
   useEffect(()=>{
     const controller=new AbortController();
     tell("");
-    fetch("/api/get-my-profile",{cache:"no-store",signal:controller.signal}).then(async response=>{
+    fetch("/api/get-my-profile",{headers:{"x-kevser-member":userId,"x-kevser-session":sessionId},cache:"no-store",signal:controller.signal}).then(async response=>{
       const data=await response.json();
-      if(!response.ok||(!trial&&!data.profile))throw Error();
+      if(!response.ok||!data.success||(data.profile&&data.profile.id!==userId)||(!trial&&!data.profile))throw Error();
       if(controller.signal.aborted)return;
       const local=trial&&trialLanguages(sessionStorage,userId,names,menus);
       const initial=values(local||data.profile||{});
       setSaved(initial);setForm(initial);
     }).catch(()=>{if(!controller.signal.aborted)tell("Dil tercihleri yüklenemedi.")});
     return ()=>controller.abort();
-  },[revision,userId,trial]);
+  },[revision,userId,sessionId,trial]);
   function edit(patch){tell("");setForm({...form,...patch})}
   async function save(e){
     e.preventDefault();if(busy)return;

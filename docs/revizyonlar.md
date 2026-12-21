@@ -890,3 +890,7 @@ Misafir, kısa yorumunu ve okuma ekranından aldığı bölümü Yazı formuna a
 ## 21 Aralık 2026 · Seçim geçmişinin yeniden kontrolü
 
 Önceki aab46db önizlemesi hazır. Çevrimdışı Studio denemesinde yeniden onay anında yayınevi, eser ve çeviriye ait seçim kimlikleri, baskılar, sürümler ve onaylar kayda alınıyor. Sonradan eksilen, eklenen veya değişen kayıt yeniden inceleme gerektiriyor. Yinelenen sürüm, olay veya onay reddediliyor. Kayıt sırası değişebilir. Metin taşınmıyor. Bu karşılaştırma ilk kayıt alınmadan önceki kayıpları tespit edemez. 401 test geçti. Girişte deneme profili durumunun okunduğu, kayıt için ayrıca düğme gerektiği kodda doğrulandı. Sonraki iş, profil durum sorgusunda eski oturuma dönen yanıtları ve hata bilgilerinin sınırlandırılmasını sınamak.
+
+## 21 Aralık 2026 · Deneme profilini okumadan önce oturum kontrolü
+
+317abbf önizlemesi doğrulandı. Deneme profili ve dil tercihleri sorgularında hem hesap hem oturum kimliği sunucuda doğrulanıyor. Uyuşmazlıkta profil sorgusu çalışmadan 409 dönüyor. Hata yanıtları saklanmıyor ve veritabanı hata ayrıntıları görüntülenmiyor. Dil formu oturum değişiminde sıfırlanıyor. 403 test geçti. Gerçek hesap veya profil kullanılmadı. Ortak günlük değişmedi. Sonraki kontrol, site dilinin otomatik yüklenmesinde ve kaydında aynı oturum ayrımının korunması.

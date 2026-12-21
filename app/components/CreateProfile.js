@@ -33,7 +33,7 @@ function TestAccount({id,sessionId}){
  const [state,set]=useState("loading");
  useEffect(()=>{
    const controller=new AbortController();
-   fetch("/api/get-my-profile",{cache:"no-store",signal:controller.signal}).then(async r=>{
+   fetch("/api/get-my-profile",{headers:{"x-kevser-member":id,"x-kevser-session":sessionId},cache:"no-store",signal:controller.signal}).then(async r=>{
      const d=await r.json();
      if(controller.signal.aborted)return;
      if(!r.ok||!d.success)return set("error");
@@ -41,7 +41,7 @@ function TestAccount({id,sessionId}){
      set(["new","ineligible"].includes(d.previewStatus)?d.previewStatus:"error");
    }).catch(()=>{if(!controller.signal.aborted)set("error")});
    return ()=>controller.abort();
- },[]);
+ },[id,sessionId]);
  async function create(){
    set("saving");
    try{

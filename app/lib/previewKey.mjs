@@ -46,3 +46,13 @@ export async function hasTestProfile(env,userId,read=fetch){
  const rows=await response.json();
  return Array.isArray(rows)&&rows.length===1&&matchesTestAlias(rows[0],userId);
 }
+
+export function profileReadMatches({userId,sessionId},headers){
+ return typeof userId==="string"&&!!userId&&typeof sessionId==="string"&&!!sessionId&&
+   headers.get("x-kevser-member")===userId&&headers.get("x-kevser-session")===sessionId;
+}
+export function profileReadFailure(status=503){
+ const error=status===409?"Oturum değişti. Profili yeniden açın.":
+   status===401?"Giriş yapılmamış.":"Profil yüklenemedi. Lütfen tekrar deneyin.";
+ return Response.json({success:false,error},{status,headers:{"Cache-Control":"private, no-store"}});
+}

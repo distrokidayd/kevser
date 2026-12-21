@@ -106,3 +106,24 @@ test("Profile badge and write checks agree and never expose contact details",()=
    assert.deepEqual(previewProfileResponse({...row,...patch},id),{profile:null,previewStatus:"ineligible"});
  }
 });
+
+import {profileReadMatches,profileReadFailure} from "../app/lib/previewKey.mjs";
+test("Profil okuması üye değişimini ve aynı hesabın önceki oturumunu reddeder",()=>{
+ const session={userId:"user_Test",sessionId:"session_new"};
+ const headers=new Headers({"x-kevser-member":session.userId,"x-kevser-session":session.sessionId});
+ assert.equal(profileReadMatches(session,headers),true);
+ for(const changed of [{userId:"user_Other"},{sessionId:"session_old"},{userId:null},{sessionId:""}])
+   assert.equal(profileReadMatches({...session,...changed},headers),false);
+ assert.equal(profileReadMatches(session,new Headers()),false);
+});
+test("Profil hata yanıtı saklanmaz ve altyapı hata metinlerini döndürmez",async()=>{
+ for(const status of [401,409,503]){
+   const response=profileReadFailure(status);
+   assert.equal(response.status,status);
+   assert.equal(response.headers.get("cache-control"),"private, no-store");
+   const body=await response.json();
+   assert.deepEqual(Object.keys(body),["success","error"]);
+   assert.equal(body.success,false);
+   if(status===503)assert.equal(body.error,"Profil yüklenemedi. Lütfen tekrar deneyin.");
+ }
+});
