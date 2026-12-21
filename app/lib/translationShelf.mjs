@@ -63,3 +63,17 @@ export function importDraft(text,edition){
   }
   return fields(item.draft);
 }
+
+// A reopened session can have the same member and edition as a closed one.
+export function draftOperations(){
+  let active;
+  function cancel(){
+    active?.abort();
+    active=null;
+  }
+  return {cancel,start(){
+    cancel();
+    active=new AbortController();
+    return active.signal;
+  }};
+}

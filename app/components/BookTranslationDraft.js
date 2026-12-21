@@ -1,17 +1,21 @@
 "use client";
 import {useEffect,useState,useRef} from "react";
 import {takePassage,translationKey,translationStart} from "../lib/passageDraft.mjs";
-import {blank,readShelf,saveVersion,draftFile,importDraft} from "../lib/translationShelf.mjs";
+import {blank,readShelf,saveVersion,draftFile,importDraft,draftOperations} from "../lib/translationShelf.mjs";
 import {SignInButton,useAuth} from "@clerk/nextjs";
 import styles from "../[lang]/books/katalog.module.css";
 
 import {translationGroups,readTranslations} from "../lib/translationGroups.mjs";
 import SealReturn from "./SealReturn";
 
-export default function BookTranslationDraft({storageKey,title,edition,sealUrl,bookSlug,trial=false}){
+export default function BookTranslationDraft(props){
+  return <TranslationEditor key={JSON.stringify([props.storageKey,props.edition,!!props.trial])} {...props}/>;
+}
+
+function TranslationEditor({storageKey,title,edition,sealUrl,bookSlug,trial=false}){
   const [compare,setCompare]=useState(false);
   const [filter,setFilter]=useState("");
-  const {isLoaded,isSignedIn,userId}=useAuth();
+  const {isLoaded,isSignedIn,userId,sessionId}=useAuth();
   const member=userId||null;
   const [needsSeal,setNeedsSeal]=useState(false);
   const [review,setReview]=useState(false);
@@ -27,30 +31,32 @@ export default function BookTranslationDraft({storageKey,title,edition,sealUrl,b
       }).catch(()=>{if(!controller.signal.aborted)setItems(false)});
     return ()=>controller.abort();
   },[edition,revision]);
-  const shareVersion=useRef(0);
+  const [operations]=useState(draftOperations);
   useEffect(()=>{
     setBusy(false);
-    return ()=>{shareVersion.current++};
-  },[member,edition,isLoaded]);
+    setReview(false);
+    setNeedsSeal(false);
+    return operations.cancel;
+  },[operations,member,edition,isLoaded,sessionId]);
   async function share(){
     if(!isLoaded || owner!==member || trial || !review || busy || !isSignedIn || !draft || shared===JSON.stringify(draft))return;
-    const version=++shareVersion.current;
+    const signal=operations.start();
     setBusy(true);
     setMessage("");
     try{
       const response=await fetch("/api/book-translations",{
-        method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...draft,edition,member})
+        signal,method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...draft,edition,member})
       });
       const data=await response.json();
-      if(version!==shareVersion.current)return;
+      if(signal.aborted)return;
       setNeedsSeal(response.status===403);
       if(!response.ok){setMessage(data.error || "Öneri kaydedilemedi.");return}
       setShared(JSON.stringify(draft));
       setReview(false);
       setMessage("Öneriniz Çeviriler bölümünde yer alıyor.");
       setRevision(n=>n+1);
-    }catch{if(version===shareVersion.current)setMessage("Gönderim doğrulanamadı. Tekrar deneyebilirsiniz.")}
-    finally{if(version===shareVersion.current)setBusy(false)}
+    }catch{if(!signal.aborted)setMessage("Gönderim doğrulanamadı. Tekrar deneyebilirsiniz.")}
+    finally{if(!signal.aborted)setBusy(false)}
   }
   const [draft,setDraft]=useState(null);
   const [incoming,setIncoming]=useState(null);
@@ -118,22 +124,23 @@ export default function BookTranslationDraft({storageKey,title,edition,sealUrl,b
   async function openFile(event){
     const file=event.target.files?.[0];
     event.target.value="";
-    if(!file)return;
+    if(!file||!own||busy)return;
     if(file.size>200000){setMessage("Dosya bir çeviri taslağı için fazla büyük.");return}
+    const signal=operations.start();
     setBusy(true);
     try{
       const next=importDraft(await file.text(),edition);
-      if(initialized.current?.member!==member)return;
+      if(signal.aborted)return;
       const original=versions.find(r=>r.id===current)?.draft||blank();
       if(JSON.stringify(original)!==JSON.stringify(draft)&&!window.confirm("Kaydedilmemiş değişikliklerden vazgeçip dosyayı açmak istiyor musunuz?"))return;
       setDraft(next);setCurrent("");setReview(false);setNeedsSeal(false);
       setMessage("Dosya açıldı. Bu tarayıcıda saklamak için taslağı kaydedin.");
-    }catch(error){setMessage(error.message)}
-    finally{setBusy(false)}
+    }catch(error){if(!signal.aborted)setMessage(error.message)}
+    finally{if(!signal.aborted)setBusy(false)}
   }
   function save(event){
     event.preventDefault();
-    if(!draft||incoming||busy)return;
+    if(!own||!draft||incoming||busy)return;
     try{
       const row=saveVersion(localStorage,storageKey,member,draft);
       if(!row){setMessage("Önce bir bölüm veya metin girin.");return}
@@ -141,7 +148,7 @@ export default function BookTranslationDraft({storageKey,title,edition,sealUrl,b
       setMessage("Taslak bu cihazda kaydedildi.");
     }catch{setMessage("Taslak kaydedilemedi. Metninizi sayfadan ayrılmadan kopyalayın.")}
   }
-  const own=isLoaded && owner===member;
+  const own=isLoaded && owner===member && (isSignedIn?!!member:!member);
   const groups=translationGroups(edition,Array.isArray(items)?items:[],own&&compare?versions:[]);
   const languages=[...new Set(groups.flatMap(g=>g.rows.map(r=>r.language.trim())))];
   const active=languages.includes(filter)?filter:"";
@@ -168,7 +175,7 @@ export default function BookTranslationDraft({storageKey,title,edition,sealUrl,b
       </article>;
     })}
     <h3 id="ceviri-yaz" style={{scrollMarginTop:120}}>Çeviri öner</h3>
-    {isLoaded && owner===member && <>
+    {own && <>
     {incoming&&<aside style={{background:"#f6f0dd",padding:18,borderRadius:12,overflowWrap:"anywhere"}}>
       <strong>Bu baskı için kayıtlı bir taslağınız var.</strong>
       <p>Kayıtlı taslak · {draft.section||"Bölüm belirtilmedi"}</p>

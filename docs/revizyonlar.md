@@ -866,3 +866,7 @@ Aynı kaynak için gelen öneriler birbirinden ayrılmadan sayfa başına altı 
 ## 21 Aralık 2026 · Çeviri önerilerinin eksiksiz okunması
 
 6d7071d önizlemesi hazır. Okur ve stüdyo, etkin önerileri tarih ve kimlik sırasıyla otuzar kayıtlık gruplar halinde okuyor. Başka baskıya ait bir grup boş görünse de okuma sürüyor. Yalnızca ilgili baskının öneri kimliği, baskı, bölüm, dil, kaynak ve çeviri metni iletiliyor. Hatalı veya tekrarlanan sayfa eksiksiz sonuç sayılmıyor. Paylaşım denetimleri korunuyor. 395 test geçti. 1.003 yapay kayıtta aynı tarihli satırlar ve son üç öneri sınandı. Canlı veri kullanılmadı. Sonraki denetim, çeviri ekranında hesap değiştirirken taslakların ve bekleyen işlemlerin ayrımı.
+
+## 21 Aralık 2026 · Çeviri taslağında oturum değişikliği
+
+Baskı veya deneme modu değiştiğinde düzenleyici yeniden açılır. Oturum değişiminde bekleyen dosya okuması ekrana uygulanmaz, paylaşım isteği iptal edilir ve inceleme onayı sıfırlanır. Bu, sunucuya ulaşmış bir kaydı geri almaz. Misafir metni girişte otomatik kaydedilmez. Önizlemede paylaşım kapalı kaldı. 396 test geçti, aynı hesaba geri dönüldüğünde eski işlemin yeni taslağı ve meşgul durumunu değiştirmediği yapay örnekle sınandı. d1eda33 önizlemesi oluşmadı. Sonraki kontrol kitap seçiminden çeviri taslağına taşınan geçici metinlerin hesap ayrımı.

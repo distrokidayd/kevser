@@ -46,3 +46,30 @@ test("Eski kayıt yalnızca misafir listesinde korunur",()=>{
   assert.equal(saveVersion(s,"246-fa",null,blank()),null);
   assert.equal(s.length,1);
 });
+
+import {draftOperations} from "../app/lib/translationShelf.mjs";
+test("Hesaba geri dönülse bile eski dosya ve paylaşım yeni işlemi etkilemez",async()=>{
+  const ops=draftOperations();
+  const old=ops.start();
+  let finish;
+  const file=new Promise(resolve=>{finish=resolve});
+  let current="Yeni taslak",busy=true;
+  const reading=file.then(text=>{
+    if(!old.aborted)current=importDraft(text,"1497-en").translation;
+  }).finally(()=>{if(!old.aborted)busy=false});
+  ops.cancel();
+  const other=ops.start();
+  ops.cancel();
+  const restored=ops.start();
+  finish(draftFile("1497-en",draft));
+  await reading;
+  assert.equal(current,"Yeni taslak");
+  assert.equal(busy,true);
+  assert.equal(other.aborted,true);
+  assert.equal(restored.aborted,false);
+  const next=ops.start();
+  assert.equal(restored.aborted,true);
+  assert.equal(next.aborted,false);
+  ops.cancel();
+  assert.equal(next.aborted,true);
+});
