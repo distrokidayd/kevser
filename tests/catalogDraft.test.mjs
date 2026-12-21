@@ -87,3 +87,24 @@ test("Yönetici taslaksız baskıyı dil, yazar ve kodla bulur, rafın kapsamı 
  assert.deepEqual(catalogMatches(originals,"bilinmeyen",names),[]);
  assert.equal(draftShelfPage(originals,ids,"all",0,"ingilizce",names).total,0);
 });
+
+import {catalogBackup,restoreCatalogBackup} from "../app/lib/catalogDraft.mjs";
+test("Kapak yedeği yalnız eşleşen baskıya açılır ve hesap bilgisini taşımaz",async()=>{
+ const file=new Blob(["örnek"],{type:"image/png"});
+ const backup=catalogBackup(translated,{price:1234,file,member:"hidden-member",version:"hidden-version"});
+ assert.doesNotMatch(await backup.text(),/hidden-/);
+ const restored=await restoreCatalogBackup(translated,backup);
+ assert.equal(restored.price,1234);
+ assert.equal(restored.file.type,file.type);
+ assert.equal(await restored.file.text(),"örnek");
+ for(const change of [{language:"fr"},{id:"246-fa"},{sample:true},{work_id:"other"},{is_original:true}])
+   await assert.rejects(restoreCatalogBackup({...translated,...change},backup),/edition/);
+ await assert.rejects(restoreCatalogBackup({...translated,source_kind:"catalog"},backup));
+ for(const broken of [backup.slice(0,-1),new Blob([backup,"x"]),new Blob(["{}"]),new Blob(["123456"])])
+   await assert.rejects(restoreCatalogBackup(translated,broken));
+});
+test("Özgün baskı yedeği ücretsiz kalır ve katalog kapağını kullanabilir",async()=>{
+ const draft={price:0,file:null};
+ assert.deepEqual(await restoreCatalogBackup(original,catalogBackup(original,draft)),draft);
+ assert.throws(()=>catalogBackup(original,{price:10,file:null}));
+});

@@ -11,13 +11,13 @@ const moduleFile=readFileSync("app/lib/catalogDraft.mjs");
 const library=readFileSync("app/lib/popularLibrary.mjs");
 const page=`<!doctype html><meta charset="utf-8"><body><output></output>
 <script async src="/hold"></script><script type="module">
-import {catalogDraft,draftKey,savedCatalogIds,watchCatalog,draftChanged,savedCard,previewShelf} from "/draft";
+import {catalogBackup,restoreCatalogBackup,catalogDraft,draftKey,savedCatalogIds,watchCatalog,draftChanged,savedCard,previewShelf} from "/draft";
 function check(value,message){if(!value)throw Error(message)}
 async function conflict(operation){
  try{await operation}catch(err){if(err.message==="draft-conflict")return;throw err}
  throw Error("Stale write was accepted")
 }
-const member="test-admin", row={id:"246-en",source_kind:"private",is_original:false};
+const member="test-admin", row={id:"246-en",language:"en",source_kind:"private",is_original:false};
 const read=()=>catalogDraft(member,row);
 const save=(price,file,version)=>catalogDraft(member,row,{price,file},version);
 try{
@@ -34,6 +34,12 @@ try{
  canvas.width=48;canvas.height=72;
  const ctx=canvas.getContext("2d");ctx.fillStyle="#e6c371";ctx.fillRect(0,0,48,72);
  const file=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+ const portable=catalogBackup(row,{file,price:950});
+ const opened=await restoreCatalogBackup(row,new File([portable],"test.kevserkapak"));
+ const portableImage=await createImageBitmap(opened.file);
+ check(portableImage.width===48&&portableImage.height===72&&opened.price===950,"portable cover");
+ portableImage.close();
+ check(!(await read()),"backup did not save automatically");
  let stop;
  const changed=new Promise(resolve=>{stop=watchCatalog(resolve)});
  const first=await save(950,file);

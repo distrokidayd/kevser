@@ -5,7 +5,7 @@ import books from "../lib/klasikler.json";
 import samples from "../lib/popularSamples.json";
 import {languageNames,priceText} from "../lib/classicLabels";
 import shelf from "./illustrated.module.css";
-import {catalogMatches,draftShelfPage,savedCard,watchCatalog,draftChanged,savedCatalogIds,previewShelf,adminEditionLabel,catalogRows,editablePrice,amount,catalogDraft,checkDraft} from "../lib/catalogDraft.mjs";
+import {catalogBackup,restoreCatalogBackup,catalogMatches,draftShelfPage,savedCard,watchCatalog,draftChanged,savedCatalogIds,previewShelf,adminEditionLabel,catalogRows,editablePrice,amount,catalogDraft,checkDraft} from "../lib/catalogDraft.mjs";
 import {Cover} from "./IllustratedCatalog";
 
 const field={padding:10,maxWidth:"100%",borderRadius:8,color:"#0f3641",background:"#fff",border:"1px solid #9fafa9"};
@@ -148,6 +148,33 @@ function Draft({member,row,rows,dirty,change,busy,lock}){
    }catch{tell("Görsel açılamadı. JPEG, PNG veya WebP dosyası seçin.")}
    finally{lock(false)}
  }
+ function downloadBackup(){
+   try{
+     const backup=catalogBackup(row,{price:value,file});
+     const link=document.createElement("a");
+     link.download="Kevser-"+String(row.id).replace(/[^a-z0-9_-]/gi,"-")+".kevserkapak";
+     link.href=URL.createObjectURL(backup);
+     setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+     link.click();
+     tell("Yedek indirme isteği gönderildi. Tarayıcıdaki kayıt değişmedi.");
+   }catch{tell("Yedek oluşturulamadı. Fiyatı ve kapak dosyasını kontrol edin.")}
+ }
+ async function restore(e){
+   const blob=e.target.files?.[0];e.target.value="";
+   if(!blob||busy||conflict)return;
+   lock(true);
+   try{
+     const data=await restoreCatalogBackup(row,blob);
+     if(data.file){
+       const bitmap=await createImageBitmap(data.file);
+       bitmap.close();
+     }
+     if(dirty&&!confirm("Yedek açılsın mı? Formdaki kaydedilmemiş değişiklikler kaybolacak."))return;
+     price(asPrice(data.price));cover(data.file);change(true);
+     tell("Yedek forma alındı. Kontrol ettikten sonra Taslağı kaydet düğmesine basın.");
+   }catch(error){tell(error.message==="edition"?"Yedek bu baskıya ait değil. Doğru baskıyı seçin.":"Yedek açılamadı. Formdaki bilgiler korunuyor.")}
+   finally{lock(false)}
+ }
  async function refresh(){
    if(dirty&&!confirm("Formdaki kaydedilmemiş değişikliklerden vazgeçip güncel taslağı açmak istiyor musunuz?"))return;
    lock(true);
@@ -195,6 +222,12 @@ function Draft({member,row,rows,dirty,change,busy,lock}){
      {file&&<button style={field} onClick={()=>{cover(null);change(true);tell("")}}>Katalog kapağına dön</button>}
      <p><button style={button} disabled={conflict||!dirty||value===null} onClick={()=>save(false)}>Taslağı kaydet</button>{" "}
      {version&&!conflict&&<button style={field} onClick={()=>save(true)}>Taslağı sil</button>}</p>
+     <details style={{marginBlock:14}}>
+       <summary style={{cursor:"pointer"}}>Kapak ve fiyat yedeği</summary>
+       <p>Dosya bu baskının formdaki fiyatını ve seçtiğiniz özel kapağı içerir. Yedeği açmak kayıtlı taslağı değiştirmez.</p>
+       <button type="button" style={field} disabled={!loaded||value===null} onClick={downloadBackup}>Yedeği indir</button>{" "}
+       <label>Yedeği aç <input type="file" style={{maxWidth:"100%"}} disabled={!loaded||conflict} accept=".kevserkapak" onChange={restore}/></label>
+     </details>
      <div role="status">{message}</div>
      {conflict&&<div role="alert" style={{padding:12,borderLeft:"4px solid #966217",background:"#ffedc7"}}>
        <p>Bu taslak başka bir sekmede değişti veya silindi. Formdaki bilgileriniz korunuyor. Kaydetmek için önce güncel durumu yükleyin.</p>

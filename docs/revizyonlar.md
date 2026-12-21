@@ -838,3 +838,7 @@ Yönetim rafı iki kataloğun kayıtlı taslaklarını birlikte açıyor. Kitap,
 ## 21 Aralık 2026 · Taslak oluşturmadan baskı bulma
 
 Kapak ve fiyat yönetiminde bütün baskılar için canlı arama eklendi. Kitap, yazar, dil, baskı kodu ve özgün veya çeviri bilgisi birlikte aranabiliyor. İlk altı sonuçta düzenlenen baskı ve kayıtlı taslaklar işaretli. Yazı girilmesi açık baskıyı değiştirmiyor. Başka bir sonuç seçildiğinde mevcut kaydedilmemiş değişiklik uyarısı geçerli. 385 test ile Chrome'daki yerel kayıt ve hesap ayrımı sınamaları geçti. Sonraki iş, deneme yöneticisinin fiyat ve kapak taslaklarını kayıtlı oldukları cihazda kaybetmemesi için mevcut yedekleme ve geri yükleme akışını kontrol etmek.
+
+## 21 Aralık 2026 · Baskıya özel kapak ve fiyat yedeği
+
+Yönetici formdaki fiyatı ve varsa özel kapağı tek .kevserkapak dosyasına indirebilir. Dosya hesap ve taslak sürümü taşımıyor. Yalnız aynı baskıda açılıyor. Kayıt için ayrıca Taslağı kaydet seçilmeli. 387 test geçti. Geçici Chrome profilinde örnek PNG ve fiyat geri açıldı, otomatik kayıt oluşmadı. Gerçek kataloğa aktarım yok. Sonraki iş, katalogda kaydedilmemiş formun sayfadan ayrılınca kaybolmaması için uyarıyı ve sekmeler arası çakışmada yedek alma yolunu sınamak.

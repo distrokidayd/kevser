@@ -168,3 +168,29 @@ export async function savedCard(member,row,read=catalogDraft){
    return checkDraft(row,saved);
  }catch{return null}
 }
+
+// One edition per portable file. No account, revision, path or source URL.
+function backupEdition(row){
+ if(!row?.id||!row.language)throw Error("edition");
+ return [row.sample?"popular":"classic",row.id,row.work_id??null,row.language,!!row.is_original,row.title,row.author];
+}
+export function catalogBackup(row,draft){
+ const {price,file}=checkDraft(row,draft);
+ const header=new TextEncoder().encode(JSON.stringify({format:"kevser-cover-1",edition:backupEdition(row),
+   price,mime:file?.type??null,size:file?.size??0}));
+ if(header.length>16384)throw Error("header");
+ const length=new DataView(new ArrayBuffer(4));
+ length.setUint32(0,header.length);
+ return new Blob([length,header,file??""],{type:"application/octet-stream"});
+}
+export async function restoreCatalogBackup(row,blob){
+ if(!(blob instanceof Blob)||blob.size<5)throw Error("format");
+ const length=new DataView(await blob.slice(0,4).arrayBuffer()).getUint32(0);
+ if(!length||length>16384||length+4>blob.size)throw Error("header");
+ const data=JSON.parse(await blob.slice(4,4+length).text());
+ if(data?.format!=="kevser-cover-1"||data.size!==blob.size-length-4||
+    (data.size===0?data.mime!==null:!["image/jpeg","image/png","image/webp"].includes(data.mime)))throw Error("format");
+ if(JSON.stringify(data.edition)!==JSON.stringify(backupEdition(row)))throw Error("edition");
+ const file=data.size?blob.slice(length+4,blob.size,data.mime):null;
+ return checkDraft(row,{price:data.price,file});
+}
