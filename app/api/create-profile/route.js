@@ -8,8 +8,8 @@ export async function POST(request) {
   if(previewSealsOnly(process.env))return Response.json({ok:false,error:"Denemede profil oluşturulmaz."},{status:409});
   try {
     if(process.env.VERCEL_ENV==="preview"){
-      const {userId}=await auth();
-      if(!explicitPreviewRequest(userId,await request.json().catch(()=>null)))
+      const {userId,sessionId}=await auth();
+      if(!explicitPreviewRequest(userId,await request.json().catch(()=>null),sessionId,request.headers.get("x-kevser-session")))
         return Response.json({ok:false,error:"Test hesabını yeniden doğrula."},{status:409});
       const row=previewProfile(userId,randomUUID());
       if(!row)return Response.json({ok:false,error:"Oturum gerekli."},{status:401});

@@ -823,3 +823,10 @@ Onay yalnızca incelenen liste için geçerli. Eser değiştirildiğinde eski li
 ## 21 Aralık 2026 · Seçim listesi yüklenemediğinde eser değiştirme
 
 Yönetici kaldırılan bir kitabın yerine başka bir eser seçebiliyor. Bir kitabın incelemesi geçici olarak yüklenemediğinde eser seçici açık kalıyor. Eksik liste onaylanamıyor. Boş katalog, kaldırılan eser ve geçici hata farklı açıklamalarla gösteriliyor. 383 test geçti. Sırada önizlemenin ana akışlarını son kullanıcı kararlarıyla topluca karşılaştırmak, gerçek bağlantı gerektirmeden yapılabilecek eksikleri ve karar bekleyen konuları ayırmak var.
+
+## 21 Aralık 2026 · Önizleme kapsamı ve oturum kontrolü
+
+- Profil açma önizlemede otomatik çalışmıyor. Açık istek aynı hesapla yeniden giriş yapıldığında da eski sekmeden kabul edilmiyor. Sunucu hesap ve oturum kimliğini karşılaştırıyor. Oturum kimliği profile kaydedilmiyor. 383 test geçti. Ayrı iki gerçek Clerk oturumu kullanılmadı.
+- Puanlar, mühür ağırlığı, nitelikli seçim, yanıt dizisi, öneri ve silme, kitap grubu, etkinlik ve Suhuf için yalıtılmış sınamalar mevcut. Bildirimlerin ve paylaşımın dış sistemlere teslimi sınanmadı. IFTTT tercihleri ve yapay teslim örnekleri gerçek bağlantı anlamına gelmiyor.
+- Klasiklerde mühür ve baskı akışı ile popüler kitapların yerel örnekleri ayrı. Yönetim panelindeki kapak ve fiyatlar yalnız tarayıcıda taslak. Bu nedenle değişiklikler başka cihazlara veya okurların kataloğuna yansımıyor. Site stüdyosunda yerel EPUB çalışmaları ile ayrı Studio aracının çevrimdışı seçim ve çeviri denemeleri de birbirinden ayrı.
+- Sonraki bağımsız iş, yöneticiye yerel kapak ve fiyat değişikliklerini iki katalogda bir arada inceletmek. Her baskının kimliği ve özgün klasiklerin ücretsiz kalması korunacak. Gerçek satış fiyatı veya katalog değişmeyecek. Canlı çeviri, mağaza, ödeme, bildirim, sosyal ağ ve alan adı bağlantıları bu çalışmanın dışında.

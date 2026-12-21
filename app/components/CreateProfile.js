@@ -1,6 +1,6 @@
 "use client";
 
-import { useUser } from "@clerk/nextjs";
+import { useAuth, useUser } from "@clerk/nextjs";
 import { useEffect, useState } from "react";
 
 export default function CreateProfile() {
@@ -25,11 +25,11 @@ export default function CreateProfile() {
 }
 
 export function PreviewProfile(){
- const {isLoaded,isSignedIn,user}=useUser();
- if(!isLoaded||!isSignedIn||!user)return null;
- return <TestAccount key={user.id} id={user.id}/>;
+ const {isLoaded,isSignedIn,userId,sessionId}=useAuth();
+ if(!isLoaded||!isSignedIn||!userId||!sessionId)return null;
+ return <TestAccount key={JSON.stringify([userId,sessionId])} id={userId} sessionId={sessionId}/>;
 }
-function TestAccount({id}){
+function TestAccount({id,sessionId}){
  const [state,set]=useState("loading");
  useEffect(()=>{
    const controller=new AbortController();
@@ -45,7 +45,7 @@ function TestAccount({id}){
  async function create(){
    set("saving");
    try{
-     const r=await fetch("/api/create-profile",{method:"POST",headers:{"Content-Type":"application/json"},
+     const r=await fetch("/api/create-profile",{method:"POST",headers:{"Content-Type":"application/json","x-kevser-session":sessionId},
        body:JSON.stringify({action:"create-test-profile",account:id})});
      const d=await r.json();
      if(d.previewStatus==="ineligible")return set("ineligible");
@@ -55,7 +55,7 @@ function TestAccount({id}){
  return <aside style={{background:"#fff5de",color:"#173843",padding:"14px 5%"}} aria-live="polite">
    <strong>Korumalı önizleme · </strong>
    {state==="ready"?"Deneme profilin hazır. Yalnızca örnek bilgiler kullan.":
-    state==="new"?<>Yalnızca test hesabıyla devam et. Oturum kimliğin ve rastgele bir takma ad kaydedilir. Adın ve e-posta adresin aktarılmaz.{" "}
+    state==="new"?<>Yalnızca test hesabıyla devam et. Hesap kimliğin ve rastgele bir takma ad kaydedilir. Adın ve e-posta adresin aktarılmaz.{" "}
     <button type="button" onClick={create}>Deneme profili oluştur</button></>:
     state==="ineligible"?"Mevcut profil deneme işlemlerine uygun değil. Kayıt değiştirilmedi. Ayrı bir test hesabıyla giriş yap.":
     state==="error"?"Profil doğrulanamadı. Oturumunu kontrol edip sayfayı yenile.":

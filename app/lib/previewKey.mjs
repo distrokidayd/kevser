@@ -14,7 +14,8 @@ export function previewProfile(userId,aliasId){
  return {id:userId,email:null,username:"Deneme-"+aliasId.slice(0,8)};
 }
 
-export function explicitPreviewRequest(userId,input){
+export function explicitPreviewRequest(userId,input,sessionId,requestedSession){
+ if(typeof sessionId!=="string"||!sessionId.trim()||sessionId!==requestedSession)return false;
  return typeof userId==="string"&&!!userId.trim()&&input?.action==="create-test-profile"&&input.account===userId;
 }
 

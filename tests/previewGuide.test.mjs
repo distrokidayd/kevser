@@ -58,11 +58,13 @@ test("Test profiles keep the session subject but do not import name or email",()
 import {explicitPreviewRequest} from "../app/lib/previewKey.mjs";
 test("Preview profile creation requires an explicit request for the active session",()=>{
  const body={account:"test-a",action:"create-test-profile"};
- assert.equal(explicitPreviewRequest("test-a",body),true);
+ for(const [session,expected] of [["new","old"],["new",null],[null,null],["",""],["  ","  "],[undefined,undefined]])
+   assert.equal(explicitPreviewRequest("test-a",body,session,expected),false);
+ assert.equal(explicitPreviewRequest("test-a",body,"current","current"),true);
  for(const input of [null,{}, {account:"test-a"}, {...body,action:"other"}])
-   assert.equal(explicitPreviewRequest("test-a",input),false);
- assert.equal(explicitPreviewRequest("test-b",body),false);
- assert.equal(explicitPreviewRequest(null,body),false);
+   assert.equal(explicitPreviewRequest("test-a",input,"current","current"),false);
+ assert.equal(explicitPreviewRequest("test-b",body,"current","current"),false);
+ assert.equal(explicitPreviewRequest(null,body,"current","current"),false);
 });
 
 import {needsTestProfile} from "../app/lib/sealPreview.mjs";
