@@ -152,10 +152,15 @@ function SelectionReview({sessionId}){
       {!data.readOnly&&<button disabled={busy||!changed||conflicts.length>0}>Seçim ayarlarını kaydet</button>}
     </form>
     <p role="status">{notice}</p>
-    {r && <>
-      <label>Eser <select disabled={busy} value={data.selected} onChange={e=>{setNotice("");setApproval(null);setData(null);setSlug(e.target.value)}}>
+    {data.books.length>0&&<label>Eser <select disabled={busy} value={data.issue==="missing"?"":data.selected} onChange={e=>{setNotice("");setApproval(null);setData(null);setSlug(e.target.value)}}>
+        {data.issue==="missing"&&<option disabled value="">Başka bir eser seçin</option>}
         {data.books.map(book=><option key={book.slug} value={book.slug}>{book.author} — {book.title}</option>)}
-      </select></label>
+      </select></label>}
+    {!r&&<p role="status">
+      {data.issue==="empty"?"Katalogda henüz eser yok.":data.issue==="missing"?"Seçtiğiniz eser artık listede yok. Başka bir eser seçebilirsiniz.":"Bu eserin seçim listesi yüklenemedi. Başka bir eser seçebilir veya tekrar deneyebilirsiniz."}{" "}
+      <button type="button" disabled={busy} onClick={()=>setRevision(n=>n+1)}>Listeyi yenile</button>
+    </p>}
+    {r && <>
       <details style={{marginBlock:16,padding:14,background:"#f5f1e7",borderRadius:10}}>
         <summary style={{cursor:"pointer"}}>Geçmiş baskıların seçim kayıtları {data.history && "("+data.history.length+")"}</summary>
         {!data.history?<p>Kayıtlar yüklenemedi. <button disabled={busy} onClick={()=>setRevision(n=>n+1)}>Yeniden dene</button></p>:

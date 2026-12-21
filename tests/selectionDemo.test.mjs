@@ -78,3 +78,26 @@ test("Baskı onayı yalnız istenen kitabın tam ve sürümlü seçimine açıl�
  for(const change of [{version:null},{edition:1},{remaining:1},{places:21},{selected:[]},{selected:round.selected.slice(1)}])
    assert.equal(canConfirmRound({...snapshot,round:{...round,...change}},"rubailer"),false);
 });
+
+import {loadSelectionBook} from "../app/lib/roundImpact.mjs";
+test("Kaldırılan kitap yerine başka bir baskı kendiliğinden açılmaz",async()=>{
+ const books=[{slug:"devlet"},{slug:"rubailer"}];
+ const seen=[];
+ const read=slug=>{seen.push(slug);return {data:{selected:[],excluded:[]}}};
+ assert.deepEqual(await loadSelectionBook(books,"eski",read),{selected:"eski",round:null,issue:"missing"});
+ assert.equal((await loadSelectionBook([],"",read)).issue,"empty");
+ assert.deepEqual(seen,[]);
+ assert.equal((await loadSelectionBook(books,"",read)).selected,"devlet");
+ assert.equal((await loadSelectionBook(books,"rubailer",read)).issue,null);
+ assert.deepEqual(seen,["devlet","rubailer"]);
+});
+test("Yüklenemeyen seçim onaylanmaz ve diğer kitaplar erişilebilir kalır",async()=>{
+ const books=[{slug:"a"},{slug:"b"}];
+ for(const read of [()=>({data:null}),()=>({data:{}}),()=>({error:true,data:{selected:[],excluded:[]}}),()=>Promise.reject(Error())]){
+   const result=await loadSelectionBook(books,"a",read);
+   assert.equal(result.issue,"unavailable");
+   assert.equal(result.round,null);
+   assert.equal(canConfirmRound({...result,readOnly:false},"a"),false);
+ }
+ assert.equal((await loadSelectionBook(books,"b",()=>({data:{selected:[],excluded:[]}}))).issue,null);
+});

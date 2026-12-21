@@ -73,3 +73,17 @@ export function canConfirmRound(snapshot,requested){
    typeof round.version==="string"&&round.version.length>0&&Array.isArray(round.selected)&&
    round.selected.length>0&&round.places===round.selected.length;
 }
+
+export async function loadSelectionBook(books,requested,review){
+ const selected=requested||books[0]?.slug||"";
+ const book=books.find(item=>item.slug===selected);
+ if(!book)return {selected,round:null,issue:books.length?"missing":"empty"};
+ try{
+   const {data,error}=await review(selected);
+   if(!error&&data&&Array.isArray(data.selected)&&Array.isArray(data.excluded))
+     return {selected,book,round:data,issue:null};
+ }catch{
+   // Keep the catalog usable even when a single review cannot be loaded.
+ }
+ return {selected,book,round:null,issue:"unavailable"};
+}

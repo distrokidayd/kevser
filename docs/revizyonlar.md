@@ -819,3 +819,7 @@ Kevser önizlemesindeki inceleme ve kayıt işlevleri önceki sürümle eşleşt
 ## 21 Aralık 2026 · Eser değişiminde baskı onayı
 
 Onay yalnızca incelenen liste için geçerli. Eser değiştirildiğinde eski liste hemen kaldırılıyor ve panel kapanınca onay temizleniyor. Farklı bir kitaba ait yanıt, eksik liste veya sürümü bulunmayan seçim kaydedilemiyor. Katkı satırları kitap, baskı ve seçim sürümü değiştiğinde yeniden oluşturuluyor. 381 test, temiz kurulum ve yükseltme geçti. Yalıtılmış 40 adaylı örnekte 20 katkılık seçim doğru eser için doğrulandı. Sırada yönetim ekranında açılmayan veya kaldırılmış bir kitabın tekrar deneme döngüsünden çıkabilmesini sağlamak var.
+
+## 21 Aralık 2026 · Seçim listesi yüklenemediğinde eser değiştirme
+
+Yönetici kaldırılan bir kitabın yerine başka bir eser seçebiliyor. Bir kitabın incelemesi geçici olarak yüklenemediğinde eser seçici açık kalıyor. Eksik liste onaylanamıyor. Boş katalog, kaldırılan eser ve geçici hata farklı açıklamalarla gösteriliyor. 383 test geçti. Sırada önizlemenin ana akışlarını son kullanıcı kararlarıyla topluca karşılaştırmak, gerçek bağlantı gerektirmeden yapılabilecek eksikleri ve karar bekleyen konuları ayırmak var.

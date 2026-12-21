@@ -1,4 +1,4 @@
-import {matchesSelectionSession} from "../../../lib/roundImpact.mjs";
+import {matchesSelectionSession,loadSelectionBook} from "../../../lib/roundImpact.mjs";
 import {replyMediaEnabled} from "../../../lib/replyMedia.mjs";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../../lib/classicServer";
@@ -20,17 +20,14 @@ export async function GET(request){
   if(error)return fail(503);
   const books=await db.from("books").select("id,title,author,slug").order("title");
   if(books.error)return fail(503);
-  const selected=slug||books.data[0]?.slug;
-  if(selected && !books.data.some(book=>book.slug===selected))return fail(404);
-  const round=selected?await db.rpc("review_book_round",{p_slug:selected}):{data:null};
-  if(round.error)return fail(503);
-  const book=books.data.find(item=>item.slug===selected);
-  const history=book?await db.from("book_selection_rounds")
+  const {selected,book,round,issue}=await loadSelectionBook(books.data,slug,
+    selected=>db.rpc("review_book_round",{p_slug:selected}));
+  const history=round&&book?await db.from("book_selection_rounds")
     .select("edition,threshold,carried,published_at,selection_mean,cutoff,book_selection_entries(count)")
     .eq("book_id",book.id).order("edition",{ascending:false}):{data:[]};
   const readOnly=previewSealsOnly(process.env);
   const mediaEnabled=process.env.VERCEL_ENV==="preview"&&!readOnly;
-  return Response.json({readOnly,mediaEnabled,replyPlayback:mediaEnabled&&replyMediaEnabled(process.env),policy,books:books.data,selected,round:round.data,history:history.error?null:history.data},
+  return Response.json({readOnly,mediaEnabled,replyPlayback:mediaEnabled&&replyMediaEnabled(process.env),policy,books:books.data,selected,round,issue,history:history.error?null:history.data},
     {headers:{"Cache-Control":"private, no-store"}});
 }
 export async function POST(request){
