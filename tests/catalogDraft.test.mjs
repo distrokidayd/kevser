@@ -70,3 +70,20 @@ test("Tüm taslaklar iki kataloğu birlikte arar ve aynı eserin baskılarını 
  assert.deepEqual(find("Ekin","classic"),[]);
  assert.deepEqual(find("p-2"),[]);
 });
+
+import {catalogMatches} from "../app/lib/catalogDraft.mjs";
+test("Yönetici taslaksız baskıyı dil, yazar ve kodla bulur, rafın kapsamı değişmez",()=>{
+ const originals=[
+  {id:"246-fa",title:"Rubailer",author:"Ömer Hayyam",is_original:true,language:"fa"},
+  {id:"246-en",title:"Rubailer",author:"Ömer Hayyam",language:"en"},
+  {id:"p1",title:"Kıyıda Bir Ev",author:"Ekin Tuna",sample:true,language:"tr"}
+ ];
+ const names={fa:"Farsça",en:"İngilizce",tr:"Türkçe"};
+ const ids=new Set(["246-fa"]);
+ assert.deepEqual(catalogMatches(originals,"omer RUB ingilizce",names),[originals[1]]);
+ assert.deepEqual(catalogMatches(originals,"246-fa özgün",names),[originals[0]]);
+ assert.deepEqual(catalogMatches(originals,"kiyida tuna",names),[originals[2]]);
+ assert.deepEqual(catalogMatches(originals,"",names),originals);
+ assert.deepEqual(catalogMatches(originals,"bilinmeyen",names),[]);
+ assert.equal(draftShelfPage(originals,ids,"all",0,"ingilizce",names).total,0);
+});

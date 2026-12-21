@@ -144,14 +144,18 @@ export async function draftChanged(member,row,version){
 function catalogText(value){
  return String(value??"").toLocaleLowerCase("tr").normalize("NFD").replace(/\p{M}/gu,"").replaceAll("ı","i");
 }
-export function draftShelfPage(rows,ids,group,index,query="",names={}){
+export function catalogMatches(rows,query="",names={},group="all"){
  const words=catalogText(query).split(/\s+/).filter(Boolean);
- const matches=rows.filter(row=>{
-   if(!ids.has(row.id)||(group!=="all"&&group!==(row.sample?"popular":"classic")))return false;
+ return rows.filter(row=>{
+   if(group!=="all"&&group!==(row.sample?"popular":"classic"))return false;
    if(!words.length)return true;
    const text=catalogText([adminEditionLabel(row,names),row.language].join(" "));
    return words.every(word=>text.includes(word));
  });
+}
+
+export function draftShelfPage(rows,ids,group,index,query="",names={}){
+ const matches=catalogMatches(rows.filter(row=>ids.has(row.id)),query,names,group);
  const pages=Math.ceil(matches.length/8);
  const page=Math.max(0,Math.min(index,pages-1));
  return {page,pages,total:matches.length,rows:matches.slice(page*8,page*8+8)};

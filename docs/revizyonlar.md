@@ -834,3 +834,7 @@ Yönetici kaldırılan bir kitabın yerine başka bir eser seçebiliyor. Bir kit
 ## 21 Aralık 2026 · İki kataloğun taslaklarını karşılaştırma
 
 Yönetim rafı iki kataloğun kayıtlı taslaklarını birlikte açıyor. Kitap, yazar, dil ve baskı kodu aynı alanda aranabiliyor. Klasiklerin özgün ve çeviri baskıları ayrı, popüler taslaklar örnek olarak işaretli. Kartta mevcut fiyat ile önerilen fiyat ve kapak değişikliği görünüyor. Bu değişiklikler yalnız tarayıcıdaki yönetici taslaklarına ait. 384 test geçti. Geçici Chrome profilinde kapak, fiyat, hesap ayrımı ve eşzamanlı kaydetme kontrolleri geçti. Sırada yöneticinin henüz taslağı olmayan baskıları da uzun listede kitap, dil ve yazarla bulabilmesini sağlamak var.
+
+## 21 Aralık 2026 · Taslak oluşturmadan baskı bulma
+
+Kapak ve fiyat yönetiminde bütün baskılar için canlı arama eklendi. Kitap, yazar, dil, baskı kodu ve özgün veya çeviri bilgisi birlikte aranabiliyor. İlk altı sonuçta düzenlenen baskı ve kayıtlı taslaklar işaretli. Yazı girilmesi açık baskıyı değiştirmiyor. Başka bir sonuç seçildiğinde mevcut kaydedilmemiş değişiklik uyarısı geçerli. 385 test ile Chrome'daki yerel kayıt ve hesap ayrımı sınamaları geçti. Sonraki iş, deneme yöneticisinin fiyat ve kapak taslaklarını kayıtlı oldukları cihazda kaybetmemesi için mevcut yedekleme ve geri yükleme akışını kontrol etmek.
