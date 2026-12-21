@@ -46,3 +46,41 @@ export function replyReading(reply,contributionId,target,names){
    typeof r.translated_content==="string"&&r.translated_content.trim());
  return matches.length===1?{source,to,text:matches[0].translated_content}:original;
 }
+
+// Input must already be projected by visibleThread. No provider or network access.
+// The local cache receives only identifiers for the requested language.
+export async function withReplyReadings(visible,target,names,readLocal){
+ const to=languageCode(target,names);
+ const pending=new Map();
+ const copy=visible.map(thread=>{
+   const contribution=thread.contribution_id;
+   const rows=thread.discussion_replies||[];
+   const roots=new Set(rows.filter(r=>!r.root_reply_id&&(r.status==="active"||r.withdrawn)).map(r=>r.id));
+   const replies=rows.map(({readings,...row})=>{
+     const source=languageCode(row.language,names);
+     if(!to||!source||source===to||!contribution||!row.id||row.status!=="active"||
+       row.media||row.withdrawn||typeof row.content!=="string"||!row.content.trim()||
+       (row.root_reply_id&&!roots.has(row.root_reply_id)))return row;
+     // Ambiguous identities cannot be attributed to a specific visible reply.
+     pending.set(row.id,pending.has(row.id)?null:{row,contribution});
+     return row;
+   });
+   return {...thread,discussion_replies:replies};
+ });
+ const ids=[...pending.keys()].filter(id=>pending.get(id));
+ for(let start=0;start<ids.length;start+=75){
+   const batch=ids.slice(start,start+75);
+   const byId=new Map(batch.map(id=>[id,[]]));
+   let records;
+   try{records=await readLocal(batch,to)}catch{continue}
+   if(!Array.isArray(records))continue;
+   for(const item of records)byId.get(item?.reply_id)?.push(item);
+   for(const [id,readings] of byId){
+     const {row,contribution}=pending.get(id);
+     const {source,text}=replyReading({...row,readings},contribution,to,names);
+     if(text)row.readings=[{reply_id:id,contribution_id:contribution,root_reply_id:row.root_reply_id??null,
+       original_content:row.content,source_language:source,target_language:to,translated_content:text}];
+   }
+ }
+ return copy;
+}

@@ -60,3 +60,44 @@ test("Ana yanıt ve devam aynı metni taşısa da yalnız kendi çevirilerini g�
    {root_reply_id:"wrong"},{readings:[reading,reading]},{readings:[{...reading,reply_id:undefined}]}])
    assert.equal(read({...group,...patch}),null);
 });
+
+import {withReplyReadings} from "../app/lib/readingLanguage.mjs";
+test("Yalnız görünür etkin yazıların kimlikleri yerel çeviri aramasına girer",async()=>{
+ const base={status:"active",user_id:"owner",reply_language:"tr",content:"Gül"};
+ const input=visibleThread({contribution_id:"m",discussion_replies:[
+   {...base,id:"first"},{...base,id:"child",root_reply_id:"first"},
+   {...base,id:"blocked",status:"suspended"},{...base,id:"media",media_kind:"video"},
+   {...base,id:"removed",status:"withdrawn"},{...base,id:"same",reply_language:"en"},
+   {...base,id:"lost",root_reply_id:"missing"}
+ ]},"owner");
+ const record={contribution_id:"m",source_language:"tr",target_language:"English",
+   original_content:"Gül",translated_content:"Rose",secret:"internal",root_reply_id:null};
+ const [output]=await withReplyReadings([input],"English",names,async(ids,lang)=>{
+   assert.deepEqual(ids,["first","child"]);
+   assert.equal(lang,"en");
+   return [{...record,reply_id:"first"},{...record,reply_id:"child",root_reply_id:"other"},
+     {...record,reply_id:"blocked"},{...record,reply_id:"first",contribution_id:"other"}];
+ });
+ const [first,...others]=output.discussion_replies;
+ assert.equal(replyReading(first,"m","English",names).text,"Rose");
+ assert.equal("secret" in first.readings[0],false);
+ assert.ok(others.every(r=>!r.readings));
+ assert.ok(input.discussion_replies.every(r=>!r.readings));
+ const requested=[];
+ const [changed]=await withReplyReadings([output],"Türkçe",names,ids=>{requested.push(...ids);return []});
+ assert.deepEqual(requested,["same"]);
+ assert.ok(changed.discussion_replies.every(r=>!r.readings));
+});
+test("Bir grup okunamazsa özgün yanıtlar kalır ve sonraki grup işlenir",async()=>{
+ const rows=Array.from({length:76},(_,i)=>({id:"r"+i,status:"active",language:"tr",content:"Gül"}));
+ const sizes=[];
+ const [result]=await withReplyReadings([{contribution_id:"m",discussion_replies:rows}],"en",names,async ids=>{
+   sizes.push(ids.length);
+   if(ids.length===75)throw Error("unavailable");
+   return [{reply_id:"r75",contribution_id:"m",source_language:"tr",target_language:"en",
+     original_content:"Gül",translated_content:"Rose",root_reply_id:null}];
+ });
+ assert.deepEqual(sizes,[75,1]);
+ assert.equal(result.discussion_replies[0].content,"Gül");
+ assert.equal(result.discussion_replies[75].readings[0].translated_content,"Rose");
+});

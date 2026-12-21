@@ -906,3 +906,7 @@ Misafir, kısa yorumunu ve okuma ekranından aldığı bölümü Yazı formuna a
 ## 21 Aralık 2026 · Yanıt çevirisi için çevrimdışı okuma denemesi
 
 bd51c11 önizlemesi hazır. Yanıt özeti, büyütülmüş yanıt ve dizideki devam metinleri için özgün metne dönme denetimi hazırlandı. Yapay örnekte aynı metni taşıyan iki yanıtta farklı çevirilerin doğru yanıt, kök, ana katkı, dil ve içerikle eşleşmesi sınandı. Yinelenen veya eski metin, askı ve medya durumunda özgün görünüm korunuyor. 408 test geçti. Gerçek çeviri kaynağı bağlı değil. Sunucu henüz yanıt çevirisi göndermediği için okur özgün metni görür. Sonraki adım, görünür yanıtlarla sınırlı toplu eşleştirmeyi yapay verilerle denemek. Ortak günlük değişmedi.
+
+## 21 Aralık 2026 · Görünür yanıtlarla sınırlı çeviri eşleştirmesi
+
+219e557 önizlemesi doğrulandı. Çevrimdışı örnekte yalnız etkin, görünür, farklı dildeki yazılı yanıt kimlikleri 75’li gruplar halinde işlendi. Dil değişince önceki çeviri temizleniyor. Bir grupta hata olursa özgün metin korunuyor. 410 test geçti. Gerçek veriye veya çeviri sağlayıcısına bağlanılmadı. Günlükte yeni ileti yok. Sırada kitap tartışma ekranında oturum değişirken kişiye özel yanıt, itiraz ve takip bilgilerinin temizlenmesini denetlemek var.
