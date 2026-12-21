@@ -842,3 +842,7 @@ Kapak ve fiyat yönetiminde bütün baskılar için canlı arama eklendi. Kitap,
 ## 21 Aralık 2026 · Baskıya özel kapak ve fiyat yedeği
 
 Yönetici formdaki fiyatı ve varsa özel kapağı tek .kevserkapak dosyasına indirebilir. Dosya hesap ve taslak sürümü taşımıyor. Yalnız aynı baskıda açılıyor. Kayıt için ayrıca Taslağı kaydet seçilmeli. 387 test geçti. Geçici Chrome profilinde örnek PNG ve fiyat geri açıldı, otomatik kayıt oluşmadı. Gerçek kataloğa aktarım yok. Sonraki iş, katalogda kaydedilmemiş formun sayfadan ayrılınca kaybolmaması için uyarıyı ve sekmeler arası çakışmada yedek alma yolunu sınamak.
+
+## 21 Aralık 2026 · Türkçe yönetim sayfasında katalog
+
+Katalog düzenleyicisi eski yönetim sayfasındaydı. Dil yönlendirmesiyle açılan /tr/admin ekranına da yönetici doğrulamasından sonra Kitap yönetimi bölümü eklendi. Bölümü açmadan katalog sorgulanmıyor. Panel kapanıp açıldığında form korunuyor. Kaydedilmemiş değişiklik varken tarayıcıdan ayrılma uyarısı isteniyor. Başka sekmede yapılan kayıtla çakışmada form ayrıca yedeklenebiliyor. Chrome sınamasında çakışan kopyanın yedeği son kaydı değiştirmedi. 387 test geçti. Gerçek yönetici oturumuyla giriş yapılmadı. Sonraki iş, yöneticiye katalog erişimini yayıncı başvurularının başarılı yüklenmesine bağımlı olmadan doğrulamak.

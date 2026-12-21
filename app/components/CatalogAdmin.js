@@ -5,7 +5,7 @@ import books from "../lib/klasikler.json";
 import samples from "../lib/popularSamples.json";
 import {languageNames,priceText} from "../lib/classicLabels";
 import shelf from "./illustrated.module.css";
-import {catalogBackup,restoreCatalogBackup,catalogMatches,draftShelfPage,savedCard,watchCatalog,draftChanged,savedCatalogIds,previewShelf,adminEditionLabel,catalogRows,editablePrice,amount,catalogDraft,checkDraft} from "../lib/catalogDraft.mjs";
+import {protectCatalogDraft,catalogBackup,restoreCatalogBackup,catalogMatches,draftShelfPage,savedCard,watchCatalog,draftChanged,savedCatalogIds,previewShelf,adminEditionLabel,catalogRows,editablePrice,amount,catalogDraft,checkDraft} from "../lib/catalogDraft.mjs";
 import {Cover} from "./IllustratedCatalog";
 
 const field={padding:10,maxWidth:"100%",borderRadius:8,color:"#0f3641",background:"#fff",border:"1px solid #9fafa9"};
@@ -99,6 +99,7 @@ function Draft({member,row,rows,dirty,change,busy,lock}){
  const [version,mark]=useState(null),[conflict,stale]=useState(false);
  const value=amount(row,input);
  const [loaded,ready]=useState(false);
+ useEffect(()=>protectCatalogDraft(window,dirty),[dirty]);
  useEffect(()=>{
    if(!loaded||busy||conflict)return;
    let generation=0;
@@ -231,6 +232,7 @@ function Draft({member,row,rows,dirty,change,busy,lock}){
      <div role="status">{message}</div>
      {conflict&&<div role="alert" style={{padding:12,borderLeft:"4px solid #966217",background:"#ffedc7"}}>
        <p>Bu taslak başka bir sekmede değişti veya silindi. Formdaki bilgileriniz korunuyor. Kaydetmek için önce güncel durumu yükleyin.</p>
+       {dirty&&<button type="button" disabled={value===null} style={button} onClick={downloadBackup}>Formdaki değişiklikleri yedekle</button>}{" "}
        <button type="button" style={field} onClick={refresh}>Güncel durumu yükle</button>
      </div>}
    </fieldset>

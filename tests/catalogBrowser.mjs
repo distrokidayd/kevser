@@ -11,7 +11,7 @@ const moduleFile=readFileSync("app/lib/catalogDraft.mjs");
 const library=readFileSync("app/lib/popularLibrary.mjs");
 const page=`<!doctype html><meta charset="utf-8"><body><output></output>
 <script async src="/hold"></script><script type="module">
-import {catalogBackup,restoreCatalogBackup,catalogDraft,draftKey,savedCatalogIds,watchCatalog,draftChanged,savedCard,previewShelf} from "/draft";
+import {protectCatalogDraft,catalogBackup,restoreCatalogBackup,catalogDraft,draftKey,savedCatalogIds,watchCatalog,draftChanged,savedCard,previewShelf} from "/draft";
 function check(value,message){if(!value)throw Error(message)}
 async function conflict(operation){
  try{await operation}catch(err){if(err.message==="draft-conflict")return;throw err}
@@ -72,6 +72,15 @@ try{
  check(results.filter(r=>r.status==="fulfilled").length===1,"concurrent save");
  check(results.some(r=>r.reason?.message==="draft-conflict"),"race not reported");
  const latest=await read();
+ const leaving=()=>window.dispatchEvent(new Event("beforeunload",{cancelable:true}));
+ protectCatalogDraft(window,false);
+ check(leaving(),"clean form blocked");
+ const removeGuard=protectCatalogDraft(window,true);
+ check(!leaving(),"dirty form not protected");
+ const loser=latest.price===1200?1500:1200;
+ const recovered=await restoreCatalogBackup(row,catalogBackup(row,{price:loser,file}));
+ check(recovered.price===loser&&(await read()).price===latest.price,"conflict backup");
+ removeGuard();check(leaving(),"lingering draft guard");
  check(await draftChanged(member,row,first.version),"changed in another tab");
  await conflict(catalogDraft(member,row,null,first.version));
  check((await read()).version===latest.version,"stale deletion");

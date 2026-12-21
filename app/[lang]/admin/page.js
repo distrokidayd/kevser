@@ -1,6 +1,7 @@
 "use client";
 import PublisherReview from "../../components/PublisherReview";
 import AgreementEditor from "../../components/AgreementEditor";
+import CatalogAdmin from "../../components/CatalogAdmin";
 import SelectionAdmin from "../../components/SelectionAdmin";
 import ReportReview from "../../components/ReportReview";
 import SealIssuer from "../../components/SealIssuer";
@@ -18,6 +19,8 @@ export default function AdminPage() {
   return <AdminWorkspace key={userId} userId={userId}/>;
 }
 function AdminWorkspace({userId,trial=false}) {
+  const [catalog,enableCatalog]=useState(false);
+  const [opened,openCatalog]=useState(false);
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error,setError]=useState("");
@@ -32,7 +35,9 @@ function AdminWorkspace({userId,trial=false}) {
       setError("");
       const res=await fetch("/api/admin/publisher-applications",{cache:"no-store",headers:{"x-kevser-member":userId}});
       const data=await res.json();
+      if(res.status===401||res.status===403||res.status===409)enableCatalog(false);
       if(!res.ok||!data.success)throw Error();
+      enableCatalog(data.catalogPreview===true);
       setApplications(data.applications||[]);
     }catch{
       setApplications([]);
@@ -82,6 +87,10 @@ function AdminWorkspace({userId,trial=false}) {
         </button>
       </section>
 
+      {catalog&&<details style={{marginBlock:18}} onToggle={event=>{if(event.currentTarget.open)openCatalog(true)}}>
+        <summary style={{cursor:"pointer",padding:14,color:"#153931",background:"#fff5dd",borderRadius:10}}>Kitap yönetimi · Kapak ve fiyat taslakları</summary>
+        {opened&&<CatalogAdmin/>}
+      </details>}
       <section style={styles.content}>
         {loading && <p style={styles.muted}>Başvurular yükleniyor...</p>}
 

@@ -194,3 +194,13 @@ export async function restoreCatalogBackup(row,blob){
  const file=data.size?blob.slice(length+4,blob.size,data.mime):null;
  return checkDraft(row,{price:data.price,file});
 }
+
+export function protectCatalogDraft(win,dirty){
+ if(!dirty)return;
+ function warn(event){
+   event.preventDefault();
+   event.returnValue="";
+ }
+ win.addEventListener("beforeunload",warn);
+ return ()=>win.removeEventListener("beforeunload",warn);
+}

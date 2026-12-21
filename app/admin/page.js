@@ -22,6 +22,7 @@ function MemberPanel({userId}) {
   const [applicationsLoading, setApplicationsLoading] = useState(false);
 
   const [applicationError,setApplicationError]=useState("");
+  const [catalogOpened,openCatalog]=useState(false);
   const [editorOpened,openEditor]=useState(false);
 
   const loadApplications = async () => {
@@ -75,7 +76,7 @@ function MemberPanel({userId}) {
           İtirazlar
         </button>
 
-        <button style={activeTab === "books" ? styles.activeTab : styles.tab} onClick={() => setActiveTab("books")}>
+        <button style={activeTab === "books" ? styles.activeTab : styles.tab} onClick={() => {openCatalog(true);setActiveTab("books")}}>
           Kitap Yönetimi
         </button>
 
@@ -164,8 +165,8 @@ function MemberPanel({userId}) {
       {activeTab === "reports" && <ReportReview key="reports" expanded/>}
       {activeTab === "appeals" && <ReportReview key="appeals" expanded appealsOnly/>}
 
-      {activeTab === "books" && (
-        <section style={styles.card}>
+      {catalogOpened && (
+        <section hidden={activeTab!=="books"} style={styles.card}>
           <h2 style={styles.sectionTitle}>Kitap Yönetimi</h2>
           <CatalogAdmin/>
         </section>
