@@ -878,3 +878,7 @@ Baskı veya deneme modu değiştiğinde düzenleyici yeniden açılır. Oturum d
 ## 21 Aralık 2026 · Misafir okurun alıntı önizlemesi
 
 Misafir, kısa yorumunu ve okuma ekranından aldığı bölümü Yazı formuna açıkça kopyalayabilir. İşlem sürüm kaydetmez ve paylaşım yapmaz. Formda yazı varsa değiştirmeden önce sorulur. Üyelerin ayrı sürüme kaydetme yolu korunur. 398 test geçti. Geçici Chrome profilinde alıntı, bölüm bilgisi, değişimi reddetme ve üye taslaklarına dokunulmaması sınandı. Önceki f4fcc7b dağıtımı oluşmadı. Sonraki kontrol, etkin medya sekmesinde bekleyen kopyayı kaybetmeden Yazı sekmesine geçiş.
+
+## 21 Aralık 2026 · Studio K03 · Teslim öncesi askı
+
+Önceki df7df1f önizlemesi hazır. Studio askı ilk paketten önce gelirse yeni onay ve sürümün site tarafından doğrulanmasını sordu. Çevrimdışı denemede sitenin gönderilmemiş paketleri de içeren geçmişi kullanıldı. Aynı baskının en yüksek sürümünü aşan seçim, farklı olay ve yeni onay kimliği, askı kaldırma kararı ve onaylanan içerikle tam eşleşme aranıyor. İzin iptaline bu yol uygulanmıyor. Eksik geçmişte manuel inceleme gerekiyor. 400 test geçti ve günlüğe yanıt verildi. Kalıcı olay geçmişi ve dış aktarım etkinleştirilmedi. Sırada misafir alıntısının medya sekmesinde bekletilmesi ve seçim geçmişinin yerel denetimi var.

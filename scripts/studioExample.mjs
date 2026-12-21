@@ -175,3 +175,38 @@ export function selectionImpact(scope,manifests,source,type){
  }
  return {reviewRequired,notice:affectedSelectionIds.length?{type,affectedSelectionIds}:null};
 }
+
+// Offline preflight. The site retains every issued selection, including undelivered ones.
+// The clearance is a separate site-side decision made AFTER reviewing the suspension.
+export function checkReselection(history,notice,clearance,candidate){
+ const id=v=>typeof v==="string"&&v.trim()===v&&v.length>0;
+ const sameWork=row=>["publisherId","workId","translationId"].every(k=>id(notice?.[k])&&row?.[k]===notice[k]);
+ if(notice?.type==="permission.revoked")throw Error("PERMISSION_REVOKED");
+ if(notice?.type!=="selection.suspended"||!id(notice.eventId)||!sameWork(candidate)||!id(candidate.editionId))throw Error("INVALID_SCOPE");
+ const affected=notice.affectedSelectionIds;
+ if(!Array.isArray(affected)||!affected.length||new Set(affected).size!==affected.length||!affected.every(id))throw Error("INVALID_SELECTION");
+ const scoped=history.filter(sameWork);
+ const prior=scoped.filter(row=>row.editionId===candidate.editionId);
+ if(!affected.every(key=>scoped.filter(r=>r.eventId===key).length===1)||
+    !prior.some(r=>affected.includes(r.eventId))||
+    prior.some(r=>!id(r.eventId)||!id(r.approval?.id)||!Number.isSafeInteger(r.selectionVersion)||r.selectionVersion<1))
+   throw Error("REVIEW_REQUIRED");
+ if(!id(candidate.eventId)||candidate.eventId===notice.eventId||scoped.some(r=>r.eventId===candidate.eventId))throw Error("STALE_EVENT");
+ if(!Number.isSafeInteger(candidate.selectionVersion)||prior.some(r=>candidate.selectionVersion<=r.selectionVersion))throw Error("STALE_VERSION");
+ if(!id(candidate.approval?.id)||scoped.some(r=>r.approval?.id===candidate.approval.id)||
+    candidate.approval.scope!=="draft-only"||candidate.approval.publish!==false||
+    clearance?.suspensionId!==notice.eventId||clearance?.restored!==true||
+    !isDeepStrictEqual(clearance.approvedSelection,candidate))throw Error("NEW_APPROVAL_REQUIRED");
+ return {eventId:candidate.eventId,selectionVersion:candidate.selectionVersion,publish:false};
+}
+
+export function selectionNotice(scope,manifests,source,type,eventId){
+ const impact=selectionImpact(scope,manifests,source,type);
+ if(impact.reviewRequired.length)throw Error("REVIEW_REQUIRED");
+ if(!impact.notice)return null;
+ if(typeof eventId!=="string"||!eventId.trim()||manifests.some(m=>m.eventId===eventId))throw Error("INVALID_EVENT");
+ const {publisherId,workId,translationId}=scope;
+ return {type,eventId,publisherId,workId,translationId,
+   affectedSelectionIds:impact.notice.affectedSelectionIds,
+   ...(type==="permission.revoked"?{contributionId:source}:{})};
+}

@@ -185,3 +185,39 @@ test("Geçmiş eksik kayıtlar yalnız iç incelemeye ayrılır, doğrulanmış 
  assert.deepEqual(impact,{reviewRequired:["s1","s2","s3","s4"],notice:null});
  assert.deepEqual(selectionImpact(scope,jobs,"main","selection.suspended").notice.affectedSelectionIds,["s0","s2","s3","s4"]);
 });
+
+import {checkReselection} from "../scripts/studioExample.mjs";
+test("Studio ilk paketi almadan gelen askıda site kendi geçmişi ve yeni onayıyla sınar",()=>{
+ const history=[example(2),replyExample(),continuationExample(),example(3)];
+ const notice={type:"selection.suspended",eventId:"aski-002",publisherId:"yayin-01",workId:"eser-01",
+   translationId:"ceviri-tr-01",affectedSelectionIds:["deneme-002-yanit","deneme-002-devam"]};
+ const next=continuationExample();
+ next.eventId="deneme-002-yeni";
+ next.selectionVersion=4;
+ next.approval.id="onay-02-yeni";
+ const clearance={restored:true,suspensionId:notice.eventId,approvedSelection:structuredClone(next)};
+ const run=(patch={},decision=clearance)=>checkReselection(history,notice,decision,{...next,...patch});
+ assert.deepEqual(run(),{eventId:next.eventId,selectionVersion:4,publish:false});
+ assert.throws(()=>run({eventId:history[1].eventId}),/STALE_EVENT/);
+ for(const selectionVersion of [1,2,3,4.5])assert.throws(()=>run({selectionVersion}),/STALE_VERSION/);
+ assert.throws(()=>run({approval:history[0].approval}),/NEW_APPROVAL_REQUIRED/);
+ assert.throws(()=>run({contributions:[]}),/NEW_APPROVAL_REQUIRED/);
+ assert.throws(()=>run({},{...clearance,restored:false}),/NEW_APPROVAL_REQUIRED/);
+ assert.throws(()=>run({},{...clearance,suspensionId:"another"}),/NEW_APPROVAL_REQUIRED/);
+ assert.throws(()=>run({translationId:"other"}),/INVALID_SCOPE/);
+ assert.throws(()=>checkReselection(history.slice(2),notice,clearance,next),/REVIEW_REQUIRED/);
+ assert.throws(()=>checkReselection(history,{...notice,type:"permission.revoked"},clearance,next),/PERMISSION_REVOKED/);
+});
+
+import {selectionNotice} from "../scripts/studioExample.mjs";
+test("Askı ve izin iptali için yalnız kararlaştırılan alanlar çıkar",()=>{
+ const scope={publisherId:"p",workId:"w",translationId:"tr"};
+ const manifest={...scope,eventId:"s",expectedCount:1,reviewVersion:"r",
+   rows:[{contribution_id:"main",review_version:"r",replies:[{id:"child",root:"private"}]}]};
+ for(const type of ["permission.revoked","selection.suspended"]){
+   const notice=selectionNotice({...scope,private:"hidden"},[manifest],"private",type,"e");
+   assert.deepEqual(notice,{...scope,eventId:"e",type,affectedSelectionIds:["s"],
+     ...(type==="permission.revoked"?{contributionId:"private"}:{})});
+   assert.throws(()=>selectionNotice(scope,[{...manifest,rows:[]}],"private",type,"e"),/REVIEW_REQUIRED/);
+ }
+});
