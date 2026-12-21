@@ -28,12 +28,17 @@ function LanguageForm({userId,sessionId}){
   useEffect(()=>{
     const controller=new AbortController();
     tell("");
+    if(trial){
+      let local;
+      try{local=trialLanguages(sessionStorage,userId,names,menus)}catch{}
+      const initial=values(local||{});
+      setSaved(initial);setForm(initial);return;
+    }
     fetch("/api/get-my-profile",{headers:{"x-kevser-member":userId,"x-kevser-session":sessionId},cache:"no-store",signal:controller.signal}).then(async response=>{
       const data=await response.json();
-      if(!response.ok||!data.success||(data.profile&&data.profile.id!==userId)||(!trial&&!data.profile))throw Error();
+      if(!response.ok||!data.success||data.profile?.id!==userId)throw Error();
       if(controller.signal.aborted)return;
-      const local=trial&&trialLanguages(sessionStorage,userId,names,menus);
-      const initial=values(local||data.profile||{});
+      const initial=values(data.profile);
       setSaved(initial);setForm(initial);
     }).catch(()=>{if(!controller.signal.aborted)tell("Dil tercihleri yüklenemedi.")});
     return ()=>controller.abort();
@@ -48,7 +53,7 @@ function LanguageForm({userId,sessionId}){
         setSaved(result);setForm(result);
         await reloadLanguage();tell("Dil seçiminiz bu sekmede uygulandı.");return;
       }
-      const response=await fetch("/api/update-language",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(form)});
+      const response=await fetch("/api/update-language",{method:"POST",headers:{"Content-Type":"application/json","x-kevser-member":userId,"x-kevser-session":sessionId},body:JSON.stringify(form)});
       const data=await response.json();
       if(!response.ok||!data.success||!data.profile){tell(data.error||"Kayıt doğrulanamadı.");return}
       const result=values(data.profile);

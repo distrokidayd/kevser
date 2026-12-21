@@ -894,3 +894,7 @@ Misafir, kısa yorumunu ve okuma ekranından aldığı bölümü Yazı formuna a
 ## 21 Aralık 2026 · Deneme profilini okumadan önce oturum kontrolü
 
 317abbf önizlemesi doğrulandı. Deneme profili ve dil tercihleri sorgularında hem hesap hem oturum kimliği sunucuda doğrulanıyor. Uyuşmazlıkta profil sorgusu çalışmadan 409 dönüyor. Hata yanıtları saklanmıyor ve veritabanı hata ayrıntıları görüntülenmiyor. Dil formu oturum değişiminde sıfırlanıyor. 403 test geçti. Gerçek hesap veya profil kullanılmadı. Ortak günlük değişmedi. Sonraki kontrol, site dilinin otomatik yüklenmesinde ve kaydında aynı oturum ayrımının korunması.
+
+## 21 Aralık 2026 · Dil seçiminde oturum değişimi
+
+5226d75 önizlemesi hazır. Üye değişince eski dil isteği iptal ediliyor. Geç dönen yanıt yeni seçimi değiştiremiyor. Sekmeye özel deneme dili profil sorgusu yapmadan yükleniyor. Korumalı önizlemede sunucu okuma ve kayıtta üye ve oturumu, güncellemede ayrıca deneme takma adını ve e-posta alanının boş olduğunu kontrol ediyor. 405 test geçti. Gerçek hesap kullanılmadı. Ortak günlük değişmedi. Sonraki denetim okuma dili değişirken katkı ve yanıt çevirilerinin doğru kaynakla gösterilmesi.

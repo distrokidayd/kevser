@@ -24,3 +24,20 @@ export function saveTrialLanguages(storage,id,form,names,menus){
    knownLanguages:clean.known_languages,siteLanguage:clean.site_language}));
  return clean;
 }
+
+export function languageReader(read,apply){
+ let closed=false,current;
+ return {
+   close(){closed=true;current?.abort()},
+   async reload(){
+     if(closed)return;
+     current?.abort();
+     const ctrl=current=new AbortController();
+     let data;
+     try{data=await read(ctrl.signal)}catch{}
+     if(ctrl.signal.aborted)return;
+     apply({siteLanguage:data?.siteLanguage||"Türkçe",
+       readingLanguage:data?.nativeLanguage||data?.siteLanguage||"Türkçe"});
+   }
+ };
+}

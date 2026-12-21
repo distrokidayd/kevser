@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import {useAuth} from "@clerk/nextjs";
-import {trialLanguages} from "../lib/languagePreferences.mjs";
+import {trialLanguages,languageReader} from "../lib/languagePreferences.mjs";
 import {translations} from "../lib/translations";
 import {languageNames} from "../lib/classicLabels";
 
@@ -14,49 +14,41 @@ const LanguageContext = createContext({
 });
 
 export function LanguageProvider({ children,trial=false }) {
-  const {isLoaded,userId}=useAuth();
-  const sequence=useRef(0);
-  const [siteLanguage, setSiteLanguage] = useState("Türkçe");
-  const [readingLanguage,setReadingLanguage]=useState("Türkçe");
-  const [loadingLanguage, setLoadingLanguage] = useState(true);
+  const {isLoaded,userId,sessionId}=useAuth();
+  const owner=JSON.stringify([isLoaded,userId,sessionId,trial]);
+  const reader=useRef(null);
+  const [result,setResult]=useState(null);
+  const current=result?.owner===owner?result:null;
 
-  async function loadSiteLanguage() {
-    const request=++sequence.current;
-    try {
-      setLoadingLanguage(true);
-      if(trial&&userId){
+  useEffect(()=>{
+    if(!isLoaded)return;
+    const instance=languageReader(async signal=>{
+      if(!userId||!sessionId)return null;
+      if(trial){
         const menus=Object.keys(translations);
         const local=trialLanguages(sessionStorage,userId,[...menus,...Object.values(languageNames)],menus);
-        if(local){setReadingLanguage(local.native_language);setSiteLanguage(local.site_language);return}
+        return {nativeLanguage:local?.native_language,siteLanguage:local?.site_language};
       }
+      const res=await fetch("/api/get-site-language",{cache:"no-store",signal,
+        headers:{"x-kevser-member":userId,"x-kevser-session":sessionId}});
+      if(!res.ok)return null;
+      const data=await res.json();
+      return data.success?data:null;
+    },values=>setResult({owner,...values}));
+    reader.current={owner,instance};
+    instance.reload();
+    return ()=>instance.close();
+  },[owner,isLoaded,userId,sessionId,trial]);
 
-      const res = await fetch("/api/get-site-language",{cache:"no-store"});
-      const data = await res.json();
-
-      if (request===sequence.current && data.success) {
-        setReadingLanguage(data.nativeLanguage||data.siteLanguage||"Türkçe");
-        setSiteLanguage(data.siteLanguage || "Türkçe");
-      }
-    } catch (error) {
-      console.error("Site dili alınamadı:", error);
-      if(request===sequence.current)setSiteLanguage("Türkçe");
-    } finally {
-      if(request===sequence.current)setLoadingLanguage(false);
-    }
+  async function loadSiteLanguage(){
+    if(reader.current?.owner===owner)await reader.current.instance.reload();
   }
-
-  useEffect(() => {
-    setSiteLanguage("Türkçe");setReadingLanguage("Türkçe");
-    if(isLoaded)loadSiteLanguage();
-    return ()=>{sequence.current++};
-  }, [isLoaded,userId]);
-
   return (
     <LanguageContext.Provider
       value={{
         trial,
-        siteLanguage,readingLanguage,
-        loadingLanguage,
+        siteLanguage:current?.siteLanguage||"Türkçe",readingLanguage:current?.readingLanguage||"Türkçe",
+        loadingLanguage:!current,
         reloadLanguage: loadSiteLanguage,
       }}
     >

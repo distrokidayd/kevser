@@ -30,3 +30,28 @@ test("Eksik ve desteklenmeyen dil verisi kaydedilmez",()=>{
     assert.equal(convert(item),null);
   assert.equal(convert({nativeLanguage:"English"}).site_language,"English");
 });
+
+import {languageReader} from "../app/lib/languagePreferences.mjs";
+test("Eski dil isteği ve kapanmış oturum yeni seçimi değiştiremez",async()=>{
+ const requests=[],results=[];
+ const reader=languageReader(signal=>new Promise(resolve=>requests.push({resolve,signal})),value=>results.push(value));
+ const first=reader.reload(),second=reader.reload();
+ assert.ok(requests[0].signal.aborted);
+ requests[1].resolve({siteLanguage:"English",nativeLanguage:"Latina"});
+ await second;
+ requests[0].resolve({siteLanguage:"Türkçe"});
+ await first;
+ const last=reader.reload();
+ reader.close();
+ requests[2].resolve({siteLanguage:"Deutsch"});
+ await last;
+ await reader.reload();
+ assert.equal(requests.length,3);
+ assert.deepEqual(results,[{siteLanguage:"English",readingLanguage:"Latina"}]);
+});
+test("Başarısız sorgu önceki üyenin dilini taşımaz",async()=>{
+ let value;
+ const reader=languageReader(async()=>{throw Error("test")},v=>{value=v});
+ await reader.reload();
+ assert.deepEqual(value,{siteLanguage:"Türkçe",readingLanguage:"Türkçe"});
+});
