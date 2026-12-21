@@ -47,3 +47,10 @@ export function needsTestProfile(env,method,path,webhook){
 }
 
 export const replyMediaEnabled=env=>env.VERCEL_ENV==="preview"&&env.KEVSER_REPLY_MEDIA==="enabled"&&!previewSealsOnly(env);
+
+export function catalogAccess(env,session,headers){
+ const {userId,sessionId}=session;
+ return env.VERCEL_ENV==="preview"&&env.KEVSER_TEST_SUPABASE_REF==="bkrywohaiusdzdiljadp"&&
+   !previewSealsOnly(env)&&!!userId&&userId===env.ADMIN_USER_ID&&!!sessionId&&
+   headers.get("x-kevser-session")===sessionId&&headers.get("x-kevser-member")===userId;
+}

@@ -29,7 +29,6 @@ export async function GET(request) {
 
     return Response.json({
       success: true,
-      catalogPreview:process.env.VERCEL_ENV==="preview",
       applications: data || [],
     },{headers:{"Cache-Control":"private, no-store"}});
   } catch (err) {

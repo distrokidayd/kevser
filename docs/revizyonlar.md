@@ -846,3 +846,7 @@ Yönetici formdaki fiyatı ve varsa özel kapağı tek .kevserkapak dosyasına i
 ## 21 Aralık 2026 · Türkçe yönetim sayfasında katalog
 
 Katalog düzenleyicisi eski yönetim sayfasındaydı. Dil yönlendirmesiyle açılan /tr/admin ekranına da yönetici doğrulamasından sonra Kitap yönetimi bölümü eklendi. Bölümü açmadan katalog sorgulanmıyor. Panel kapanıp açıldığında form korunuyor. Kaydedilmemiş değişiklik varken tarayıcıdan ayrılma uyarısı isteniyor. Başka sekmede yapılan kayıtla çakışmada form ayrıca yedeklenebiliyor. Chrome sınamasında çakışan kopyanın yedeği son kaydı değiştirmedi. 387 test geçti. Gerçek yönetici oturumuyla giriş yapılmadı. Sonraki iş, yöneticiye katalog erişimini yayıncı başvurularının başarılı yüklenmesine bağımlı olmadan doğrulamak.
+
+## 21 Aralık 2026 · Katalog yönetimine bağımsız erişim
+
+Türkçe yönetim ekranında katalog izni, yayıncı başvurularından bağımsız bir denetimle doğrulanıyor. Bu denetim baskı listesini okumuyor. Panel açılırken etkin yönetici ve oturum tekrar doğrulanıyor. Bağlantı kesilirse erişim ve liste ayrı ayrı yeniden denenebilir. 388 test ve Chrome yerel kayıt sınamaları geçti. Gerçek hesap açılmadı. Sırada yayıncı stüdyosunda çalışma süresinin 15 gün ve ek 5 gün kuralıyla, farklı kullanıcıların aynı cihazda oluşturduğu çalışma planlarının ayrımını birlikte incelemek var.

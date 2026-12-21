@@ -59,3 +59,20 @@ test("Örnek kitaplıktan oylamaya yalnızca seçili baskılar geçer",()=>{
  assert.deepEqual(trialCopies("1497-en,1497-en,246-other"),[samples[1]]);
  assert.deepEqual(trialCopies(["1497-en"]),[]);
 });
+
+import {catalogAccess} from "../app/lib/sealPreview.mjs";
+test("Katalog izni başvuru listesinden bağımsızdır ve yalnız eşleşen önizleme yöneticisine açılır",()=>{
+ const ref="bkrywohaiusdzdiljadp";
+ const env={VERCEL_ENV:"preview",ADMIN_USER_ID:"admin",KEVSER_TEST_SUPABASE_REF:ref,NEXT_PUBLIC_SUPABASE_URL:"https://"+ref+".supabase.co"};
+ const session={userId:"admin",sessionId:"current"};
+ const h=new Headers({"x-kevser-member":"admin","x-kevser-session":"current"});
+ assert.equal(catalogAccess(env,session,h),true);
+ for(const patch of [{VERCEL_ENV:"production"},{ADMIN_USER_ID:"other"},{NEXT_PUBLIC_SUPABASE_URL:""},{KEVSER_TEST_SUPABASE_REF:"other"}])
+   assert.equal(catalogAccess({...env,...patch},session,h),false);
+ for(const patch of [{sessionId:"old"},{userId:"other"},{sessionId:null},{userId:null}])
+   assert.equal(catalogAccess(env,{...session,...patch},h),false);
+ for(const key of h.keys()){
+   const missing=new Headers(h);missing.delete(key);
+   assert.equal(catalogAccess(env,session,missing),false);
+ }
+});

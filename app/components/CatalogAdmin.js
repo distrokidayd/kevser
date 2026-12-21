@@ -243,10 +243,11 @@ export default function CatalogAdmin(){
  const {userId,isLoaded,sessionId}=useAuth();
  if(!isLoaded)return <p>Oturum kontrol ediliyor…</p>;
  if(!userId||!sessionId)return <p>Yönetici girişi gerekli.</p>;
- return <CatalogSession key={JSON.stringify([userId,sessionId])} userId={userId}/>;
+ return <CatalogSession key={JSON.stringify([userId,sessionId])} userId={userId} sessionId={sessionId}/>;
 }
 
-function CatalogSession({userId}){
+function CatalogSession({userId,sessionId}){
+ const [retry,reload]=useState(0);
  const [busy,lock]=useState(false);
  const [index,updateIndex]=useState(null);
  const [lookup,searchBooks]=useState("");
@@ -254,13 +255,13 @@ function CatalogSession({userId}){
  useEffect(()=>{
    if(!userId)return;
    const controller=new AbortController();
-   fetch("/api/admin/catalog",{cache:"no-store",signal:controller.signal}).then(async res=>{
+   fetch("/api/admin/catalog",{cache:"no-store",signal:controller.signal,headers:{"x-kevser-session":sessionId,"x-kevser-member":userId}}).then(async res=>{
      const data=await res.json();
      if(!res.ok||data.member!==userId)throw Error();
      if(!controller.signal.aborted){set({member:userId,rows:catalogRows(data.editions,books,samples)});pick("");change(false)}
    }).catch(()=>{if(!controller.signal.aborted)set({member:userId,error:true})});
    return ()=>controller.abort();
- },[userId]);
+ },[userId,sessionId,retry]);
  useEffect(()=>{
    if(!userId||result?.member!==userId||!result.rows||busy)return;
    let revision=0;
@@ -276,7 +277,7 @@ function CatalogSession({userId}){
    return ()=>{revision++;stop()};
  },[userId,result,busy]);
  if(result?.member!==userId)return <p>Baskılar yükleniyor…</p>;
- if(result.error)return <p>Yönetici önizlemesi açılamadı. Yetkinizi ve bağlantınızı kontrol edin.</p>;
+ if(result.error)return <p>Yönetici önizlemesi açılamadı. Yetkinizi ve bağlantınızı kontrol edin. <button type="button" style={field} onClick={()=>{set(null);reload(n=>n+1)}}>Yeniden dene</button></p>;
  const saved=index?.result===result?index:null;
  function chooseEdition(next){
    if(!next)return;

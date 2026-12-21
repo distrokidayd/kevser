@@ -12,13 +12,24 @@ import {useLanguage} from "../../context/LanguageContext";
 import {useAuth} from "@clerk/nextjs";
 export default function AdminPage() {
   const {trial}=useLanguage();
-  const {userId,isLoaded}=useAuth();
+  const {userId,isLoaded,sessionId}=useAuth();
   if(trial)return <AdminWorkspace key="trial" trial/>;
   if(!isLoaded)return <p role="status">Oturum doğrulanıyor…</p>;
-  if(!userId)return <p>Yönetim için giriş yapın.</p>;
-  return <AdminWorkspace key={userId} userId={userId}/>;
+  if(!userId||!sessionId)return <p>Yönetim için giriş yapın.</p>;
+  return <AdminWorkspace key={JSON.stringify([userId,sessionId])} userId={userId} sessionId={sessionId}/>;
 }
-function AdminWorkspace({userId,trial=false}) {
+function AdminWorkspace({userId,sessionId,trial=false}) {
+  const [attempt,retry]=useState(0);
+  useEffect(()=>{
+    if(trial||!userId||!sessionId)return;
+    const controller=new AbortController();
+    fetch("/api/admin/catalog",{method:"HEAD",cache:"no-store",signal:controller.signal,
+      headers:{"x-kevser-session":sessionId,"x-kevser-member":userId}})
+      .then(res=>{
+        if(!controller.signal.aborted)enableCatalog(res.status===204?true:res.status===403?false:"error");
+      }).catch(()=>{if(!controller.signal.aborted)enableCatalog("error")});
+    return ()=>controller.abort();
+  },[userId,sessionId,trial,attempt]);
   const [catalog,enableCatalog]=useState(false);
   const [opened,openCatalog]=useState(false);
   const [applications, setApplications] = useState([]);
@@ -35,9 +46,7 @@ function AdminWorkspace({userId,trial=false}) {
       setError("");
       const res=await fetch("/api/admin/publisher-applications",{cache:"no-store",headers:{"x-kevser-member":userId}});
       const data=await res.json();
-      if(res.status===401||res.status===403||res.status===409)enableCatalog(false);
       if(!res.ok||!data.success)throw Error();
-      enableCatalog(data.catalogPreview===true);
       setApplications(data.applications||[]);
     }catch{
       setApplications([]);
@@ -87,7 +96,8 @@ function AdminWorkspace({userId,trial=false}) {
         </button>
       </section>
 
-      {catalog&&<details style={{marginBlock:18}} onToggle={event=>{if(event.currentTarget.open)openCatalog(true)}}>
+      {catalog==="error"&&<button type="button" style={styles.refreshButton} onClick={()=>{enableCatalog(false);retry(n=>n+1)}}>Kitap yönetimi erişimini yeniden kontrol et</button>}
+      {catalog===true&&<details style={{marginBlock:18}} onToggle={event=>{if(event.currentTarget.open)openCatalog(true)}}>
         <summary style={{cursor:"pointer",padding:14,color:"#153931",background:"#fff5dd",borderRadius:10}}>Kitap yönetimi · Kapak ve fiyat taslakları</summary>
         {opened&&<CatalogAdmin/>}
       </details>}

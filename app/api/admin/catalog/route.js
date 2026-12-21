@@ -3,10 +3,18 @@ import books from "../../../lib/klasikler.json";
 import {studioCoverPaths} from "../../../lib/studioPlan.mjs";
 import {classicDb,classicEditions} from "../../../lib/classicServer";
 
-export async function GET(){
- const {userId}=await auth();
- if(process.env.VERCEL_ENV!=="preview"||!userId||userId!==process.env.ADMIN_USER_ID)
-   return Response.json({error:"Erişim kapalı."},{status:403});
+import {catalogAccess} from "../../../lib/sealPreview.mjs";
+const headers={"Cache-Control":"private, no-store"};
+export async function HEAD(request){
+ const allowed=catalogAccess(process.env,await auth(),request.headers);
+ return new Response(null,{status:allowed?204:403,headers});
+}
+
+export async function GET(request){
+ const session=await auth();
+ if(!catalogAccess(process.env,session,request.headers))
+   return Response.json({error:"Erişim kapalı."},{status:403,headers});
+ const {userId}=session;
  try{
    const editions=await classicEditions();
    let covers=new Map();
