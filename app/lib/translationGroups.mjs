@@ -23,12 +23,30 @@ export async function studioTranslations(edition,demo,signal,request=fetch){
    ]);
  }
  if(!edition)throw Error("edition");
- const response=await request("/api/book-translations?edition="+encodeURIComponent(edition),{signal,cache:"no-store"});
- if(!response.ok)throw Error("translations");
- const {items}=await response.json();
- if(signal.aborted||!Array.isArray(items))throw Error("unavailable");
- return translationGroups(edition,items.filter(item=>item?.id&&!item.local).map(
-   ({id,edition,source,section,language,translation})=>({id,edition,source,section,language,translation})));
+ return translationGroups(edition,await readTranslations(edition,signal,request));
+}
+
+export async function readTranslations(edition,signal,request=fetch){
+ const url="/api/book-translations?edition="+encodeURIComponent(edition);
+ const seen=new Set(),rows=new Map();
+ let cursor=null;
+ do{
+   if(signal.aborted)throw Error("cancelled");
+   const response=await request(url+(cursor?"&after="+encodeURIComponent(cursor):""),{signal,cache:"no-store"});
+   if(!response.ok)throw Error("translations");
+   const {items,next}=await response.json();
+   if(signal.aborted||!Array.isArray(items))throw Error("unavailable");
+   for(const item of items){
+     if(!item?.id||item.local||item.edition!==edition)continue;
+     const {id,source,section,language,translation}=item;
+     rows.set(id,{id,edition,source,section,language,translation});
+   }
+   if(next==null)break;
+   if(typeof next!=="string"||!next||seen.has(next))throw Error("pagination");
+   seen.add(next);
+   cursor=next;
+ }while(cursor);
+ return [...rows.values()];
 }
 
 export function compareTranslations(groups,language,query){

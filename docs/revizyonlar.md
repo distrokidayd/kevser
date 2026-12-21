@@ -862,3 +862,7 @@ Türkçe yönetim ekranında katalog izni, yayıncı başvurularından bağıms�
 ## 21 Aralık 2026 · Stüdyoda uzun çeviri listeleri
 
 Aynı kaynak için gelen öneriler birbirinden ayrılmadan sayfa başına altı kaynak gösterilir. Stüdyoda sekmeler arasında geçişte baskıya göre arama, dil ve sayfa korunur. Yenilemede kaybolan öneri için ilk sayfaya dönüş bildirilir. 393 test ve geçici Chrome profilinde yapay EPUB denemesi geçti. Önceki 9ed72e8 için Vercel dağıtımı görünmedi, son doğrulanan önizleme 457d842. Sonraki kontrol büyük listelerde sunucu sınırı ve baskı ayrımı.
+
+## 21 Aralık 2026 · Çeviri önerilerinin eksiksiz okunması
+
+6d7071d önizlemesi hazır. Okur ve stüdyo, etkin önerileri tarih ve kimlik sırasıyla otuzar kayıtlık gruplar halinde okuyor. Başka baskıya ait bir grup boş görünse de okuma sürüyor. Yalnızca ilgili baskının öneri kimliği, baskı, bölüm, dil, kaynak ve çeviri metni iletiliyor. Hatalı veya tekrarlanan sayfa eksiksiz sonuç sayılmıyor. Paylaşım denetimleri korunuyor. 395 test geçti. 1.003 yapay kayıtta aynı tarihli satırlar ve son üç öneri sınandı. Canlı veri kullanılmadı. Sonraki denetim, çeviri ekranında hesap değiştirirken taslakların ve bekleyen işlemlerin ayrımı.

@@ -50,3 +50,52 @@ test("Çeviri sayfaları aynı kaynağı bölmez, yenilenen listede seçilen ön
  assert.equal(comparisonPage(groups.slice(0,-1),second.next).missing,true);
  assert.equal(comparisonPage([],null).pages,0);
 });
+
+import {translationBatch} from "../app/lib/translationBatch.mjs";
+import {readTranslations} from "../app/lib/translationGroups.mjs";
+test("Bin satırı aşan önerilerde eşzamanlı kayıtlar, boş ara sayfa ve alan sınırı",async()=>{
+ const stamp="2026-12-21T00:00:00.123456+00:00";
+ const data=Array.from({length:1003},(_,i)=>({
+   created_at:stamp,id:"00000000-0000-0000-0000-"+String(1003-i).padStart(12,"0"),
+   content:i===0?"{":JSON.stringify({...base,extra:"hidden",edition:i<1000?"other":edition})
+ }));
+ const db={from(table){
+   assert.equal(table,"contributions");
+   let offset=0;
+   const order=[],filters=[];
+   return {
+    select(){return this},eq(key,value){filters.push([key,value]);return this},
+    order(key,options){order.push([key,options.ascending]);return this},
+    or(value){
+      const id=value.split("id.lt.")[1].slice(0,-1);
+      assert.equal(value,"created_at.lt."+stamp+",and(created_at.eq."+stamp+",id.lt."+id+")");
+      offset=data.findIndex(r=>r.id===id)+1;
+      assert.ok(offset>0);
+      return this;
+    },
+    limit(size){
+      assert.deepEqual(order,[["created_at",false],["id",false]]);
+      assert.deepEqual(filters,[["books.slug","example"],["type","translation"],["status","active"]]);
+      return {data:data.slice(offset,offset+size)};
+    }
+   };
+ }};
+ assert.equal(await translationBatch(db,"example",edition,"wrong,or()"),null);
+ const rows=await readTranslations(edition,new AbortController().signal,async url=>{
+   const after=new URL(url,"https://example.invalid").searchParams.get("after");
+   const batch=await translationBatch(db,"example",edition,after);
+   assert.ok(batch.items.every(item=>!("extra" in item)));
+   return {ok:true,json:async()=>batch};
+ });
+ assert.deepEqual(rows.map(r=>r.id),data.slice(1000).map(r=>r.id));
+});
+test("Yarım kalan veya tekrar eden sayfa tam sonuç gibi gösterilmez",async()=>{
+ for(const broken of [true,false]){
+   let count=0;
+   await assert.rejects(readTranslations(edition,new AbortController().signal,async()=>{
+     count++;
+     return {ok:count===1||!broken,json:async()=>({items:[base],next:"repeat"})};
+   }),broken?/translations/:/pagination/);
+   assert.equal(count,2);
+ }
+});

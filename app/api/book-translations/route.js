@@ -1,3 +1,4 @@
+import {translationBatch} from "../../lib/translationBatch.mjs";
 import {submissionMatches} from "../../lib/writtenDrafts.mjs";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../lib/classicServer";
@@ -15,21 +16,15 @@ async function resolveEdition(db,id){
 export async function GET(request){
   const db=classicDb();
   const edition=new URL(request.url).searchParams.get("edition");
-  const slug=await resolveEdition(db,edition);
-  if(!slug)return Response.json({error:"Baskı bulunamadı."},{status:404});
-  const {data,error}=await db.from("contributions").select("id,content,books!inner(slug)")
-    .eq("books.slug",slug).eq("type","translation").eq("status","active")
-    .order("created_at",{ascending:false});
-  if(error)return Response.json({error:"Çeviriler yüklenemedi."},{status:503});
-  const items=[];
-  for(const row of data){
-    let entry;
-    try{entry=JSON.parse(row.content)}catch{continue}
-    if(entry?.edition===edition && ["source","section","translation","language"].every(k=>typeof entry[k]==="string")){
-      items.push({...entry,id:row.id});
-    }
+  try{
+    const slug=await resolveEdition(db,edition);
+    if(!slug)return Response.json({error:"Baskı bulunamadı."},{status:404});
+    const result=await translationBatch(db,slug,edition,new URL(request.url).searchParams.get("after"));
+    if(!result)return Response.json({error:"Geçersiz sayfa."},{status:400});
+    return Response.json(result,{headers:{"Cache-Control":"no-store"}});
+  }catch{
+    return Response.json({error:"Çeviriler yüklenemedi."},{status:503});
   }
-  return Response.json({items},{headers:{"Cache-Control":"no-store"}});
 }
 
 export async function POST(request){

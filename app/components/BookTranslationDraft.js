@@ -5,7 +5,7 @@ import {blank,readShelf,saveVersion,draftFile,importDraft} from "../lib/translat
 import {SignInButton,useAuth} from "@clerk/nextjs";
 import styles from "../[lang]/books/katalog.module.css";
 
-import {translationGroups} from "../lib/translationGroups.mjs";
+import {translationGroups,readTranslations} from "../lib/translationGroups.mjs";
 import SealReturn from "./SealReturn";
 
 export default function BookTranslationDraft({storageKey,title,edition,sealUrl,bookSlug,trial=false}){
@@ -21,11 +21,9 @@ export default function BookTranslationDraft({storageKey,title,edition,sealUrl,b
   const [busy,setBusy]=useState(false);
   useEffect(()=>{
     const controller=new AbortController();
-    fetch("/api/book-translations?edition="+encodeURIComponent(edition),{signal:controller.signal})
-      .then(async response=>{
-        if(!response.ok)throw Error();
-        const data=await response.json();
-        if(!controller.signal.aborted)setItems(data.items);
+    readTranslations(edition,controller.signal)
+      .then(items=>{
+        if(!controller.signal.aborted)setItems(items);
       }).catch(()=>{if(!controller.signal.aborted)setItems(false)});
     return ()=>controller.abort();
   },[edition,revision]);
