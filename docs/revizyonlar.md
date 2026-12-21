@@ -799,3 +799,9 @@ Kitap grubundan Suhuf’a giderken güncel oturum, ileti, sahibi ve açık profi
 Önceki kayıt işlemi ana katkıyı ve puanını saklıyordu. Ayrı bir iç tabloda aynı inceleme sürümü ile önerilen yanıt ve kök kimliklerini tutan değişiklik hazırlandı. Bu tabloda metin, kullanıcı adı veya dosya yolu yok. Geçmiş baskılarda eksik kayıt bilinmiyor anlamına gelir. Boş dizi ise o seçimde önerilen yanıt olmadığını gösterir. Bu kayıt yayımlama izni vermez.
 
 Yalıtılmış denemede yalnız devam yanıtını seçtikten sonra ilk yanıtı geri çektik. Her iki kimlikten de aynı seçim bulundu. İşlem geri alındı. Misafir ve üye rollerine tablo kapalı. 377 test, 44 adımlı temiz kurulum ve yükseltme geçti. Uzak test veritabanına henüz uygulanmadı. Sırada uzak önizlemedeki kayıt işlevinin bu değişiklikle uyumunu ve erişim sınırlarını gerçek kayıt okumadan doğrulamak var.
+
+## 21 Aralık 2026 · Bağlı seçimlerin önizleme kaydı
+
+Kevser önizlemesindeki inceleme ve kayıt işlevleri önceki sürümle eşleşti. Yeni seçimlerin yanıt bağlarını saklayan değişiklik yalnız kevser-preview veritabanına uygulandı. İşlev gövdesi ve tablo yetkileri şema bilgileri üzerinden doğrulandı. Misafir ve üyeler tabloya doğrudan erişemiyor. Sunucu yalnız okuyup ekleyebiliyor. Önceki seçimlere veri eklenmedi. Gerçek kayıtlara ve üretime dokunulmadı.
+
+377 test, 44 adımlı temiz kurulum ve yükseltme sınamaları geçti. Sırada yapay seçim kayıtlarından Studio için etkilenen seçimleri bulmak, geçmişte kaynak kaydı olmayan seçimleri incelemeye ayırmak ve yayıncılar arası ayrımı sınamak var. Gerçek iletim kapalı.

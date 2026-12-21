@@ -6,7 +6,7 @@ create table public.selection_sources (
  replies jsonb not null check(jsonb_typeof(replies)='array')
 );
 alter table public.selection_sources enable row level security;
-revoke all on public.selection_sources from public,anon,authenticated;
+revoke all on public.selection_sources from public,anon,authenticated,service_role;
 grant select,insert on public.selection_sources to service_role;
 create index selection_reply_lookup on public.selection_sources using gin(replies jsonb_path_ops);
 

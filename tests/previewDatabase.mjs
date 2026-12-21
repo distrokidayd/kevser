@@ -221,7 +221,12 @@ try{
  assert.equal(await affected(response),1);
  assert.equal(await affected(child),1);
  assert.equal(await affected(peer),0);
- for(const role of ["anon","authenticated"])assert.equal(await one("select has_table_privilege($1,'selection_sources','SELECT') v",[role]),false);
+ for(const role of ["anon","authenticated","service_role"]){
+   for(const action of ["SELECT","INSERT","UPDATE","DELETE","TRUNCATE"]){
+     const allowed=role==="service_role"&&["SELECT","INSERT"].includes(action);
+     assert.equal(await one("select has_table_privilege($1,'selection_sources',$2) v",[role,action]),allowed);
+   }
+ }
 }finally{await db.exec("rollback")}
 for(const status of ["withdrawn","suspended"]){
  for(const target of [child,response]){
