@@ -850,3 +850,7 @@ Katalog düzenleyicisi eski yönetim sayfasındaydı. Dil yönlendirmesiyle aç�
 ## 21 Aralık 2026 · Katalog yönetimine bağımsız erişim
 
 Türkçe yönetim ekranında katalog izni, yayıncı başvurularından bağımsız bir denetimle doğrulanıyor. Bu denetim baskı listesini okumuyor. Panel açılırken etkin yönetici ve oturum tekrar doğrulanıyor. Bağlantı kesilirse erişim ve liste ayrı ayrı yeniden denenebilir. 388 test ve Chrome yerel kayıt sınamaları geçti. Gerçek hesap açılmadı. Sırada yayıncı stüdyosunda çalışma süresinin 15 gün ve ek 5 gün kuralıyla, farklı kullanıcıların aynı cihazda oluşturduğu çalışma planlarının ayrımını birlikte incelemek var.
+
+## 21 Aralık 2026 · Yayıncı çalışma takvimi
+
+15 günlük planın ve tek seferlik 5 günlük uzatmanın bitişi başlangıç saatinden hesaplanıyor. Sekmeye veya tarayıcı geçmişinden stüdyoya dönünce yerel plan ve saat güncelleniyor. Başka hesap ve farklı depolama alanı aynı planı değiştirmiyor. Boş masada süre denetimi çalışmıyor. 390 test geçti. Geçici Chrome profilinde yapay EPUB düzenleme, dışa aktarma, hesap ve baskı ayrımı sınandı. Sonraki iş, stüdyoda çeviri önerilerinin yayıncı tarafından karşılaştırılabileceği mevcut ekran ve yetkilerin kapsamını denetlemek. Gerçek çeviri aracı bağlantısı kurulmayacak.

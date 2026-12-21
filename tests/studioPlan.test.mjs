@@ -53,3 +53,36 @@ test("Stüdyo hesap değişiminde yayıncı masasını ve kişisel düzenleyici 
  assert.equal(new Set([live,...sessions].map(s=>s.member)).size,4);
  assert.equal(new Set([live,...sessions].map(s=>s.planId)).size,4);
 });
+
+import {watchPlan,planTickDelay} from "../app/lib/studioPlan.mjs";
+test("Çalışma takvimi başlangıç saatine göre on beşinci ve yirminci günde güncellenir",()=>{
+ for(const extended of [true,false]){
+   const plan={...job,extended};
+   for(const days of [1,14,15,19,20]){
+     const at=job.start+day*days;
+     assert.equal(planTickDelay(plan,at-1),1);
+     assert.equal(planTickDelay(plan,at),days===20?null:day);
+   }
+ }
+ assert.equal(planTickDelay(null,job.start),null);
+});
+test("Stüdyo geri dönüşte planı okur, diğer hesap ve misafir sekmesi değişikliklerini ayırır",()=>{
+ const win=new EventTarget(),doc=new EventTarget(),storage={},calls=[];
+ const key=planKey("a",false,"a",true);
+ const stop=watchPlan(win,doc,key,()=>storage,changed=>calls.push(changed));
+ function dispatch(type,props){win.dispatchEvent(Object.assign(new Event(type),props))}
+ dispatch("storage",{key:"kevser-studio-work:b",storageArea:storage});
+ dispatch("storage",{key:null,storageArea:{}});
+ dispatch("pageshow",{persisted:false});
+ doc.hidden=true;doc.dispatchEvent(new Event("visibilitychange"));
+ assert.deepEqual(calls,[]);
+ doc.hidden=false;doc.dispatchEvent(new Event("visibilitychange"));
+ dispatch("pageshow",{persisted:true});
+ dispatch("storage",{key,storageArea:storage});
+ dispatch("storage",{key:null,storageArea:storage});
+ stop();
+ dispatch("pageshow",{persisted:true});
+ doc.dispatchEvent(new Event("visibilitychange"));
+ dispatch("storage",{key,storageArea:storage});
+ assert.deepEqual(calls,[false,false,true,true]);
+});

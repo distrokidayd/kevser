@@ -1,7 +1,7 @@
 "use client";
 import {useRouter} from "next/navigation";
 import {useEffect,useRef,useState,useTransition} from "react";
-import {studioPlanId,studioSession,readPlan,savePlan,deadline,extensionOffer} from "../lib/studioPlan.mjs";
+import {planTickDelay,watchPlan,studioPlanId,studioSession,readPlan,savePlan,deadline,extensionOffer} from "../lib/studioPlan.mjs";
 import catalog from "../lib/klasikler.json";
 import ReportReview from "../components/ReportReview";
 import {useAuth} from "@clerk/nextjs";
@@ -28,16 +28,23 @@ function Workspace({planId,lang="tr",member,ownerLink=null,demo=false,shelf}){
  const storage=()=>demo&&!member?sessionStorage:localStorage;
  useEffect(()=>{
    if(!planId)return;
-   function restore(){
-     try{setJob(readPlan(storage(),planId,books,true));setStored(true)}
+   function restore(changed=false){
+     tick(Date.now());
+     try{
+       setJob(readPlan(storage(),planId,books,true));setStored(true);
+       if(changed)say("Çalışma planı yenilendi.");
+     }
      catch{setJob(null);setStored(false);say("Çalışma planı okunamadı. Kayıt korunuyor.")}
    }
-   function sync(e){if(e.key===planId||e.key===null){say("Çalışma planı yenilendi.");restore()}}
    restore();
-   const timer=setInterval(()=>tick(Date.now()),60000);
-   window.addEventListener("storage",sync);
-   return ()=>{clearInterval(timer);window.removeEventListener("storage",sync)};
+   return watchPlan(window,document,planId,storage,restore);
  },[planId,books]);
+ useEffect(()=>{
+   const delay=planTickDelay(job,now);
+   if(delay===null)return;
+   const timer=setTimeout(()=>tick(Date.now()),Math.max(1,now+delay-Date.now()));
+   return ()=>clearTimeout(timer);
+ },[job,now]);
  function remember(next,message){
    try{
      savePlan(storage(),planId,job,next,books,!!job&&!current);

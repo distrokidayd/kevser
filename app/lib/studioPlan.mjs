@@ -73,3 +73,29 @@ export function studioCoverPaths(catalog,editions){
  }
  return paths;
 }
+
+export function planTickDelay(plan,now){
+ if(!plan)return null;
+ const end=plan.start+20*day;
+ if(now>=end)return null;
+ return (end-now)%day||day;
+}
+
+export function watchPlan(win,doc,key,storage,restore){
+ const visible=()=>{if(!doc.hidden)restore(false)};
+ const back=event=>{if(event.persisted)visible()};
+ const sync=event=>{
+   if(event.key!==key&&event.key!==null)return;
+   try{if(event.storageArea!==storage())return}
+   catch{restore(false);return}
+   restore(true);
+ };
+ win.addEventListener("storage",sync);
+ win.addEventListener("pageshow",back);
+ doc.addEventListener("visibilitychange",visible);
+ return ()=>{
+   win.removeEventListener("storage",sync);
+   win.removeEventListener("pageshow",back);
+   doc.removeEventListener("visibilitychange",visible);
+ };
+}
