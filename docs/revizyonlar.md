@@ -805,3 +805,9 @@ Yalıtılmış denemede yalnız devam yanıtını seçtikten sonra ilk yanıtı 
 Kevser önizlemesindeki inceleme ve kayıt işlevleri önceki sürümle eşleşti. Yeni seçimlerin yanıt bağlarını saklayan değişiklik yalnız kevser-preview veritabanına uygulandı. İşlev gövdesi ve tablo yetkileri şema bilgileri üzerinden doğrulandı. Misafir ve üyeler tabloya doğrudan erişemiyor. Sunucu yalnız okuyup ekleyebiliyor. Önceki seçimlere veri eklenmedi. Gerçek kayıtlara ve üretime dokunulmadı.
 
 377 test, 44 adımlı temiz kurulum ve yükseltme sınamaları geçti. Sırada yapay seçim kayıtlarından Studio için etkilenen seçimleri bulmak, geçmişte kaynak kaydı olmayan seçimleri incelemeye ayırmak ve yayıncılar arası ayrımı sınamak var. Gerçek iletim kapalı.
+
+## 21 Aralık 2026 · Geri çekilen yanıtın etkilediği seçimler
+
+Çevrimdışı denemede kayıtlı 20 katkıyı yanıt bağlarıyla birlikte okuduk. Tek başına seçilmiş devam yanıtının ilk iletisi geri çekildiğinde ilgili seçimi bulduk. Yayınevi, eser veya çeviri farklıysa o seçimin kimliği çıkışa girmiyor. Eksik kayıt, tutarsız sürüm veya eksik sıra sayısı iç incelemeye ayrılıyor. Doğrulanmış boş yanıt dizisi geçerli. Bildirim örneğinde yalnız olay türü ve etkilenen seçim kimlikleri var. Denemede yayınevi ve çeviri kimlikleri yapaydı. Gerçek bildirim veya aktarım yapılmadı.
+
+379 test, 44 adımlı temiz kurulum ve yükseltme geçti. Sırada seçim yönetiminde yöneticinin önerilen devam yanıtını tek başına gördüğünde ilk yanıtın baskıya alınmadığını ayırt edebilmesini denetlemek var.

@@ -139,3 +139,39 @@ export function exampleReview(){
    }
  };
 }
+
+// Offline only. Scope and manifests come from site-side records, not a Studio request.
+// Use a LEFT JOIN so that pre-migration entries cannot disappear from the review.
+export function selectionImpact(scope,manifests,source,type){
+ const id=value=>typeof value==="string"&&value.trim().length>0;
+ const fields=["publisherId","workId","translationId"];
+ if(!fields.every(field=>id(scope?.[field]))||!id(source))throw Error("INVALID_SCOPE");
+ if(!["selection.suspended","permission.revoked"].includes(type))throw Error("INVALID_EVENT");
+ const affectedSelectionIds=[],reviewRequired=[],seen=new Set();
+ for(const job of manifests){
+   if(!fields.every(field=>job[field]===scope[field]))continue;
+   const {eventId,reviewVersion,expectedCount,rows}=job;
+   if(!id(eventId)||seen.has(eventId))throw Error("INVALID_SELECTION");
+   seen.add(eventId);
+   const entries=new Set();
+   let affected=false;
+   let unknown=!id(reviewVersion)||!Array.isArray(rows)||!Number.isSafeInteger(expectedCount)||
+     expectedCount<1||rows.length!==expectedCount;
+   for(const row of Array.isArray(rows)?rows:[]){
+     const main=row?.contribution_id;
+     if(!id(main)||entries.has(main))unknown=true;
+     entries.add(main);
+     if(main===source)affected=true;
+     if(!row||row.review_version!==reviewVersion||!Array.isArray(row.replies)){
+       unknown=true;continue;
+     }
+     for(const reply of row.replies){
+       if(!id(reply?.id)||!(reply.root===null||id(reply.root))){unknown=true;continue}
+       if(reply.id===source||reply.root===source)affected=true;
+     }
+   }
+   if(unknown)reviewRequired.push(eventId);
+   if(affected)affectedSelectionIds.push(eventId);
+ }
+ return {reviewRequired,notice:affectedSelectionIds.length?{type,affectedSelectionIds}:null};
+}

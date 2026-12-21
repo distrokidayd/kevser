@@ -2,6 +2,7 @@
 import {readFileSync,readdirSync} from "node:fs";
 import {pathToFileURL} from "node:url";
 import assert from "node:assert/strict";
+import {selectionImpact} from "../scripts/studioExample.mjs";
 import {searchClassics} from "../app/lib/classicSearch.mjs";
 import {previewUpgrade} from "../scripts/previewUpgrade.mjs";
 import {visibleContributions,authorAppeal} from "../app/lib/appealWindow.mjs";
@@ -221,6 +222,11 @@ try{
  assert.equal(await affected(response),1);
  assert.equal(await affected(child),1);
  assert.equal(await affected(peer),0);
+ const scope={publisherId:"fixture",workId:ed.book_id,translationId:"fixture-tr"};
+ const rows=(await db.query("select e.contribution_id,s.review_version,s.replies from book_selection_entries e left join selection_sources s using(contribution_id) where e.book_id=$1 and e.edition=2",[ed.book_id])).rows;
+ const job={...scope,eventId:"sample",reviewVersion:standalone.version,expectedCount:standalone.selected.length,rows};
+ assert.deepEqual(selectionImpact(scope,[job],response,"permission.revoked"),
+   {reviewRequired:[],notice:{type:"permission.revoked",affectedSelectionIds:["sample"]}});
  for(const role of ["anon","authenticated","service_role"]){
    for(const action of ["SELECT","INSERT","UPDATE","DELETE","TRUNCATE"]){
      const allowed=role==="service_role"&&["SELECT","INSERT"].includes(action);

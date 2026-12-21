@@ -162,3 +162,26 @@ test("Ana katkının geri çekilmesi bütün ilgili seçim sürümlerini kapsar"
  assert.deepEqual(exampleReview().invalidate("serh","permission.revoked").affectedSelectionIds,
    ["deneme-002","deneme-002-yanit","deneme-002-devam"]);
 });
+
+import {selectionImpact} from "../scripts/studioExample.mjs";
+test("Kayıtlı seçimde gizli kök yalnız aynı yayınevi, eser ve çeviride eşleşir",()=>{
+ const scope={publisherId:"p",workId:"w",translationId:"tr"};
+ const row={contribution_id:"main",review_version:"rev",replies:[{id:"child",root:"parent"}]};
+ const job={...scope,eventId:"one",reviewVersion:"rev",expectedCount:1,rows:[row]};
+ const others=Object.keys(scope).map(field=>({...job,[field]:"other",eventId:field}));
+ const check=source=>selectionImpact(scope,[...others,job],source,"permission.revoked");
+ for(const source of ["main","child","parent"])assert.deepEqual(check(source),
+   {reviewRequired:[],notice:{type:"permission.revoked",affectedSelectionIds:["one"]}});
+ assert.equal(check("missing").notice,null);
+ assert.throws(()=>selectionImpact({},[job],"main","selection.suspended"),/INVALID_SCOPE/);
+ assert.throws(()=>selectionImpact(scope,[job,job],"main","selection.suspended"),/INVALID_SELECTION/);
+});
+test("Geçmiş eksik kayıtlar yalnız iç incelemeye ayrılır, doğrulanmış boş liste ayrılmaz",()=>{
+ const scope={publisherId:"p",workId:"w",translationId:"tr"};
+ const row={contribution_id:"main",review_version:"rev",replies:[]};
+ const jobs=[[row],[],[{...row,replies:null}],[{...row,review_version:"old"}],[{...row,replies:[{id:"child"}]}]]
+   .map((rows,i)=>({...scope,rows,expectedCount:1,eventId:"s"+i,reviewVersion:"rev"}));
+ const impact=selectionImpact(scope,jobs,"parent","selection.suspended");
+ assert.deepEqual(impact,{reviewRequired:["s1","s2","s3","s4"],notice:null});
+ assert.deepEqual(selectionImpact(scope,jobs,"main","selection.suspended").notice.affectedSelectionIds,["s0","s2","s3","s4"]);
+});
