@@ -52,3 +52,21 @@ test("Taslak karşılaştırması geçersiz fiyatı veya okunamayan kapağı gö
  assert.equal(await savedCard("a",original,async()=>({price:0,file:"url"})),null);
  assert.equal(await savedCard("a",original,async()=>{throw Error()}),null);
 });
+
+test("Tüm taslaklar iki kataloğu birlikte arar ve aynı eserin baskılarını ayırır",()=>{
+ const rows=[
+  {id:"246-fa",title:"Rubailer",author:"Ömer Hayyam",language:"fa",is_original:true},
+  {id:"246-en",title:"Rubailer",author:"Ömer Hayyam",language:"en"},
+  {id:"p-1",title:"Kıyıda Bir Ev",author:"Ekin Tuna",language:"tr",sample:true},
+  {id:"p-2",title:"Kıyıda Bir Ev",language:"en",sample:true}
+ ];
+ const ids=new Set(["246-en","246-fa","p-1"]);
+ const find=(query,group="all")=>draftShelfPage(rows,ids,group,0,query,{en:"İngilizce",fa:"Farsça",tr:"Türkçe"}).rows.map(r=>r.id);
+ assert.deepEqual(find(""),["246-fa","246-en","p-1"]);
+ assert.deepEqual(find("Omer ingilizce"),["246-en"]);
+ assert.deepEqual(find("özgün FARSCA"),["246-fa"]);
+ assert.deepEqual(find("KIYIDA"),["p-1"]);
+ assert.deepEqual(find("246-en","popular"),[]);
+ assert.deepEqual(find("Ekin","classic"),[]);
+ assert.deepEqual(find("p-2"),[]);
+});

@@ -27,12 +27,15 @@ function SavedCard({row,member,ids,busy,choose}){
  if(snapshot?.ids!==ids)return <p role="status">Taslak yükleniyor…</p>;
  if(!snapshot.data)return <p>{row.title} · Taslak okunamadı.</p>;
  const price=original?row.price_kurus:snapshot.data.price;
- return <article className={shelf.card} style={{minWidth:0,overflowWrap:"anywhere",background:"var(--card)"}}>
+ const label=n=>!Number.isSafeInteger(n)||n<0?"Fiyatı kontrol edin":n===0?"Ücretsiz":priceText(n);
+ return <article className={`${shelf.card} ${row.sample?shelf.day:shelf.night}`} style={{minWidth:0,overflowWrap:"anywhere",background:"var(--card)",color:"var(--text)"}}>
+   <small>{row.sample?"Popüler · Örnek":row.is_original?"Klasik · Özgün":"Klasik · Çeviri"} · {row.id}</small>
    {!original&&snapshot.url?<img src={snapshot.url} alt={row.title+" taslak kapağı"}
      style={{width:150,maxWidth:"100%",height:204,objectFit:"contain",margin:"0 auto 18px"}}/>:<Cover {...row}/>}
    <small>{languageNames[row.language]||row.language} · {original?"Mevcut":"Taslak"}</small>
    <h3>{row.title}</h3><p>{row.author}</p>
-   <strong style={{marginTop:"auto"}}>{price?priceText(price):"Ücretsiz"}</strong>
+   <strong style={{marginTop:"auto"}}>{label(price)}</strong>
+   <small>{snapshot.url?"Yeni kapak":"Mevcut kapak"} · {row.price_kurus===snapshot.data.price?"Fiyat aynı":label(row.price_kurus)+" → "+label(snapshot.data.price)}</small>
    <button type="button" style={field} onClick={()=>showOriginal(!original)}>{original?"Taslağı göster":"Mevcut hâlini göster"}</button>
    <button type="button" style={button} disabled={busy} onClick={()=>choose(row.id)}>Baskıyı düzenle</button>
  </article>;
@@ -40,17 +43,19 @@ function SavedCard({row,member,ids,busy,choose}){
 
 function SavedShelf({member,rows,ids,busy,choose}){
  const [open,toggle]=useState(false);
- const [group,pickGroup]=useState(()=>rows.some(r=>!r.sample&&ids.has(r.id))?"classic":"popular");
+ const [group,pickGroup]=useState("all");
+ const [query,search]=useState("");
  const [index,move]=useState(0);
- const result=draftShelfPage(rows,ids,group,index);
+ const result=draftShelfPage(rows,ids,group,index,query,languageNames);
  return <details style={{marginBlock:16}} onToggle={e=>toggle(e.currentTarget.open)}>
    <summary style={{cursor:"pointer"}}>Kayıtlı taslakları rafta karşılaştır</summary>
    {open&&<>
     <p>Bu rafta yalnızca kaydettiğiniz kapaklar ve fiyatlar gösterilir. Her kartı mevcut baskıyla karşılaştırabilirsiniz.</p>
-    {[["classic","Klasikler"],["popular","Popüler Kitaplar"]].map(([id,label])=>
+    <label style={{display:"block",marginBottom:12}}>Taslaklarda ara{" "}<input type="search" style={field} value={query} placeholder="Kitap, yazar, dil veya baskı kodu" onChange={e=>{search(e.target.value);move(0)}}/></label>
+    {[["all","Tüm taslaklar"],["classic","Klasikler"],["popular","Popüler Kitaplar"]].map(([id,label])=>
      <button type="button" key={id} aria-pressed={id===group} style={id===group?button:field}
       onClick={()=>{pickGroup(id);move(0)}}>{label}</button>)}
-    <p role="status">{result.total?result.total+" taslak · Sayfa "+(result.page+1)+" / "+result.pages:"Bu bölümde kayıtlı taslak yok."}</p>
+    <p role="status">{result.total?result.total+" taslak · Sayfa "+(result.page+1)+" / "+result.pages:query.trim()?"Aramanıza uygun taslak bulunamadı.":"Bu bölümde kayıtlı taslak yok."}</p>
     <div className={group==="popular"?shelf.day:shelf.night} style={{background:"var(--bg)",color:"var(--text)",borderRadius:12}}>
      <div className={shelf.grid} style={{gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,210px),1fr))"}}>
       {result.rows.map(row=><SavedCard key={row.id} {...{row,member,ids,busy,choose}}/>)}

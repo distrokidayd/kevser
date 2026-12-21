@@ -141,8 +141,17 @@ export async function draftChanged(member,row,version){
  return (latest?.version??null)!==version;
 }
 
-export function draftShelfPage(rows,ids,group,index){
- const matches=rows.filter(row=>ids.has(row.id)&&!!row.sample===(group==="popular"));
+function catalogText(value){
+ return String(value??"").toLocaleLowerCase("tr").normalize("NFD").replace(/\p{M}/gu,"").replaceAll("ı","i");
+}
+export function draftShelfPage(rows,ids,group,index,query="",names={}){
+ const words=catalogText(query).split(/\s+/).filter(Boolean);
+ const matches=rows.filter(row=>{
+   if(!ids.has(row.id)||(group!=="all"&&group!==(row.sample?"popular":"classic")))return false;
+   if(!words.length)return true;
+   const text=catalogText([adminEditionLabel(row,names),row.language].join(" "));
+   return words.every(word=>text.includes(word));
+ });
  const pages=Math.ceil(matches.length/8);
  const page=Math.max(0,Math.min(index,pages-1));
  return {page,pages,total:matches.length,rows:matches.slice(page*8,page*8+8)};
