@@ -37,3 +37,22 @@ test("Alıntısız bölüm, normal yorum ve uzun seçim",()=>{
   assert.equal(contributionText(null,"Şerh","Metin"),"Metin");
   assert.throws(()=>makePassage(book,page,6,"a".repeat(4001)));
 });
+
+import {selectionSlot,readingPositionKey} from "../app/lib/passageDraft.mjs";
+test("Okur seçimi yalnız doğru oturum, baskı ve hedefte bir kez açılır",()=>{
+ const data=new Map();
+ const storage={getItem:k=>data.get(k)??null,removeItem:k=>data.delete(k)};
+ for(const translate of [true,false]){
+   const draft=makePassage(book,page,0,"Metin",translate);
+   const slot=(member,session)=>selectionSlot(draft.edition,translate,member,session);
+   data.set(slot("a","one"),JSON.stringify(draft));
+   for(const wrong of [slot("b","two"),slot("a","two"),slot(null,null),
+     selectionSlot("1497-grc",translate,"a","one"),selectionSlot(draft.edition,!translate,"a","one")]){
+     assert.equal(takePassage(storage,draft.edition,wrong),null);
+   }
+   assert.deepEqual(takePassage(storage,draft.edition,slot("a","one")),draft);
+   assert.equal(data.size,0);
+ }
+ assert.equal(new Set([null,"a","b"].map(member=>readingPositionKey(book,member))).size,3);
+ assert.notEqual(readingPositionKey(book,"a"),readingPositionKey({...book,editionId:"1497-en-b"},"a"));
+});

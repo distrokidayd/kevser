@@ -34,7 +34,12 @@ export function catalogReaderBook(catalog,sourceId,edition){
  return {...source,workId:edition.work_id,editionId:edition.id};
 }
 
-export function readingPositionKey(book){
+export function selectionSlot(edition,translate,member,session){
+ const kind=translate?translationKey:passageKey;
+ return kind+":v2:"+JSON.stringify([edition,member||null,session||null]);
+}
+
+export function readingPositionKey(book,member){
  const key=book.editionId&&book.editionId!==book.id+"-"+book.language?book.editionId:book.id;
- return "kevser-sayfa-"+key;
+ return member?"kevser-sayfa-v2:"+JSON.stringify([member,key]):"kevser-sayfa-"+key;
 }

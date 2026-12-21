@@ -1,9 +1,10 @@
 "use client";
 import {useEffect,useState,useRef} from "react";
+import {useAuth} from "@clerk/nextjs";
 import {useRouter} from "next/navigation";
 import {editionSection} from "../../../../lib/editionReturn.mjs";
 import {workUrl,languageNames} from "../../../../lib/classicLabels";
-import {readingPositionKey,makePassage,passageKey,translationKey} from "../../../../lib/passageDraft.mjs";
+import {readingPositionKey,makePassage,selectionSlot} from "../../../../lib/passageDraft.mjs";
 import Link from "next/link";
 import styles from "../../katalog.module.css";
 
@@ -53,6 +54,12 @@ async function parseBook(buffer){
   return pages;
 }
 export default function Okur({book,lang}){
+  const {isLoaded,userId,sessionId}=useAuth();
+  if(!isLoaded)return <main className={styles.page}><p role="status">Kitap açılıyor…</p></main>;
+  return <Reader key={JSON.stringify([book.id,book.editionId,userId,sessionId])}
+    book={book} lang={lang} member={userId} session={sessionId}/>;
+}
+function Reader({book,lang,member,session}){
   const router=useRouter(),paper=useRef(null);
   const [quote,setQuote]=useState(""),[warning,setWarning]=useState("");
   useEffect(()=>{
@@ -69,7 +76,7 @@ export default function Okur({book,lang}){
   function write(translate=false){
     try{
       const draft=makePassage(book,pages[pos],pos,quote,translate);
-      sessionStorage.setItem(translate?translationKey:passageKey,JSON.stringify(draft));
+      sessionStorage.setItem(selectionSlot(draft.edition,translate,member,session),JSON.stringify(draft));
       router.push(editionSection(workUrl(lang,book.workId||book.id,book.language,book.editionId),translate?"?sekme=ceviriler#ceviri-yaz":"?sekme=katkilar#katki-yaz"));
     }catch(e){setWarning(e instanceof RangeError?e.message:"Alıntı bu sekmeye kaydedilemedi. Tarayıcının depolama iznini kontrol edin.")}
   }
@@ -77,11 +84,11 @@ export default function Okur({book,lang}){
   useEffect(()=>{const controller=new AbortController();let active=true;
     (async()=>{const response=await fetch("/eserler/"+book.id+".epub",{signal:controller.signal});
       if(!response.ok)throw Error("Dosya açılamadı.");const result=await parseBook(await response.arrayBuffer());
-      if(active){let saved=0;try{saved=Number(localStorage.getItem(readingPositionKey(book)))||0}catch{}
+      if(active){let saved=0;try{saved=Number(localStorage.getItem(readingPositionKey(book,member)))||0}catch{}
         setPos(Math.max(0,Math.min(result.length-1,saved)));setPages(result)}
     })().catch(e=>{if(active)setError(e.message)});return()=>{active=false;controller.abort()}
-  },[book.id,book.editionId]);
-  function go(n){setQuote("");setWarning("");setPos(n);try{localStorage.setItem(readingPositionKey(book),String(n))}catch{}}
+  },[book.id,book.editionId,member]);
+  function go(n){setQuote("");setWarning("");setPos(n);try{localStorage.setItem(readingPositionKey(book,member),String(n))}catch{}}
   return <main className={styles.page}><div className={styles.reader}><Link href={`/${lang}/books`}>← Kitaplığa dön</Link>
     <header><h1>{book.title}</h1><p>{book.author} · {languageNames[book.language]||book.language}{book.editionId&&" · "+book.editionId}</p></header>
     <div className={styles.links}><a href={`/eserler/${book.id}.epub`} download>EPUB indir</a><a href={book.source}>Kaynak kaydı ↗</a><a href={book.edition}>Baskı kaydı ↗</a></div>

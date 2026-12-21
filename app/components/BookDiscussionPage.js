@@ -28,7 +28,7 @@ import SealReturn from "./SealReturn";
 import MediaContribution from "./MediaContribution";
 import ReaderMedia from "./ReaderMedia";
 import TranslatedContent from "./TranslatedContent";
-import {contributionText,takePassage} from "../lib/passageDraft.mjs";
+import {contributionText,takePassage,selectionSlot} from "../lib/passageDraft.mjs";
 import CommentDrafts from "./CommentDrafts";
 import CommentFile from "./CommentFile";
 import {kinds} from "../lib/commentDrafts.mjs";
@@ -99,7 +99,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
   const [kind,setKind]=useState("Yorum");
   const content=contributionText(passage,kind,commentText);
   const [owner,setOwner]=useState(null);
-  const {isLoaded,isSignedIn,userId}=useAuth();
+  const {isLoaded,isSignedIn,userId,sessionId}=useAuth();
   const switched=owner&&owner!==userId;
   useEffect(()=>{
     setReceipt(null);
@@ -131,13 +131,13 @@ export default function BookPage({sample, credits, editions, relations=false, ti
     if(!showTranslations&&location.hash.startsWith("#katki-taslak-")){
       setExpandedPanel("commentary");return;
     }
-    if(showTranslations || location.hash!=="#katki-yaz")return;
+    if(!isLoaded || showTranslations || location.hash!=="#katki-yaz")return;
     try{
-      const saved=takePassage(sessionStorage,editionKey);
+      const saved=takePassage(sessionStorage,editionKey,selectionSlot(editionKey,false,userId,sessionId));
       if(saved)setPassage(saved);
     }catch{setSendStatus("Alıntı açılamadı. Okuma sayfasından yeniden seçin.")}
     setExpandedPanel("commentary");
-  },[editionKey,showTranslations]);
+  },[editionKey,showTranslations,isLoaded,userId,sessionId]);
   useEffect(()=>{
     if(expandedPanel==="commentary" && (location.hash==="#katki-yaz"||location.hash.startsWith("#katki-taslak-"))){
       document.getElementById("katki-yaz")?.scrollIntoView({block:"center"});

@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useState,useRef} from "react";
-import {takePassage,translationKey,translationStart} from "../lib/passageDraft.mjs";
+import {takePassage,selectionSlot,translationStart} from "../lib/passageDraft.mjs";
 import {blank,readShelf,saveVersion,draftFile,importDraft,draftOperations} from "../lib/translationShelf.mjs";
 import {SignInButton,useAuth} from "@clerk/nextjs";
 import styles from "../[lang]/books/katalog.module.css";
@@ -90,7 +90,7 @@ function TranslationEditor({storageKey,title,edition,sealUrl,bookSlug,trial=fals
       return;
     }
     if(location.hash==="#ceviri-yaz"){
-      try{passage=takePassage(sessionStorage,edition,translationKey)}
+      try{passage=takePassage(sessionStorage,edition,selectionSlot(edition,true,member,sessionId))}
       catch{setMessage("Seçim okunamadı. Metni okuma sayfasından yeniden seçin.")}
       requestAnimationFrame(()=>document.getElementById("ceviri-yaz")?.scrollIntoView({block:"start"}));
     }
@@ -100,7 +100,7 @@ function TranslationEditor({storageKey,title,edition,sealUrl,bookSlug,trial=fals
     setCurrent(saved?.id||"");
     setDraft(start.draft);
     setIncoming(start.incoming||null);
-  },[storageKey,edition,isLoaded,member]);
+  },[storageKey,edition,isLoaded,member,sessionId]);
   useEffect(()=>{
     function sync(event){
       if(event.key&&!event.key.startsWith(storageKey))return;

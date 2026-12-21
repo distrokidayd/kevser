@@ -870,3 +870,7 @@ Aynı kaynak için gelen öneriler birbirinden ayrılmadan sayfa başına altı 
 ## 21 Aralık 2026 · Çeviri taslağında oturum değişikliği
 
 Baskı veya deneme modu değiştiğinde düzenleyici yeniden açılır. Oturum değişiminde bekleyen dosya okuması ekrana uygulanmaz, paylaşım isteği iptal edilir ve inceleme onayı sıfırlanır. Bu, sunucuya ulaşmış bir kaydı geri almaz. Misafir metni girişte otomatik kaydedilmez. Önizlemede paylaşım kapalı kaldı. 396 test geçti, aynı hesaba geri dönüldüğünde eski işlemin yeni taslağı ve meşgul durumunu değiştirmediği yapay örnekle sınandı. d1eda33 önizlemesi oluşmadı. Sonraki kontrol kitap seçiminden çeviri taslağına taşınan geçici metinlerin hesap ayrımı.
+
+## 21 Aralık 2026 · Okur seçimleri ve kaldığım yer
+
+943cd63 önizlemesi hazır. Klasik EPUB okuyucusunda seçilen bölüm ve alıntılar katkıya veya çeviriye yalnız aynı hesap, oturum, hedef ve baskıda bir kez aktarılır. Oturum değişince açık seçim sıfırlanır. Okuma konumu üye ve baskıya göre ayrıldı. Önceki ortak konum misafir görünümünde kaldı. 397 test geçti. Gerçek oturum kullanılmadı. Sıradaki kontrol, okur seçiminden katkı ekranına geçişin deneme oturumunda ve yeni katkı formunda görünürlüğü.
