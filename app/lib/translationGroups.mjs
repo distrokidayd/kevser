@@ -41,3 +41,11 @@ export function compareTranslations(groups,language,query){
    return [{...group,rows}];
  });
 }
+
+export function comparisonPage(groups,anchor){
+ const start=anchor?groups.findIndex(group=>group.rows.some(row=>row.id===anchor)):-1;
+ const page=Math.floor(Math.max(0,start)/6);
+ const at=index=>groups[index*6]?.rows[0]?.id;
+ return {page,pages:Math.ceil(groups.length/6),rows:groups.slice(page*6,page*6+6),
+   previous:at(page-1),next:at(page+1),missing:!!anchor&&start<0};
+}

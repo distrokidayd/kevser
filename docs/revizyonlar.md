@@ -858,3 +858,7 @@ Türkçe yönetim ekranında katalog izni, yayıncı başvurularından bağıms�
 ## 21 Aralık 2026 · Yayıncı stüdyosunda çeviri karşılaştırması
 
 Çeviri önerileri sekmesinde kaynak baskı, hedef dil ve metin araması var. Aynı bölüm ve kaynak için birden fazla seçenek yan yana görülebiliyor. Aramada bir önerinin eşleşmesi aynı kaynakta seçili dildeki diğer seçenekleri gizlemiyor. Yayıncı görünümü yalnız kitap sayfasında zaten açık olan önerileri okuyor. Deneme görünümü üç kurmaca örnekle ağsız çalışıyor. Kişisel taslaklar eklenmiyor, EPUB değişmiyor, Studio aracına veri gönderilmiyor. 392 test ve Chrome EPUB sınamaları geçti. Sırada öneri metinlerinin uzun listelerde incelenmesi ve aynı baskıda kaldığı yere dönüş var.
+
+## 21 Aralık 2026 · Stüdyoda uzun çeviri listeleri
+
+Aynı kaynak için gelen öneriler birbirinden ayrılmadan sayfa başına altı kaynak gösterilir. Stüdyoda sekmeler arasında geçişte baskıya göre arama, dil ve sayfa korunur. Yenilemede kaybolan öneri için ilk sayfaya dönüş bildirilir. 393 test ve geçici Chrome profilinde yapay EPUB denemesi geçti. Önceki 9ed72e8 için Vercel dağıtımı görünmedi, son doğrulanan önizleme 457d842. Sonraki kontrol büyük listelerde sunucu sınırı ve baskı ayrımı.

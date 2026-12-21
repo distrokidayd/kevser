@@ -32,3 +32,21 @@ test("Stüdyo denemesi ağ kullanmaz ve dil filtresi aynı kaynağı korur",asyn
  assert.equal(compareTranslations(groups,"Français","Şafak").length,0);
  assert.equal(compareTranslations(groups,"Français","dawn")[0].rows.length,1);
 });
+
+import {comparisonPage} from "../app/lib/translationGroups.mjs";
+test("Çeviri sayfaları aynı kaynağı bölmez, yenilenen listede seçilen öneriyi bulur",()=>{
+ const groups=Array.from({length:13},(_,i)=>({rows:[{id:"a"+i},{id:"b"+i}]}));
+ const first=comparisonPage(groups,null);
+ assert.equal(first.rows.length,6);
+ assert.equal(first.pages,3);
+ assert.equal(first.previous,undefined);
+ const second=comparisonPage(groups,first.next);
+ assert.deepEqual(second.rows[0],groups[6]);
+ assert.equal(second.previous,"a0");
+ const last=comparisonPage(groups,second.next);
+ assert.equal(last.rows.length,1);
+ assert.equal(last.next,undefined);
+ assert.equal(comparisonPage(groups.slice(1),second.next).page,1);
+ assert.equal(comparisonPage(groups.slice(0,-1),second.next).missing,true);
+ assert.equal(comparisonPage([],null).pages,0);
+});

@@ -2,7 +2,7 @@
 import {useRouter} from "next/navigation";
 import {useEffect,useRef,useState,useTransition} from "react";
 import {planTickDelay,watchPlan,studioPlanId,studioSession,readPlan,savePlan,deadline,extensionOffer} from "../lib/studioPlan.mjs";
-import {studioTranslations,compareTranslations} from "../lib/translationGroups.mjs";
+import {comparisonPage,studioTranslations,compareTranslations} from "../lib/translationGroups.mjs";
 import catalog from "../lib/klasikler.json";
 import ReportReview from "../components/ReportReview";
 import {useAuth} from "@clerk/nextjs";
@@ -24,6 +24,7 @@ function Workspace({planId,lang="tr",member,ownerLink=null,demo=false,shelf}){
  const router=useRouter();
  const [refreshing,transition]=useTransition();
  const [tab,tabTo]=useState("desk"),[query,setQuery]=useState(""),[request,setRequest]=useState(null),[job,setJob]=useState(null),[stored,setStored]=useState(false),[notice,say]=useState("");
+ const [comparison,setComparison]=useState(()=>({positions:new Map()}));
  const desk=useRef(null),dirty=useRef(false);
  const [now,tick]=useState(Date.now);
  const storage=()=>demo&&!member?sessionStorage:localStorage;
@@ -96,32 +97,39 @@ function Workspace({planId,lang="tr",member,ownerLink=null,demo=false,shelf}){
  <section className={s.panel}><div className={s.row}><h2>Eser seçimi</h2><input type="search" aria-label="Eser veya yazar ara" value={query} placeholder="Eser veya yazar ara" onChange={e=>setQuery(e.target.value)}/></div>
  <div className={s.shelf}>{filtered.map(b=><div key={studioPlanId(b)} className={s.book}><img src={"/eserler/"+b.cover} alt="" loading="lazy"/><div><strong>{b.title}</strong><small>{b.author} · {b.editionId||b.language.toUpperCase()}</small><div className={s.links}><button onClick={()=>choose({record:b})}>Aç</button><button disabled={!stored||current===b} onClick={()=>start(b)}>{current===b?"Planda":"Plana al"}</button></div></div></div>)}</div>{!filtered.length&&<p>Eşleşen eser bulunamadı.</p>}</section>
  <div ref={desk}><EpubDesk key={member||"guest"} member={member} request={request?.member===member?request:null} dirtyRef={dirty} choose={choose}/></div></div>
- {tab==="translations"&&<TranslationDesk books={books} demo={demo} current={current}/>}
+ {tab==="translations"&&<TranslationDesk memory={comparison} remember={setComparison} books={books} demo={demo} current={current}/>}
  {tab==="pool"&&(demo?<section className={s.panel}><h2>Şikâyet havuzu</h2><a href="/tr/inceleme-denemesi">Örnek şikâyeti incele →</a></section>:<ReportReview expanded publisherView/>)}
  {tab==="earn"&&<section className={s.panel}><h2>Gelirler</h2><p>Hakediş hesabı henüz bağlı değil. Yorumlu baskılardan ayrılacak katkı paylarının burada izlenmesi planlanıyor.</p></section>}
  {tab==="profile"&&<section className={s.panel}><h2>Profil ve kalıcı dosyalar</h2><p>Başvuru durumunu profilinden takip edebilirsin.</p><a href={`/${lang}/profile?sekme=yayinci`}>Yayıncı profilini aç →</a></section>}
  </div></main>
 }
 
-function TranslationDesk({books,demo,current}){
- const [edition,select]=useState(current?.editionId||"");
+function TranslationDesk({memory,remember,books,demo,current}){
+ const edition=memory.edition??current?.editionId??"";
  const selected=demo?"example":books.some(b=>b.editionId===edition)?edition:"";
  return <section className={s.panel}>
    <p className={s.kicker}>Yayıncı incelemesi</p>
    <h2>Çeviri önerileri</h2>
    <p>{demo?"Örnek karşılaştırma · Metinler bu deneme için hazırlandı.":"Yalnız seçilen baskıda yayımlanmış okur önerileri gösterilir."} Karşılaştırma EPUB dosyasını değiştirmez.</p>
    {!demo&&<label>Kaynak baskı
-     <select value={selected} onChange={e=>select(e.target.value)}>
+     <select value={selected} onChange={e=>remember({...memory,edition:e.target.value})}>
        <option value="">Baskı seçin</option>
        {books.map(b=><option key={b.editionId} value={b.editionId}>{b.title} · {b.author} · {b.editionId}</option>)}
      </select>
    </label>}
-   {selected?<TranslationList key={selected} edition={selected} demo={demo}/>:!books.length&&<p>Rafta uygun bir baskı yok.</p>}
+   {selected?<TranslationList view={memory.positions.get(selected)??{language:"",query:"",anchor:null}}
+     update={next=>remember({...memory,edition:selected,positions:new Map(memory.positions).set(selected,next)})} key={selected} edition={selected} demo={demo}/>:!books.length&&<p>Rafta uygun bir baskı yok.</p>}
  </section>
 }
-function TranslationList({edition,demo}){
+function TranslationList({view,update,edition,demo}){
  const [groups,set]=useState(null),[revision,reload]=useState(0);
- const [language,pick]=useState(""),[query,search]=useState("");
+ const start=useRef(null);
+ const {language,query,anchor}=view;
+ function move(patch){
+   const next={...view,anchor:null,...patch};
+   update(next);
+   if(patch.anchor)requestAnimationFrame(()=>start.current?.scrollIntoView({block:"center"}));
+ }
  useEffect(()=>{
    const ctrl=new AbortController();
    studioTranslations(edition,demo,ctrl.signal).then(rows=>{if(!ctrl.signal.aborted)set(rows)})
@@ -130,18 +138,28 @@ function TranslationList({edition,demo}){
  },[edition,demo,revision]);
  if(groups===null)return <p role="status">Öneriler yükleniyor…</p>;
  const languages=[...new Set((groups||[]).flatMap(g=>g.rows.map(r=>r.language.trim())))];
- const active=languages.includes(language)?language:"";
+ const active=language;
  const matches=compareTranslations(groups||[],active,query);
+ const part=comparisonPage(matches,anchor);
+ const navigation=part.pages>1&&<nav className={s.buttons} aria-label="Çeviri sayfaları">
+   <button disabled={!part.previous} onClick={()=>move({anchor:part.previous})}>← Önceki</button>
+   <span>{part.page+1} / {part.pages}</span>
+   <button disabled={!part.next} onClick={()=>move({anchor:part.next})}>Sonraki →</button>
+ </nav>;
  return <>
    {!demo&&<button className={s.secondary} onClick={()=>{set(null);reload(n=>n+1)}}>Önerileri yenile</button>}
    {!groups?<p role="alert">Öneriler yüklenemedi. Yeniden deneyin.</p>:!groups.length?<p>Bu baskıya henüz çeviri önerilmedi.</p>:<>
      <div className={s.controls}>
-       <label>Hedef dil<select value={active} onChange={e=>pick(e.target.value)}><option value="">Tüm diller</option>
+       <label>Hedef dil<select value={active} onChange={e=>move({language:e.target.value})}><option value="">Tüm diller</option>
+       {active&&!languages.includes(active)&&<option value={active}>{active} · Öneri kalmadı</option>}
        {languages.map(l=><option key={l}>{l}</option>)}</select></label>
-       <label>Metin veya bölüm ara<input type="search" value={query} onChange={e=>search(e.target.value)}/></label>
+       <label>Metin veya bölüm ara<input type="search" value={query} onChange={e=>move({query:e.target.value})}/></label>
      </div>
-     <p role="status">{matches.length} kaynak metin · {matches.reduce((sum,g)=>sum+g.rows.length,0)} öneri</p>
-     {matches.map(g=><article key={g.key} style={{overflowWrap:"anywhere",whiteSpace:"pre-wrap"}}>
+     <p ref={start} role="status">{matches.length} kaynak metin · {matches.reduce((sum,g)=>sum+g.rows.length,0)} öneri</p>
+     {(query||active)&&<button className={s.secondary} onClick={()=>move({query:"",language:""})}>Filtreleri temizle</button>}
+     {part.missing&&<p role="status">Önceki öneri artık listede yok. İlk sayfaya dönüldü.</p>}
+     {navigation}
+     {part.rows.map(g=><article key={g.key} style={{overflowWrap:"anywhere",whiteSpace:"pre-wrap"}}>
        <h3 dir="auto">{g.section}</h3>
        <div className={s.paper}><strong>Kaynak metin</strong><p dir="auto">{g.source}</p></div>
        <div style={{display:"grid",gap:12,gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,245px),1fr))"}}>
@@ -150,6 +168,7 @@ function TranslationList({edition,demo}){
          </div>)}
        </div>
      </article>)}
+     {navigation}
    </>}
  </>;
 }
