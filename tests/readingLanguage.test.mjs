@@ -36,3 +36,27 @@ test("Aynı içerik için kaynak dili değişen çeviri gösterilmez",()=>{
  assert.equal(verifiedReading(t,{...row,source_language:"فارسی"},"English",names),null);
  assert.equal(verifiedReading({...t,source_language:"auto"},{...row,source_language:null},"English",names),"Rose");
 });
+
+import {replyReading} from "../app/lib/readingLanguage.mjs";
+import {visibleThread,rankedReplies,groupSeries} from "../app/lib/readerReplies.mjs";
+test("Ana yanıt ve devam aynı metni taşısa da yalnız kendi çevirilerini gösterir",()=>{
+ const reading={reply_id:"a",contribution_id:"main",root_reply_id:null,source_language:"tr",target_language:"en",
+   original_content:"Gül",translated_content:"Rose"};
+ const root={id:"a",status:"active",content:"Gül",reply_language:"tr"};
+ const thread=visibleThread({contribution_id:"main",discussion_replies:[root,
+   {...root,id:"b",root_reply_id:"a"},{...root,id:"c",status:"suspended"}]},null);
+ assert.equal(thread.discussion_replies.length,2);
+ const [a,b]=thread.discussion_replies;
+ const second={...reading,reply_id:"b",root_reply_id:"a",translated_content:"Smile"};
+ a.readings=b.readings=[reading,second];
+ const [group]=groupSeries(rankedReplies([thread],"main"));
+ const read=(r,target="English")=>replyReading(r,"main",target,names).text;
+ assert.equal(read(group),"Rose");
+ assert.equal(read(group.series[0]),"Smile");
+ assert.equal(read(group,"Türkçe"),null);
+ assert.equal(read(group,"فارسی"),null);
+ assert.equal(replyReading(group,"other","English",names).text,null);
+ for(const patch of [{media:"audio"},{withdrawn:true},{status:"suspended"},{content:"Yeni"},{language:"fa"},
+   {root_reply_id:"wrong"},{readings:[reading,reading]},{readings:[{...reading,reply_id:undefined}]}])
+   assert.equal(read({...group,...patch}),null);
+});

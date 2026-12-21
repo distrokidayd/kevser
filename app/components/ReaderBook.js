@@ -9,8 +9,29 @@ import {rankedReplies,groupSeries,currentReaderView} from "../lib/readerReplies.
 import {linkedSummary,scoreSummary,replyPoints,scoreExplanation} from "../lib/scoreSummary.mjs";
 import VoteHistory from "./VoteHistory";
 import ReaderMedia from "./ReaderMedia";
+import {useLanguage} from "../context/LanguageContext";
+import {languageNames} from "../lib/classicLabels";
+import {replyReading,sourceLabel} from "../lib/readingLanguage.mjs";
 import TranslatedContent from "./TranslatedContent";
 import s from "./readerBook.module.css";
+
+function ReplyBody({reply,contributionId,excerpt=false}){
+  const {readingLanguage,loadingLanguage}=useLanguage();
+  const {source,to,text}=replyReading(reply,contributionId,loadingLanguage?null:readingLanguage,languageNames);
+  const [original,setOriginal]=useState(null);
+  const translated=!!text&&original!==to;
+  const body=(translated?text:reply.content)||"";
+  const chars=excerpt?Array.from(body.slice(0,362)):null;
+  return <>
+    {text&&<small>
+      {translated?sourceLabel(source)+" · "+readingLanguage:"Özgün metin"}{" "}
+      <button type="button" onClick={()=>setOriginal(translated?to:null)}>
+        {translated?"Özgün metni göster":"Çeviriyi göster"}
+      </button>
+    </small>}
+    <p dir="auto" lang={(translated?to:source)||undefined} style={{whiteSpace:"pre-wrap"}}>{chars?.length>180?chars.slice(0,180).join("")+"…":body}</p>
+  </>;
+}
 
 function CardBody({heading,copy,player}){
   return <>
@@ -191,7 +212,7 @@ export default function ReaderBook({editionKey,discussionLink=()=>null,title,aut
         <small>{new Date(answer.created_at).toLocaleString("tr-TR")}</small>
         {replyBadges(answer)}
         {answer.title&&<h3 dir="auto">{answer.title}</h3>}{answer.summary&&<em dir="auto">{answer.summary}</em>}
-        <p dir="auto" lang={answer.language} style={{whiteSpace:"pre-wrap"}}>{answer.content}</p>
+        <ReplyBody key={answer.id} reply={answer} contributionId={view.parent.row.id}/>
         {!answer.withdrawn&&<div className={s.line}>{replyForm?.(view.parent.row,answer)} {replyVote?.(view.parent.row,answer)}</div>}
         <ReplyPlayer item={answer}/>
         {answer.author_answer&&<><h3>Katkı sahibinin karşılığı</h3><p>{answer.author_answer}</p></>}
@@ -205,7 +226,7 @@ export default function ReaderBook({editionKey,discussionLink=()=>null,title,aut
             {replyPeople?.(child)}
             <small>Yanıt {index+1} · {child.user_id===view.parent.row.user_id?"Yorum sahibi":"Yanıt sahibi"} · {new Date(child.created_at).toLocaleString("tr-TR")} · Yanıt puanı {replyPoints(child,!!retryReplies).direct}</small>
             {child.title&&<h4 dir="auto">{child.title}</h4>}{child.summary&&<em dir="auto">{child.summary}</em>}
-            <p dir="auto" lang={child.language} style={{whiteSpace:"pre-wrap"}}>{child.content}</p>
+            <ReplyBody reply={child} contributionId={view.parent.row.id}/>
             <ReplyPlayer item={child}/>
             {!answer.withdrawn&&replyForm?.(view.parent.row,answer)} {replyVote?.(view.parent.row,child)} {removeItem?.(view.parent.row,child,close)}
         {reportItem?.(view.parent.row,child)}
@@ -246,7 +267,7 @@ export default function ReaderBook({editionKey,discussionLink=()=>null,title,aut
         {replies(row).map(r=><article key={r.id} style={{maxWidth:870,margin:"20px auto",borderTop:"1px solid #dac9ab",paddingTop:15,overflowWrap:"anywhere"}}>
           <small>{new Date(r.created_at).toLocaleString("tr-TR")}</small>
           {replyBadges(r)}
-          {r.title&&<h4 dir="auto">{r.title}</h4>}<p dir="auto">{r.content?.slice(0,180)}{r.content?.length>180?"…":""}</p>
+          {r.title&&<h4 dir="auto">{r.title}</h4>}<ReplyBody reply={r} contributionId={row.id} excerpt/>
           {!r.withdrawn&&replyVote?.(row,r)}
           {r.author_answer&&<small>Katkı sahibi yanıtladı　</small>}
           <button onClick={()=>open({answer:r,parent:view,title:"Yanıt"})}>{r.withdrawn?"Kalan yanıtları göster":"Yanıtı büyüt"}{r.series.length?" · "+r.series.length+" yanıt":""}</button>

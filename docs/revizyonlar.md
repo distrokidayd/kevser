@@ -902,3 +902,7 @@ Misafir, kısa yorumunu ve okuma ekranından aldığı bölümü Yazı formuna a
 ## 21 Aralık 2026 · Korumalı önizlemede otomatik çeviriyi sınırlandırma
 
 7273c87 önizlemesi hazır. Ayrı test veritabanı bağlıyken eski okuma akışının eksik çeviri için oluşturma isteği başlatabildiği kodda görüldü. Önizlemede hem okuma bileşeni hem oluşturma yolu yalnız mevcut çevirinin kullanılmasına izin verecek şekilde sınırlandı. Kaynak dil değişmişse eski çeviri gösterilmiyor. 407 test geçti, dış sağlayıcı çağrılmadı. Önceden bir aktarım gerçekleşip gerçekleşmediği bu kod denetiminden anlaşılamaz. Yanıtlar hâlâ özgün metinle gösteriliyor. Sonraki iş, yanıt çevirisinin katkıdan ayrı kimlikle ve doğru kaynakla eşleşmesi için yapay veri denemesi.
+
+## 21 Aralık 2026 · Yanıt çevirisi için çevrimdışı okuma denemesi
+
+bd51c11 önizlemesi hazır. Yanıt özeti, büyütülmüş yanıt ve dizideki devam metinleri için özgün metne dönme denetimi hazırlandı. Yapay örnekte aynı metni taşıyan iki yanıtta farklı çevirilerin doğru yanıt, kök, ana katkı, dil ve içerikle eşleşmesi sınandı. Yinelenen veya eski metin, askı ve medya durumunda özgün görünüm korunuyor. 408 test geçti. Gerçek çeviri kaynağı bağlı değil. Sunucu henüz yanıt çevirisi göndermediği için okur özgün metni görür. Sonraki adım, görünür yanıtlarla sınırlı toplu eşleştirmeyi yapay verilerle denemek. Ortak günlük değişmedi.

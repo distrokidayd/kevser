@@ -32,3 +32,17 @@ export function translationCreationEnabled(environment){
 export function readingActions(allowCreation,trial){
  return allowCreation===true&&!trial?["get","create"]:["get"];
 }
+
+// A reply translation describes only its body, never its title, media or other replies.
+export function replyReading(reply,contributionId,target,names){
+ const source=languageCode(reply?.language,names),to=languageCode(target,names);
+ const original={source,to,text:null};
+ if(!source||!to||source===to||!contributionId||!reply?.id||reply.status!=="active"||
+    reply.withdrawn||reply.media||typeof reply.content!=="string"||!reply.content.trim()||
+    !Array.isArray(reply.readings))return original;
+ const matches=reply.readings.filter(r=>r?.reply_id===reply.id&&r.contribution_id===contributionId&&
+   r.root_reply_id===(reply.root_reply_id??null)&&r.original_content===reply.content&&
+   languageCode(r.source_language,names)===source&&languageCode(r.target_language,names)===to&&
+   typeof r.translated_content==="string"&&r.translated_content.trim());
+ return matches.length===1?{source,to,text:matches[0].translated_content}:original;
+}
