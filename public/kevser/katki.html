@@ -1,0 +1,478 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Katkı taslağı</title>
+<style>*{box-sizing:border-box}body{margin:0;color:#fff6e3;font:16px system-ui;background:#091722}#compose{margin:0!important}button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent}svg{fill:none;stroke:currentColor;stroke-width:1.7}.kicker{color:#edc37c;letter-spacing:2px;overflow-wrap:anywhere}[hidden]{display:none!important}</style>
+<section id="compose">
+<div class="cHead"><div><div class="kicker"></div><h2>Katkını paylaş</h2></div><div class="badge6">Taslak · Yayımlama için kitap mührü gerekir</div></div>
+<form id="form6">
+<div class="modes"></div>
+<div class="sides">
+<div class="meta6"><div class="label6">KATKI BİLGİLERİ</div>
+<div class="duo"><label>Katkı türü<select id="type6"><option>Şerh</option><option>Yorum</option><option>Tahlil</option><option>İnceleme</option><option>Eleştiri</option><option>Deneme</option><option>Karşılaştırma</option><option>Okuma notu</option><option>Diğer</option></select></label><label>İlgili bölüm<select id="scope7"><option value="all">Bütün kitap</option><option value="one">Sayfa aralığı</option><option value="add" disabled>Sayfa aralığı ekle</option><option value="other">Diğer</option></select></label></div>
+<div id="ranges7"></div><label hidden id="custom7">Bölüm adı <span id="len7"></span><input id="place6" placeholder="Örn. Chapter IV" maxlength="20"></label>
+<label hidden id="other6">Türün adı<input id="name6" placeholder="Örn. Gerçeği bildirme" maxlength="40"></label>
+<label>Başlık <span id="tl"></span><input required maxlength="60" id="title6" placeholder="Katkına bir başlık ver"></label>
+<label>Kısa açıklama <small>İsteğe bağlı</small><span id="dl"></span><textarea id="desc6" rows="3" maxlength="140" placeholder="Kartta görünecek açıklamanı yaz…"></textarea></label>
+<label>Katkının dili<select id="lang6"><option>Türkçe</option><option>English</option><option>فارسی</option><option>العربية</option><option>Français</option><option>Deutsch</option></select></label>
+<details id="ed7"><summary>Kitap bağla <span id="num7"></span></summary>
+<p>Eklemek istediğin diğer baskıları seç. Seçimlerin taslağına kaydedilir. Yanıtlar diğer baskılara aktarılmaz.</p>
+<div id="links"></div><p>Otomatik çeviri ve paylaşım bu önizlemede kapalı.</p></details>
+</div>
+<div class="work6"><div class="label6" id="toolhead"></div>
+<div id="write6"><textarea id="body6" placeholder="Bu eserde hangi dize üzerinde durmak istersin?"></textarea><div class="count6" id="wc"></div></div>
+<div id="media6" hidden>
+<div class="sub7"><button type="button" onclick="switch7(false)">Dosya yükle</button><button type="button" onclick="switch7(true)">Canlı aktarım</button></div><div class="stage6"><img id="image7" hidden alt="Seçilen görsel"><div id="idle6"></div><video id="video6" hidden playsinline></video><audio id="audio6" hidden controls></audio><div id="live6" hidden>●　Kayıt sürüyor　<time>00:00</time></div></div>
+<div class="tools6"><input hidden type="file" id="file6"><button type="button" id="load6">Dosya seç</button><button type="button" class="primary6" id="record6"></button><button type="button" id="stop6" hidden>Kapat</button><button type="button" id="remove6" hidden>Kaldır</button><a hidden id="download6" download>Kaydı indir</a></div>
+<div id="status6" role="status"></div></div>
+</div></div>
+<div id="waiting12" hidden style="padding:14px 24px;background:#fff1cf" role="status">
+ Taslak bağlantısı bekliyor. Mevcut işlem sürüyor. İşlem tamamlandıktan sonra taslağa geçebilirsiniz.
+ <button type="button" id="jump12">Taslağa geç</button>
+ <button type="button" id="stay12">Burada kal</button>
+</div>
+<div id="media11" hidden style="padding:18px 24px;background:#e7f1eb">
+<b id="label11"></b> · Bu baskı için yalnızca bu tarayıcıda saklanır. Paylaşılmaz.
+<div class="tools6"><button type="button" class="primary6" id="save11">Taslağı kaydet</button><button type="button" id="read11" hidden>Taslağı aç</button><button type="button" id="remove11" hidden>Kayıtlı taslağı sil</button></div>
+<div id="info11" style="overflow-wrap:anywhere;font-size:14px"></div><div role="status" id="msg11"></div>
+</div>
+<div id="guest8" hidden style="padding:18px 24px;background:#e7f1eb">
+<button type="button" id="guestCard8" class="primary6" style="padding:10px 16px;border-radius:8px">Kart görünümünü dene</button>
+<p>Misafir önizlemesi · Taslağınız kaydedilmez. Giriş yapmadan önce metninizi ve varsa dosyanızı indirin.</p>
+<div id="pendingGuest" hidden>
+<p role="status">Alıntınız bekliyor. Kayıt veya dosya işlemi bitince Yazı sekmesine geçebilirsiniz. Seçtiğiniz medya dosyası korunur.</p>
+<button type="button" id="acceptGuest" class="primary6" style="padding:10px 16px;border-radius:8px">Alıntıyı Yazı sekmesinde aç</button>
+<button type="button" id="discardGuest" style="padding:10px 16px">Kopyadan vazgeç</button>
+</div>
+<div role="status" id="guestMessage8"></div></div>
+<div id="draft8" hidden style="padding:18px 24px;background:#e7f1eb">
+<b>Yazı taslaklarım</b> · Yalnızca bu tarayıcıda ve bu baskıda
+<div class="tools6"><button type="button" class="primary6" id="submit9">Gönderimi incele →</button><button type="button" id="store8">Yeni sürüm kaydet</button><select id="saved8" aria-label="Kayıtlı sürümler" hidden style="flex:1;min-width:min(100%,220px);max-width:100%"></select><button type="button" id="restore8" hidden>Sürümü aç</button></div>
+<div class="tools6">
+<button id="backup10" type="button">Formu yedekle (.json)</button>
+<button id="import10" type="button">Yedekten içe aktar</button>
+<input id="file10" type="file" hidden accept=".json,application/json">
+</div>
+<p style="font-size:14px">Başka bir cihazda veya site adresinde devam etmek için bu yazıyı yedekleyin. Aynı baskıda içe aktardığınızda yeni bir sürüm oluşur. Özel yazılarınızı içeren dosyayı güvenli bir yerde saklayın.</p>
+<div role="status" id="message8"></div></div>
+<div class="base6"><div><b id="target6"></b><br>Yerel taslak · Metni ve dosyaları kapatmadan önce ayrı ayrı indir.</div><button id="save6" type="button">Metni indir</button><button class="primary6">Önizle　→</button></div>
+</form></section>
+<dialog id="review6"><button id="dismiss6">Düzenlemeye dön　×</button><small id="rmeta"></small><h2 id="rtitle"></h2><i id="rdesc"></i><div id="rcontent"></div><div id="pages7"><button id="prev7">← Önceki</button><b id="pg7"></b><button id="next7">Sonraki →</button></div><div id="shared7"></div><hr>Önizleme · Bu taslak yayımlanmaz.</dialog>
+<style>
+#compose{margin:44px 0 80px;--sea:#095556;--sand:#cfbea0;scroll-margin-top:20px}
+.cHead,.base6,.tools6,.modes{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.cHead{justify-content:space-between;margin-bottom:22px}
+.cHead h2{font:40px Georgia;margin:8px 0 0}.badge6{color:#b9e9da;border:1px solid #43746e;background:#123637;padding:10px 16px;border-radius:30px}
+#form6,#review6{background:#fffaf0;color:#10333c;border:1px solid #d7bf8e;border-radius:16px;overflow:hidden}
+.modes{background:#f1e6d1;border-bottom:1px solid var(--sand);gap:0;flex-wrap:nowrap}
+#compose button,#review6 button{font:600 17px "Segoe UI";padding:13px 22px;border-radius:8px;border:1px solid #96b2a9;color:var(--sea,#095556)}
+#compose button:hover,#review6 button:hover{box-shadow:inset 0 0 0 2px #bc9055}
+#compose button:disabled{opacity:.55;cursor:wait}
+#compose svg{width:23px;height:23px;flex-shrink:0}
+#compose .modes button{flex:1;gap:14px;border:0;border-radius:0;font:23px Georgia;padding:22px 0;color:#514939}
+#compose button.primary6,#compose button[aria-pressed=true]{background:var(--sea);color:white;border-color:var(--sea)}
+#compose .modes button[aria-pressed=true]{box-shadow:inset 0 -4px #efbf70;color:white}
+.sides{display:grid;grid-template-columns:38% 62%}.meta6,.work6{padding:32px 36px;min-width:0}.meta6{border-right:1px solid #dfd0b5}.label6{font:600 14px "Segoe UI";letter-spacing:2.3px;color:#916228;margin-bottom:21px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#compose label{display:block;font:600 16px "Segoe UI";margin-bottom:19px}
+#compose label span{float:right;font-weight:400;color:#68716b;font-size:14px}
+#compose label small{color:#75664f;font-weight:400;margin-left:6px}
+#compose input,#compose textarea,#compose select{display:block;box-sizing:border-box;width:100%;border:1px solid var(--sand);padding:12px 14px;border-radius:8px;font:16px/1.45 "Segoe UI";background:#fffefa;margin-top:7px;color:#153843}
+#compose textarea{resize:vertical}#compose #body6{font:22px/1.65 Georgia;min-height:417px;padding:22px 26px}
+.count6,#status6{font-size:15px;color:#656553;margin-top:13px}.count6{text-align:right}
+.stage6{position:relative;height:345px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 10%,#215356,#0c2635 85%);color:#fff9e8;border-radius:12px;text-align:center;overflow:hidden}
+#idle6{padding:12px}#idle6 strong{display:block;font:27px Georgia;margin:14px 0 10px}#idle6 p{margin:0;color:#c5ddda;line-height:1.6}
+#compose #idle6 svg{width:60px;height:60px;stroke-width:1.2;color:#efc77e}
+.stage6 video{width:100%;height:100%;position:absolute;object-fit:contain;background:#061219}.stage6 audio{width:88%}
+#live6{position:absolute;bottom:16px;background:#571e24;border-radius:8px;padding:9px 18px;color:white}
+.tools6{margin-top:18px}#compose .tools6 button{font-size:16px;padding:12px 18px}#download6{color:#165e59}
+#compose #record6.recording{background:#a73432;color:white}.base6{padding:20px 36px;border-top:1px solid var(--sand);background:#f8f0df}.base6 div{margin-right:auto;font:15px/1.7 "Segoe UI";color:#635942}.base6 b{color:#154e4c;font-size:17px}
+#review6{width:min(820px,94vw);height:fit-content;max-height:92dvh;margin:auto;overflow:auto;padding:30px}#review6 button{margin:0 0 20px auto}#review6 h2{font:34px Georgia;margin:15px 0}#rcontent{white-space:pre-wrap;font:21px/1.6 Georgia;margin:24px 0}#review6{overflow-wrap:anywhere}#rcontent>*{width:100%;max-height:48vh}#review6::backdrop{background:#061827bc}
+.focus6 main>:not(#compose):not(#review6),.focus6 header,.focus6 nav{display:none}.focus6 #compose{margin:26px 0}
+@media(max-width:960px){.sides{grid-template-columns:1fr}.meta6,.work6,.base6{padding:18px}.meta6{border:0;border-bottom:1px solid #dfd0b5}#compose .modes button{font:18px Georgia;gap:6px}#compose button,.badge6,#compose .tools6 button{font-size:14px;padding:11px}#compose .stage6{height:260px}#compose #body6{font-size:19px;padding:14px;min-height:260px}.base6 div{width:100%}.duo{gap:9px}#compose label{font-size:14px}#compose label small{font-size:11px}.cHead h2{font-size:32px}#compose input,#compose select{padding:9px}.tools6{gap:7px}}
+#compose .meta6 label{margin-bottom:13px}#compose .meta6 input,#compose .meta6 select{padding:10px}
+#ed7{border:1px solid #afc8bc;background:#eef5ef;padding:13px 16px;border-radius:9px;color:#164e49}#ed7 summary{cursor:pointer;font-weight:600}#num7{float:right;color:#326361;font-size:14px}
+#ed7 p{font:14px/1.45 "Segoe UI";margin:10px 0;color:#435957}#ed7 p:last-child{margin-bottom:0}
+#compose #ed7 label{display:flex;gap:10px;margin:9px 0;align-items:center;cursor:pointer}#compose #ed7 input{width:18px;height:18px;accent-color:#0b645b;margin:0}
+.interval7,.sub7,#pages7{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+#compose .interval7 input{margin:0;width:28%;min-width:0;text-align:center}#compose .interval7 button{padding:7px 12px}
+#compose .sub7 button{flex:1}#compose .sub7{margin-bottom:20px}#compose .stage6{height:320px}#idle6 p{padding:0 9px}
+#image7{width:100%;height:100%;position:absolute;object-fit:contain}
+#pages7{justify-content:space-between;position:sticky;bottom:-30px;background:#fffaf0;padding:12px 0;border-top:1px solid #dacaa9}
+#pages7 button{margin:0;font-size:15px;padding:9px 14px}#pages7 button:disabled{opacity:.4}#shared7{font-size:15px;color:#205753}
+#review6 #rcontent{font:19px/1.55 Georgia;max-height:46vh;overflow:auto;padding-right:8px}#compose #body6{min-height:490px}#compose .tools6{justify-content:center}
+@media(max-width:700px){#compose .modes button{font:16px "Segoe UI";flex-direction:column;text-align:center;align-self:stretch;padding:10px 3px}#compose .modes button:nth-child(2){flex:1.8}#compose .duo{grid-template-columns:1fr}#compose .sub7 button{padding:10px 6px}#compose #body6{min-height:300px}#pages7 button{padding:7px;font-size:13px}#review6{padding:15px}#pages7{bottom:-15px}#compose .stage6{height:290px}}
+</style>
+<script>
+const $=s=>document.querySelector(s),params=new URLSearchParams(location.search),bookTitle=params.get("book")||"Kitap"
+$('.kicker').textContent=bookTitle
+elInit()
+function elInit(){
+  const labels=params.getAll('edition')
+  for(const [i,text] of labels.entries()){
+    const label=document.createElement('label'),input=document.createElement('input')
+    input.type='checkbox';input.dataset.edition=params.getAll('editionId')[i]||"";input.value=text;label.append(input,text);$('#links').append(label)
+  }
+  if(!labels.length)$('#ed7').removeAttribute('open')
+}
+const el=id=>document.getElementById(id),icons6=['<path d="M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4M13 21h8"/>','<rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l6-4v12l-6-4z"/>','<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3M8 22h8"/>','<path d="M12 16V2M7 7l5-5 5 5M3 14v7h18v-7"/>']
+function ico(i){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+icons6[i]+'</svg>'}
+let tab=0,stream6=null,rec=null,tick6,busy6=false
+const titles6=['Yazı','Görüntü aktarımı','Ses'],clips=[null,null,null],vid=el('video6'),aud=el('audio6'),file6=el('file6'),record=el('record6'),status6=el('status6'),body6=el('body6'),form6=el('form6')
+$('.modes').innerHTML=titles6.map((x,i)=>'<button type="button" onclick="select6('+i+')">'+ico(i)+x+'</button>').join('')
+function counters(){
+el('tl').textContent=el('title6').value.length+' / 60';el('dl').textContent=el('desc6').value.length+' / 140'
+el('wc').textContent=(body6.value.trim()?body6.value.trim().split(/\s+/).length:0)+' kelime　·　'+body6.value.length+' karakter'
+el('name6').required=el('type6').value==='Diğer';el('other6').hidden=!el('name6').required}
+form6.oninput=e=>{counters();if(e.target!==scope7)validate7()}
+function release6(){clearInterval(tick6);if(stream6)stream6.getTracks().forEach(t=>t.stop());stream6=null;vid.srcObject=null}
+const scope7=el('scope7'),ranges7=el('ranges7'),other7=el('place6')
+function rows7(){return [...ranges7.children].map(row=>[...row.querySelectorAll('input')])}
+function validate7(){
+let rows=rows7(),valid=!!rows.length
+for(let [a,b] of rows){
+b.setCustomValidity(+b.value && +a.value>+b.value?'Son sayfa ilk sayfadan küçük olamaz.':'')
+if(!a.validity.valid||!b.validity.valid)valid=false}
+scope7.options[1].disabled=!!rows.length
+scope7.options[2].disabled=!valid
+if(rows.length)scope7.selectedIndex=-1
+if(rows.length)scope7.value='one'
+el('len7').textContent=other7.value.length+' / 20'
+el('num7').textContent=linked7().length+' seçili'
+}
+function row7(a='',b=''){
+let r=document.createElement('div');r.className='interval7'
+r.innerHTML='<b>Sayfa</b><input type="number" min="1" step="1" required aria-label="İlk sayfa" placeholder="İlk">–<input type="number" min="1" step="1" required aria-label="Son sayfa" placeholder="Son"><button type="button" aria-label="Aralığı sil">×</button>'
+r.children[1].value=a;r.children[2].value=b
+r.lastChild.onclick=()=>{r.remove();if(!ranges7.children.length)scope7.value='all';validate7()}
+ranges7.append(r);validate7();if(!a)r.children[1].focus()}
+scope7.onchange=()=>{
+let v=scope7.value;if(v==='all'||v==='other')ranges7.replaceChildren()
+el('custom7').hidden=v!=='other';other7.required=v==='other'
+if(v==='one'||v==='add')row7()
+validate7()}
+function ref7(){return rows7().length?'Sayfa '+rows7().map(([a,b])=>a.value+'–'+b.value).join(', '):scope7.value==='other'?other7.value:'Bütün kitap'}
+function linked7(){return tab?[]:[...document.querySelectorAll('#ed7 input:checked')].map(x=>x.value)}
+let pages7=[],idx7=0
+function split7(text){
+let pages=[],count=0,offset=0
+for(let m of text.matchAll(/\S+/gu)){if(count===180){pages.push(text.slice(offset,m.index));offset=m.index;count=0}count++}
+pages.push(text.slice(offset));return pages}
+function page7(i){
+idx7=i;el('rcontent').textContent=pages7[i];el('rcontent').scrollTop=0
+el('prev7').disabled=!i;el('next7').disabled=i===pages7.length-1;el('pg7').textContent=(i+1)+' / '+pages7.length}
+el('prev7').onclick=()=>page7(idx7-1);el('next7').onclick=()=>page7(idx7+1)
+let live7=[false,false,false]
+const formats7=[[],['mp4','webm','mov','m4v','ppt','pptx','odp','gif','webp','apng','png','jpg','jpeg'],['mp3','wav','m4a','aac','ogg','webm','flac']]
+function media7(c){let ext=c.name.split('.').pop().toLowerCase();return ['ppt','pptx','odp'].includes(ext)?'doc':['gif','webp','apng','png','jpg','jpeg'].includes(ext)?'img':tab===1?'video':'audio'}
+function switch7(flag){if(busy6)return;live7[tab]=flag;showClip()}
+function showClip(){
+let c=clips[tab],v=tab===1,live=live7[tab],img=el('image7'),idle=el('idle6')
+for(let p of [vid,aud]){p.pause();p.hidden=true;p.removeAttribute('src');p.load()}
+img.hidden=true;img.removeAttribute('src')
+el('ed7').hidden=!!tab||!params.has('edition')
+document.querySelectorAll('.sub7 button').forEach((b,i)=>b.setAttribute('aria-pressed',i===+live))
+el('remove6').hidden=el('download6').hidden=!c
+el('load6').hidden=live;record.hidden=!live
+file6.accept=formats7[tab].map(x=>'.'+x).join(',');file6.value=''
+idle.hidden=false
+idle.innerHTML=ico(live?tab:3)+'<strong>'+(live?(v?'Kamerayla kayıt':'Mikrofonla kayıt'):(v?'Görüntü dosyanı seç':'Ses dosyanı seç'))+'</strong><p>'+(live?'Cihazı açtıktan sonra kaydı başlatabilirsin.<br>Kayıt yalnızca bu cihazda tutulur.':v?'Video　·　MP4, WebM, MOV, M4V<br>Sunum　·　PPT, PPTX, ODP<br>Animasyon　·　GIF, WebP, APNG<br>Görsel　·　JPG, JPEG, PNG':'MP3, WAV, M4A, AAC, OGG, WebM, FLAC')+'</p>'
+el('load6').innerHTML=ico(3)+'Dosya seç'
+record.innerHTML=ico(tab)+(v?'Kamerayı aç':'Mikrofonu aç')
+status6.textContent=live?(v?'Kamera ve mikrofon':'Mikrofon')+' izni yalnızca cihazı açtığında istenir.':v?'Sunumlar dosya eki olarak görünür. Oynatma desteği tarayıcıya bağlıdır.':'Kaydı önizlemede dinleyebilirsin.'
+if(c){
+let kind=media7(c);idle.hidden=kind!=='doc'
+if(kind==='doc'){idle.innerHTML=ico(3)+'<strong>Sunum eklendi</strong><p></p>';idle.lastChild.textContent=c.name}
+else if(kind==='img'){img.hidden=false;img.src=c.url}
+else{let p=v?vid:aud;p.src=c.url;p.hidden=false;p.controls=true;p.muted=false}
+el('download6').href=c.url;el('download6').download=c.name;el('download6').textContent='Dosyayı indir'
+status6.textContent=c.name+' · '+(c.data.size/1048576).toFixed(2)+' MB'}}
+
+function select6(i){
+if(busy6||changing13())return
+release6();tab=i;refresh11();el("guestCard8").hidden=!!tab;el("guestMessage8").textContent="";el('draft8').hidden=!!tab||el('draft8').dataset.ready!=="yes";document.querySelectorAll('.modes button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+el('write6').hidden=!!i;el('media6').hidden=!i;body6.required=!i
+el('toolhead').textContent=['KATKI METNİ','GÖRÜNTÜ AKTARIMI','SES KAYDI'][i]
+showClip();counters()}
+function setClip(data,name){if(clips[tab])URL.revokeObjectURL(clips[tab].url);clips[tab]=data?{data,name,url:URL.createObjectURL(data)}:null;showClip()}
+el('load6').onclick=()=>file6.click()
+file6.onchange=()=>{let f=file6.files[0];if(!f)return;if(!formats7[tab].includes(f.name.split('.').pop().toLowerCase())||!f.size){status6.textContent='Lütfen bu sekmeye uygun bir dosya seç.';return}setClip(f,f.name)}
+el('remove6').onclick=()=>setClip(null)
+let captureAttempt=0
+function suspendCapture(){
+ ++captureAttempt
+ if(!busy6)return
+ if(rec){
+   if(rec.state==="recording")rec.stop()
+   release6()
+ }else{
+   finish6()
+   status6.textContent="Cihaz kapatıldı. Devam etmek için yeniden açın."
+ }
+}
+function lock6(on){busy6=on;el("acceptGuest").disabled=on;el("jump12").disabled=on;el("media11").hidden=on||!tab||el("draft8").dataset.ready!=="yes";document.querySelectorAll('.modes button,.sub7 button,.base6 button,#load6,#remove6').forEach(x=>x.disabled=on);el('stop6').hidden=!on}
+function finish6(){release6();rec=null;lock6(false);record.disabled=false;record.classList.remove('recording');el('live6').hidden=true;showClip()}
+el('stop6').onclick=()=>{if(!rec)finish6()}
+record.onclick=async()=>{
+if(rec){if(rec.state==='recording'){record.disabled=true;rec.stop()}return}
+if(!stream6){
+const attempt=++captureAttempt
+lock6(true);record.disabled=true;el('stop6').hidden=true;status6.textContent='Cihaz izni bekleniyor…'
+try{
+if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error()
+const granted=await navigator.mediaDevices.getUserMedia({video:tab===1,audio:true})
+if(attempt!==captureAttempt){granted.getTracks().forEach(t=>t.stop());return}
+stream6=granted
+vid.pause();aud.pause();aud.hidden=true;el("image7").hidden=true;el('idle6').hidden=tab===1
+if(tab===1){vid.hidden=false;vid.muted=true;vid.controls=false;vid.srcObject=stream6;await vid.play()}else el('idle6').innerHTML=ico(2)+'<strong>Mikrofon hazır</strong>'
+if(attempt!==captureAttempt)return
+el('stop6').hidden=false;record.disabled=false;record.innerHTML='●　Kaydı başlat';status6.textContent='Henüz kayıt başlamadı. Kaydı bitirdiğinde cihaz otomatik kapanır.'
+}catch(e){if(attempt!==captureAttempt)return;finish6();status6.textContent='Cihaz açılamadı. Tarayıcı izinlerini kontrol et veya dosya seç.'}
+return}
+let pieces6=[],startTime=Date.now()
+try{
+rec=new MediaRecorder(stream6)
+rec.ondataavailable=e=>{if(e.data.size)pieces6.push(e.data)}
+rec.onstop=()=>{let mime=rec.mimeType||pieces6[0]?.type||'video/webm';finish6();if(pieces6.length)setClip(new Blob(pieces6,{type:mime}),'Kevser-'+titles6[tab]+(mime.includes('mp4')?(tab===1?'.mp4':'.m4a'):mime.includes('ogg')?'.ogg':'.webm'));else status6.textContent='Kayıt alınamadı.'}
+rec.start(1000);el('stop6').hidden=true;el('live6').hidden=false;record.textContent='■　Kaydı bitir';record.classList.add('recording');status6.textContent='Kayıt devam ediyor.';let timer=()=>{let s=Math.floor((Date.now()-startTime)/1000);$('#live6 time').textContent=[Math.floor(s/60),s%60].map(k=>String(k).padStart(2,'0')).join(':')};timer();tick6=setInterval(timer,500)
+}catch(e){finish6();status6.textContent='Bu cihazda kayıt başlatılamadı.'}}
+window.addEventListener('pagehide',suspendCapture)
+window.addEventListener('message',e=>{
+ if(parent!==window&&e.source===parent&&e.origin===location.origin&&e.data?.type==="desk-hidden")suspendCapture()
+})
+function typeName(){return el('name6').required?el('name6').value:el('type6').value}
+form6.onsubmit=e=>{e.preventDefault();if(busy6)return;if(tab&&!clips[tab]){status6.textContent='Önizlemek için önce dosya seç veya kayıt yap.';return}
+vid.pause();aud.pause();el('rmeta').textContent=[bookTitle,ref7(),typeName(),titles6[tab],el('lang6').value].filter(Boolean).join('　·　')
+el('rtitle').textContent=el('title6').value;el('rdesc').textContent=el('desc6').value;let area=el('rcontent');area.replaceChildren();el('pages7').hidden=!!tab
+el('shared7').textContent=linked7().length?'Bağlı baskılar · '+linked7().join(' / '):''
+if(tab){let c=clips[tab],kind=media7(c)
+if(kind==='doc'){area.textContent='Sunum eki · '+c.name}
+else {let p=document.createElement(kind);p.src=c.url;p.controls=true;p.playsInline=true;p.style.objectFit='contain';area.append(p)}}
+else{pages7=split7(body6.value);page7(0)}
+el('review6').showModal();el('review6').scrollTop=0}
+el('dismiss6').onclick=()=>el('review6').close()
+el('review6').onclose=()=>el('rcontent').replaceChildren()
+el('save6').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[bookTitle,typeName(),ref7(),el('lang6').value,el('title6').value,el('desc6').value,...linked7(),tab?clips[tab]?.name:body6.value].join('\n\n')],{type:'text/plain;charset=utf-8'}));a.download='Kevser-taslak.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);if(tab)status6.textContent='Metin taslağı indirildi. Medya dosyanı ayrıca “Dosyayı indir” ile saklayabilirsin.'}
+
+select6(0);validate7()
+new ResizeObserver(()=>parent.postMessage({type:"kevser-height",height:document.body.offsetHeight},location.origin)).observe(document.body)
+const draft8=el("draft8"),saved8=el("saved8"),message8=el("message8")
+function snapshot8(){
+ return {kind:el("type6").value,otherKind:el("name6").value,title:el("title6").value,
+   summary:el("desc6").value,language:el("lang6").value,body:body6.value,
+   scope:scope7.value,section:other7.value,ranges:rows7().map(pair=>pair.map(i=>i.value)),links:[...document.querySelectorAll("#links input:checked")].map(x=>x.dataset.edition)}
+}
+function restore8(d){
+ for(const [key,id] of Object.entries({kind:"type6",otherKind:"name6",title:"title6",summary:"desc6",language:"lang6",body:"body6",section:"place6"}))el(id).value=d[key]
+ ranges7.replaceChildren();scope7.options[1].disabled=false;scope7.value=d.scope
+ el("custom7").hidden=d.scope!=="other";other7.required=d.scope==="other"
+ if(d.scope==="one")for(const pair of d.ranges)row7(...pair)
+ document.querySelectorAll("#links input").forEach(input=>input.checked=d.links.includes(input.dataset.edition))
+ counters();validate7()
+}
+function send8(action,data={}){
+ if(!tab&&parent!==window)parent.postMessage({type:"written-draft",action,...data},location.origin)
+}
+el("backup10").onclick=()=>send8("export",{draft:snapshot8()})
+el("import10").onclick=()=>el("file10").click()
+el("file10").onchange=async event=>{
+ const input=event.target,file=input.files[0]
+ if(!file)return
+ input.value=""
+ if(!file.size||!file.name.toLowerCase().endsWith(".json")){
+   message8.textContent="Kevser yazı yedeği (.json) seçin.";return
+ }
+ el("import10").disabled=true
+ try{
+   const raw=await file.text()
+   if(!tab)send8("import",{raw})
+ }catch{message8.textContent="Dosya okunamadı."}
+ finally{el("import10").disabled=false}
+}
+el("guestCard8").onclick=el("submit9").onclick=()=>{
+ if(!form6.reportValidity())return
+ const draft=snapshot8()
+ 
+ send8("review",{draft})
+}
+el("store8").onclick=()=>{const draft=snapshot8();send8("save",{draft})}
+function updateVersions8(list,keep){
+ const previous=saved8.value
+ const hadOptions=saved8.options.length>0
+   saved8.replaceChildren(...list.map(r=>new Option(new Date(r.time).toLocaleString("tr-TR")+" · "+r.title,r.version)))
+ saved8.hidden=el("restore8").hidden=!list.length
+ if(!keep||!hadOptions)return
+ if(previous&&list.some(row=>row.version===previous))saved8.value=previous
+ else{
+   saved8.selectedIndex=-1
+   if(previous)message8.textContent="Seçtiğiniz sürüm artık listede yok. Formdaki yazınız korundu."
+ }
+}
+el("restore8").onclick=()=>{
+ if(!saved8.value)return
+ send8("read",{version:saved8.value})
+}
+let waiting12=null
+let guestPending=null
+function discardGuest(){
+ guestPending=null
+ el("pendingGuest").hidden=true
+}
+function applyGuest(){
+ if(!guestPending||busy6||changing13())return
+ const info=el("guestMessage8"),old=snapshot8()
+ const changed=old.title||old.body||old.summary||old.section||old.ranges.length||old.links.length||old.otherKind||old.kind!==el("type6").options[0].value||old.language!==el("lang6").options[0].value
+ if(changed&&!confirm("Alıntı ve kısa yorum mevcut yazının ve ortak form bilgilerinin yerini alacak. Devam edilsin mi?")){
+   info.textContent="Mevcut yazı korundu."
+   discardGuest()
+   return
+ }
+ if(tab)select6(0)
+ restore8(guestPending)
+ discardGuest()
+ info.textContent="Metin forma kopyalandı. Kaydedilmedi. Ayrılmadan önce metni indirin."
+ el("title6").focus()
+}
+el("acceptGuest").onclick=applyGuest
+el("discardGuest").onclick=discardGuest
+function clear12(){waiting12=null;el("waiting12").hidden=true}
+el("stay12").onclick=clear12
+el("jump12").onclick=()=>{
+ if(busy6||changing13()||!waiting12)return
+ clear12()
+ parent.postMessage({type:"written-draft",action:"list"},location.origin)
+}
+window.addEventListener("message",e=>{
+ if(e.source!==parent||parent===window||e.origin!==location.origin||e.data?.type!=="written-result")return
+ if(e.data.guestPassage){
+   el("guest8").hidden=false
+   guestPending=e.data.guestPassage
+   if(tab||busy6||changing13()){
+     el("pendingGuest").hidden=false
+     el("acceptGuest").disabled=!!(busy6||changing13())
+     el("pendingGuest").scrollIntoView({block:"nearest"})
+   }else applyGuest()
+   return
+ }
+ if(e.data.refreshOnly){
+   if(Array.isArray(e.data.list))updateVersions8(e.data.list,true)
+   return
+ }
+ if(e.data.guest){
+   el("guest8").hidden=false
+   el("guestCard8").hidden=!!tab
+   el("guestMessage8").textContent=e.data.message||""
+   return
+ }
+ if(e.data.list&&(e.data.mediaTarget||e.data.fromProfile)){
+   if(busy6||changing13()){
+     waiting12=true
+     el("waiting12").hidden=false
+     return
+   }
+   clear12()
+ }
+ const {list,message,draft,version,backup}=e.data
+ if(typeof backup==="string"&&!tab){
+   const a=document.createElement("a")
+   a.href=URL.createObjectURL(new Blob([backup],{type:"application/json"}))
+   a.download="Kevser-yazi-"+new Date().toISOString().slice(0,10)+".json"
+   a.click()
+   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ }
+ if(list){
+   discardGuest()
+   el("guest8").hidden=true;draft8.dataset.ready="yes";draft8.hidden=!!tab
+   const media=e.data.mediaTarget
+   if(media&&[1,2].includes(media.tab)&&!busy6){
+     select6(media.tab)
+     if(pending11)pending11.target=media.version
+     requestAnimationFrame(()=>el("media11").scrollIntoView({block:"center"}))
+   }else if(!changing13())refresh11()
+   updateVersions8(list,false)
+   if(version)saved8.value=version
+   if(e.data.fromProfile&&!busy6){
+     if(tab)select6(0)
+     if(!version)saved8.selectedIndex=-1
+     requestAnimationFrame(()=>draft8.scrollIntoView({block:"center"}))
+   }
+
+ }
+ if(draft&&!tab){
+ const d=snapshot8()
+ if((d.title||d.body||d.summary||d.section||d.ranges.length||d.links.length||d.otherKind)&&!confirm("Kayıtlı sürüm formdaki yazının yerini alacak. Devam edilsin mi?")){message8.textContent="Mevcut yazı korundu.";return}
+   restore8(draft)
+ }
+ message8.textContent=message||""
+})
+var pending11,version11
+function changing13(){return pending11&&pending11.action!=="check"}
+function protect13(on){
+ document.querySelectorAll(".modes button,#jump12,#acceptGuest,#record6,#load6,#remove6,#save11,#read11,#remove11").forEach(b=>b.disabled=on)
+}
+function release13(){
+ clearTimeout(pending11?.timer)
+ if(changing13())protect13(false)
+ pending11=null
+}
+function refresh11(){
+ const panel=el("media11")
+ panel.hidden=!tab||busy6||el("draft8").dataset.ready!=="yes"
+ release13()
+ version11=null
+ el("info11").textContent=""
+ if(panel.hidden)return
+ el("label11").textContent=tab===1?"Görüntü taslağım":"Ses taslağım"
+ el("read11").hidden=el("remove11").hidden=true
+ request11("check")
+}
+function request11(action){
+ if(!tab||busy6||pending11)return
+ let payload={}
+ if(action==="save"){
+   const clip=clips[tab]
+   if(!clip){el("msg11").textContent="Önce dosya seçin veya kayıt yapın.";return}
+   if(version11&&!confirm("Bu baskıdaki aynı türden önceki taslağınızın yerine kaydedilsin mi?"))return
+   const {body,links,...fields}=snapshot8()
+   payload={blob:clip.data,name:clip.name,fields}
+ }
+ if(action==="remove"&&!confirm("Bu cihazdaki kayıtlı medya taslağı silinsin mi?"))return
+ const id=crypto.randomUUID()
+ const timer=setTimeout(()=>{
+   if(pending11?.id!==id)return
+   release13()
+   el("msg11").textContent="İşlem sonucu alınamadı. Dosyanızı indirin ve kayıt durumunu sekmeye yeniden girerek kontrol edin."
+ },30000)
+ pending11={id,action,timer,original:payload.blob,fields:payload.fields}
+ if(changing13())protect13(true)
+ el("msg11").textContent="İşleniyor…"
+ parent.postMessage({type:"media-draft",tab,action,id,version:version11,...payload},location.origin)
+}
+for(const a of ["save","read","remove"])el(a+"11").onclick=()=>request11(a)
+window.addEventListener("message",e=>{
+ const r=e.data
+ if(e.source!==parent||e.origin!==location.origin||r?.type!=="media-result"||r.tab!==tab||!pending11||pending11.id!==r.id)return
+ const {action,target,original,fields}=pending11
+ release13()
+ const msg=el("msg11")
+ if(r.error){msg.textContent=r.error;return}
+ version11=r.info?.version??null
+ const info=r.info
+ el("info11").textContent=info?[info.name,Math.ceil(info.size/1024).toLocaleString("tr-TR")+" KB",info.savedAt?new Date(info.savedAt).toLocaleString("tr-TR"):""].filter(Boolean).join(" · "):""
+ el("read11").hidden=el("remove11").hidden=!r.exists
+ if(target){
+   msg.textContent=!r.exists?"Bu medya taslağı silinmiş veya bu cihazda bulunamadı.":target!==version11?"Taslak değişmiş. Açmadan önce güncel dosya adını kontrol edin.":"Profildeki medya taslağı seçildi. Devam etmek için Taslağı aç düğmesine basın."
+   return
+ }
+ if(r.conflict){msg.textContent="Taslak başka bir sekmede değişti. İşlem yapılmadı. Güncel kaydı kontrol edin.";return}
+ msg.textContent=action==="remove"?"Kayıtlı taslak silindi.":action==="save"?"Medya ve katkı bilgileri kaydedildi.":r.exists?"Kayıtlı bir taslağınız var.":""
+ if(action==="save"){
+   const {body,links,...current}=snapshot8()
+   if(original!==clips[tab]?.data||JSON.stringify(fields)!==JSON.stringify(current))
+     msg.textContent="Önceki sürüm kaydedildi. Son değişiklikleri saklamak için yeniden kaydedin."
+ }
+ if(r.row){
+   if(busy6||!confirm("Medya ve ortak form alanları kayıtlı taslakla değiştirilsin mi? Yazı metni ve kitap bağlantıları korunur."))return
+   restore8({...r.row.fields,body:body6.value,links:snapshot8().links})
+   setClip(r.row.blob,r.row.name)
+   msg.textContent="Açıldı · "+r.row.name
+ }
+})
+send8("list")
+</script></html>

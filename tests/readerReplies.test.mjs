@@ -1,0 +1,84 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {rankedReplies,publicReply,canShowReplyForm} from "../app/lib/readerReplies.mjs";
+test("Yanıtlar yalnızca ilgili katkıya aittir, puan eşitse yeni yanıt öndedir",()=>{
+ const rows=[{id:"old",score:3,created_at:"2025-01-01"},{id:"new",score:3,created_at:"2026-01-01",status:"active"},
+ {id:"later",created_at:"2026-12-01"},{id:"top",score:7},{id:"down",score:-3},
+ {id:"hidden",score:999,status:"suspended"},{id:"removed",status:"removed"}];
+ const threads=[{contribution_id:"a",discussion_replies:rows},{contribution_id:"b",discussion_replies:[{score:20}]}];
+ assert.deepEqual(rankedReplies(threads,"a").map(r=>r.id),["top","new","old","later","down"]);
+ assert.equal(rows[0].id,"old");
+});
+test("Sunucu yalnızca mevcut sayısal puanı ve açık alanları döndürür",()=>{
+ const row=publicReply({id:1,score:0,request_id:"secret",note:"private"});
+ assert.equal(row.score,0);
+ assert.ok(!("request_id" in row||"note" in row));
+ for(const score of [null,undefined,"5",Infinity])assert.ok(!("score" in publicReply({score})));
+});
+test("Yanıt yazma yalnızca giriş yapılan kaynak baskıdaki güncel katkıda gösterilir",()=>{
+ const ctx={userId:"a",isLoaded:true,editionKey:"246-fa"};
+ const row={id:1,origin:"246-fa"};
+ assert.ok(canShowReplyForm(row,ctx));
+ for(const patch of [{userId:null},{isLoaded:false},{sample:true},{trialVotes:true},{editionKey:"246-en"}])
+   assert.ok(!canShowReplyForm(row,{...ctx,...patch}));
+ for(const patch of [{edition:2},{type:"translation"},{id:null}])
+   assert.ok(!canShowReplyForm({...row,...patch},ctx));
+});
+
+import {suspendedReplies} from "../app/lib/readerReplies.mjs";
+test("Askıdaki yanıtlar sadece sahibinin ayrı listesinde görünür ve sıralama puanına katılmaz",()=>{
+ const rows=[
+   {id:"a",status:"active",user_id:"reader",score:5},
+   {id:"b",status:"suspended",user_id:"reader",score:100,appeal:{state:"open",end:10}},
+   {id:"c",status:"suspended",user_id:"other",score:22},
+   {id:"d",root_reply_id:"a",status:"suspended",user_id:"reader",score:70,appeal:{state:"sent"}}
+ ];
+ const threads=[{contribution_id:"main",discussion_replies:[...rows,rows[1]]}];
+ assert.deepEqual(suspendedReplies(threads,null),[]);
+ assert.deepEqual(suspendedReplies(threads,"reader").map(r=>r.id),["b","d"]);
+ assert.deepEqual(suspendedReplies(threads,"other").map(r=>r.id),["c"]);
+ assert.deepEqual(rankedReplies(threads,"main").map(r=>r.score),[5]);
+});
+
+import {activeDiscussions,currentReaderView} from "../app/lib/readerReplies.mjs";
+test("Askıya alınan ana katkı, açık kart, arşiv ve yanıtlardan güncellemede çıkar",()=>{
+ const row={id:"a",status:"active",score:10,content:"önceki metin"};
+ const held={...row,status:"suspended"};
+ const archive={...row,id:"b",edition:2};
+ const list={list:[row]};
+ const card={row,parent:list};
+ const answer={answer:{id:"reply"},parent:card};
+ const threads=[{contribution_id:"a",discussion_replies:[{id:"reply",score:20}]}];
+ const visible=activeDiscussions(threads,[held]);
+ assert.deepEqual(rankedReplies(visible,"a"),[]);
+ for(const view of [card,answer,{details:row,parent:card}]){
+   const current=currentReaderView(view,[held],[archive]);
+   assert.ok(current.missing);
+   assert.doesNotMatch(JSON.stringify(current),/önceki metin/);
+ }
+ assert.deepEqual(currentReaderView({list:[archive]},[],[]).list,[]);
+ assert.deepEqual(currentReaderView(list,[],[{...row,edition:2}]).list,[]);
+ const restored={...row,score:50};
+ assert.equal(currentReaderView(answer,[restored]).parent.row.score,50);
+ assert.equal(activeDiscussions(threads,[restored]).length,1);
+});
+
+import {watchReaderReturn} from "../app/lib/readerReplies.mjs";
+test("Sayfaya dönüşte tek yenileme yapılır, ayrılınca bekleyen işlem iptal edilir",()=>{
+ const win=new EventTarget(),doc=new EventTarget(),queue=new Map();
+ let next=0,calls=0;
+ win.setTimeout=fn=>{queue.set(++next,fn);return next};
+ win.clearTimeout=id=>queue.delete(id);
+ const stop=watchReaderReturn(win,doc,()=>calls++);
+ const visible=state=>{doc.visibilityState=state;doc.dispatchEvent(new Event("visibilitychange"))};
+ const restore=()=>win.dispatchEvent(Object.assign(new Event("pageshow"),{persisted:true}));
+ doc.visibilityState="visible";
+ win.dispatchEvent(new Event("pageshow"));
+ assert.equal(queue.size,0);
+ visible("hidden");assert.equal(queue.size,0);
+ visible("visible");restore();assert.equal(queue.size,1);
+ queue.get(next)();queue.clear();assert.equal(calls,1);
+ restore();visible("hidden");assert.equal(queue.size,0);
+ visible("visible");stop();restore();visible("visible");
+ assert.equal(queue.size,0);assert.equal(calls,1);
+});

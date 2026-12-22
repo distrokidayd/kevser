@@ -1,246 +1,59 @@
 "use client";
+import {useAuth} from "@clerk/nextjs";
+import AgreementEditor from "../components/AgreementEditor";
+import PublisherReview from "../components/PublisherReview";
+import SealIssuer from "../components/SealIssuer";
+import CatalogAdmin from "../components/CatalogAdmin";
+import SelectionAdmin from "../components/SelectionAdmin";
 
-import { useEffect, useState } from "react";
+import ReportReview from "../components/ReportReview";
+import { useState } from "react";
 
 export default function AdminPanel() {
+  const {isLoaded,userId}=useAuth();
+  if(!isLoaded)return <p role="status">Oturum doğrulanıyor…</p>;
+  if(!userId)return <p>Panele erişmek için giriş yapın.</p>;
+  return <MemberPanel key={userId} userId={userId}/>;
+}
+function MemberPanel({userId}) {
   const [activeTab, setActiveTab] = useState("dashboard");
 
   const [applications, setApplications] = useState([]);
   const [applicationsLoading, setApplicationsLoading] = useState(false);
 
-  const [reports, setReports] = useState([]);
-  const [reportsLoading, setReportsLoading] = useState(false);
-
-  const [appeals, setAppeals] = useState([]);
-  const [appealsLoading, setAppealsLoading] = useState(false);
-
-  const [bookId, setBookId] = useState("");
-  const [sealCode, setSealCode] = useState("");
-  const [sealLoading, setSealLoading] = useState(false);
-  const [sealMessage, setSealMessage] = useState("");
-
-  const [agreementText, setAgreementText] = useState("");
-  const [agreementLoading, setAgreementLoading] = useState(false);
-  const [agreementMessage, setAgreementMessage] = useState("");
-
-  useEffect(() => {
-    loadApplications();
-    loadReports();
-    loadAppeals();
-    loadAgreement();
-  }, []);
-
-  const loadAgreement = async () => {
-    try {
-      setAgreementLoading(true);
-      const res = await fetch("/api/get-agreement");
-      const data = await res.json();
-
-      if (data.success) {
-        setAgreementText(data.agreementText || "");
-      }
-    } catch (error) {
-      console.error("Anlaşma metni alınamadı:", error);
-    } finally {
-      setAgreementLoading(false);
-    }
-  };
-
-  const saveAgreement = async () => {
-    try {
-      setAgreementLoading(true);
-      setAgreementMessage("");
-
-      const res = await fetch("/api/admin/update-agreement", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          agreementText
-        })
-      });
-
-      const data = await res.json();
-
-      if (!data.success) {
-        setAgreementMessage(data.error || "Anlaşma metni kaydedilemedi.");
-        return;
-      }
-
-      setAgreementMessage("Anlaşma metni başarıyla güncellendi.");
-    } catch (error) {
-      console.error("Anlaşma kaydetme hatası:", error);
-      setAgreementMessage("Anlaşma metni kaydedilirken hata oluştu.");
-    } finally {
-      setAgreementLoading(false);
-    }
-  };
+  const [applicationError,setApplicationError]=useState("");
+  const [catalogOpened,openCatalog]=useState(false);
+  const [editorOpened,openEditor]=useState(false);
 
   const loadApplications = async () => {
+    setApplicationsLoading(true);
+    setApplicationError("");
     try {
-      setApplicationsLoading(true);
-      const res = await fetch("/api/admin/get-publisher-applications");
-      const data = await res.json();
-      if (data.success) setApplications(data.applications || []);
-    } catch (error) {
-      console.error("Yayıncı başvuruları alınamadı:", error);
-    } finally {
-      setApplicationsLoading(false);
-    }
+      const res=await fetch("/api/admin/get-publisher-applications",{cache:"no-store",headers:{"x-kevser-member":userId}});
+      const data=await res.json();
+      if(!data.success)throw Error();
+      setApplications(data.applications||[]);
+    }catch{
+      setApplications([]);
+      setApplicationError("Başvurular alınamadı. Yönetici oturumunu kontrol edip yeniden deneyin.");
+    }finally{setApplicationsLoading(false)}
   };
 
-  const resolveApplication = async (applicationId, action) => {
-    try {
-      const res = await fetch("/api/admin/resolve-publisher-application", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ applicationId, action })
-      });
-
-      const data = await res.json();
-
-      if (!data.success) {
-        alert(data.error || "Başvuru kararı kaydedilemedi.");
-        return;
-      }
-
-      alert("Başvuru kararı kaydedildi.");
-      await loadApplications();
-    } catch (error) {
-      console.error("Başvuru karar hatası:", error);
-      alert("Başvuru kararı verilirken hata oluştu.");
-    }
-  };
-
-  const loadReports = async () => {
-    try {
-      setReportsLoading(true);
-      const res = await fetch("/api/get-reports");
-      const data = await res.json();
-      if (data.success) setReports(data.reports || []);
-    } catch (error) {
-      console.error("Admin şikayetleri alınamadı:", error);
-    } finally {
-      setReportsLoading(false);
-    }
-  };
-
-  const loadAppeals = async () => {
-    try {
-      setAppealsLoading(true);
-      const res = await fetch("/api/admin/get-appeals");
-      const data = await res.json();
-      if (data.success) setAppeals(data.appeals || []);
-    } catch (error) {
-      console.error("Admin itirazları alınamadı:", error);
-    } finally {
-      setAppealsLoading(false);
-    }
-  };
-
-  const resolveReport = async (reportId, action) => {
-    try {
-      const res = await fetch("/api/admin/resolve-report", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ reportId, action })
-      });
-
-      const data = await res.json();
-
-      if (!data.success) {
-        alert(data.error || "Admin kararı kaydedilemedi.");
-        return;
-      }
-
-      alert("Admin kararı kaydedildi.");
-      await loadReports();
-      await loadAppeals();
-    } catch (error) {
-      console.error("Admin karar hatası:", error);
-      alert("Admin kararı verilirken hata oluştu.");
-    }
-  };
-
-  const resolveAppeal = async (appealId, action) => {
-    try {
-      const res = await fetch("/api/admin/resolve-appeal", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ appealId, action })
-      });
-
-      const data = await res.json();
-
-      if (!data.success) {
-        alert(data.error || "İtiraz kararı kaydedilemedi.");
-        return;
-      }
-
-      alert("İtiraz kararı kaydedildi.");
-      await loadAppeals();
-      await loadReports();
-    } catch (error) {
-      console.error("İtiraz karar hatası:", error);
-      alert("İtiraz kararı verilirken hata oluştu.");
-    }
-  };
-
-  const createSealCode = async () => {
-    try {
-      setSealLoading(true);
-      setSealMessage("");
-      setSealCode("");
-
-      if (!bookId.trim()) {
-        setSealMessage("Lütfen kitap ID gir.");
-        return;
-      }
-
-      const res = await fetch("/api/admin/create-seal", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          bookId: bookId.trim()
-        })
-      });
-
-      const data = await res.json();
-
-      if (!data.success) {
-        setSealMessage(data.error || "Mühür kodu oluşturulamadı.");
-        return;
-      }
-
-      setSealCode(data.code || "");
-      setSealMessage("Mühür kodu başarıyla oluşturuldu.");
-    } catch (error) {
-      console.error("Mühür kodu hatası:", error);
-      setSealMessage("Mühür kodu oluşturulurken hata oluştu.");
-    } finally {
-      setSealLoading(false);
-    }
-  };
-
-  const countVotes = (votes, decision) => {
-    if (!Array.isArray(votes)) return 0;
-    return votes.filter((vote) => vote.decision === decision).length;
-  };
-
+  async function resolveApplication(applicationId,action,adminNote){
+    const res=await fetch("/api/admin/resolve-publisher-application",{
+      method:"POST",headers:{"x-kevser-member":userId,"Content-Type":"application/json"},
+      body:JSON.stringify({applicationId,action,adminNote,reviewed:true})
+    });
+    const data=await res.json();
+    if(!data.success)throw Error(data.error||"Karar kaydedilemedi.");
+    await loadApplications();
+  }
   return (
     <main style={styles.page}>
       <section style={styles.header}>
         <p style={styles.smallTitle}>Kevser Yayın Evi</p>
         <h1 style={styles.title}>Admin Paneli</h1>
+        <SelectionAdmin/>
         <p style={styles.subtitle}>
           Kullanıcı, yayıncı, şikayet, itiraz, kitap, mühür kodu ve platform ayarları yönetimi
         </p>
@@ -255,15 +68,15 @@ export default function AdminPanel() {
           Yayıncı Başvuruları
         </button>
 
-        <button style={activeTab === "reports" ? styles.activeTab : styles.tab} onClick={() => { setActiveTab("reports"); loadReports(); }}>
+        <button style={activeTab === "reports" ? styles.activeTab : styles.tab} onClick={() => { setActiveTab("reports"); }}>
           Şikayet Havuzu
         </button>
 
-        <button style={activeTab === "appeals" ? styles.activeTab : styles.tab} onClick={() => { setActiveTab("appeals"); loadAppeals(); }}>
+        <button style={activeTab === "appeals" ? styles.activeTab : styles.tab} onClick={() => { setActiveTab("appeals"); }}>
           İtirazlar
         </button>
 
-        <button style={activeTab === "books" ? styles.activeTab : styles.tab} onClick={() => setActiveTab("books")}>
+        <button style={activeTab === "books" ? styles.activeTab : styles.tab} onClick={() => {openCatalog(true);setActiveTab("books")}}>
           Kitap Yönetimi
         </button>
 
@@ -271,7 +84,7 @@ export default function AdminPanel() {
           Mühür Kodu
         </button>
 
-        <button style={activeTab === "settings" ? styles.activeTab : styles.tab} onClick={() => { setActiveTab("settings"); loadAgreement(); }}>
+        <button style={activeTab === "settings" ? styles.activeTab : styles.tab} onClick={() => { setActiveTab("settings"); openEditor(true); }}>
           Platform Ayarları
         </button>
       </section>
@@ -321,7 +134,7 @@ export default function AdminPanel() {
 
           {applicationsLoading && <p style={styles.emptyText}>Başvurular yükleniyor...</p>}
 
-          {!applicationsLoading && applications.length === 0 && (
+          {applicationError&&<p role="alert">{applicationError}</p>}{!applicationError && !applicationsLoading && applications.length === 0 && (
             <p style={styles.emptyText}>Henüz yayıncı başvurusu yok.</p>
           )}
 
@@ -330,7 +143,7 @@ export default function AdminPanel() {
               <div key={application.id} style={styles.reportCard}>
                 <div style={styles.reportTop}>
                   <span style={styles.badge}>Yayıncı Başvurusu</span>
-                  <span style={styles.status}>{application.status || "pending"}</span>
+                  <span style={styles.status}>{{approved:"Onaylandı",rejected:"Reddedildi",pending:"Bekliyor"}[application.status]||"Durum belirsiz"}</span>
                 </div>
 
                 <p><strong>Başvuru ID:</strong> {application.id}</p>
@@ -342,203 +155,28 @@ export default function AdminPanel() {
                 <pre style={styles.preBox}>{application.experience || "Belirtilmemiş"}</pre>
                 <p><strong>Başvuru Sebebi:</strong> {application.reason}</p>
 
-                <div style={styles.adminActions}>
-                  <button style={styles.restoreButton} onClick={() => resolveApplication(application.id, "approve")}>
-                    Yayıncı Olarak Onayla
-                  </button>
-
-                  <button style={styles.keepSuspendedButton} onClick={() => resolveApplication(application.id, "reject")}>
-                    Başvuruyu Reddet
-                  </button>
-                </div>
+                {application.status==="pending"&&<PublisherReview member={userId} id={application.id} name={application.full_name} onDecision={(action,note)=>resolveApplication(application.id,action,note)}/>}
               </div>
             ))}
           </div>
         </section>
       )}
 
-      {activeTab === "reports" && (
-        <section style={styles.card}>
-          <div style={styles.sectionHeader}>
-            <div>
-              <h2 style={styles.sectionTitle}>Admin Şikayet Havuzu</h2>
-              <p style={styles.sectionDesc}>
-                Yayıncı havuzundan gelen şikayetler burada izlenir.
-              </p>
-            </div>
+      {activeTab === "reports" && <ReportReview key="reports" expanded/>}
+      {activeTab === "appeals" && <ReportReview key="appeals" expanded appealsOnly/>}
 
-            <button style={styles.refreshButton} onClick={loadReports}>
-              Yenile
-            </button>
-          </div>
-
-          {reportsLoading && <p style={styles.emptyText}>Şikayetler yükleniyor...</p>}
-
-          {!reportsLoading && reports.length === 0 && (
-            <p style={styles.emptyText}>Şikayet kaydı bulunamadı.</p>
-          )}
-
-          <div style={styles.reportList}>
-            {reports.map((report) => {
-              const approveCount = countVotes(report.publisher_votes, "approve");
-              const rejectCount = countVotes(report.publisher_votes, "reject");
-
-              return (
-                <div key={report.id} style={styles.reportCard}>
-                  <div style={styles.reportTop}>
-                    <span style={styles.badge}>Şikayet Kaydı</span>
-                    <span style={styles.status}>{report.status || "pending"}</span>
-                  </div>
-
-                  <p><strong>Report ID:</strong> {report.id}</p>
-                  <p><strong>İçerik ID:</strong> {report.content_id || "Belirtilmemiş"}</p>
-                  <p><strong>Şikayet Sebebi:</strong> {report.reason || "Sebep girilmemiş"}</p>
-
-                  <div style={styles.voteSummary}>
-                    <span style={styles.approveCount}>Onay: {approveCount}</span>
-                    <span style={styles.rejectCount}>Red: {rejectCount}</span>
-                  </div>
-
-                  <div style={styles.adminActions}>
-                    <button style={styles.keepSuspendedButton} onClick={() => resolveReport(report.id, "keep_suspended")}>
-                      Askıda Bırak
-                    </button>
-
-                    <button style={styles.restoreButton} onClick={() => resolveReport(report.id, "restore")}>
-                      İçeriği Geri Aç
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {activeTab === "appeals" && (
-        <section style={styles.card}>
-          <div style={styles.sectionHeader}>
-            <div>
-              <h2 style={styles.sectionTitle}>İtirazlar</h2>
-              <p style={styles.sectionDesc}>
-                Askıya alınan içeriklere gelen kullanıcı itirazları burada nihai karara bağlanır.
-              </p>
-            </div>
-
-            <button style={styles.refreshButton} onClick={loadAppeals}>
-              Yenile
-            </button>
-          </div>
-
-          {appealsLoading && <p style={styles.emptyText}>İtirazlar yükleniyor...</p>}
-
-          {!appealsLoading && appeals.length === 0 && (
-            <p style={styles.emptyText}>Henüz itiraz yok.</p>
-          )}
-
-          <div style={styles.reportList}>
-            {appeals.map((appeal) => (
-              <div key={appeal.id} style={styles.reportCard}>
-                <div style={styles.reportTop}>
-                  <span style={styles.badge}>Kullanıcı İtirazı</span>
-                  <span style={styles.status}>{appeal.status || "pending"}</span>
-                </div>
-
-                <p><strong>İtiraz ID:</strong> {appeal.id}</p>
-                <p><strong>Report ID:</strong> {appeal.report_id || "Belirtilmemiş"}</p>
-                <p><strong>Contribution ID:</strong> {appeal.contribution_id || "Belirtilmemiş"}</p>
-                <p><strong>Kullanıcı:</strong> {appeal.user_id || "Bilinmiyor"}</p>
-                <p><strong>İtiraz Sebebi:</strong> {appeal.reason || "Sebep girilmemiş"}</p>
-
-                <div style={styles.adminActions}>
-                  <button style={styles.keepSuspendedButton} onClick={() => resolveAppeal(appeal.id, "reject")}>
-                    İtirazı Reddet
-                  </button>
-
-                  <button style={styles.restoreButton} onClick={() => resolveAppeal(appeal.id, "accept")}>
-                    İtirazı Kabul Et
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {activeTab === "books" && (
-        <section style={styles.card}>
+      {catalogOpened && (
+        <section hidden={activeTab!=="books"} style={styles.card}>
           <h2 style={styles.sectionTitle}>Kitap Yönetimi</h2>
-          <p style={styles.emptyText}>
-            Kitap ekleme, düzenleme ve erişim yönetimi burada geliştirilecek.
-          </p>
+          <CatalogAdmin/>
         </section>
       )}
 
-      {activeTab === "seal" && (
-        <section style={styles.card}>
-          <h2 style={styles.sectionTitle}>Mühür Kodu</h2>
-
-          <div style={styles.formBox}>
-            <label style={styles.label}>Kitap ID</label>
-
-            <input
-              style={styles.input}
-              value={bookId}
-              onChange={(e) => setBookId(e.target.value)}
-              placeholder="Örn: omerhayyam-rubailer"
-            />
-
-            <button style={styles.primaryButton} onClick={createSealCode} disabled={sealLoading}>
-              {sealLoading ? "Oluşturuluyor..." : "Mühür Kodu Oluştur"}
-            </button>
-
-            {sealMessage && <p style={styles.message}>{sealMessage}</p>}
-
-            {sealCode && (
-              <div style={styles.sealResult}>
-                <p style={styles.sealLabel}>Oluşturulan Mühür Kodu</p>
-                <strong style={styles.sealCode}>{sealCode}</strong>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
-
-      {activeTab === "settings" && (
-        <section style={styles.card}>
-          <div style={styles.sectionHeader}>
-            <div>
-              <h2 style={styles.sectionTitle}>Platform Ayarları</h2>
-              <p style={styles.sectionDesc}>
-                Yayıncı başvuru sözleşmesi ve platform metinleri buradan düzenlenir.
-              </p>
-            </div>
-
-            <button style={styles.refreshButton} onClick={loadAgreement}>
-              Yenile
-            </button>
-          </div>
-
-          <div style={styles.formBoxWide}>
-            <label style={styles.label}>Yayıncı / Stüdyo Anlaşma Metni</label>
-
-            <textarea
-              style={styles.textarea}
-              value={agreementText}
-              onChange={(e) => setAgreementText(e.target.value)}
-              placeholder="Yayıncı anlaşma metnini yazın..."
-            />
-
-            <button style={styles.primaryButton} onClick={saveAgreement} disabled={agreementLoading}>
-              {agreementLoading ? "Kaydediliyor..." : "Anlaşma Metnini Kaydet"}
-            </button>
-
-            {agreementMessage && (
-              <p style={styles.message}>{agreementMessage}</p>
-            )}
-          </div>
-        </section>
-      )}
+      {activeTab === "seal" && <SealIssuer/>}
+      {editorOpened&&<section hidden={activeTab!=="settings"} style={styles.card}>
+        <h2 style={styles.sectionTitle}>Yayıncı sözleşmesi</h2>
+        <AgreementEditor member={userId}/>
+      </section>}
     </main>
   );
 }

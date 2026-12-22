@@ -1,46 +1,42 @@
+import {databaseKey,profileReadMatches,profileReadFailure,matchesTestAlias} from "../../lib/previewKey.mjs";
 import { auth } from "@clerk/nextjs/server";
 import { createClient } from "@supabase/supabase-js";
 
-export async function GET() {
+export async function GET(request) {
   try {
-    const { userId } = await auth();
+    const { userId,sessionId } = await auth();
+    const preview=process.env.VERCEL_ENV==="preview";
+    const options={headers:{"Cache-Control":"private, no-store"}};
 
     if (!userId) {
       return Response.json({
         success: true,
         siteLanguage: "Türkçe",
         source: "guest_default",
-      });
+      },options);
     }
+    if(preview&&!profileReadMatches({userId,sessionId},request.headers))return profileReadFailure(409);
 
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
+      databaseKey(process.env)
     );
 
-    const { data, error } = await supabase
+    const query = supabase
       .from("profiles")
-      .select("site_language,native_language")
-      .eq("id", userId)
-      .maybeSingle();
+      .select(preview?"id,username,site_language,native_language":"site_language,native_language")
+      .eq("id", userId);
+    if(preview)query.is("email",null);
+    const {data,error}=await query.maybeSingle();
 
-    if (error) {
-      return Response.json(
-        { success: false, error: error.message },
-        { status: 500 }
-      );
-    }
+    if(error)return profileReadFailure();
+    if(preview&&data&&!matchesTestAlias(data,userId))return profileReadFailure(409);
 
     return Response.json({
       success: true,
       siteLanguage: data?.site_language || data?.native_language || "Türkçe",
       nativeLanguage: data?.native_language || "Türkçe",
       source: data ? "profile" : "default",
-    });
-  } catch (err) {
-    return Response.json(
-      { success: false, error: err.message },
-      { status: 500 }
-    );
-  }
+    },options);
+  }catch{return profileReadFailure()}
 }

@@ -1,0 +1,87 @@
+const key=id=>"kevser:classic-trial:v1:"+encodeURIComponent(id);
+export function trialIds(storage,id){
+ if(!id)return [];
+ const raw=JSON.parse(storage.getItem(key(id))||"[]");
+ return Array.isArray(raw)?[...new Set(raw.filter(v=>typeof v==="string"&&v.length<=100))]:[];
+}
+export function changeTrial(storage,id,edition,add){
+ if(!id||!edition)throw Error("Eksik baskı veya hesap.");
+ const ids=trialIds(storage,id).filter(value=>value!==edition);
+ if(add)ids.unshift(edition);
+ storage.setItem(key(id),JSON.stringify(ids));
+}
+export function mergeTrial(items,catalog,ids){
+ const saved=new Map(items.map(row=>[row.edition_id,row]));
+ const available=new Map(catalog.map(ed=>[ed.id,ed]));
+ const trial=[];
+ for(const edition_id of new Set(ids)){
+  const ed=available.get(edition_id);
+  if(!ed)continue;
+  const real=saved.get(edition_id);
+  if(real){
+    // A preview can demonstrate a pending edition becoming free without
+    // changing the persisted shelf. Removing the trial restores the row.
+    if(real.status!=="pending"||ed.price_kurus!==0)continue;
+    saved.delete(edition_id);
+  }
+  const {known,paid}=classicState(ed);
+  trial.push({edition_id,classic_editions:ed,trial:true,status:!known?"unknown":paid?"pending":"owned"});
+ }
+ return [...trial,...saved.values()];
+}
+
+export function classicState(edition,status){
+ const price=edition?.price_kurus;
+ const known=Number.isSafeInteger(price)&&price>=0;
+ const paid=known&&price>0;
+ const owned=status==="owned";
+ const pending=status==="pending"&&paid;
+ const newlyFree=status==="pending"&&price===0;
+ return {owned,pending,paid,newlyFree,known,
+   readable:known&&(owned||price===0),
+   group:!known?"unknown":owned?"owned":pending?"pending":newlyFree?"free":null};
+}
+
+export function classicShelves(items,works){
+ const available=new Set(works.map(book=>book.id));
+ const shelves=[];
+ for(const trial of [false,true]){
+   const groups={owned:[],pending:[],free:[],unknown:[]};
+   let total=0;
+   for(const item of items){
+     if(Boolean(item.trial)!==trial)continue;
+     const ed=item.classic_editions;
+     const state=classicState(ed,item.status);
+     const valid=ed && available.has(ed.work_id) && ed.language && item.edition_id &&
+       (!ed.id||ed.id===item.edition_id);
+     const group=valid && state.group || "unknown";
+     groups[group].push(item);
+     if(group==="pending")total+=ed.price_kurus;
+   }
+   if(Object.values(groups).some(rows=>rows.length))shelves.push({trial,groups,total});
+ }
+ return shelves;
+}
+
+// A catalog page can remain open while the library receives newer prices.
+export function shelfPrices(items,trialCatalog=[]){
+ const prices=new Map(trialCatalog.map(ed=>[ed.id,ed.price_kurus]));
+ for(const row of items){
+   if(!prices.has(row.edition_id))prices.set(row.edition_id,row.classic_editions?.price_kurus);
+ }
+ return prices;
+}
+
+export function stalePrice(edition,prices){
+ return !!prices?.has(edition.id)&&prices.get(edition.id)!==edition.price_kurus;
+}
+
+export function classicOffer(edition,library,format){
+ const state=classicState(edition,library.statuses[edition.id]);
+ const stale=stalePrice(edition,library.prices);
+ const changed=stale&&!state.owned;
+ const label=stale?"Fiyatı yenileyin":!state.known?"Fiyat bilgisi alınamadı":
+   state.paid?format(edition.price_kurus):"Ücretsiz";
+ return {...state,stale,changed,label,download:edition.source_kind==="catalog"&&
+   state.known&&!state.paid&&!stale};
+}

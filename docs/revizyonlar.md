@@ -1,0 +1,912 @@
+# Kevser son kararları
+
+Önceki günlükle çelişen konularda bu kararlar geçerlidir. Rubailer-Taslak içindeki Yanit-v12.html, Etkinlik.html ve Suhuf.html görsel referanstır. Örnek içerikleri canlı kayıtlara taşıma.
+
+## Okur Alanı
+
+- Ana yorumda Yanıtlara git, mavi Yanıtla, bordo Oyla ve Yazar ve Ayrıntılar bulunur. Büyütülmüş yanıtta asıl yorum + ile açılır.
+- Her üye ana yoruma yanıt verebilir. Her yanıt ayrı bir dizi başlatır. Devamında yalnız asıl yorum ve o dizinin ilk yanıt sahibi yazabilir. Diğerlerine bu kuralı açıkla. Yetkiyi sunucuda doğrula.
+- Yanıt penceresi yazı, görüntü aktarımı ve ses destekler. Profil dili seçili gelir. Kitap bağlama yoktur. Tür ve bölüm kilitlidir. İlk düzeyde “Yanıt” ve “Yoruma yanıt”, devamda “Yanıta yanıt” ve “İlgili yanıt” gösterilir.
+- Sil yalnız sahibine görünür ve onay ister. Ana yorum silinirse tüm dizi silinir, etkilenenlere bildirim gider. Tek yanıt silinirken diğer üyelerin yazıları korunur. Asıl yazar baskıya bir veya birkaç yanıtı ya da tüm diziyi önerebilir. İlgililere haber verilir.
+- Oy penceresinde kitap, mühür, puan, tahmini etki ve tüm kitaplar için ortak günlük +100 ve −100 bakiyelerinin kullanımı görünür. Yalnız ana oylarda mühür ×4. Yanıtlar ×1. Yanıtın kendi ve dal puanı ayrıdır. Sıfır yanıt puanı “–” olur. Yanıt toplamı pozitif değilse ana kartın genel puanı “--” görünür. Seçim hesabı ham değeri kullanır. Ayrıntılar secim-usulu.md içinde.
+
+## Sohbet ve Suhuf
+
+Her kitabın sağ ortasında sabit sohbet balonu açılır. İlk sekme Kitap Grubu, ikincisi Etkinlik/Duyuru. Misafirler alıntılarda da maskeli isimler görür. Üyeler isme dokunarak takip, arkadaşlık ve profil işlemlerine erişir. Görsel ve bağlantılı etkinlik açma sınırı 400 profil puanı, yanıtlama için 0 yeterli. Eksik puanı göster. Profil puanına üyenin kendi katkı ve yanıtlarının doğrudan net puanını bir kez ekle. Suhuf kararları suhuf.md içinde.
+
+## İlerleme
+
+İlk adım ana ve genel puanı ayırır, yanıt oyunu tek ağırlığa indirir. Sırada yönetici eşikleri, sunucuda nitelikli aday sayımı ve seçim, ilerleme göstergeleri ve iç içe yanıtlar var. Canlı veritabanına geçiş yapılmadı.
+
+## Nitelikli seçim
+
+20261219_qualified_selection.sql, 20261219_unweighted_replies.sql sonrasında uygulanır. Sunucu nitelikli adayları sayar ve sadece asıl puanla sıralar. Yönetimde iki eşik ayrı kaydedilir. Eski şemada alanlar bilgilendirme amaçlı kilitli kalır. İzole qualifiedSelection.mjs testi 90 katkıdan 40 aday, 20 seçim, aynı puanda yeniye öncelik, askıdaki yanıt, eski onayın reddi, olumsuz katkıların denetimi ve 60 eşiğini sınar. Üretime uygulanmadı.
+
+Sırada scripts/previewFresh.mjs ve yeni şema kurulum sırası, bir bütün olarak izole test, ardından yanıt dizileri var. Silme önizlemesinde niteliksiz kayıtların devreden sayıyı azaltmadığını koru.
+
+## Birleşik önizleme sınaması
+
+Yeni kurulum ve eski Aralık deneme veritabanından yükseltme artık aynı sırada 25 dosyanın tamamını içeriyor. Oy geçmişi için kendi işlemini açan dosya, birleşik kurulum sırasında dış işlemi erken kapatmıyor. İki izole kurulumda da 20 eser, 22 baskı, mühürlü oy, ortak bakiye ve 280 asıl + 20 yanıt ile 300 genel puan doğrulandı. writtenSections sınaması da geçti.
+
+Sıradaki iş ilk yanıtta mühür şartını üyelikle değiştirmek ve her ilk yanıtı ayrı bir dizinin kökü yapmak. join_book_discussion, reply-discussion ve start-discussion yollarını birlikte incele. Dizinin devamını ana yorum ve ilk yanıt sahibiyle sınırla. Mevcut author_answer ve author_nomination kayıtlarını koru. Yeni SQL dosyasını readerUpdates dizisine ekle ve iki kurulum testini tekrarla.
+
+## Yanıt dizileri
+
+20261219_reply_series.sql ile ilk yanıtı bir üye mühürsüz yazabilir. Devam iletilerini yalnızca ilk yanıt veya ana katkı sahibi yazabilir. Eski yazar karşılıkları korunur. İlk yanıtlar kendi puanına göre sıralanır. Devamlar ayrı aday olmaz, tarih sırasıyla gösterilir. Dizi kökü etkin değilse devam iletisi seçimde ve okuyucu görünümünde yer almaz. İzole yeni kurulum ve yükseltme sınamalarında mühürsüz üye, yabancı kullanıcı reddi, yinelenen istek, yanlış kök, baskı kilidi ve devam oyuyla 300 genel puan doğrulandı. 174 Node testi geçti.
+
+Sırada yazarın tek yanıt, seçili devamlar veya tüm diziyi baskıya önermesi ve bildirimler, ardından silme onayı ve yanıt penceresinin yazı, görüntü, ses biçimleri var. Eski ReplyAuthor alanını mevcut verileri koruyarak birleştir. Gerçek gönderim deneme ortamında kapalıdır.
+
+## Baskıya önerilen yanıtlar
+
+20261219_reply_nominations.sql ile katkı sahibi bir yanıtı, seçtiği devamları veya tüm mevcut diziyi tek işlemle önerebilir. Eski yazar karşılıkları korunur. Yeni karşılıklar Yanıtla üzerinden yazılır. Yalnız değişen öneriler için diğer yazarlara gruplu bildirim kaydı oluşturulur. Yeni yanıt eklenmişse veya karar değişmişse eski form reddedilir. Öneriler yönetici önizlemesinde yer alır ve değişiklik eski baskı onayını geçersiz kılar. Bu işlem baskıya otomatik ekleme yapmaz.
+
+İzole kuruluma ve yükseltmeye yetkisiz işlem, eski seçim, aynı kararı tekrar gönderme, geri alma, bildirim, seçim listesi ve baskı kilidi testleri eklendi. Gerçek üyelere bildirim gönderilmedi. Sırada sahibine özel silme onayı, dizinin korunması ve bağlı yanıt sahiplerine bildirim var. Yayımlanmış baskıları ve denetim kayıtlarını koru.
+
+## İçeriği sahibi tarafından kaldırma
+
+20261219_owner_removal.sql ve KEVSER_OWNER_REMOVAL seçeneği ile yalnızca sahibine Sil görünür. Hayır ile vazgeçilebilir. Evet onayı, sahiplik ve baskı kilidi sunucuda denetlenir. Ana katkı kaldırıldığında bağlı yanıtlar görünümden çıkar, kalan her yanıt sahibine tek bildirim kaydı ayrılır. Tek bir yanıt kaldırıldığında diğer iletiler korunur. Kök için sadece devam iletileri varsa anonim bir yer tutucu döner. Denetim amacıyla veritabanındaki içerikler fiziksel olarak silinmez. Kaldırılmış köke yeni yanıt yazılamaz.
+
+175 Node testi, 28 dosyalı izole kurulum ve yükseltme geçti. Üretim ayarları değiştirilmedi ve gerçek bildirim gönderilmedi. Sırada yanıt penceresinde Yazı, Görüntü aktarımı ve Ses seçenekleri, kilitli tür ve bölüm, profil dili, yazı önizlemesi ve güvenli taslaklar var. Yanit-v12.html örneğini kullan. Sonra kitap sohbeti ve etkinliklere geç.
+
+## Yanıt oluşturma penceresi
+
+Yanit-v12 düzeninde iki sabit alan, profil dilinden başlangıç tercihi, 60 karakter başlık, 140 karakter açıklama ve 250 kelimelik sayfalar eklendi. Metinde uygulama kaynaklı karakter sınırı yok. 20261219_reply_fields.sql ilk yanıt ve devam alanlarını tek işlemde kaydeder. Tekrarlanan istekte değişmiş alanları reddeder. 176 Node testi, 29 dosyalı izole yeni kurulum ve yükseltme, yazı bölümleri testi geçti.
+
+Görüntü ve ses sekmeleri yerel dosya, tarayıcıda kayıt, oynatma ve indirme için hazırlandı. Gerçek cihazda kamera ve mikrofon denenmedi. Medya yükleme ve gönderim kapalı. Form taslağı yalnız bileşenin belleğinde kalır. Sırada kayıt sırasında kapanma ve sekme değişimi güvenliği, kullanıcı ve yanıt bazında taslak yedeği ve izole medya teslimi var. Ardından kitap sohbeti ve etkinlikler.
+
+## Yanıt taslağı ve kayıt güvenliği
+
+Üye, katkı ve ilk yanıt kimliğine göre ayrılan yazılı taslaklar yalnızca açık sekmede, üye kaydetmeyi seçtiğinde saklanır. Yeni içerik eski gönderim bitince silinmez. Taslak açma, üzerine yazma ve silme onaylıdır. Kayıt sürerken pencere kapatma ve biçim değişimi engellenir. Tarayıcı sekmesi kapatılırken uyarı istenir. Gerçek aygıtta denenmedi. 178 Node testi geçti.
+
+Sıradaki iş güvenli medya teslimi. app/api/contribution-media örneğini incele. Deneme depolaması olmadan gerçek yükleme açma. Medya geliştirmesi dış bağlantıya takılırsa izole sınamalardan sonra sohbet ve etkinlikler ile Suhuf işlerini ilerlet.
+
+## Yanıt medyası
+
+20261219_reply_media.sql, ses ve görüntü dosyasını yanıtla aynı işlemde ilişkilendirir. Deneme sunucusunda KEVSER_REPLY_MEDIA ve ayrı test veritabanı birlikte gereklidir. Bu ayarlar açılmadı. Mevcut özel dosya alanı kullanılır. Deneme sınırı 3 MiB. Oynatma isteğinde katkı ve yanıt durumu denetlenir. Daha önce imzalanan adresin ömrü 120 saniyedir. Yanıt önerisini inceleyen yayıncı ekranına medya oynatıcı bağlanması ve belirsiz yüklemelerin denetimi ileride yapılmalı.
+
+180 Node testi, iki izole kurulum ve yazı bölümleri sınaması geçti. Depolama taklidi ve geçici veritabanı kullanıldı. Gerçek dosya gönderilmedi. Sıradaki iş Etkinlik.html örneğindeki kitaba bağlı sohbet paneli ve 400 profil puanı şartlı etkinlikler. Dış bağlantıya ihtiyaç duymadan ilerle, sonraki aşama Suhuf.
+
+## Kitap grubu ve etkinlikler
+
+Sağ ortadaki sabit balondan kitap bazında Kitap Grubu ve Etkinlik / Duyuru açılır. Deneme dışı veri bağlantısı kapalıdır. KEVSER_BOOK_ROOMS ve ayrı test ortamı olmadığında açıklama görünür. 20261219_book_room.sql her kitaba ayrı oda, misafire maskeli kullanıcı, tarih, yer ve HTTPS bağlantılı duyuru, etkinlik yanıtları sağlar. Okurun kendi katkı ve yanıtlarından aldığı net puan profil puanıdır. Yalnız etkinlik açarken 400 puan aranır. Son 50 mesaj 15 saniyede bir yenilenir.
+
+180 Node testi ve 31 dosyalı iki izole kurulum geçti. 399 puan reddi, 400 kabulü, sıfır puanla yanıt, kitaplar arası geçişin engellenmesi ve misafir gizliliği sınandı. Sırada etkinlik görseli, eski mesajlara erişim ve izinli profil bağlantısı için merkezi Suhuf sayfası var. Önizleme veritabanı olmadan gerçek mesaj veya istek gönderme.
+
+## Etkinlik görselleri ve mesaj geçmişi
+
+20261219_event_images.sql ile etkinlikler için özel depolama bağlantısı ve oda geçmişine erişim eklendi. JPEG, PNG ve WebP için deneme sınırı 3 MiB. Görsel yüklemeden önce ve etkinlik açılırken 400 puan koşulu kontrol edilir. Görsel kimliği genel akışa verilmez. 50 kayıtlık sayfalarda aynı anda girilen 57 mesajı ve farklı bölümlerin ayrımını iki izole kurulumda doğruladık. 180 Node testi geçti. Gerçek depolama ve mesajlaşma kapalı kaldı.
+
+Sıradaki iş merkezi /@kullanıcı Suhuf sayfası. Önce middleware.js dil yönlendirmesini ve yazar bağlantılarını incele. Benzersiz kullanıcı adı, gizli profil ve görünür sekme kurallarını sunucuda denetle. Sohbette yalnız izinli kullanıcılar için Sayfasına git bağlantısı ekle. Örnek Suhuf.html ve docs/suhuf.md kararlarını kullan.
+
+## Suhuf başlangıcı
+
+/tr/suhuf görünüm denemesi ve /@kollektif biçiminde yönlendirme eklendi. 20261219_suhuf.sql ve ayrı test ortamında KEVSER_SUHUF gerekli. İsim benzersiz ve kayıttan sonra sabit. İlk ayar gizli. Üç tema, sütun seçimi, sekme sırası ve tekil gizleme desteklenir. Sunucu görünür ve izinli içerikleri döndürür. Sohbet kimliklerinde sayfa bağlantısı yalnız açık sayfalar için gelir. 181 Node testi ve 33 dosyalı iki izole kurulum geçti. Örnek hesaba gerçek kayıt eklenmedi.
+
+Sıradaki iş profil sayfasından /tr/suhuf düzenleyicisine erişim, özel kapak, fotoğraf, yazı tipi ve hareketli zemin. Ardından bağımsız gönderiler ve sabitleme, sosyal ağlara paylaşım ve üç seçenekli IFTTT aktarımı. Eserlerim ve Suhuf sekmeleri henüz boş. Üretim ve gerçek sosyal paylaşımlar kapalı kalacak.
+
+## Suhuf görsel ayarları
+
+Profil üzerinden Suhuf sayfamı düzenle bağlantısı açılır. Görünüm denemesinde avatar, kapak ve zemin ayrı ayrı seçilir. Üç yazı tipi, zemin rengi ve durdurulabilen hareketli ışıklar eklendi. Hareket azaltma tercihine uyulur. 20261219_suhuf_style.sql ile görünürlük özel görsellere de uygulanır. Depolama yalnız ayrı test ortamında kullanılabilir. Dosyalar tarayıcıda JPEG biçimine dönüştürülür ve 1 MiB ile sınırlanır. İmzalı bağlantılar 90 saniye geçerlidir.
+
+182 Node testi ve 34 dosyalı iki izole kurulum geçti. Gerçek depolama veya cihazla yükleme sınanmadı. Sırada Suhuf'ta özgün yazı, makale, kitap alıntısı, sabitleme ve ziyaretçi görünümü. Ardından görsel, video, ses, başka paylaşımı alıntılama ve IFTTT tercihlerini tamamla.
+
+## Suhuf bağımsız yazılar
+
+20261219_suhuf_posts.sql ile yazı, makale ve kaynaklı kitap alıntısı ayrı kaydedilir. Profil puanına ve kitap seçimine katılmaz. Taslak, yayımlama, güncelleme, sabitleme, tekil gizleme ve ziyaretçi görünümü eklendi. /tr/suhuf sayfasındaki görünüm denemesi bellekte çalışır. Gerçek yayın kapalıdır. Denemede ziyaretçi görünümünü sınamak için sayfa görünürlüğü açılır. Sunucu gizli sayfaları, sekmeleri, tekil kayıtları ve taslakları ziyaretçiye göndermez.
+
+184 Node testi ile 35 dosyalı temiz kurulum ve yükseltme sınaması geçti. Sırada özel depolamada Suhuf fotoğraf, video ve ses gönderileri, alıntılarken kaynak gizliliğini koruma ve paylaşım bağlantıları var. Ardından IFTTT bağlantı tercihleri ve taslak onayı.
+
+## Suhuf medya ve paylaşım
+
+20261219_suhuf_media.sql bağımsız gönderiye tek fotoğraf, ses veya görüntü eklemeyi, değiştirmeyi ve kaldırmayı destekler. /tr/suhuf denemesinde seçilen dosya tarayıcı belleğinde kalır. Ayrı deneme ortamında 3 MiB sınırı ve özel depolama uygulanır. İmzalı adres 120 saniye geçerlidir. Açık profilde paylaşım ve bağlantı kopyalama düğmeleri görünür. Tekil bağlantı açıldığında doğru sekme ve kart gösterilir. Dışarıya paylaşım yapılmadı.
+
+184 Node testi ve 36 dosyalı iki izole kurulum sınaması geçti. Gizli profil, gizli sekme, gizli gönderi ve taslak için medya kimliğinin ziyaretçiye dönmediği doğrulandı. Gerçek depolama, cihaz paylaşımı ve oynatma henüz sınanmadı. Sırada başka Suhuf gönderisini alıntılama, özgün paylaşımın görünürlüğünü değiştikçe yeniden denetleme ve üç seçenekli IFTTT aktarımı var.
+
+## Suhuf gönderisini alıntılama
+
+20261219_suhuf_quotes.sql yalnız kaynak kimliğini saklar. Açık bir gönderide Alıntıla ile ayrı pencerede yorum eklenebilir, taslağa alınabilir veya üyenin açık Suhuf sayfasına gönderilebilir. Kaynağın o anki görünürlüğü her sunucu okumasında denetlenir. Metin değiştiğinde alıntı da yenilenir. Gizlenmiş kaynakta kimlik, metin ve bağlantı dönmez. Önceden açık bir tarayıcı sekmesi yeni görünümü yenileme ile alır. Gerçek paylaşım yapılmadı.
+
+184 Node testi ve 37 dosyalı izole kurulum ile yükseltme geçti. Sırada docs/suhuf.md içindeki üç IFTTT tercihini kaynak bazında ayarlama, bağlantı iptali, yinelenen kayıtların önlenmesi ve taslak onayı var. Anahtarları kayıtlarda ve URL parametrelerinde gösterme. Ücretli API açma. Önce izole sınamalar yap.
+
+## IFTTT tercihleri
+
+Suhuf düzenleyicisinde X, YouTube, Facebook ve Reddit için yalnız kaynak, kaynak ve ana akış, önce taslak tercihleri var. 20261219_suhuf_imports.sql ve KEVSER_SUHUF_IMPORT yalnız ayrılmış test ortamına yöneliktir. Özel anahtar URL'de taşınmaz. X-Kevser-Key başlığındaki değer kaynağa göre tek kullanımlık gösterilir, sunucuda yalnız özeti saklanır. Anahtar iptali geçmiş kayıtları silmez. POST /api/suhuf-import gövdesinde network, link, title, body, externalId ve visibility alanları bulunur. Yalnız public işareti olan paylaşımlar otomatik yerleşebilir. İşaret üye otomasyonunun beyanıdır. Ağ tarafındaki gizlilik doğrulanamaz. Varsayılan taslaktır. Kaynak sekmesini gizlemek ana akıştan da kaldırır.
+
+185 Node testi ve 38 dosyalı iki izole kurulum sınaması geçti. Ücretli API, gerçek IFTTT bağlantısı ve dış paylaşım açılmadı. Sırada webhook isteklerinin Clerk ve korumalı önizleme ile uyumluluğunu izole sınama, seçili kaynağa göre kurulum örneği, taslak filtreleri ve desteklenen video gösterimi var. Ardından profil, mühür, katalog ve stüdyo eksikleri incelenecek.
+
+## Aktarım ve oynatıcı kontrolü
+
+Oturum açma bilgilerinden ayrı X-Kevser-Key başlığı kullanılır. Aktarım gövdesi uzunluk bilgisi olmadan da en fazla 65.536 bayt okunur. Kaynak seçimine göre JSON örneği, onay bekleyen ve yayımlanan kayıt filtreleri, doğrulanmış YouTube adresleri için gömülü oynatıcı eklendi. Eski anahtar örneğindeki Bearer öneki kullanılmamalıdır.
+
+187 Node testi geçti. İzole istek ve sahte veri katmanı ile anahtar ayrımı, deneme ortamı koruması, akış boyutu ve filtreler sınandı. Gerçek Clerk, Vercel erişim koruması ve IFTTT ile dış bağlantı denenmedi. Ücretli API veya harici hesap açılmadı.
+
+Sırada profil ve mühür akışını incele. Profil puanının üyeye görünmesi, bildirimlerin okunması, mühür ile kitap ekleme, katalogdan seçilen baskının doğru kitaplıkta görünmesi ve mevcut deneme akışları önceliklidir. Ardından stüdyo.
+
+## 19 Aralık 2026 · Profil puanı
+Üyenin kendi profil menüsünde etkinliklerle aynı hesap kullanılıyor. 400 puana kalan miktar, yenileme ve puanın günlük oy hakkından farkı gösterilir. Yalnız oturum sahibi kendi toplamını okuyabilir. Ayrı deneme veritabanı bağlı değilse sayı gösterilmez. Bildirim kutusunda okuma ve okundu işaretleme üye kimliğiyle sınırlandırılmış durumda.
+190 test, bellekte temiz kurulum, yükseltme ve yazılı bölüm denetimleri geçti. Sırada mühürle edinme ve kitaplıkta baskı eşleştirmesinin kontrolü var.
+
+## 19 Aralık 2026 · Mühürlü nüshalar
+Kitaplık tam mühür kodunu tarayıcıya göndermiyor. Uzun kodların son dört karakteri görünür. Ürün ve dil tutarlıysa yalnız eşleşen baskı açılır. Aynı dilde birden fazla baskı varsa ürün numarası olmadan rastgele seçim yapılmaz. Eser adresi kitap kaydından alınır. Ana katkı ve yanıttaki oy gücü ayrı gösterilir.
+192 test ile bellekte hedefli mühür, oy hakları ve temiz kurulum geçti. Son alan düzeltmesinden sonra iki baskı testi yeniden geçti. Sırada katalogdan eklenen ücretsiz ve bekleyen baskıların kitaplıkta ayrılması, ardından stüdyo var.
+
+## 19 Aralık 2026 · Klasikler rafı
+Profilde deneme ve hesap rafları ayrı bölümlerde. Her rafta edinilen, bekleyen, sonradan ücretsiz olan ve doğrulanamayan baskılar ayrı gösterilir. Bekleyen tutar yalnız o raftaki görünür, doğrulanmış fiyatlı bekleyen baskılardan oluşur. Eksik eser adresi veya uyuşmayan baskı kimliği sayfayı kesmez ve erişim bağlantısı üretmez. Ödeme alınmaz.
+194 test ve bellekteki 38 geçişli kurulum geçti. Sırada stüdyoda çalışma planı ve EPUB kaydının incelenmesi var.
+
+## 19 Aralık 2026 · Stüdyo çalışma planı
+Yayıncıların eski kişisel kayıt anahtarı korunur. Önizleme planı kullanıcıya göre ayrıldı, misafirde yalnız sekmede tutulur. Eski ortak deneme kaydı kimseye atanmaz. Plan 15 gün ve tek seferlik 5 gün uzatma ile kalan süreyi gösterir. Başka sekmede değişmiş veya okunamayan kayıt üzerine yazılmaz. Planı tamamlamak EPUB kopyalarını silmez.
+197 test geçti. Sırada EPUB kopyasını kaydetme, yeniden açma ve indirme sırasında değişikliklerin korunması var.
+
+## 19 Aralık 2026 · EPUB başlığı
+Paragraftan vazgeçmek veya paragrafı ilk hâline getirmek, kaydedilmemiş kitap adı uyarısını artık kaldırmıyor. Başlık boşsa indirme kapalı. Yeni sürüm kaydı ve indirme farklı işlemler olarak açıklanıyor.
+199 test geçti. Ayrı Chrome profilinde örnek EPUB düzenleme, dışa aktarma, yeniden açma, konum, hesap ve sürüm kontrolleri geçti. Sırada stüdyo taslaklarında çok sayıda sürüm arasından esere göre bulma ve kayıt yönetimi var.
+
+## 19 Aralık 2026 · Stüdyo sürüm araması
+Cihazdaki EPUB taslakları başlık, dosya adı ve baskı kimliğiyle aranabilir. Her baskının son sürümü veya açık baskının bütün sürümleri filtrelenebilir. Liste onar kayıt gösterir. Sürüm satırında sayfa, bölüm, tarih, son sürüm ve açık kopya bilgisi bulunur. Silme onayında hangi sürümün silineceği belirtilir.
+201 test geçti. Sonraki kontrol kullanıcı kararlarıyla çalışan önizlemeyi karşılaştırmak, özellikle yönetici eşikleri, Okur Alanı ve Suhuf bağlantılarında kalan eksikleri belirleyip gidermek.
+
+## 19 Aralık 2026 · Yanıt sahibi
+Okur Alanı’nda büyütülen yanıtta ve her devam iletisinde Yazar ve Ayrıntılar bölümü açılabilir. Mevcut takip ve arkadaşlık kontrolleri kullanılır. Ayrı test ortamında Suhuf etkinse oturum açmış okur, herkese açık sayfası olan yanıt sahibinin adına ve sayfasına ulaşabilir. Profil sorgusu başarısız olursa yanıtlar okunabilir kalır. Silinen yanıta bağlantı eklenmez.
+203 test geçti. Yönetim eşiklerinin seçim ve Okur Alanı bağlantıları incelendi. Sıradaki iş ana katkı sahiplerinin eski okur bağlantılarında da merkezi Suhuf ve gizlilik kurallarını denetlemek.
+
+## 19 Aralık 2026 · Eski okur bağlantıları
+Suhuf etkin önizlemesinde ana katkı sahibinin açık hesabı doğrudan /@kullanıcı adresine gider. Eski okur adresinde katkının yayıma açık olduğu ve sayfanın görünür olduğu doğrulanır. Gizli veya erişilemeyen profillerde eski katkı dökümü gösterilmez. Suhuf kapalıyken eski akış korunur.
+205 test geçti. Sonraki kontrol Suhuf sekme ve tekil kayıt gizliliğinin sosyal paylaşım ve alıntılarda korunması.
+
+## 19 Aralık 2026 · Suhuf paylaşım bağlantıları
+Suhuf içindeki bağlantılar sayfa açıkken de ilgili sekmeye geçip paylaşılan kayda kaydırır. Aynı kaydın kaynak ve ana akış bağlantıları ayrılır. Ziyaretçi görünümü ile paylaşım hedefi aynı görünürlük denetimini kullanır. Gizlenen veya bulunamayan kayıt için içeriği açıklamayan bir bilgi verilir.
+208 test geçti. Sonraki iş sosyal kaynak bağlantılarını ve taslak onaylarını gözden geçirip kullanıcıya kurulum ve önizleme durumunu açıkça göstermek.
+
+## 19 Aralık 2026 · Suhuf kaynak yönetimi
+Kaynak başına etkin anahtar, kayıtlı tercih, kaydedilmemiş değişiklik ve gizlilik durumu gösterilir. Aktarımları yenile seçili kaynağın kayıtlarını güncellerken diğer kaynakları ve yerel düzenlemeleri korur. Başka bir sekmede yayın durumu değişmiş bir kayıtta eski işlem reddedilir. Anahtarın etkin olması dış servisin kurulduğunu göstermez.
+210 test ve izole veritabanı kurulumu geçti. Gerçek hesap bağlanmadı. Sıradaki kontrol önizlemede hangi işlevlerin ayrı veritabanı ve özellik ayarları beklediğini, hangilerinin ziyaretçi olarak sınanabildiğini belirleyip kalan gerçek engelleri belgelemek.
+
+## 19 Aralık 2026 · Önizleme rehberi
+Yalnız önizlemede /tr/onizleme örnek oy, stüdyo, mühür ve inceleme yollarını toplar. Üye işlemleri için yalnız ayarların etkinlik durumunu açıklar, hizmet bağlantısını doğrulanmış saymaz. Hiçbir anahtar, üye veya sunucu adresi göstermez.
+212 test geçti. Sonraki kontrol ortak önizlemede oturum gerektirmeyen yolların erişimi ve ayrı deneme ortamı olmadan doğrulanamayan uçtan uca akışlar.
+
+## 19 Aralık 2026 · Nitelikli katkı denemesi
+/tr/oy-denemesi sayfasında 90 katkıdan 39’u eşiği karşılar. Son çalışmanın asıl puanı ile yanıt toplamı değiştirilebilir. Genel puanla aday olma, asıl puanla sıralama, eşitlik ve sonraki baskıya devreden nitelikli katkı sayısı ayrı örneklerle açıklanır. Oy, stüdyo, inceleme ve Suhuf önizleme yolları önceki sürümde HTTP 200 döndü.
+214 test ve bellek içindeki nitelikli seçim senaryosu geçti. Sırada ana sayfadaki Seçim Usulümüz metnini özellikle nitelikli katkı, yanıt çarpanı ve sonraki baskı sayıları açısından güncel kurallarla karşılaştırmak var. Çeviri aracı kurucunun ayrı projesidir.
+
+## 19 Aralık 2026 · Ana sayfa seçim metni
+Seçim Usulümüz bölümünde genel ve asıl puanın ayrımı, yalnız asıl puanla seçim ve 90 çalışmadan 40 nitelikli aday örneği açıklandı. Devreden çalışmalar ve 75 adaydan 38 seçim tablosu korundu. 19 nitelikli katkı kalırsa 41 çalışmanın daha koşulu sağlaması gerekir. Bunlar mevcut katkılar da olabilir.
+214 test ile izole nitelikli seçim ve baskı geçmişi senaryoları geçti. Sonraki iş kitap sayfasında yanıt puanı, oy ve profil gösterimlerinin bu kurallarla tutarlılığını sınamak.
+
+## 19 Aralık 2026 · Yanıt puanları
+Yanıt büyütülünce ana metin kapalı kalır. Asıl ve genel puanlar ile doğrudan yanıt ve yanıt dizisi toplamı ayrı gösterilir. Sıfır yanıt puanı çizgiyle, yenileme hatası üç noktayla ayrılır. Kitabın açık kartında ana puan güncel listeden okunur.
+216 test geçti. Örnek 1.280 + 5 + 2, negatif yanıt toplamı ve silinen ilk yanıt sınandı. Sırada katkı ve yanıt oylama pencerelerinde gösterilen güncel puan, bakiye ve mühür bilgilerinin denetlenmesi var.
+
+## 19 Aralık 2026 · Oy penceresi
+Büyütülen ana katkı ve yanıtta Oyla düğmesi, sayfayı kapatmadan yön ve puan seçimini açar. Kitap adı, ilgili kayıt puanı, çarpan ve günlük iki bakiye ayrı gösterilir. Yön değiştirilirken mevcut oyun değeri korunur. Geçersiz veya boş puanda onay kapalı kalır.
+217 test ve izole mühür hakları senaryosu geçti. İki oturumla gerçek kayıt denemesi ayrı veritabanı bekliyor. Sonraki iş aynı görünümde yanıt formu ve katılım izinlerini denetlemek.
+
+## 19 Aralık 2026 · Yanıt formu
+Ana katkıda Yanıtlara git, Yanıtla ve Oyla işlemleri metnin başında bir araya getirildi. Büyütülen yanıtta da Yanıtla ile Oyla yan yana. Mevcut iki kişilik dizi kuralı korunur. Yazı, görüntü ve ses arasında geçişte başlık, açıklama ve dil ayrı tutulur. Gönderim yalnız ilgili sekmenin alanlarını sıfırlar.
+219 test geçti. Sırada ses ve görüntü kaydında izin reddi, iptal ve tarayıcı kaynaklarının bırakılması kontrolleri var.
+
+## 19 Aralık 2026 · Yanıtta kayıt iptali
+Kamera veya mikrofon izni beklenirken vazgeçilebilir. İzin geç verilirse gelen akış bırakılır. Kaydı iptal etmek onay ister. İptal veya hatadan sonra gelen bitiş olayı kısmi kayıtla önceki dosyayı değiştiremez.
+222 test geçti. Kaydedici ve aygıtlar benzetimle sınandı, fiziksel kamera ve mikrofon kullanılmadı. Sonraki kontrol ana katkıdaki medya kaydı ile yanıttaki davranışı karşılaştırmak.
+
+## 19 Aralık 2026 · Ana katkıya kayıt
+Dosya yüklemenin yanında görüntü ve ses kaydı eklenebilir. Kamera veya mikrofon yalnız düğmeye basınca açılır. Kaydı önce oynatma ve indirme, ardından katkıya ekleme veya silme seçenekleri vardır. Mevcut dosyanın üzerine geçiş onaylıdır. İptal ve hata durumlarında eski dosya değişmez. Önizleme kendiliğinden kayıt göndermez.
+222 test geçti. Fiziksel aygıtla kayıt sınanmadı. Sırada ana katkıda dosya türü, boyut ve önizleme uyumunu, özellikle sunum ve animasyon desteğini incelemek var.
+
+## 19 Aralık 2026 · Sunum ve animasyon taslakları
+Ana katkıda yerel GIF ve PPTX dosyaları seçilip Kevser medya taslağına eklenebilir. PPTX metni dosya numarası sırasıyla slayt slayt gösterilir. Düzen, çizimler ve animasyonlar oynatılmaz. Sunum metni önizlemesi 20 MiB ile sınırlı. İki yeni biçim sunucuya gönderilmez. Mevcut paylaşım biçimleri korunur.
+225 test geçti. Taslak dönüşü bayt düzeyinde sınandı. Sonraki adım tarayıcıda örnek PPTX ile metin çıkarımını ve gerçek sunum sırasını kontrol etmek.
+
+## 19 Aralık 2026 · Sunumdaki slayt sırası
+PowerPoint metin önizlemesi sunumdaki sırayı izliyor. Liste dışı dosyalar gösterilmiyor. Eksik ve harici slayt bağlantılarında önizleme duruyor. 225 test geçti. Chrome'da yerel bir örnekle ters sıralama, kullanılmayan slayt, metin parçaları ve geçersiz bağlantılar doğrulandı. Gerçek kullanıcı belgeleri kullanılmadı.
+Sırada yazılı katkı önizlemesinde uzun metinlerin sayfalama ve metin bütünlüğünü kontrol etmek var.
+
+## 19 Aralık 2026 · Uzun katkıların son kontrolü
+Gönderim öncesi onay ekranı, yazı editöründeki gibi sayfa başına 180 kelime gösteriyor. Gönderilen taslak bütün kalıyor. Yanıt önizlemesinde de sayfa değiştiğinde metin baştan okunuyor. 12.000 kelimeye kadar çok dilli örneklerde boşluklar ve satır sonları korundu. 226 test geçti.
+Sırada katkı formunda kitap bağlama seçeneklerini denetlemek var. Bir eserin aynı dildeki iki ayrı çevirisinin karışıp karışmadığını ve yanıt ile medya alanlarında bağlama yapılmadığını kontrol et.
+
+## 19 Aralık 2026 · Kitap bağlama
+Yazı formu ve son kontrol, aynı eserin diğer baskılarını dil, özgün baskı veya çeviri bilgisi ve baskı koduyla gösteriyor. Kayıtlı taslakta artık listelenmeyen seçim varsa okur uyarılıyor. Eski sürüm değişmiyor. Medya sekmelerinde bağlama gizli, yanıtlarda yok. 228 test geçti.
+Aynı dilde iki ayrı çeviri için form örnek verilerle sınandı. Gerçek katalogda unique(work_id,language) ve dil üzerinden çalışan yönlendirme henüz bunu engelliyor. Sırada bu kısıtı kaldırmadan önce dil başına birden çok baskının bağlantılarını ayırt etmek ve eski adresleri korumak var.
+
+## 19 Aralık 2026 · Aynı dilde farklı baskı bağlantıları
+Klasikler, kitaplık, Okur Alanı katalog bağlantıları ve kitap sayfası ek baskıları baski parametresiyle ayırıyor. Standart baskıların adresleri korunuyor. Girişten dönüşte seçim korunuyor. Başka kitaba veya başka dile ait baskı kodu hatalıysa sayfa yanlış baskıya geçmiyor. 230 test geçti.
+Veritabanındaki tekillik henüz korunuyor. Sırada profil taslakları, okuma ekranı, kopyalama ve Okur Alanı kartlarında dil koduna dayalı seçimleri incelemek, ek baskı kimliğinin kaybolmasını önlemek var.
+
+## 19 Aralık 2026 · Profilden doğru baskıya dönüş
+Profildeki yazı, eski yorum, medya ve çeviri taslakları 246-tr-b gibi ek baskı kodlarını koruyor. Mühürlü nüshanın katkı ve çeviri bağlantıları baskı parametresini kaybetmiyor. Katalogdaki kaynak kayıt adresi ile baskı kimliği ayrı tutuluyor. 232 test geçti.
+Sırada Okur Alanı kartlarında aynı dildeki baskıların ayırt edilmesi, okuma ekranına aktarılan baskı kimliği ve metin seçiminin doğru taslağa ulaşması var. Veritabanındaki tekillik değişmedi.
+
+## 19 Aralık 2026 · Okur Alanı kapakları
+Birden fazla baskısı olan kitabın kapağı altından baskı seçilebiliyor. Dil filtresi seçenekleri daraltıyor. Aynı dilde birden fazla baskı varsa baskı kodları da gösteriliyor. Seçilen kapak masaüstünde çift tıklama, mobilde tek dokunuşla ilgili baskıyı açıyor. Klasikler kartlarındaki seçimler de ayırt edildi. Kayıtlı İngilizce çevirmen adı yalnız birebir eşleşen baskıda gösteriliyor. 234 test geçti.
+Sonraki adım okuma ekranında baskı kimliğini ve seçilen metnin doğru taslağa aktarılmasını doğrulamak. Katalogdaki tekillik hâlâ korunuyor.
+
+## 19 Aralık 2026 · Okuma konumu ve alıntı
+Yerel klasik EPUB okuyucusu ek baskı kodunu katalogdaki ücretsiz kaynak, eser ve dil ile doğruluyor. Okuma konumu baskıya göre saklanıyor. Önceki konum anahtarları korunuyor. Seçilen metin ilgili baskının katkı veya çeviri sekmesine yönlendiriliyor. 236 test geçti. Korumalı ve harici dosya akışları değişmedi.
+Sırada mühür ve katkı kayıtlarında aynı dilde farklı baskılara ilişkin varsayımları incelemek, tekillik değişikliği öncesi izole veritabanında eşleşmeleri sınamak var.
+
+## 19 Aralık 2026 · Aynı dilde iki çeviri
+Önizleme için hazırlanan veritabanı değişikliği aynı eser ve dilde ayrı çevirileri destekliyor. Aynı dilde tek özgün baskı kuralı korunuyor. Yalnızca geçici bellek veritabanında 39 değişiklikle sıfırdan kurulum ve yükseltme sınandı. İki ayrı bekleyen kitaplık kaydı, ikinci çeviriye ait mühür ve yalnızca ikinci çeviriye bağlanan yazı doğrulandı. 236 birim testi geçti. Uzak veritabanında işlem yapılmadı.
+Sırada yönetici mühür oluşturma ve fiyat yönetimi ekranlarında aynı dildeki iki çevirinin ayrı seçildiğini ve görünen adların ayırt edilebilir olduğunu incelemek var.
+
+## 19 Aralık 2026 · Yönetim ekranında baskı seçimi
+Mühür oluşturma ve fiyat/kapak taslaklarının seçim listelerinde baskı kodu, eser, dil, tür ve yazar aynı sırada gösteriliyor. Seçilen baskı kodu formda da okunabiliyor. Mühür oluşturmanın kapalı olduğu önizlemede düğme devre dışı ve nedeni görünür. Aynı dildeki çevirilerin ayrı taslak anahtarları örnek verilerle kontrol edildi. 238 test geçti. Gerçek mühür oluşturulmadı.
+Sırada yönetici kapak ve fiyat taslaklarını katalogda geçici olarak görme ve geri alma akışını incelemek var. Gerçek fiyat veya satış kaydı değişmeyecek.
+
+## 19 Aralık 2026 · Taslağı katalog rafında karşılaştırma
+Yönetim panelindeki kapak ve fiyat taslaklarında “Katalogda karşılaştır” açıldığında seçilen baskı ilk kartta, aynı gruptaki en fazla üç başka eser yanında gösteriliyor. Taslak ve mevcut hâl arasında geçiş kaydı değiştirmiyor. Karşılaştırmada alışveriş işlemi yok. 240 test geçti. Geçici Chrome profilinde yerel taslak kaydı, sürüm çakışması ve silme denetimleri doğrulandı.
+Sırada yönetici panelinde kayıtlı kapak ve fiyat taslağı bulunan baskıları listede işaretlemek ve kolayca bulmak var. Canlı katalog değişmeyecek.
+
+## 19 Aralık 2026 · Yönetici taslak listesi
+Kapak ve fiyat paneli kayıtlı yerel taslakları sayıyor. ★ Taslak işareti ve ayrı seçim listesiyle ilgili baskıya geçilebiliyor. Liste yalnız oturum sahibinin kayıt anahtarlarını okuyor, görseller yüklenmiyor. Başka sekmeden dönüşte liste güncelleniyor. Kaydedilmemiş değişikliklerden vazgeçmek için onay gerekiyor. 240 test ve geçici Chrome profilindeki kayıt, silme ve üye ayrımı denemeleri geçti.
+Sırada yönetici panelinde aynı baskının başka sekmede güncellenmesi halinde açık formda değişiklik kaybı olmadan kullanıcıyı uyarmak var.
+
+## 19 Aralık 2026 · Açık katalog taslağında değişiklik uyarısı
+Kayıt veya silme sonrası diğer açık yönetim ekranları yalnızca yenileme sinyali alır. İlgili üye ve baskı sürümü değişmişse form korunur ve güncel durumu yükleme seçeneği gösterilir. Kaydedilmemiş bilgilerin değiştirilmesi için onay istenir. Sekmeye dönüşte de sürüm kontrol edilir. 240 birim testi ve Chrome'daki taslak bildirim, sürüm, üye ayrımı ve silme kontrolleri geçti.
+Sırada stüdyo rafında aynı eserin farklı çevirileri için çalışma dosyasının, sürüm geçmişinin ve indirme adının doğru baskıyı izleyip izlemediğini denetlemek var.
+
+## 19 Aralık 2026 · Stüdyoda baskı ve sürüm ayrımı
+Çalışma masası baskı kodunu gösteriyor. Katalogdan gelen açık baskı kimliği taslak aramada öncelikli. Kaydedilen EPUB sürümünün indirme adı baskı ve kısa sürüm kodunu taşıyor. Dosya içeriği korunuyor. 242 test ve geçici Chrome profilindeki EPUB düzenleme, dışa aktarma, aynı dilde iki çeviri ve geri yükleme denemesi geçti.
+Stüdyo rafı hâlen yerel EPUB listesiyle sınırlı. Sonraki adım rafın gerçek erişilebilir baskıları ve doğru kaynak dosyasını nasıl seçeceğini incelemek. Özel ve harici kaynaklar yerel katalog dosyası gibi açılmamalı.
+
+## 19 Aralık 2026 · Stüdyo rafında kaynak ve baskı
+Yayıncı stüdyosu rafına yalnızca ücretsiz katalog kaydıyla yerel EPUB kaynağı ve dili eşleşen baskılar geliyor. Özel ve harici kaynaklar dışarıda kalıyor. Çalışma dosyası kaynak kimliğinden açılıyor. Planlarda eski kimlik korunurken ek çeviriler ayrılıyor. Katalog erişilemezse yerel dosya ve kayıtlı taslak açılabiliyor. Örnek stüdyo ayrı tutuldu. 245 test geçti.
+Sırada katalogdan geçici olarak kaybolan baskının kayıtlı planını koruyarak erişim geri geldiğinde yeniden açmayı ve plan değiştirme seçeneklerini denetlemek var.
+
+## 19 Aralık 2026 · Rafta bulunmayan planlı baskı
+Planlanan baskı geçici olarak kaybolduğunda plan kodu ve bitiş tarihi gösteriliyor. Rafı yenile komutu mevcut düzenlemeyi kapatmadan kataloğu tekrar istiyor. Eski kaydı değiştirmek için başka bir baskı seçip onaylamak gerekiyor. Aynı baskıya yanlışlıkla yeniden 15 gün başlatma engellendi. 247 test geçti.
+Sonraki iş stüdyoda bilgisayardan aynı EPUB’u tekrar açarken eski sürümlerin nasıl bulunacağını incelemek. Aynı dosya adı tek başına yeterli değil. Farklı eserleri birleştirmeden mevcut sürümden devam seçeneği sun.
+
+## 19 Aralık 2026 · Bilgisayardan yeniden açılan EPUB
+Oturum sahibinin aynı özgün EPUB'u yeniden seçmesi durumunda bu tarayıcıdaki son sürümden devam etme veya özgün dosyayı açma seçeneği sunuluyor. Dosyanın tamamı yerel olarak karşılaştırılıyor. Dosya adı değişse de eşleşiyor, aynı adla farklı içerik eşleşmiyor. Önceden rastgele kimlikle kaydedilen sürümler listeden açılabilir, otomatik birleştirilmiyor. 248 test ve geçici Chrome profilindeki sürüm, dosya ayrımı ve üye ayrımı denemeleri geçti.
+Sonraki iş stüdyoda kaydedilmemiş bir düzenleme varken başka EPUB açma, seçimden vazgeçme veya açılış hatasında mevcut çalışmanın korunmasını denetlemek.
+
+## 19 Aralık 2026 · EPUB değiştirme güvenliği
+Çalışma masası yeni kitabı ve açılacak bölümü doğruladıktan sonra kaydedilmemiş değişiklikler varsa kullanıcıya soruyor. İptal, geçersiz EPUB, bozuk bölüm veya geçersizleşmiş istek açık çalışmayı değiştirmiyor. 250 test geçti.
+Sıradaki adım son kararlar ve korumalı önizleme arasında kalan işlev farklarını okuyucu, yayıncı ve yönetici açısından gözden geçirmek. Önceliği karar gerektirmeyen temel akış eksiklerine ver. Yalnızca dış bağlantı veya kullanıcı kararı bekleyen işler kaldığında dur.
+
+## 19 Aralık 2026 · Bağlı baskıdan asıl tartışmaya geçiş
+Okur tarafında bağlı baskılardaki yanıtlar kopyalanmadığı hâlde kartların sıfır yanıt göstermesi düzeltildi. Kart, büyütülmüş içerik ve ayrıntılar kaynak baskıyı işaret ediyor. Bağlantı aynı eserin doğru baskısındaki katkıya gidiyor. Yükleme hatasında yanıt sayısı sıfır varsayılmıyor. 252 test geçti.
+Yönetici tarafında puan eşikleri, yayıncı tarafında EPUB stüdyosu mevcut. Uzak yazma ve gerçek hesaplarla denemeler hâlen kapsam dışında. Sonraki adım bağlı baskılarda yanıtların içeriğini aktarmadan genel puan ve yanıt sayısının doğru gösterilmesini izole verilerle sınamak.
+
+## 19 Aralık 2026 · Bağlı katkıların puanları
+Bağlı baskıdaki kartlara yanıt metni ve üye kimliği taşımadan yanıt dizisi sayısı ve genel puan aktarımı hazırlandı. Yanıtlar ve devamları çarpansız ve bir kez sayılıyor. Askıya alınan yanıt dizileri gizli. Özet yoksa kaynak baskı bağlantısı korunuyor. 254 test, izole kurulum ve yükseltme (40 değişiklik) ve yazılı katkı denemesi geçti. Uzak veritabanında işlem yapılmadı.
+Sonraki iş seçimde yanıt puanlarının askıya alınmış ve silinmiş kökler için kart ile aynı kurala göre hesaplandığını doğrulamak. Yazılı katkı desteği hâlen ayrı staging betiğinde, test ortamının temiz kurulumuna alınmasını incele.
+
+## 19 Aralık 2026 · Yazılı katkı kurulumu ve seçim kontrolü
+İzole önizleme kurulum ve yükseltme betikleri artık writtenSections.sql içeriğini işlem içinde hazırlıyor. Bu iki betikten sonra ayrıca çalıştırılmamalı. Eski şemayı yükseltme betiği önceden kurulmuş yazılı katkı tablosunu değiştirmeden durur. Uzak bağlantı veya özellik etkinleştirme yapılmadı.
+280 asıl puan ve 20 devam puanı olan örnekte genel eşik 300 iken askıya alınan kökün devamları hem karttan hem seçimden çıkarıldı. Kök yazarınca geri çekildiğinde görünür devamlar her iki hesapta da korundu. 254 test, izole temiz kurulum, yükseltme ve yazılı katkı testleri geçti.
+Sırada yeni yazı formuyla eski katkı editörünün birlikte görünmesi ve uzun metin sınırları denetlenecek. Eski taslak ve alıntılara erişim korunmalı.
+
+## 19 Aralık 2026 · Eski taslaktan uzun yazıya
+Üye, eski kısa yorum alanındaki yazı ve alıntıyı yeni yazı formuna ayrı sürüm olarak kopyalayabilir. Seçili sürümü açıp başlık ve dilini kontrol ederek devam eder. Eski alandaki 5.000 karakter sınırı korunuyor. Kopyada alıntı ve bölüm bilgisiyle bu sınırı aşan metinler de kesilmiyor. Makale türü Diğer altında korunuyor. 256 test geçti.
+Sırada yeni yazı formunda uzun metnin kopyalanması ve taslakların açılması sırasında kaydedilmemiş bilgilerin korunmasını, özellikle medya kaydı açıkken gelen sürüm bağlantılarını denetlemek var.
+
+## 19 Aralık 2026 · Kayıt sırasında taslak bağlantıları
+
+Kamera veya mikrofon açıkken gelen yazı ve medya bağlantıları artık kayıt sekmesini değiştirmiyor. Cihaz kapandığında üye mevcut ekranda kalabiliyor veya bağlantıdaki taslağın güncel sürümünü seçebiliyor. Yazı değiştirme onayı taslak okunduktan sonra alınıyor. Vazgeçildiğinde uzun metin korunuyor.
+
+256 test ve yerel Chrome medya senaryosu geçti. Deneme kayıt kilidiyle yapıldı, gerçek cihaz kullanılmadı. Sırada medya taslağı kaydedilirken sekme değiştirme, farklı sürüm açma ve kaydetme sonucunun görünürlüğü denetlenecek.
+## 19 Aralık 2026 · Medya taslağı işlem sonucu
+
+Medya kaydetme, açma ve silme işlemleri sonuçlanana kadar sekme ve kayıt düğmeleri bekliyor. Profil bağlantısı geldiğinde üye işlem sonunda geçiş yapabiliyor. Kayıt sırasında başlık veya ortak alanlar değiştirilirse son değişikliklerin ayrıca kaydedilmesi gerektiği belirtiliyor. 30 saniye yanıt alınamazsa form serbest bırakılıyor ve dosyayı indirme öneriliyor.
+
+256 test ve Chrome’da geciktirilmiş görüntü ve ses taslağı kaydı geçti. Sırada profil ve kitap sayfası arasında kaydedilmiş medya taslağı silindiğinde veya yenilendiğinde listedeki eski bilgilerin güncellenmesi denetlenecek.
+## 19 Aralık 2026 · Profilde güncel medya taslakları
+
+Aynı tarayıcıda kitap sayfası bir görüntü veya ses taslağını kaydettiğinde, yenilediğinde ya da sildiğinde açık kitaplık kendi üyesinin listesini yeniden okuyor. Sekmeler arasında yalnız yenileme işareti taşınıyor. Desteklenmeyen tarayıcılarda pencereye dönerken yenileme korunuyor.
+
+256 test ve Chrome'da iki medya türüyle ekleme, yenileme, çakışan silme ve başarılı silme denetimleri geçti. Sırada profil kitaplığında taslakların aynı dildeki farklı çevirilere doğru yönlenmesi ve filtrelerin denetimi var.
+## 19 Aralık 2026 · Kitaplıkta baskı ve taslak araması
+
+Aynı dildeki farklı baskılar baskı koduyla aranabiliyor. Arama kitaplar, mühürlü nüshalar, çeviriler ve katkı taslaklarında baskı kimliğini koruyor. Katkı türü, bölüm ve taslak başlığı da eşleşiyor. Seçili dile göre baskı kodu ve taslak adı öneriliyor. Mühür kodu aramaya eklenmedi. Mevcut taslak bağlantıları baskı parametresini koruyor.
+
+257 test geçti. Sırada kitaplık ekranındaki sonuçlarda ve mühürlü nüshalarda baskı kodlarının görünürlüğünü ve farklı baskıları ayırt etme kolaylığını incele.
+## 19 Aralık 2026 · Kitaplıkta baskı kimliği
+
+Klasik rafında, doğrulanmış mühürlü nüshada, yazı, medya ve çeviri taslaklarında aramada kullanılan baskı kodu gösteriliyor. Aynı dilin farklı baskıları filtre uygulandıktan sonra da ayırt edilebiliyor. Mühür kodları bu etiketin kaynağı olamaz. Örnek popüler kitaplar için yapay baskı kodu gösterilmiyor.
+
+258 test geçti. Sırada katalogdan kitaplığa geçişte sepette bekleyen ve edinilmiş farklı baskıların ayrımı ile fiyat değişikliği durumlarını kontrol et.
+## 19 Aralık 2026 · Klasik baskı fiyatlarının güncelliği
+
+Deneme rafında eksik veya geçersiz fiyat artık ücretsiz edinime dönüşmüyor. Açık katalog ile kitaplıktan gelen fiyat farklıysa yalnız ilgili baskıda ekleme duruyor ve fiyat yenileme seçeneği çıkıyor. Edinilmiş nüshalar korunuyor. Pencereye dönüldüğünde kitaplık yeniden okunuyor. Karşılaştırma kitaplık yanıtındaki baskıları kapsıyor. Ödeme işlemi eklenmedi.
+
+260 test geçti. Sırada katalogda dil ve baskı seçimiyle girişten dönüşte aynı baskının korunmasını, kitaplıkta aynı dilde birden fazla çeviriye geçişi kontrol et.
+## 19 Aralık 2026 · Girişte seçilen çeviriyi koruma
+
+Klasiklerde giriş dönüşü ve kitaplıktaki baskı bağlantısı varsayılan çevirinin de kimliğini taşır. Seçili çeviri kaldırılırsa aynı dilin başka çevirisine sessiz geçiş yapılmaz. Eski genel kitap adresleri korunur. Testlerde iki Türkçe çeviri, İngilizce arayüz, yinelenen bağlantı oluşturma ve katalogdan kaldırılma denetlendi. Gerçek oturum açılmadı.
+
+261 test geçti. Sırada mühürlü nüsha ve kişisel taslak bağlantılarında aynı korumayı ve kayıtlı baskı bulunamadığında kullanıcıya sunulan seçenekleri incele.
+## 19 Aralık 2026 · Kişisel bağlantılar ve bulunamayan baskılar
+
+Mühürlü nüsha ile kişisel yorum, çeviri ve medya taslaklarının bağlantıları varsayılan baskıyı da açıkça seçiyor. Aynı eser ve dile ait geçerli biçimdeki bir baskı kodu artık listede yoksa kitaplığa dönüş ve mevcut baskılara ayrı bağlantılar gösteriliyor. Başka baskıya otomatik aktarım yapılmıyor. Hatalı veya başka eserle ilişkili kodlar için mevcut bulunamadı davranışı korunuyor.
+
+262 test geçti. Sırada katalogdan kaldırılan baskılarda kişisel yazı taslağını kitaplıktan doğrudan dışa aktarma seçeneğini incele. Yalnız ilgili üyenin kendi yerel sürümüne izin ver.
+## 19 Aralık 2026 · Kitaplıktan yazı yedeği
+
+Profilde Katkı taslaklarım bölümüne kayıtlı uzun yazı sürümleri için doğrudan JSON indirme eklendi. Baskı sayfası erişilemez olsa bile listede görünen sürüm indirilebilir. Yedek yalnız oturum sahibinin ilgili tarayıcıdaki seçili baskı ve sürümünü okur. Bağlı baskı kodları korunur, içe aktarmada güncel seçenekler yeniden denetlenir.
+
+263 test geçti. Uzun metin, farklı üye, aynı baskının başka sürümü ve artık mevcut olmayan bağlantı sınandı. Sırada kayıtlı görüntü ve ses dosyalarını kitaplıkta açmadan indirme, değişmiş veya silinmiş sürümü indirmeme denetimleri var.
+## 19 Aralık 2026 · Kitaplıktan medya dosyası indirme
+
+Katkı taslaklarında ses veya görüntü dosyası doğrudan indirilebilir. Yalnız kayıtlı dosya indirilir, açıklama ve diğer ortak alanlar dosyaya eklenmez. Seçilen üye, baskı, medya türü ve sürüm uyuşmazsa işlem durur. Sekme değişikliğiyle yenilenen dosya eski sürümün yerine indirilmez.
+
+263 test ve Chrome ile yerel medya denetimi geçti. Deneme dosyalarının içeriği, başka üye ve baskı, değiştirme ve silme sınandı. Sırada kısa yorum ve alıntıların kitaplıkta doğrudan yedeklenmesini, eski editörün dosya biçimiyle uyumluluğu denetle.
+## 19 Aralık 2026 · Kısa yorum ve alıntı yedekleri
+
+Kitaplıktan kısa yorumların seçilen sürümü de indirilebilir. Eski editörün JSON biçimi korundu. Yalnız alıntı, yalnız metin ve açıklamalı alıntı yeniden açılabiliyor. Farklı üye, farklı baskı veya silinmiş sürümden indirme engelleniyor.
+
+264 test geçti. Sırada Okur Alanı’nda kullanıcıya gösterilen puanlar ile baskı seçimi kurallarını tekrar karşılaştır. Ana katkı, yanıt ve devamlarının genel puan görünümü ile eksi yanıt toplamını özellikle incele.
+## 19 Aralık 2026 · Okura puan hesabını açıklama
+
+Büyütülen katkıda “Puan nasıl hesaplandı?” alanı yanıtların etkisini, genel puanın neden gizlendiğini, mevcut baskının eşiklerini ve yalnız asıl puanla sıralamayı açıklar. Bağlı baskıda kaynak toplamı kullanılır. Yanıtlar yüklenemediyse sıfır kabul edilmez. Baskı seçiminde “net puan” ifadesi “asıl puan” olarak netleştirildi.
+
+265 test geçti. Örneklerde 10 asıl ve 400 genel puan, 1.280 asıl puana +7 ve −10 yanıt etkisi, ayrıca değiştirilen eşikler doğrulandı. Sırada oy penceresindeki kalan bakiye ile yorum ve yanıt puanlarının değişikliklerden sonra güncellenmesini denetle.
+## 19 Aralık 2026 · Oy bakiyesi ve girişten dönüş
+
+Oy kaydırıcısı artık seçilen yönde kullanılabilir puanla sınırlı. Aynı yöndeki eski oy değiştirildiğinde önceki puan korunur ve kalan hak eklenir, üst sınır 100'dür. Elle girişte bakiye kontrolü sürer. Oturum açma dönüşünde seçilen klasik baskı kodu korunur. Oy yönü, miktar ve üye kimliği adrese yazılmaz.
+
+266 test geçti. Aynı dilde iki çeviri ile hatalı dönüş değerleri denetlendi. Sırada oylama penceresi açıkken bakiye değiştiğinde yenileme ve oy kaydı sonrası yorum veya yanıt yükleme hatalarının nasıl bildirildiğini kontrol et.
+## 19 Aralık 2026 · Oy sonucu ve nitelikli katkı sayacı
+
+Büyütülen yorum ve yanıtlarda oy kaydı sonrası ağırlıklı oy ile kalan olumlu ve olumsuz haklar ayrı gösteriliyor. Puan listesinin yüklenememesi kaydedilmiş oyla karıştırılmıyor. Yanıt oyu genel puan eşiğini değiştirebildiğinden yorum sayısı aynı kalsa da seçim bilgisi yeniden isteniyor. Son oy bilgisi hesap ve baskı değişiminde temizleniyor.
+
+267 test geçti. Gerçek oy gönderilmedi. Sırada eski bakiyeyle onay, aynı anda iki sekmeden oy değişikliği ve ağ kesintisinde yeniden onay davranışlarını izole verilerle denetle.
+## 19 Aralık 2026 · Belirsiz oy sonucu
+
+Bağlantı kesilirse, sunucu hatası olursa veya eski bakiye kullanılırsa oy ikinci kez gönderilmez. Yalnız mevcut oy ve bakiye yeniden okunur. Seçilen puan zaten kayıtlıysa kullanıcı bilgilendirilir. Durum doğrulanamıyorsa eski bakiyeyle onay kapatılır.
+
+269 test ve yalıtılmış PGlite yanıt oyu senaryosu geçti. İki istekle eski bakiye, yön değiştirme, günlük iade ve çarpanlar denetlendi. Ağ hataları benzetimle sınandı. Sırada yanıt dizilerinde silinen kök ve askıya alınan yanıtların puan ve görünürlük tutarlılığını kontrol et.
+## 19 Aralık 2026 · Yanıt dizilerinde görünürlük ve puan
+
+Asıl katkı ve yanıt dizisi puanları aynı görünür yanıt kümesinden hesaplanıyor. Eksik veya askıdaki köke bağlı devamlar ile yinelenen satırlar puanı artırmıyor. Silinmiş ilk yanıtın kimliği ve puanı çıkarılıyor. Kalan yanıtların genel puanı gösteriliyor ve kapalı diziye yeni yanıt eklenemediği açıklanıyor.
+
+270 test geçti. Sırada dizilerde baskıya önerme seçeneğinin tek yanıt ve bütün dizi ayrımını, yalnız ana katkı sahibinin yetkisini ve bildirim kaydını izole ortamda incele.
+## 19 Aralık 2026 · Yanıt dizisini baskıya önerme
+
+Ana katkı sahibi seçimleri kaydetmeden eklenecek ve geri çekilecek yanıt sayılarını ve bilgilendirilecek farklı üye sayısını görüyor. Kendi hesabı alıcı sayısına dahil değil. Başarılı işlem bilgisi dizi yenilendiğinde korunuyor. Dizi değişmiş veya ağ sonucu belirsizse yeni işlemden önce yalnız dizi yenilenebiliyor.
+
+271 test ve izole önizleme veritabanı testi geçti. Yetkisiz işlem, tüm diziyi ve tek yanıtı seçme, öneriyi geri çekme ve bildirim sayıları örnek kayıtlarda doğrulandı. Dış bildirim gönderilmedi. Sırada yayıncı incelemesinde önerilen yanıtların sırasını ve medya başlıklarını kontrol et.
+## 19 Aralık 2026 · Baskı incelemesinde önerilen yanıtlar
+
+Önerilen diziler ilk yanıt tarihine, devamlar kendi tarihlerine göre sıralanır. Yönetim incelemesinde başlık, açıklama ve dil korunur. Ses ve görüntü yalnız oynatma izni olan test ortamında mevcut yanıt bağlantısıyla açılır. İnceleme sürümü medya veya başlık değiştiğinde yenilenir. Depolama adresi rapora eklenmez.
+
+271 test ve 41 geçişle sıfırdan kurulum ve yükseltme yalıtılmış veritabanında geçti. Medya alanları deneme verisiyle kontrol edildi, uzaktaki depolama ve veritabanı değiştirilmedi. Sırada inceleme ekranında birden fazla dizinin görsel ayrımını ve yalnız devamı önerilen yanıtların bağlamını kontrol et.
+
+## 19 Aralık 2026 · Baskı incelemesinde ayrı yanıt dizileri
+
+Önerilen yanıtlar dizi başına ayrı kutularda, dizi numarası ve seçilen yanıt sayısıyla gösterilir. İlk yanıt seçilmediyse yalnız devamların önerildiği açıklanır. Seçilmemiş içerik çağrılmaz. Dizilerin ve devamların inceleme sırası korunur.
+
+272 test geçti. Sırada kitap grubu ve etkinlik duyurularında oturumsuz okurun kullanıcı adlarını ve profil bağlantılarını göremediğini, üyenin ise kendi görünürlük tercihlerinin korunduğunu denetle.
+
+## 19 Aralık 2026 · Kitap grubu ve duyuru gizliliği
+
+Misafir akışında isimler sunucu yanıtında da maskeleniyor. Üye kimliği, profil bağlantısı ve profil puanı misafire iletilmiyor. Üyeler için yalnız görünürlüğü doğrulanmış Suhuf bağlantıları ekleniyor. Oturum uyuşmazsa akış gösterilmiyor ve önceki hesap adına gönderim engelleniyor. Pencere kapandığında eski mesaj listesi temizleniyor.
+
+274 test geçti. Kapalı sayfa, profil bilgisine erişilememe ve kullanıcı değişikliği örnek verilerle denetlendi. Sırada etkinlik yanıtlarından geri dönünce önceki duyuru sayfasının ve kaydırma konumunun korunmasını ele al.
+
+## 19 Aralık 2026 · Etkinlik yanıtlarından dönüş
+
+Duyuru yanıtlarından dönen okur önceki liste sayfasına ve açtığı yanıt düğmesine geri gelir. Geç yüklenen görsellerin konum değişikliği ilk beş saniyede düzeltilir. Okur etkileşime başladığında bu düzeltme durur. Duyuru artık görünmüyorsa eski kaydırma konumu kullanılır. Yanıt sayfasında kaynak duyurunun yalnız kimliği ve başlığı tutulur.
+
+275 test geçti. Sayfa geçmişi, yer değiştiren düğme, daralan pencere ve eksik duyuru örnek konumlarla sınandı. Sırada kitap sohbetinde mesaj veya etkinlik yazarken sekme değişiminde ve ağ hatasında taslakları korumayı denetle.
+
+## 19 Aralık 2026 · Kitap grubu ve etkinlik taslakları
+
+Sohbet, duyuru ve her etkinliğin yanıtı ayrı ayrı bellekte tutuluyor. Sekme ve geçmiş sayfası değişiminde, duyuru formunu kapatırken ve ağ hatalarında yazı ve seçilen görsel korunuyor. Başarılı gönderim yalnız ilgili taslağı temizliyor. Elle silme onay gerektiriyor. Sayfa yenilendiğinde taslaklar silinir, diske yazılmaz.
+
+276 test geçti. Taslakların kitap, üye ve etkinlik ayrımı ve tek taslağın temizlenmesi örnek verilerle denetlendi. Sırada etkinlik zamanı girişinde saat dilimi, geçersiz tarih ve farklı ülkelerdeki okurlar için yerel gösterimi incele.
+
+## 19 Aralık 2026 · Etkinliklerin yerel saati
+
+Etkinliği oluşturan üye tarayıcısının saat dilimini ve etkinlik saatini onay öncesinde görüyor. Saatlerin ileri alındığı gün geçersiz zaman engelleniyor, geri alındığı gün iki kez gerçekleşen saat için fark seçiliyor. Etkinlik UTC olarak gönderiliyor ve okurun yerel saatiyle gösteriliyor. Tarihsiz duyuru seçeneği korundu.
+
+278 test geçti. İstanbul, Berlin ve New York örnekleri, artık yıl ve saat değişimleri sınandı. Sırada 400 profil puanı eşiğini, duyuru oluşturma sırasında güncel hak kontrolünü ve sıfır puanla yanıt akışını denetle.
+
+## 19 Aralık 2026 · Etkinlik yazarken profil puanı
+
+Etkinlik formu açıkken profil puanı 400'ün altına düşerse taslak ve görsel korunuyor, gönderim duruyor. Üye eksik puanını görebiliyor ve güncel puanı yeniden isteyebiliyor. Sunucu hak değişikliği bildirdiğinde bakiye otomatik kontrol ediliyor. Sohbet ve etkinlik yanıtlarına puan eşiği uygulanmıyor.
+
+279 test ve izole PGlite kurulumu geçti. 399, 400 ve geçersiz puan ile sıfır puanlı üyenin yanıt hakkı kontrol edildi. Sırada kitap sohbetinde yeni gelen mesajların uzun listede okuma konumunu etkilemesini incele.
+
+## 19 Aralık 2026 · Sohbette okuma konumu
+
+Kitap grubunda veya duyuru yanıtlarında okur aşağı kaymışken yeni mesaj gelirse mevcut sayfa korunur. Üstteki “Yeni mesajlar” düğmesi son akışa döner. Sabitlenen sayfa da sunucudan yeniden okunduğundan ad ve profil görünürlüğü değişiklikleri uygulanır. Önceki ilk ileti son 50 kayıtta bulunamazsa güncel liste kullanılır.
+
+280 test geçti. 50 mesajlık sayfaya üç mesaj eklenmesi ve önceki ilk mesajın kaybolması sınandı. Sırada Suhuf sayfasında tekil gizlilik tercihlerinin sekmeler, öne çıkarılan gönderiler ve dış paylaşım bağlantılarında tutarlılığını kontrol et.
+
+## 19 Aralık 2026 · Suhuf ziyaretçi görünümü
+
+Sunucu artık ziyaretçiye göndermeden önce profil adresini ve görünür kayıtları yeniden denetliyor. Gizli katkının baskı sekmesindeki kopyası, sabitlenmiş taslaklar ve yalnız kaynak sekmesi için seçilen gönderilerin ana akış kopyaları ayıklanıyor. Paylaşım bağlantısı ve profil önizlemesi aynı görünürlük kuralını kullanıyor. 281 test geçti. Sırada tarayıcı geri dönüşlerinde güncel gizlilik ayarlarının korunması var.
+
+## 19 Aralık 2026 · Suhuf sayfasına geri dönüş
+
+Tarayıcı ziyaretçinin sayfasını geri dönüş için saklarken eski içerik temizleniyor. Geri dönüldüğünde görünürlük yeniden denetleniyor. Üyenin kendi düzenleme ekranı bu işlemin dışında kalıyor. Geri dönüş olaylarını taklit eden test dahil 282 test geçti. Sıradaki iş, cihazın paylaşım menüsü yoksa herkese açık Suhuf bağlantıları için doğrudan paylaşım seçenekleri sunmak.
+
+## 19 Aralık 2026 · Suhuf paylaşım seçenekleri
+
+Cihaz paylaşım menüsünü açamıyorsa ziyaretçi WhatsApp, Facebook, X, Telegram veya Gmail seçebiliyor. Bağlantı profil adresini ve varsa gönderinin sekme konumunu içeriyor. Tarayıcıdaki diğer adres bilgileri taşınmıyor. Korumalı önizlemeye erişim değişmedi. Gerçek gönderim yapılmadan 283 test geçti. Sırada stüdyoda çalışma süresi, uzatma ve yerel çalışma planının korunmasıyla ilgili eksikleri denetlemek var.
+
+## 19 Aralık 2026 · Stüdyo ek süresi
+
+On beş günlük planın bitiş saati ve beş günlük uzatmanın getireceği son tarih gösteriliyor. Yirminci günün sonunda artık süresi geçmiş bir uzatma kaydedilemiyor. Tıklama anında süre yeniden denetleniyor. Plan ve EPUB taslakları korunuyor. 284 test geçti. Sırada raftan kaldırılan baskıya ait planın başka kitap açmadan tamamlanabilmesini denetlemek var.
+
+## 19 Aralık 2026 · Raftan kaldırılan baskının planı
+
+Raf boşken de yayınevi kullanıcısı baskı kodunu görüp onaylayarak çalışma planını tamamlayabilir. İşlem yalnızca o planın süre kaydını kaldırır. Başka sekmede değişen plan, EPUB taslağı ve diğer hesapların kayıtları korunur. 285 test geçti. Sırada stüdyoda taslak ve sürüm geçmişiyle ilgili açık işlerin son denetimi var.
+
+## 19 Aralık 2026 · Stüdyoda sekmeler arası sürüm geçmişi
+
+Stüdyoya geri dönüldüğünde sürüm listesi yeniden okunuyor. Başka bir sekmede silinen açık sürüm masada tutuluyor ve kaydedilmemiş olarak işaretleniyor. Geciken liste yanıtları daha yeni bir kaydı geçersiz kılamıyor. 286 test geçti. Sırada onaylı kapsam ile önizlemede gerçekten açılabilen özelliklerin karşılaştırılması ve izole veritabanı gerektiren adımların belirlenmesi var.
+
+## 19 Aralık 2026 · Önizleme rehberi ve kayıt kontrolleri
+
+/tr/onizleme sayfasına Okur Alanı, örnek okuma ve yayıncı başvurusu bağlantıları eklendi. Yazılı katkılar, oy geçmişi, baskıdaki üye profilleri ve yayıncı işlemleri için altı eksik ayar gösteriliyor. Yapılandırma durumu oturum açılarak sınanmış işlem anlamına gelmez. 287 test ve bellek içindeki iki ayrı kurulum denemesi geçti. Sıfırdan ve yükseltilmiş şemalarda 20 eser, 22 baskı, arama, kitaplık, mühür, yorum ve oy denetlendi. Sırada korumalı önizleme için ayrı bir test projesi bulunup bulunmadığını ayarlara dokunmadan doğrulamak ve kalan kullanıcı kararlarını bildirmek var.
+
+## 19 Aralık 2026 · Test ortamı kararı
+
+Bağlı Supabase hesabında yalnız kevserapp var ve geliştirme dalı yok. Vercel ayar adlarında ayrı test projesi tanımı yok. Değerler açılmadı, bağlantı değiştirilmedi. Rehber eksik ve eşleşmeyen ortamları ayırıyor. Kabul belgesine güvenli geçiş adımları eklendi. 288 test geçti. İki test hesabıyla uçtan uca oturum, yetki ve kalıcı kayıt denemeleri için bağımsız Supabase projesi seçimi bekleniyor. Mevcut ortak veritabanı deneme amacıyla kullanılmayacak.
+
+## 19 Aralık 2026 · Bağımsız önizleme bağlantısı
+
+kevser-preview için ayrı şema, 20 eser ve 22 baskı hazırlandı. Deneme kayıtları geri alındı. Sunucu test dalında yalnız bu projenin adresi ve anahtarıyla çalışır. Derleme sırasında Devlet baskısının okunması denetlenir. 289 yerel test geçti. Sırada ayrı test hesapları ve ek özelliklerin denetlenmesi var. Üretim ayarlarını değiştirmeyin.
+
+## 20 Aralık 2026 · Önizleme profili
+
+Yeni önizleme profili oturum kimliğiyle eşleşiyor. Hesaptan ad ve e-posta aktarılmıyor. Aynı kimlikle tekrarlanan istekte ilk takma ad korunuyor. Eski kayıtlar değiştirilmedi. Bu işlem gerçek hesapların oturum açmasını engellemez. Yalnız test oturumları kullanılmalı. 290 test ve geri alınan çift kayıt denemesi geçti. Sırada ayrı VDS ile ortak örnek paketler ve bağımsız test oturumlarının denetimi var. Studio yanıtı beklenirken diğer site işleri sürecek.
+
+## 20 Aralık 2026 · Suda Kalan Gök için çevrimdışı veri örneği
+
+`node scripts/studioExample.mjs` ikinci ve üçüncü baskı için yapay seçimleri ve örnek dönüşleri gösterir. Deneme dosyası seçim JSON’unun UTF-8 kopyasıdır. Gerçek EPUB, kalıcı kuyruk, yayın veya Studio bağlantısı yoktur. `tests/studioExchange.test.mjs` sıra, hedef, izin, yayınevi, önceki baskı, yanlış sonuç ve değişmiş dosyayı sınar. 292 test geçti. Studio’dan yeni yanıt yok. Sırada test oturumları ile gerçek hesapların ayrımını, özellikle girişle otomatik çalışan işlemleri denetlemek var.
+
+## 20 Aralık 2026 · Studio K02–K03 dosya doğrulama
+
+`python scripts/checkStudioBundle.py <paket.zip>` iki gerçek deneme EPUB’unun ham dosya özetini, istek ve tekrar kimliklerini, metinleri, sırayı, 12. rubai dizinini ve dönüş bağlantısını doğruladı. Değiştirilmiş bölüm ve değiştirilmiş dosya reddedildi. EPUBCheck raporu Studio’dan geldi. Sitede EPUBCheck yeniden çalıştırılmadı. Canlı bağ kurulmadı. Sırada test oturumları ve otomatik kayıt işlemlerinin ayrımı var.
+
+## 20 Aralık 2026 · Giriş ve deneme profili
+
+Önizlemede giriş otomatik profil oluşturmaz. Profil sayfasındaki işlem oturum kimliğini ve takma ad kullanımını açıklar. Sunucu boş isteği ve hesap değişikliğinden sonra eski hesaptan gelen isteği reddeder. Önizleme profil sorgusu e-posta döndürmez. Bu adım tek başına hesabın deneme hesabı olduğunu kanıtlamaz. Gerçek hesap kullanılmadı. 293 test geçti. Sırada ayrı test oturumu doğrulanmadan diğer yazma yollarının çalışıp çalışmadığını denetlemek var.
+
+## 20 Aralık 2026 · Deneme profili ve yazma işlemleri
+
+Bağımsız önizlemede üye yazma istekleri için oturumla eşleşen, e-postasız deneme profili aranıyor. Profil oluşturma, salt okuma ve kendi doğrulaması olan IFTTT teslimi ayrı ele alınıyor. Profil sorgusu başarısızsa yazma duruyor. Bu kontrol deneme profili seçimini doğrular, kimlik hizmetindeki hesabın ayrı bir test hesabı olduğunu kanıtlamaz. 295 test geçti. Sırada profil ekranındaki mevcut kayıtların uygunluk bilgisiyle yazma denetiminin tutarlılığı ve ayrı oturum sınaması var.
+
+## 20 Aralık 2026 · Profil durumu ve kayıt uygunluğu
+
+Önizleme profil ekranı ve kayıt denetimi aynı oturum ve takma ad kuralını kullanıyor. E-posta içeren veya oturumla eşleşmeyen bir kayıtta deneme profili hazır görünmüyor. Eski profil korunuyor ve iletişim bilgileri istemciye gönderilmiyor. 296 test geçti. Ayrı gerçek oturum açılmadı. Sırada oy geçmişi ve yazılı katkı için deneme ortamındaki veri ve izin denetimleri var.
+
+## 20 Aralık 2026 · Yazılı katkı ve günlük oy grafiği
+
+Yalnız codex/secim-usulu-parsomen önizlemesinde KEVSER_WRITTEN_V2 ve KEVSER_VOTE_HISTORY açıldı. Ayrı test veritabanında mühürsüz gönderimin reddi, iki dildeki baskıya bağlı katkı ve 23 puanlık günlük kapanış denendi. İşlem geri alındı. 296 Node testi, writtenSections ve voteCandles geçti. Derlemede alanlar ve ilişki sorgusu veri çekmeden kontrol ediliyor. Gerçek hesap kullanılmadı. Sırada yanıt dizileri, öneri ve çarpansız yanıt oyları için aynı denetimler var.
+
+## 20 Aralık 2026 · Yanıt dizisi, baskı önerisi ve yanıt oyu
+
+Yalnız korumalı önizleme dalında KEVSER_REPLY_AUTHOR ve KEVSER_REPLY_VOTES açıldı. Ayrı test veritabanında yapay üyelerle iki tarafın diziyi sürdürebildiği, üçüncü kişinin reddedildiği, mühürlü üyenin 5 puanının yanıta 5 yansıdığı ve ana katkı sahibinin tek yanıtı seçebildiği doğrulandı. Bildirim satırı dahil işlem geri alındı. 296 test ve izole replyAuthor ile replyVote geçti. Derlemede yanıt alanları ve ilişki sorgusu satır çekmeden kontrol ediliyor. Sırada kendi içeriğini kaldırma ve bağlı yanıtların görünürlüğü var.
+
+## 20 Aralık 2026 · Katkıyı ve yanıtı kaldırma
+
+Korumalı dalda KEVSER_OWNER_REMOVAL açıldı. Silinen veya askıdaki ilk yanıtın sahibinin tartışmayı başlatan alanından görünmesi engellendi. Test veritabanındaki geri alınan denemede onaysız silme ve başkasının içeriğini kaldırma reddedildi. İlk yanıt kaldırıldığında iki devamı kaldı. Ana katkı kaldırıldığında bağlı yanıtlar geri çekildi ve diğer yanıt sahibine tek bildirim kaydı oluştu. İşlem geri alındı. 297 test geçti. Sırada kitap sohbeti ve etkinlik izinleri var.
+
+## 20 Aralık 2026 · Kitap grubu ve etkinlikler
+
+Yalnız korumalı dalda KEVSER_BOOK_ROOMS açıldı. Yapay üyelerle geri alınan işlemde 399 puanda duyuru reddedildi, 400 puanda açıldı. Sıfır puanlı üye sohbet mesajı ve etkinlik yanıtı yazabildi. Misafir *** gördü, üye yanıt sahibini görebildi. Görsel deposunun özel olduğu doğrulandı, dosya yüklenmedi. Geçersiz etkinlik kimliği, boş görsel ve hatalı bağlantı denetimleri eklendi. 297 test geçti. Sırada Suhuf görünürlüğü ve kitap grubundaki üye bağlantıları var.
+
+## 20 Aralık 2026 · Suhuf oturumları ve görünürlük
+
+Sadece korumalı dalda KEVSER_SUHUF açıldı. Özel sayfa okunurken, ayar, gönderi veya alıntı kaydedilirken oturum eşleşmesi kontrol ediliyor. Test veritabanındaki geri alınan denemede kapalı sayfa, gizli katkı, taslak ve kaldırılan sekmenin ziyaretçiye dönmediği doğrulandı. 297 test geçti. Kitap grubunda yalnız açık profillere bağlantı gösteriliyor. Dış aktarım kapalı. Sırada takip ve arkadaşlık işlemlerinin test hesaplarıyla sınanması var.
+
+## 20 Aralık 2026 · Takip ve arkadaşlık
+
+Ayrı kevser-preview veritabanında eksik olan reader_connections, reader_follows ve reader_relationship kuruldu. Yeni kurulum ve yükseltme betiklerine aynı tanım eklendi. Yalnız korumalı dalda KEVSER_READER_RELATIONS açıldı. Yapay iki üyeyle istek, gönderenin kendi isteğini kabul edememesi, alıcının ret ve kabulü, takipten çıkınca arkadaşlığın korunması sınandı. Örnek kayıtlar geri alındı. İki kurulum testi, readerRelations ve 297 test geçti. Sırada baskıdaki yazar ve çevirmen bilgileri ile açık Suhuf bağlantıları var.
+
+## 20 Aralık 2026 · Baskıda doğrulanan üyeler
+
+Yalnız kevser-preview veritabanına boş edition_member_credits tablosu eklendi. Korumalı dalda KEVSER_EDITION_CREDITS açıldı. Doğrulanmış yazar ve çevirmenin Suhuf bağlantısı sayfası açıksa gösteriliyor. Gizli sayfa için eski bağlantı da gösterilmiyor. İsim benzerliği üyelik sayılmıyor. Yapay ilişki geri alındı. Gerçek bir yazara veya çevirmene hesap atanmadı. 298 test, iki kurulum ve izole baskı testi geçti. Sırada profil sosyal listelerindeki Suhuf bağlantıları ve hesap geçişi denetimi var.
+
+## 20 Aralık 2026 · Sosyal listelerden Suhuf’a geçiş
+
+Gelen ve gönderilen isteklerde ve takiplerde yalnız sayfası açık üyelerin Suhuf bağlantısı gösterilir. Aynı isimde bir eser yazarına üye bağlantısı taşınmaz. İstemci listeyi gösterirken oturum sahibini kontrol ediyor, tarayıcı geçmişinden dönüşte yeniden yüklüyor. 299 test ve izole ilişki testi geçti. Test veritabanında yapay üyelerle deneme geri alındı. Gerçek oturum veya tarayıcı geçişi denenmedi. Sırada ses ve görüntü yanıtlarının gizlilik ve oturum denetimi var.
+
+## 20 Aralık 2026 · Sesli ve görüntülü yanıtlar
+
+Korumalı dalda KEVSER_REPLY_MEDIA açıldı. Yazılı ve dosyalı yanıtların oturum sahibi doğrulanıyor. Hesap veya yanıt hedefi değişirse form yeniden açılıyor. Özel deneme deposuna dosya yüklenmedi. Geri alınan işlemde yapay ses ve görüntü kayıtlarıyla yinelenen gönderim, ilk yanıt kaldırılınca devamın korunması ve ana katkı kaldırılınca yeni medya erişiminin durması doğrulandı. Önceden verilen geçici bağlantılar 120 saniyeye kadar geçerli kalabilir. 300 test geçti. Sırada ana katkıda medya gönderimi ve oturum geçişleri var.
+
+## 20 Aralık 2026 · Ana medya katkısında hesap geçişi
+
+Ana medya formu hesap veya baskı değiştiğinde sıfırlanıyor. Misafire giriş öncesi taslağını indirmesi hatırlatılıyor. Eksik, çift veya farklı hesap bilgisi depolamadan önce reddediliyor. Ayrı veritabanında yapay dosya kimlikleriyle mühür, aynı dosyanın tekrarı ve yazı, ses, görüntünün ortak üç hakkı sınandı. İşlem geri alındı, gerçek dosya gönderilmedi. 301 test geçti. Sırada yazılı katkı ve çeviri önerisinde hesap geçişi var.
+
+## 20 Aralık 2026 · Yazı ve çeviri önerisinde oturum geçişi
+
+Basit ve ayrıntılı yazı formuyla çeviri önerisinin hesap bilgisi, sunucudaki oturumla eşleştiriliyor. Hesap veya baskı değiştiğinde eski gönderimin geç gelen sonucu yeni yorum ya da çeviri formunu temizleyemiyor. 302 test ve yalıtılmış yazılı katkı testi geçti. Tarayıcıda gerçek hesap kullanılmadı. Sırada ana oy ile yanıt oyunda hesap değişimi ve bakiye denetimi var.
+
+## 20 Aralık 2026 · Oylama penceresindeki ortak bakiye
+
+Ana katkı ve yanıt oylarında tüm kitaplarda gün içinde kullanılan ve kalan puanlar iki satırda gösteriliyor. Sıfır yanıt puanı çizgiyle gösteriliyor. Her iki uç nokta da hesap eşleşmesini zaten doğruluyor. Ayrı test veritabanında mühürlü 20 puan ana katkıya 80 yansıdı. Yanıta +5 verilince olumlu bakiye 75 oldu. Yanıt oyu −8 olarak değiştirilince olumlu 80, olumsuz 92 kaldı. İşlem geri alındı. 303 test, replyVote ve voteCandles geçti. Sırada seçim sıralaması ve nitelikli katkı göstergesini birlikte doğrulamak var.
+
+## 20 Aralık 2026 · Nitelikli katkı sayacı ve seçim sırası
+
+Yanıt kaldırıldığında ve alt listedeki oylama tamamlandığında baskı sayacı da yenileniyor. Açıklamada değerlendirilecek sayının baskı eşiğine göre belirlendiği netleştirildi. Yalıtılmış denemede 90 katkıdan 41’i nitelik kazandığında 40 eşiğinde yine asıl puanla ilk 20 seçildi. İki yanıt geri çekilince 39 kaldı ve seçim durdu. 303 test ve seçim turları geçti. Sırada sonraki baskı için Studio paketine seçilen yanıtların sırasının ve izinlerinin aktarımını çevrimdışı doğrulamak var.
+
+## 20 Aralık 2026 · Studio için yanıtlı taslak denemesi
+
+Suda Kalan Gök için mevcut iki örneğin dışında replyExample() ile yapay bir metin dizisi sınandı. Yalnız test izni olan iki yanıt şerhin altında sırasıyla kalıyor. Eksik ilk yanıt, izni değişmiş kayıt, eski sürüm ve değişmiş sıra reddedildi. İzinler yapaydır, baskı önerisi tek başına izin sayılmadı. 304 test geçti. Yalnız yerel JSON denemesidir. EPUB üretilmedi. Studio’ya günlükte sıralı replies alanı soruldu. Bağımsız sonraki iş, Suhuf kaynak tercihlerinin üç kipini bağlantı açmadan sınamak.
+
+## 20 Aralık 2026 · Suhuf sosyal hesap tercihleri
+
+Dört kaynak ve üç tercih için etkileşimli örnek eklendi. Herkese açık işareti kaldırıldığında taslak, kaynak sekmesi gizlendiğinde ana akış dahil ziyaretçiye kapalı görünüm sınandı. Sahip ve ziyaretçi ayrımı test veritabanında yapay kayıtlarla denendi ve geri alındı. 305 test geçti. IFTTT bağlantısı kapalı, hesap bağlanmadı. Sırada kitaplıkta mühürle edinilmiş eserlerin Suhuf görünürlüğünün denetimi var.
+
+## 20 Aralık 2026 · Suhuf kitaplık görünürlüğü
+
+Kitaplığım sekmesinde sayfa sahibi mühürlü eser sayısını ve ayarlarına göre kaçının görünür olduğunu görebilir. Yalıtılmış iki kurulumda eser gizleme, sekme kapatma ve mühür doğrulamasının kaldırılması denendi. Ayrı test veritabanında ziyaretçiye mühür kodunun verilmediği ve gizlenen kitabın listeden çıktığı doğrulandı. Örnek işlem geri alındı. 305 test geçti. Sonraki iş, Eserlerim sekmesine doğrulanmış yazar ve çevirmen kayıtlarını gizlilik kurallarıyla bağlamak.
+
+## 20 Aralık 2026 · Suhuf Eserlerim
+
+Eserlerim, klasikler kataloğunda doğrulanmış yazar ve çevirmen kayıtlarını aynı eser kartında topluyor. Her rol doğru dil ve baskıya bağlanıyor. Kitaplık ve Eserlerim gizleme seçimleri bağımsız. Gizli eser, kapalı sekme ve uyuşmayan adlar için kontroller eklendi. Çevirmen eşlemesi katalogdaki bilinen İngilizce çevirilerle sınırlı. 306 test geçti. Deneme baskı bağlantısı geri alındı. Sırada kitabın farklı baskılarına ait katkıların mükerrer gösterim ve sıralama denetimi var.
+
+## 20 Aralık 2026 · Baskılar arasında medya ve yanıt ayrımı
+
+Baskı seçili kitap sayfalarında ses, görüntü ve görsel katkıları ile bu katkıların yanıtları yalnız kaynak baskıda listeleniyor. Tekrarlanan kimlikler sıralama korunarak ayıklanıyor. Yazıların açıkça bağlandığı baskılar ve kitap genelindeki seçim hesabı değişmedi. Ayrı test veritabanında yapay ses ve görüntü kayıtlarının baskısı doğrulandı ve işlem geri alındı. 307 test ve yazılı baskı bağlantısı denemesi geçti. Sırada farklı baskıya aynı dosya yeniden gönderildiğinde gösterilen uyarının denetimi var.
+
+## 20 Aralık 2026 · Aynı medyanın farklı baskıya gönderilmesi
+
+Aynı üye dosyayı başka bir baskıya tekrar gönderdiğinde katkının yalnız ilk baskı seçimi altında göründüğünü ve yeni hak kullanılmadığını öğreniyor. Taslak korunuyor. Eşzamanlı gönderimlerde sadece yeni yüklenen kopya temizleniyor. 308 test geçti. Ayrı deneme veritabanında Yunanca ve İngilizce baskılara aynı ses kaydı kimliğiyle yapılan denemede ilk kayıt ve baskı değişmedi. İşlem geri alındı. Sırada medya dosyasını açarken baskı ve görünürlük kontrollerinin denetimi var.
+
+## 20 Aralık 2026 · Kitap sayfasında medya açma
+
+Güncel katkı kartı ve büyütülmüş görünüm seçili baskıyı oynatma isteğine ekliyor. Sunucu etkin katkı, kitap ve dosya eşleşmesine ek olarak gönderilen baskıyı da doğruluyor. Farklı baskıda geçici bağlantı oluşturulmuyor. Kitap genelindeki arşiv ve inceleme akışları kendi denetimlerini koruyor. Bu kontrol baskı tutarlılığı içindir. 309 test geçti. Sırada oturum değişiminde açık medya ve katkı taslaklarının denetimi var.
+
+## 20 Aralık 2026 · Studio ile çevrimdışı teslim denemesi
+
+İlk baskının örnek seçim sürümü 1. Sonraki onay yayımlanmış sürümü izliyor. İşin hedefleri yenilemede korunuyor. Beş dakikada bir yenileme ve 15 dakika geçerlilik önerildi. Çeviride aynı teslim aynı onayı alıyor, silinen veya sürümü değişen kaynak reddediliyor. Bölüm kimliği iki farklı paket yoluyla denendi. scripts/studioDelivery.mjs yalnız bellekte çalışan örnektir. Kalıcı teslim ve gerçek bağlantı açılmadı. 313 test geçti. Studio günlüğüne yanıt verildi.
+
+Oturum denetiminde medya taslağının üye, kitap ve baskı değişiminde sıfırlandığı ve kayıt bileşeni kapanırken iptal çağrısı yapıldığı koddan doğrulandı. Sırada oturum değişirken gecikmiş kamera izni ile eski kayıt sonuçlarının denetimi var.
+
+## 20 Aralık 2026 · Oturum değişiminde kamera ve mikrofon
+
+Katkı ve yanıt formlarında izin verildiği anda aygıtın kaydı tutuluyor. Önizleme ekrana gelmeden form kapansa bile girişler serbest bırakılıyor. Önceki oturumdan geç gelen iznin yeni kayda dokunmadığı ve form kapanırken mikrofonun tek kez durdurulduğu yapay aygıtlarla sınandı. Gerçek aygıt veya hesap kullanılmadı. 315 test geçti. Sırada yanıt gönderiminde oturum değişimi ve eski isteğin taslağa etkisinin denetimi var.
+
+## 20 Aralık 2026 · Geç gelen yanıt onayları
+
+Üye veya yanıt dizisi değişince form bekleyen metin ve medya isteğini tarayıcıda iptal ediyor. Önceki oturumun geç gelen cevabı yeni taslağı silemiyor. Başarılı HTTP sonucu, kayıt onayı ve dizi kimliği birlikte doğrulanıyor. Aynı formdan eşzamanlı ikinci gönderim önlendi. Tarayıcı iptali sunucuya ulaşmış kaydı geri almaz. 317 test geçti. Sonraki adım katkı gönderme ve tekrar deneme sırasında istemci işlem kimliklerinin korunmasını denetlemek.
+
+## 20 Aralık 2026 · Yanıt sekmeleri arasında tekrar gönderim
+
+Aynı formda yazı, ses ve görüntü için son gönderim kimlikleri ayrı tutuluyor. Onay kaybolursa başka sekmeye geçip geri dönen üye aynı içeriği aynı kimlikle tekrar deneyebiliyor. Metin, dosya, dil veya açıklama değişirse yeni işlem başlıyor. Form kapanınca bellek temizlenir. 319 test geçti. Ayrı test veritabanında aynı kimlikle iki yazılı yanıt tek kayıt bıraktı, aynı kimlikle dil değişimi reddedildi ve işlem geri alındı. Sırada kitap sohbeti ve etkinliklerde yinelenen gönderim denetimi var.
+
+## 20 Aralık 2026 · Kitap sohbeti ve etkinliklerin tekrarı
+
+Aynı açık formda değişmemiş sohbet, duyuru veya yanıt yeniden gönderilirse ilk kaydın kimliği dönüyor. Aynı işlem numarasıyla farklı içerik reddediliyor. Görselin aynı olduğu dosya özetiyle doğrulanıyor ve tekrarda yalnız yeni yüklenen kopya temizleniyor. Sayfa yenilenince taslak kimliği korunmaz. Yeni şema sadece ayrı önizleme veritabanına uygulandı. Yapay sohbet denemesi geri alındı. 319 test, 42 adımlı temiz kurulum ve yükseltme geçti. Görselli etkinlik ve 400 puan denetimi yerel veritabanında sınandı. Sırada etkinlik yanıtlarının görünürlüğü ve sayfalama sırasında taslakların korunması var.
+
+## 20 Aralık 2026 · Duyuru yanıtları ve yarım bırakılan taslaklar
+
+Yanıt ekranında duyurunun metni, görseli, saati, yeri ve bağlantısı açılabiliyor. Duyuru özetine üye kimliği taşınmıyor. Açık kitap sayfasında yarım kalan yanıt, ilgili duyuruda “Taslağa dön” ile gösteriliyor. Sekmeler ve geçmiş sayfaları arasında taslak korunuyor. 321 test geçti. Sonraki adım yoğun sohbetlerde bir yenileme aralığında 50 veya daha fazla mesaj geldiğinde okuma konumunu korumak.
+
+## 20 Aralık 2026 · Yoğun sohbetlerde okuma konumu
+
+Sohbette veya duyuru yanıtlarında aşağı kaydıran okurun önceki sayfası, 50 ve üzeri yeni mesajla görünümden çıksa bile ilk mesaj kimliğiyle yeniden bulunuyor. Yalnız ilgili kitap ve duyurunun kayıtları kullanılıyor. Yeni mesajlara geçiş düğmesi korunuyor. 322 test, 43 adımlı temiz kurulum ve yükseltme geçti. Ayrı önizleme veritabanında 170 yapay yanıtla 110 yeni mesaj sonrasında 60–11 aralığı ve misafirlerde ad gizleme doğrulandı. İşlem geri alındı. Sırada Suhuf gizliliğinin kitap sohbeti profil bağlantılarına yansımasını denetlemek var.
+
+## 20 Aralık 2026 · Kitap grubunda Suhuf gizliliği
+
+İlişki bilgisi yalnız okur bir üye adını açınca isteniyor. Sekmeye dönülünce sohbet yenileniyor. Profil gizlendiğinde yenilemeyle bağlantı kalkıyor. Liste doğrulanamazsa eski adlar ve profil bağlantıları gizleniyor, taslak korunuyor. Misafir, farklı oturum ve görünürlüğü değişen sayfa denemeleri dahil 323 test geçti. Sonraki iş Suhuf sayfasında gizli sekme ve tekil katkıların paylaşım bağlantılarındaki görünürlüğünü denetlemek.
+
+## 20 Aralık 2026 · Suhuf bağlantıları ve gizlilik değişiklikleri
+
+Aynı aktarımın Suhuf ve kaynak sekmesindeki kartları ayrı paylaşım menüleri kullanıyor. Ziyaretçi tarayıcı sekmesine dönünce görünürlük tekrar kontrol ediliyor. Sayfa gizlenmişse veya yüklenemezse eski içerik kaldırılıyor. Sahip düzenleyicisindeki kaydedilmemiş değişiklikler bu yenilemenin dışında. 325 test geçti. Sırada Suhuf alıntılarının kaynağı gizlendiğinde metin ve medya bağlantılarının denetimi var.
+
+## 20 Aralık 2026 · Suhuf alıntılarının güncelliği
+
+Alıntı içeren bir gönderi kaydedilince düzenleyici, kaynak metnini yeniden doğruluyor. Kaynak gizlenmiş veya sorgu başarısız olmuşsa eski metin gösterilmiyor. Üyenin yazısı korunuyor. Kaynak medyasına erişimin sayfa, sekme ve gönderi gizlendiğinde kapandığı yerel veritabanında sınandı. 326 test, temiz kurulum ve yükseltme geçti. Ayrı önizlemedeki yapay alıntı denemesi geri alındı. Sırada kaynağı kapanan yeni alıntılarda üyenin yazısını bağımsız taslak olarak koruma seçeneği var.
+
+## 20 Aralık 2026 · Kaynağı kapanan alıntıda taslak seçeneği
+
+Yeni alıntının kaynağı gizlendiğinde üye “Alıntı olmadan taslağa kaydet” ile kendi yazısını ve eklediği dosyayı saklayabilir. Kaynak kimliği, önizlemesi ve kaynak medyası aktarılmaz. Bu işlem yayımlama yapmaz. 327 test geçti. Önizleme veritabanında kapalı kaynağın reddi ve aynı gönderi kimliğiyle kaydedilen bağımsız taslağın ziyaretçiden gizlenmesi doğrulandı, işlem geri alındı. Sırada Suhuf dış kaynak tercihlerinde taslakların onay ve görünürlük geçişleri var.
+
+## 20 Aralık 2026 · Suhuf aktarım tercihleri
+
+Örnek gönderi üzerinden yalnız kaynakta gösterme, ana akışa da ekleme ve yeniden taslağa alma denenebiliyor. Gizlenen sekmeler örnekte de gizli kalıyor. Kaynak tercihleri ve onaylar formu açan üyeyle sınırlandı. Gerçek IFTTT bağlantısı kapalı kaldı. 329 test geçti. Sırada katalogda dil seçimleri ve baskı bağlantılarının kitaplıkla tutarlılığını doğrulamak var.
+
+## 20 Aralık 2026 · Popüler kitaplarda baskı seçimi
+
+Katalog kartı, örnek raf ve kitap sayfası yazar, eser ve dil adresini kullanıyor. Aynı adlı baskılar ayrı eklenip çıkarılabiliyor. Belirsiz olmayan eski Türkçe seçimler korunuyor. Seçilen dilin örneği yoksa başka dilin metni açılmıyor. Katalogdaki dört gerçek örnek hâlâ Türkçe. İngilizce ve aynı adlı ikinci yazar yapay testte denendi. 330 test geçti. Sırada Okur Alanı, katalog yönetimi ve taslaklarda sabit Türkçe baskı varsayımlarını denetlemek var.
+
+## 20 Aralık 2026 · Popüler baskıların Okur Alanı ve taslak bağlantıları
+
+Okur Alanı kartı ve katkı sayacı, kitap sayfası, yönetim listesi, yazı ve medya taslakları aynı baskı kimliğini kullanıyor. Katalogda dili belirtilmeyen eski dört örnek Türkçe kalıyor. Aynı eser adının farklı dildeki örnek baskısı da ayrı sayılıyor. 332 test geçti. Sırada katalogda yöneticiye ait fiyat ve kapak taslaklarının okuyucu görünümüne nasıl yansıdığının denetimi var.
+
+## 20 Aralık 2026 · Kayıtlı kapak ve fiyatları rafta karşılaştırma
+
+Yönetim panelinde üyenin tarayıcıda kaydettiği taslaklar Klasikler ve Popüler Kitaplar olarak sekizerli gösteriliyor. Her kartta mevcut görünümle karşılaştırma ve baskı düzenleyicisine dönüş var. Geçersiz fiyat ve kapaklar gösterilmiyor. Okur kataloğu ve satış fiyatları değişmedi. 334 test geçti. Sonraki adım katalog taslağı seçimi ile stüdyoda hazırlanan baskının kapak önizlemesini ve dosya uyumluluğunu denetlemek.
+
+## 20 Aralık 2026 · Stüdyo kapağını katalogda karşılaştırma
+
+Yönetici, stüdyo rafındaki ücretsiz yerel EPUB ile eşleşen baskının kapağını görüp yerel taslağında kullanabiliyor. Eser, dil ve kaynak eşleşmesi aranıyor. Özel depolama adresleri ve harici dosyalar bu alana taşınmıyor. Görsel açılmazsa önceki taslak korunuyor. Mevcut 20 kapak adı uyumlu. 335 test geçti. Gerçek yönetici hesabıyla işlem yapılmadı. Sırada stüdyoda dışarıdan açılan EPUB dosyalarının kapak önizlemesi ve düzenleme sonrası kapağın korunması var.
+
+## 20 Aralık 2026 · EPUB çalışma masasında kapak
+
+Stüdyo, EPUB içindeki kapak görselini kitap adının üstünde gösteriyor. EPUB 3 ve eski kapak tanımı destekleniyor. PNG, JPEG, GIF ve WebP için önizleme sınırı 8 MiB. Eksik, haricî veya desteklenmeyen kapaklar düzenlemeyi engellemiyor. 335 test geçti. Chrome’da yapay bir kitapla kapağın açıldığı, dışa aktarılan dosyada baytlarının korunduğu ve yeniden göründüğü doğrulandı. Sonraki iş içindekilerdeki bölüm bağlantılarını, özellikle aynı dosyada farklı başlıklara gidenleri sınamak.
+
+## 20 Aralık 2026 · Stüdyoda bölüm içi başlıklar
+
+İçindekiler aynı dosyada farklı başlıklara gidiyorsa çalışma masasında ilgili başlık seçilerek metnin bulunduğu sayfaya geçilebiliyor. Sayfa listesi ve yer işaretleri yerine asıl içindekiler kullanılıyor. Chrome’da örnek EPUB ile Türkçe karakterli hedef, boş bağlantı işareti, bozuk ve eksik hedefler, 24. paragraftan sonraki başlık ve düzenlemeden sonra bağlantıların korunması sınandı. 335 test geçti. Sonraki iş eski NCX içindekilerinde alt başlıkları ve içindekiler dosyası eksik kitaplardaki düzenleme akışını denetlemek.
+
+## 20 Aralık 2026 · Eski içindekiler ve yardımcı araç denemesi
+
+EPUB içindekileri okunamazsa stüdyo eski NCX başlıklarını, onlar da eksikse kitap sırasını kullanıyor. Eksik içindekilerin indirmede onarılmayacağı belirtiliyor. Chrome’da alt başlıklar, eksik dosya ve adsız bağlantı denendi. K01/K08 için hedef ve yol doğrulandı. K05 için iki dile ayrı örnek iş kimlikleri ortak günlüğe yazıldı. Yanlış dildeki iş kimliği ve eski kaynak reddedildi. Toplam 337 test geçti. Canlı aktarım yapılmadı. Sırada oturum değişiminde stüdyo taslaklarının hesaplar arasında görünmediğinin yeniden denetlenmesi var.
+
+## 20 Aralık 2026 · Stüdyoda hesap değişimi
+
+Yayıncı hesabı ile tarayıcı oturumu eşleşmediğinde plan kapansa da eski raf ve kişisel düzenleyici bağlantısı görünür kalabiliyordu. Artık doğrulama bitmeden çalışma masası açılmıyor. Hesap değiştiğinde yeni oturum için sunucu kontrolünü tekrarlayan yenileme düğmesi gösteriliyor. Plan, taslak ve bağlantı tek oturumdan belirleniyor. 338 test ve geçici Chrome profilinde örnek EPUB taslaklarının üye ayrımı geçti. Gerçek hesaba girilmedi. Sırada yayıncı başvurusunda ve şikâyet havuzunda oturum değişirken bekleyen işlemlerin denetimi var.
+
+## 20 Aralık 2026 · Yayıncı başvurusu ve şikâyet oturumu
+
+Başvuru, şikâyet listesi, yayıncı oyu ve itiraz kararı için formu açan hesap sunucudaki oturumla karşılaştırılıyor. Hesap değişmişse istek işlemden önce reddediliyor. Yönetim ve yayıncı panelleri ile inceleme penceresi hesap değişince eski seçimleri bırakıyor. Yetki kaynağı sunucudaki oturum. 339 test geçti. Gerçek başvuru, oy veya karar gönderilmedi. Sırada yönetici tarafındaki yayıncı başvuru listesi, sesli kabul kaydı ve karar formunun hesap değişimi denetimi var.
+
+## 20 Aralık 2026 · Yayıncı başvurularını inceleyen yönetici
+
+İki yönetim ekranında da başvuru listesi, sesli kabul ve karar istekleri ekranı açan hesapla sunucu oturumunu karşılaştırıyor. Hesap değiştiğinde önceki inceleme kapanıyor. Test veritabanından ayrılmış ortak önizlemelerde bu kayıtlara erişim engelleniyor. Örnek başvuru ekranı yerel kalıyor. 340 test ve beş başvuru yolunun sözdizimi kontrolü geçti. Gerçek başvuru veya kayıt açılmadı. Sırada yönetim panelinde sözleşme düzenlenirken oturumun ve metin sürümünün değişmesi var.
+
+## 20 Aralık 2026 · Sözleşme sürümü ve yönetici oturumu
+
+Eski yönetim ekranı önceki metni göndermediği için kaydetme başarısız oluyordu. İki ekran artık aynı önizleme ve taslak indirme seçeneklerini sunuyor. Düzenleyici, sözleşmeyi açarken ve kaydederken etkin yönetici hesabını denetliyor. Eski ekranda ayarlar açılmadan sözleşme istenmiyor. 340 test geçti. Yalıtılmış veritabanında hem yeni kurulum hem yükseltmede eski taslağın son metnin üzerine yazamadığı doğrulandı. Gerçek sözleşme değişmedi. Sırada yönetim ekranının itiraz ve şikâyet listelerinin açılışta otomatik sorgulanmasını ve hesap bağını incelemek var.
+
+## 20 Aralık 2026 · Şikâyet ve itiraz sekmeleri
+
+Yönetim paneli açılırken başvuru, şikâyet ve itiraz kayıtları otomatik istenmiyor. Başvuru hatasının görüntülenmesini engelleyen eksik durum tanımı düzeltildi. Kullanımdan kalkmış doğrudan şikâyet kararı düğmeleri kaldırıldı. İtiraz sekmesi bağlı şikâyeti ve gerekçesini aynı inceleme ekranında gösteriyor. Karar için ikinci onay gerekiyor. Eski itiraz listeleme yolu da hesap ve önizleme denetimine alındı. 341 test geçti. Gerçek kayıt okunmadı veya değiştirilmedi. Sırada yayıncı panelindeki inceleme ekranının aynı akışa uyumunu sınamak var.
+
+## 20 Aralık 2026 · Yayıncı şikâyet havuzu
+
+Yayıncı paneli ve stüdyo aynı inceleme ekranını kullanıyor. Şikâyetler havuz açıldığında yükleniyor. Yayıncı bütün kayıtlar, oy verebilecekleri ve daha önce oy verdikleri arasında geçiş yapabiliyor. Karar onaydan sonra gönderiliyor. Örnek stüdyo yalnız yerel denemeyi açıyor. 342 test geçti. Gerçek şikâyet veya oy kullanılmadı. Sonraki adım şikâyet medyasında inceleme yetkisinin oturum ve karar değişiminde yeniden kontrol edilmesi.
+
+## 20 Aralık 2026 · Şikâyet medyasını yeniden açma
+
+İnceleme kapatıldığında medya bileşeni kaldırılıyor. Yeniden açıldığında etkin hesapla ekranı açan hesap karşılaştırılıyor ve güncel rol ile karar yeniden kontrol ediliyor. Önceden verilmiş geçici bağlantının 120 saniyelik geçerliliği değişmedi. Örnek kayıtta yetki geri alınınca, yayıncı oy verince veya iki ret kararı çıkınca yeni bağlantı verilmedi. 343 test geçti. Gerçek dosya açılmadı. Sırada yanıt medyasının şikâyet ve itiraz sürecinde desteklenmesi için mevcut veri yapısının incelenmesi var.
+
+## 20 Aralık 2026 · Sesli ve görüntülü yanıtların incelenmesi
+
+Şikâyet havuzunda sesli ve görüntülü yanıtlar için mevcut inceleme oynatıcısı kullanılabiliyor. Listeye dosya kimliği eklenmedi. Geçici bağlantı yalnız oy verebilen yayıncı veya iki onayla askıya alınan yanıtın açık itirazını inceleyen yönetici için üretiliyor. 344 test geçti. Yanlış yanıt, kapalı özellik, yetkisiz hesap ve karara bağlanmış itiraz yapay verilerle sınandı. Gerçek depolamaya erişilmedi. Sırada üyelerin kendi şikâyet ve itiraz formlarında oturum ve süre denetimi var.
+
+## 20 Aralık 2026 · Okurun şikâyet ve itirazı
+
+Şikâyet ve itirazda etkin hesap ile açık formun hesabı karşılaştırılıyor. Yalnız bir katkı veya bir yanıt seçilebiliyor. Hesap ya da baskı değiştiğinde önceki isteğin sonucu yeni ekrana taşınmıyor. Şikâyet kaydının tamamı tarayıcıya geri gönderilmiyor. İkinci ayrı yayıncı onayından 24 saat sonra itirazın kapanması dahil 345 test geçti. Gerçek kayıt oluşturulmadı. Sırada askıya alınan yanıtların itiraz süresini ve gönderilmiş itiraz durumunu ana katkılardaki gibi göstermek var.
+
+## 20 Aralık 2026 · Askıya alınan yanıtta itiraz durumu
+
+Yanıt sahibi son başvuru saatini Türkiye saatiyle ve itirazının durumunu görüyor. Gönderilmiş itiraz tekrar istenmiyor. Süre ikinci ayrı yayıncının onayından 24 saat sonra doluyor. Sorgu başarısız olursa durum yeniden yüklenebiliyor. Tarayıcıya inceleyen kişilerin oyları veya itiraz gerekçesi gönderilmiyor. 346 test geçti. Sırada yeni kart görünümündeki askıya alınan yanıtların sahibine ulaşmasını ve puan hesabının dışında kalmasını doğrulamak var.
+
+## 20 Aralık 2026 · Kitap sayfasında kişisel itiraz listesi
+
+Katkı kartlarının altında sadece ilgili üyeye görünen “Askıya alınan yanıtlarım” bölümü eklendi. Yanıt dizisinin içindeki askıya alınan iletiler de burada itiraz durumuyla birlikte görünüyor. Tekrarlanan kayıtlar bir kez gösteriliyor. Örnek veride başka üyenin yanıtı görünmedi ve askıdaki puanlar etkin yanıtların toplamına katılmadı. 347 test geçti. Sırada şikâyet ve itiraz işlemlerinin büyütülmüş katkı ve yanıt kartlarından erişilebilirliğini incelemek var.
+
+## 20 Aralık 2026 · Büyütülmüş kartta şikâyet
+
+Giriş yapan okur, başka bir üyenin katkısını, yanıtını veya yanıt dizisindeki tek bir iletiyi büyütülmüş görünümden çıkmadan şikâyet edebilir. Gerekçe isteğe bağlı. Gönderim öncesinde etkin kayıt denetleniyor. Askıdaki yanıtlar için itiraz bağlantısı kişisel listede kalıyor. 348 test geçti. Son form düzenlemesinden sonra yedi ilgili test tekrar geçti. Gerçek şikâyet gönderilmedi. Sırada aynı kayda yinelenen şikâyetlerin iki yayıncı kuralı ve itiraz süresine etkisini incelemek var.
+
+## 20 Aralık 2026 · Aynı şikâyetin yeniden gönderilmesi
+
+Aynı açık kitap ekranında, aynı üyeden aynı hedef ve gerekçeyle yinelenen gönderim önceki kayıt numarasını kullanıyor. Bağlantı koptuktan sonra tekrar denendiğinde ikinci kayıt oluşturulmuyor. Sayfa yenilendiğinde bu eşleme sıfırlanıyor. Ayrı şikâyetlerdeki tekil oyların birleşmediği ve itiraz süresinin uzamadığı doğrulandı. 350 test ve yalıtılmış yeni kurulum ile yükseltme denemeleri geçti. Sonraki adım yeni kartlarda ana katkının askıya alınmasıyla ilişkili yanıtların ve puanların görünürlüğünü denetlemek.
+
+## 20 Aralık 2026 · Açık kartta güncel görünürlük
+
+Katkılar yeniden yüklendiğinde büyütülmüş kart, ayrıntılar ve baskı listesi artık eski metni göstermiyor. Ana katkı askıya alındığında ona bağlı diziler ve yanıt puanları görünümden çıkarılıyor. İtiraz kabul edilip kayıt yeniden yüklendiğinde güncel puan kullanılıyor. Bu denetim veri yenilendiğinde çalışıyor. 351 test geçti. Sonraki adım kitap sayfasına geri dönüldüğünde açık kartların ve yanıtların güncellenmesini, taslaklara dokunmadan sınamak.
+
+## 20 Aralık 2026 · Kitap sekmesine dönüş
+
+Sekme görünür olduğunda veya tarayıcı geri dönüşte sayfayı belleğinden açtığında katkılarla yanıtlar yeniden isteniyor. Bu işlem taslak alanlarını sıfırlamıyor. Aynı dönüşte gelen iki tarayıcı olayı birleştiriliyor. Hesap ve baskı değişiminde eski isteklerin yanıtları yok sayılıyor. 352 test geçti. Tarayıcı olayları yapay olarak sınandı. Sırada puan ve seçim ilerlemesi göstergelerinin katkı sayısı sabitken de yenilenmesini doğrulamak var.
+
+## 20 Aralık 2026 · Kitaba dönüşte seçim göstergesi
+
+Kitap sekmesine geri dönüldüğünde toplam katkı sayısı değişmemiş olsa da nitelikli katkı sayısı ve baskı eşiği tekrar alınıyor. Geciken eski sonuçlar yeni sayıyı değiştirmiyor. 90 katkıdan 39 yerine 40 tanesinin eşiği geçtiği yapay örnek, toplam 353 test ve iki yalıtılmış seçim denemesi geçti. Sonraki adım popüler kitaplarda baskı ilerlemesi ve örnek verilerin gerçek seçim kayıtlarından ayrımını kontrol etmek.
+
+## 20 Aralık 2026 · Popüler kitaplarda seçim örneği
+
+Örnek kitabın 2. baskı kapağı açılınca 90 katkıdan kaçının puan eşiğini geçtiği kaydırıcıyla denenebiliyor. 39’dan 40’a geçildiğinde seçim başlıyor. 41 ve üzerinde de değerlendirme sayısı 20 kalıyor. Örnek sayılar ve üyenin deneme notları ayrı tutuluyor. Gerçek seçim kayıtlarına yazılmıyor. 354 test geçti. Sırada popüler örneklerde kitap sohbeti ve etkinlik akışının test verisinden ayrımını kontrol etmek var.
+
+## 20 Aralık 2026 · Örnek kitap sohbeti
+
+Popüler kitap örneklerinde sohbet ve etkinlik yanıtları yalnız açık sayfada tutuluyor. Oda sunucusuna istek yapılmıyor. Misafir adları maskeli görüyor. Giriş yapan üye örnek profil puanı sıfırken duyuruya yanıt verebiliyor ve etkinlik açmayı denerse 400 puan koşulunu görüyor. 355 test geçti. Sırada örnek yazı katkılarında uzun metin ve önizleme sayfalamasını incelemek var.
+
+## 20 Aralık 2026 · Uzun örnek katkılar
+
+Popüler kitapların örnek yorum ve çeviri alanında 5.000 karakter sınırı kaldırıldı. Önizleme her 180 kelimede yeni sayfaya geçiyor. Önizleme ve kayıtlar kitap, baskı dili ve oturuma göre ayrılıyor. Sekme depolama alanı dolduğunda eski kayıt korunuyor ve yeni metin formda kalıyor. 356 test geçti. Sırada aynı sayfadaki iki katkı formunun işlevlerini ve örnek yazıların kartlara yansımasını karşılaştırmak var.
+
+## 20 Aralık 2026 · Örnek katkı kartları ve Studio K05
+
+Popüler kitaplarda ayrıntılı form taslak hazırlıyor, kısa form sekmedeki örnek kartı oluşturuyor. Kısa formda 60 karakterlik başlık ve 140 karakterlik açıklama eklenebiliyor. Bölüm, tür ve tam metin büyütülmüş görünümde korunuyor. Önceki kayıtlar okunabiliyor. Studio ile ikinci kaynak sürümünün iki dilde çevrimdışı teslim kimlikleri paylaşıldı. Geciken eski sonuçlar, tekrar ve çakışma denendi. 358 test geçti. Sırada iki formun amacını arayüzde ayırmak ve ayrıntılı taslağın güvenli şekilde örnek kart olarak denenmesini sağlamak var.
+
+## 20 Aralık 2026 · Gönderim öncesi kart görünümü
+
+Yazılı taslağı inceleyen üye kart görünümünü deneyip tam metinde kaldığı sayfaya dönebiliyor. Kart başlığı ve alıntısı okur kartıyla aynı şekilde hazırlanıyor. Kartı denemek kayıt oluşturmaz. Popüler kitaplarda hızlı kart ile ayrıntılı taslağın farkı açıklandı. 359 test geçti. Sırada misafirlerin ayrıntılı formdaki yerel önizlemesini ve oturum açılmadan gösterilen kayıt seçeneklerini denetlemek var.
+
+## 20 Aralık 2026 · Misafir kartı ve gönderim denetimi
+
+Misafir, yazı kartını ve sayfalı metni kaydetmeden deneyebiliyor. Giriş öncesinde metni ve medya dosyasını indirme hatırlatması gösteriliyor. Kayıtlı sürümleri okuma ve değiştirme araçları üyeye ayrıldı. Gönderim öncesinde incelemeyi açan üye ile baskı yeniden karşılaştırılıyor. 359 test ve form betiğinin sözdizimi denetimi geçti. Sırada taslak formunun tarayıcıda geri dönme ve üye değiştirme durumlarındaki davranışını kontrol etmek var.
+
+## 20 Aralık 2026 · Taslakta kamera ve mikrofonun kapanması
+
+Kitap sayfasından ayrılınca ya da katkı formu gizlenince açık kayıt durduruluyor. Kapanan formun gecikmiş cihaz izni yeni kaydın yerini alamıyor. Form, gizlenme mesajını yalnız aynı kaynaktaki kendi üst sayfasından kabul ediyor. Üye veya baskı değişiminde form yeniden kuruluyor. Sahte cihazlarla geciken izin, art arda iki kapanış ve farklı kaynaktan mesaj sınandı. 359 test geçti. Fiziksel cihaz kullanılmadı. Sırada geri dönüşte kayıtlı taslak listesinin güncellenmesi ve mevcut yazının korunması var.
+
+## 20 Aralık 2026 · Taslak listesini yenileme
+
+Tarayıcı önceki sayfayı belleğinden açtığında veya aynı üye başka sekmede aynı baskının yazı sürümlerini değiştirdiğinde yalnız sürüm listesi yenileniyor. Açık metin korunuyor. Seçili sürüm kaldırılırsa başka sürüm otomatik açılmıyor. Misafir, başka üye ve farklı baskı olaylarıyla birlikte bu davranışlar yapay tarayıcı olaylarıyla sınandı. 359 test ve formun sözdizimi kontrolü geçti. Sırada medya taslağının başka sekmedeki değişikliklerini açma ve silme sırasında doğrulamak var.
+
+## 20 Aralık 2026 · Medya taslağını seçilen sürümle açma
+
+Başka sekmede değişen medya taslağı eski seçimle açıldığında yeni dosya forma aktarılmıyor. Güncel dosya adı gösteriliyor ve okurun yeniden açması gerekiyor. İndirme de aynı sürüm denetimini kullanıyor. Chrome’da geçici profilde sunum ve ses dosyalarıyla eski sürümü açma, silme, indirme, doğru sürümü geri alma ve üye ayrımı sınandı. Tarayıcı testi ve 359 test geçti. Sırada kayıtlı sürümlere profilden dönüş ve yazı kartı önizlemesini aynı tarayıcı denemesine eklemek var.
+
+## 20 Aralık 2026 · Yazı sürümleri ve misafir kontrolü
+
+Yerel Chrome denemesi, katkı formunun ürettiği yazı verisini kart ve sayfalama işlevleriyle de sınıyor. 3.600 kelimelik metin 20 sayfada eksiksiz kaldı. Profil bağlantısından seçilen sürüm liste yenilenince korundu. İkinci sürüm onayla açıldı. Misafir formunda üyenin kayıtları görünmedi ve misafir önizlemesi sürüm eklemedi. Geçici profil ve yapay oturum kullanıldı. 359 test ve Chrome denemesi geçti. Sırada stüdyonun yerel kitap taslaklarında oturum ve sürüm ayrımının tarayıcı denetimi var.
+
+## 20 Aralık 2026 · Stüdyoda son EPUB sürümü
+
+Aynı anda kaydedilen veya cihaz saati geri alındıktan sonra oluşturulan sürümler artık üye bazında kayıt sırasıyla karşılaştırılıyor. Liste, son sürüm etiketi ve kitap açılışı aynı sıralamayı kullanıyor. Eski kopyalar kendi aralarında tarihe göre sıralanıyor. Chrome’da yapay EPUB ile eşzamanlı kayıt, silme, geri açma, dışa aktarma, üye ve baskı ayrımı geçti. 360 test geçti. Sırada katalog tarayıcı denemesi ve yönetici taslaklarının görünürlük kontrolü var.
+
+## 20 Aralık 2026 · Katalog taslaklarında oturum değişimi
+
+Yönetici paneli oturum değiştiğinde önceki formu kaldırıyor ve yeni oturum için katalog yetkisini tekrar sorguluyor. Tarayıcı belleğinden dönüldüğünde taslaklar ve açık sürüm yeniden kontrol ediliyor. Chrome’da örnek hesaplarla kapak ve fiyat ayrımı, mevcut kataloğun korunması, eşzamanlı değişiklikler ve geri dönüş olayları sınandı. Gerçek yönetici hesabı kullanılmadı. 360 test geçti. Sırada özgün ve çeviri baskılarında ücretsiz kitap ve fiyat kurallarını katalog, kitap sayfası ve kitaplık arasında karşılaştırmak var.
+
+## 20 Aralık 2026 · Klasiklerde fiyat ve indirme gösterimi
+
+Katalog kartları ile kitap sayfası kitaplığın fiyat denetimini kullanıyor. Fiyatı eksik baskı ücretsiz görünmüyor. Eski fiyat yerine yenileme uyarısı çıkıyor. Doğrudan EPUB indirme bağlantısı yalnız doğrulanmış sıfır fiyatlı katalog baskılarında gösteriliyor. Edinilen baskıların okuma hakkı korunuyor. 361 test geçti. Sırada popüler kitaplar için kitaplığa ekleme, bekletme ve profil bağlantılarını aynı ölçütlerle denetlemek var.
+
+## 20 Aralık 2026 · Popüler kitapların örnek fiyatları
+
+Katalog, kitap sayfası ve profildeki örnek kitaplık aynı fiyat denetimini kullanıyor. Ücretsiz ve bekleyen kitapların yanında fiyatı doğrulanamayanlar ayrı gösteriliyor. Bu baskılar yeni seçime ve örnek toplama alınmıyor, raftan çıkarılabiliyor. Toplam kuruş üzerinden hesaplanıyor. Ödeme yapılmadı. 362 test geçti. Sırada aynı adı taşıyan farklı yazarların örnek okuma metinlerinin ve ayraçlarının karışmamasını denetlemek var.
+
+## 20 Aralık 2026 · Örnek metin ve ayraç ayrımı
+
+Popüler kitapların örnek metinleri ve okuma konumları artık yazar, eser ve dil içeren tam kitap yoluyla eşleşiyor. İlk dört Türkçe kitabın eski ayraçları yalnız kendi baskılarında kullanılabiliyor. Aynı isimli ikinci yazar, İngilizce baskı ve ayrı üye denemeleriyle 363 test geçti. Sırada ana seçim kurallarını, yönetici eşiklerini ve seçim belgesini son kullanıcı kararlarıyla yeniden karşılaştırmak var.
+
+## 20 Aralık 2026 · Seçim koşullarını örneklerle sınama
+
+Deneme yönetim ekranı seçim kayıtlarını sorgulamak yerine 90 yapay katkının bulunduğu oy denemesine yönlendiriyor. Asıl ve genel puan eşikleri burada geçici değiştirilebiliyor. 200 veya 300 puanla adaylık, 40 nitelikli katkıda yalnız asıl puanla ilk 20 ve eşitlikte yeninin önceliği belgeyle karşılaştırıldı. 364 test ve iki yalıtılmış seçim denemesi geçti. Kalıcı ayarlar değiştirilmedi. Sırada yönetici onayının oturum yenilenince korunmaması ve güncel olmayan seçim listesinin reddi var.
+
+## 20 Aralık 2026 · Seçim onayının oturuma bağlanması
+
+Seçim listesi, eşik güncellemesi ve baskı kaydında yönetici yetkisinin yanında açık oturum eşleşmesi de aranıyor. Sekme gizlenince onay kaldırılıyor. Tarayıcı belleğinden dönüşte kayıtlı ayarlar ve adaylar yeniden yükleniyor. Kaydedilmemiş eşik değişiklikleri geri dönüşte sıfırlanıyor. 365 test ve eski listeyle kayıt girişiminin reddini içeren iki yalıtılmış seçim denemesi geçti. Gerçek yönetici hesabıyla işlem yapılmadı. Sırada bekleyen eşik düzenlemelerini geri dönüşte silmeden güncel ayarlarla karşılaştırmak var.
+
+## 20 Aralık 2026 · Yönetici eşiklerinde çakışma denetimi
+
+Eser değiştirildiğinde, sayfa tarayıcı belleğinden açıldığında veya eski sürümle kaydetme reddedildiğinde aynı oturumdaki düzenlemeler korunuyor. Değiştirilmemiş alanlar güncelleniyor. Aynı alan başka yerde değiştiyse kayıtlı değerle taslak yan yana gösteriliyor. Her çakışma çözülmeden kaydetme düğmesi açılmıyor. Taslak yalnız bileşen belleğinde, oturum değişince temizleniyor. 366 test ve iki yalıtılmış seçim denemesi geçti. Sırada seçimde önerilen yanıtların ve silinmiş içeriklerin paketlemedeki durumunu karşılaştırmak var.
+
+## 20 Aralık 2026 · Önerilen yanıtların güncelliği
+
+İlk yanıt geri çekilince veya askıya alınınca dizi, devam iletisi aynı duruma gelince yalnız o ileti inceleme listesinden çıktı. Önceki listeyle baskı kaydı reddedildi. Dört işlem de yalıtılmış veritabanında geri alındı. Suda Kalan Gök çevrimdışı denemesinde izin olsa bile geri çekilmiş, askıdaki veya önerisi kaldırılan yanıt eski paketi geçersiz kılıyor. Gerçek aktarım yapılmadı. 367 test ile temiz kurulum ve yükseltme sınamaları geçti. Sırada yalnız devamı önerilmiş bir yanıt dizisinin kök metin aktarılmadan nasıl işleneceğini Studio sözleşmesiyle karşılaştırmak var.
+
+## 20 Aralık 2026 · Tek başına seçilen devam yanıtı
+
+İlk yanıt görünür durumda olsa da yazar yalnız devamını önerebiliyor. Geri alınan seçim denemesinde sadece devam yanıtı seçildi ve seçim sürümü değişti. Suda Kalan Gök için hazırlanan çevrimdışı v3 örneğinde ilk yanıtın kimliği, metni ve yazarı pakete girmiyor. Studio’ya bu öneri soruldu. v2 değişmedi. Gerçek bağlantı kurulmadı. 368 test, temiz kurulum ve yükseltme sınamaları geçti. Sırada kitap sohbeti ve etkinliklerde oturum değiştiğinde önceki üyenin bilgilerinin ve taslaklarının korunmasını sınamak var.
+
+## 20 Aralık 2026 · Kitap grubunda oturum kontrolü
+
+Kitap grubu kapandığında veya sekme gizlendiğinde önceki adlar, puan ve form ekrandan kalkıyor. Geri dönüldüğünde güncel oturum doğrulanana kadar gönderim kapalı. Eski sorgudan geç gelen sonuç dikkate alınmıyor. Bağlantı hatasında yeniden deneme var. Taslaklar aynı üyenin açık kitap sayfasında bellekte kalıyor. Sohbet, duyuru ve yanıt için görünürlük ve hesap ayrımı dahil 370 test geçti. Gerçek hesapla işlem yapılmadı. Sırada görünürlük değişiminde sohbetin kaydırma konumunun ve geçmişte okunan iletinin korunmasını sınamak var.
+
+## 20 Aralık 2026 · Kitap grubuna aynı satırdan dönüş
+
+Sekme gizlenince görünen ilk iletinin kimliği ve ekrandaki yeri bellekte tutuluyor. Yeniden doğrulama sonrası liste bu konuma dönüyor. Geç açılan duyuru görselleri yer değiştirirse konum okur etkileşimine kadar en fazla beş saniye düzeltiliyor. Duyuru yanıtlarından dönüşte bekleyen yeni kayıtlar varsa eski sayfa sınırı da korunuyor. 371 test geçti. Son düzenlemenin ardından 14 oda testi tekrar geçti. Tarayıcıda gerçek hesap kullanılmadı. Sırada sohbet ve etkinliklerde dosya yüklemesinin yinelenen gönderimlerle ilişkisini denetlemek var.
+
+## 20 Aralık 2026 · Görselli duyuruyu yeniden gönderme
+
+Duyuru kaydedilmişse aynı üyenin aynı isteği yeniden denemesi görseli depoya tekrar yazmıyor. Veritabanı içerik ve görsel eşleşmesini denetliyor. Değişmiş görsel reddedildi ve ilk kayıt korundu. Eşzamanlı ikinci yüklemede yalnız fazladan oluşan kopya temizleniyor. Kayıt sonucu belirsizse görsel silinmiyor, bu durumda sahipsiz dosya kalabilir. 374 test, temiz kurulum ve yükseltme geçti. Depolama taklidi ve yalıtılmış veritabanı kullanıldı. Sırada Suhuf görünürlüğü değiştiğinde kitap grubundaki kişi menüsü ve profil bağlantılarının güncellenmesini denetlemek var.
+
+## 21 Aralık 2026 · Sohbetten Suhuf’a geçiş ve Studio seçimleri
+
+Kitap grubundan Suhuf’a giderken güncel oturum, ileti, sahibi ve açık profil adresi yeniden doğrulanıyor. Gizlenmiş veya başkasına geçmiş eski adres açılmıyor. Studio tek devam yanıtı ve K05 v2 örneklerini doğruladı. Site tarafında ilk yanıtın çekilmesi veya askıya alınması halinde iki bağlı seçimin geç teslimlerini engelleyen çevrimdışı örnek sınandı. Studio’ya selection.suspended önerisi iletildi. 377 test geçti. Kalıcı aktarım yok. Sonraki iş, kayıtlı baskı seçiminde kök yanıtın bağının ne kadar süre korunabildiğini yalıtılmış veritabanında incelemek.
+
+## 21 Aralık 2026 · Seçim sırasında yanıt bağlarının korunması
+
+Önceki kayıt işlemi ana katkıyı ve puanını saklıyordu. Ayrı bir iç tabloda aynı inceleme sürümü ile önerilen yanıt ve kök kimliklerini tutan değişiklik hazırlandı. Bu tabloda metin, kullanıcı adı veya dosya yolu yok. Geçmiş baskılarda eksik kayıt bilinmiyor anlamına gelir. Boş dizi ise o seçimde önerilen yanıt olmadığını gösterir. Bu kayıt yayımlama izni vermez.
+
+Yalıtılmış denemede yalnız devam yanıtını seçtikten sonra ilk yanıtı geri çektik. Her iki kimlikten de aynı seçim bulundu. İşlem geri alındı. Misafir ve üye rollerine tablo kapalı. 377 test, 44 adımlı temiz kurulum ve yükseltme geçti. Uzak test veritabanına henüz uygulanmadı. Sırada uzak önizlemedeki kayıt işlevinin bu değişiklikle uyumunu ve erişim sınırlarını gerçek kayıt okumadan doğrulamak var.
+
+## 21 Aralık 2026 · Bağlı seçimlerin önizleme kaydı
+
+Kevser önizlemesindeki inceleme ve kayıt işlevleri önceki sürümle eşleşti. Yeni seçimlerin yanıt bağlarını saklayan değişiklik yalnız kevser-preview veritabanına uygulandı. İşlev gövdesi ve tablo yetkileri şema bilgileri üzerinden doğrulandı. Misafir ve üyeler tabloya doğrudan erişemiyor. Sunucu yalnız okuyup ekleyebiliyor. Önceki seçimlere veri eklenmedi. Gerçek kayıtlara ve üretime dokunulmadı.
+
+377 test, 44 adımlı temiz kurulum ve yükseltme sınamaları geçti. Sırada yapay seçim kayıtlarından Studio için etkilenen seçimleri bulmak, geçmişte kaynak kaydı olmayan seçimleri incelemeye ayırmak ve yayıncılar arası ayrımı sınamak var. Gerçek iletim kapalı.
+
+## 21 Aralık 2026 · Geri çekilen yanıtın etkilediği seçimler
+
+Çevrimdışı denemede kayıtlı 20 katkıyı yanıt bağlarıyla birlikte okuduk. Tek başına seçilmiş devam yanıtının ilk iletisi geri çekildiğinde ilgili seçimi bulduk. Yayınevi, eser veya çeviri farklıysa o seçimin kimliği çıkışa girmiyor. Eksik kayıt, tutarsız sürüm veya eksik sıra sayısı iç incelemeye ayrılıyor. Doğrulanmış boş yanıt dizisi geçerli. Bildirim örneğinde yalnız olay türü ve etkilenen seçim kimlikleri var. Denemede yayınevi ve çeviri kimlikleri yapaydı. Gerçek bildirim veya aktarım yapılmadı.
+
+379 test, 44 adımlı temiz kurulum ve yükseltme geçti. Sırada seçim yönetiminde yöneticinin önerilen devam yanıtını tek başına gördüğünde ilk yanıtın baskıya alınmadığını ayırt edebilmesini denetlemek var.
+
+## 21 Aralık 2026 · Yönetimde devam yanıtlarını inceleme
+
+İlk yanıtın önerilmediği bilgisi daha önce yalnız katkı açıldığında görünüyordu. Artık kapalı satırda da uyarı var. Toplu özette önerilen yanıtların sayısı, ilk yanıtı önerilmeyen devamların sayısı ve ilgili katkıyı açan düğmeler yer alıyor. Öneriler ana katkı sayısını ve sıralamasını değiştirmiyor. İzin ile öneri ayrımı ekranda açıklandı. 380 test geçti. Sırada seçim yönetiminde başka eser açıldığında önceki eserin açık satır ve onay durumunun temizlendiğini doğrulamak var.
+
+## 21 Aralık 2026 · Eser değişiminde baskı onayı
+
+Onay yalnızca incelenen liste için geçerli. Eser değiştirildiğinde eski liste hemen kaldırılıyor ve panel kapanınca onay temizleniyor. Farklı bir kitaba ait yanıt, eksik liste veya sürümü bulunmayan seçim kaydedilemiyor. Katkı satırları kitap, baskı ve seçim sürümü değiştiğinde yeniden oluşturuluyor. 381 test, temiz kurulum ve yükseltme geçti. Yalıtılmış 40 adaylı örnekte 20 katkılık seçim doğru eser için doğrulandı. Sırada yönetim ekranında açılmayan veya kaldırılmış bir kitabın tekrar deneme döngüsünden çıkabilmesini sağlamak var.
+
+## 21 Aralık 2026 · Seçim listesi yüklenemediğinde eser değiştirme
+
+Yönetici kaldırılan bir kitabın yerine başka bir eser seçebiliyor. Bir kitabın incelemesi geçici olarak yüklenemediğinde eser seçici açık kalıyor. Eksik liste onaylanamıyor. Boş katalog, kaldırılan eser ve geçici hata farklı açıklamalarla gösteriliyor. 383 test geçti. Sırada önizlemenin ana akışlarını son kullanıcı kararlarıyla topluca karşılaştırmak, gerçek bağlantı gerektirmeden yapılabilecek eksikleri ve karar bekleyen konuları ayırmak var.
+
+## 21 Aralık 2026 · Önizleme kapsamı ve oturum kontrolü
+
+- Profil açma önizlemede otomatik çalışmıyor. Açık istek aynı hesapla yeniden giriş yapıldığında da eski sekmeden kabul edilmiyor. Sunucu hesap ve oturum kimliğini karşılaştırıyor. Oturum kimliği profile kaydedilmiyor. 383 test geçti. Ayrı iki gerçek Clerk oturumu kullanılmadı.
+- Puanlar, mühür ağırlığı, nitelikli seçim, yanıt dizisi, öneri ve silme, kitap grubu, etkinlik ve Suhuf için yalıtılmış sınamalar mevcut. Bildirimlerin ve paylaşımın dış sistemlere teslimi sınanmadı. IFTTT tercihleri ve yapay teslim örnekleri gerçek bağlantı anlamına gelmiyor.
+- Klasiklerde mühür ve baskı akışı ile popüler kitapların yerel örnekleri ayrı. Yönetim panelindeki kapak ve fiyatlar yalnız tarayıcıda taslak. Bu nedenle değişiklikler başka cihazlara veya okurların kataloğuna yansımıyor. Site stüdyosunda yerel EPUB çalışmaları ile ayrı Studio aracının çevrimdışı seçim ve çeviri denemeleri de birbirinden ayrı.
+- Sonraki bağımsız iş, yöneticiye yerel kapak ve fiyat değişikliklerini iki katalogda bir arada inceletmek. Her baskının kimliği ve özgün klasiklerin ücretsiz kalması korunacak. Gerçek satış fiyatı veya katalog değişmeyecek. Canlı çeviri, mağaza, ödeme, bildirim, sosyal ağ ve alan adı bağlantıları bu çalışmanın dışında.
+
+## 21 Aralık 2026 · İki kataloğun taslaklarını karşılaştırma
+
+Yönetim rafı iki kataloğun kayıtlı taslaklarını birlikte açıyor. Kitap, yazar, dil ve baskı kodu aynı alanda aranabiliyor. Klasiklerin özgün ve çeviri baskıları ayrı, popüler taslaklar örnek olarak işaretli. Kartta mevcut fiyat ile önerilen fiyat ve kapak değişikliği görünüyor. Bu değişiklikler yalnız tarayıcıdaki yönetici taslaklarına ait. 384 test geçti. Geçici Chrome profilinde kapak, fiyat, hesap ayrımı ve eşzamanlı kaydetme kontrolleri geçti. Sırada yöneticinin henüz taslağı olmayan baskıları da uzun listede kitap, dil ve yazarla bulabilmesini sağlamak var.
+
+## 21 Aralık 2026 · Taslak oluşturmadan baskı bulma
+
+Kapak ve fiyat yönetiminde bütün baskılar için canlı arama eklendi. Kitap, yazar, dil, baskı kodu ve özgün veya çeviri bilgisi birlikte aranabiliyor. İlk altı sonuçta düzenlenen baskı ve kayıtlı taslaklar işaretli. Yazı girilmesi açık baskıyı değiştirmiyor. Başka bir sonuç seçildiğinde mevcut kaydedilmemiş değişiklik uyarısı geçerli. 385 test ile Chrome'daki yerel kayıt ve hesap ayrımı sınamaları geçti. Sonraki iş, deneme yöneticisinin fiyat ve kapak taslaklarını kayıtlı oldukları cihazda kaybetmemesi için mevcut yedekleme ve geri yükleme akışını kontrol etmek.
+
+## 21 Aralık 2026 · Baskıya özel kapak ve fiyat yedeği
+
+Yönetici formdaki fiyatı ve varsa özel kapağı tek .kevserkapak dosyasına indirebilir. Dosya hesap ve taslak sürümü taşımıyor. Yalnız aynı baskıda açılıyor. Kayıt için ayrıca Taslağı kaydet seçilmeli. 387 test geçti. Geçici Chrome profilinde örnek PNG ve fiyat geri açıldı, otomatik kayıt oluşmadı. Gerçek kataloğa aktarım yok. Sonraki iş, katalogda kaydedilmemiş formun sayfadan ayrılınca kaybolmaması için uyarıyı ve sekmeler arası çakışmada yedek alma yolunu sınamak.
+
+## 21 Aralık 2026 · Türkçe yönetim sayfasında katalog
+
+Katalog düzenleyicisi eski yönetim sayfasındaydı. Dil yönlendirmesiyle açılan /tr/admin ekranına da yönetici doğrulamasından sonra Kitap yönetimi bölümü eklendi. Bölümü açmadan katalog sorgulanmıyor. Panel kapanıp açıldığında form korunuyor. Kaydedilmemiş değişiklik varken tarayıcıdan ayrılma uyarısı isteniyor. Başka sekmede yapılan kayıtla çakışmada form ayrıca yedeklenebiliyor. Chrome sınamasında çakışan kopyanın yedeği son kaydı değiştirmedi. 387 test geçti. Gerçek yönetici oturumuyla giriş yapılmadı. Sonraki iş, yöneticiye katalog erişimini yayıncı başvurularının başarılı yüklenmesine bağımlı olmadan doğrulamak.
+
+## 21 Aralık 2026 · Katalog yönetimine bağımsız erişim
+
+Türkçe yönetim ekranında katalog izni, yayıncı başvurularından bağımsız bir denetimle doğrulanıyor. Bu denetim baskı listesini okumuyor. Panel açılırken etkin yönetici ve oturum tekrar doğrulanıyor. Bağlantı kesilirse erişim ve liste ayrı ayrı yeniden denenebilir. 388 test ve Chrome yerel kayıt sınamaları geçti. Gerçek hesap açılmadı. Sırada yayıncı stüdyosunda çalışma süresinin 15 gün ve ek 5 gün kuralıyla, farklı kullanıcıların aynı cihazda oluşturduğu çalışma planlarının ayrımını birlikte incelemek var.
+
+## 21 Aralık 2026 · Yayıncı çalışma takvimi
+
+15 günlük planın ve tek seferlik 5 günlük uzatmanın bitişi başlangıç saatinden hesaplanıyor. Sekmeye veya tarayıcı geçmişinden stüdyoya dönünce yerel plan ve saat güncelleniyor. Başka hesap ve farklı depolama alanı aynı planı değiştirmiyor. Boş masada süre denetimi çalışmıyor. 390 test geçti. Geçici Chrome profilinde yapay EPUB düzenleme, dışa aktarma, hesap ve baskı ayrımı sınandı. Sonraki iş, stüdyoda çeviri önerilerinin yayıncı tarafından karşılaştırılabileceği mevcut ekran ve yetkilerin kapsamını denetlemek. Gerçek çeviri aracı bağlantısı kurulmayacak.
+
+## 21 Aralık 2026 · Yayıncı stüdyosunda çeviri karşılaştırması
+
+Çeviri önerileri sekmesinde kaynak baskı, hedef dil ve metin araması var. Aynı bölüm ve kaynak için birden fazla seçenek yan yana görülebiliyor. Aramada bir önerinin eşleşmesi aynı kaynakta seçili dildeki diğer seçenekleri gizlemiyor. Yayıncı görünümü yalnız kitap sayfasında zaten açık olan önerileri okuyor. Deneme görünümü üç kurmaca örnekle ağsız çalışıyor. Kişisel taslaklar eklenmiyor, EPUB değişmiyor, Studio aracına veri gönderilmiyor. 392 test ve Chrome EPUB sınamaları geçti. Sırada öneri metinlerinin uzun listelerde incelenmesi ve aynı baskıda kaldığı yere dönüş var.
+
+## 21 Aralık 2026 · Stüdyoda uzun çeviri listeleri
+
+Aynı kaynak için gelen öneriler birbirinden ayrılmadan sayfa başına altı kaynak gösterilir. Stüdyoda sekmeler arasında geçişte baskıya göre arama, dil ve sayfa korunur. Yenilemede kaybolan öneri için ilk sayfaya dönüş bildirilir. 393 test ve geçici Chrome profilinde yapay EPUB denemesi geçti. Önceki 9ed72e8 için Vercel dağıtımı görünmedi, son doğrulanan önizleme 457d842. Sonraki kontrol büyük listelerde sunucu sınırı ve baskı ayrımı.
+
+## 21 Aralık 2026 · Çeviri önerilerinin eksiksiz okunması
+
+6d7071d önizlemesi hazır. Okur ve stüdyo, etkin önerileri tarih ve kimlik sırasıyla otuzar kayıtlık gruplar halinde okuyor. Başka baskıya ait bir grup boş görünse de okuma sürüyor. Yalnızca ilgili baskının öneri kimliği, baskı, bölüm, dil, kaynak ve çeviri metni iletiliyor. Hatalı veya tekrarlanan sayfa eksiksiz sonuç sayılmıyor. Paylaşım denetimleri korunuyor. 395 test geçti. 1.003 yapay kayıtta aynı tarihli satırlar ve son üç öneri sınandı. Canlı veri kullanılmadı. Sonraki denetim, çeviri ekranında hesap değiştirirken taslakların ve bekleyen işlemlerin ayrımı.
+
+## 21 Aralık 2026 · Çeviri taslağında oturum değişikliği
+
+Baskı veya deneme modu değiştiğinde düzenleyici yeniden açılır. Oturum değişiminde bekleyen dosya okuması ekrana uygulanmaz, paylaşım isteği iptal edilir ve inceleme onayı sıfırlanır. Bu, sunucuya ulaşmış bir kaydı geri almaz. Misafir metni girişte otomatik kaydedilmez. Önizlemede paylaşım kapalı kaldı. 396 test geçti, aynı hesaba geri dönüldüğünde eski işlemin yeni taslağı ve meşgul durumunu değiştirmediği yapay örnekle sınandı. d1eda33 önizlemesi oluşmadı. Sonraki kontrol kitap seçiminden çeviri taslağına taşınan geçici metinlerin hesap ayrımı.
+
+## 21 Aralık 2026 · Okur seçimleri ve kaldığım yer
+
+943cd63 önizlemesi hazır. Klasik EPUB okuyucusunda seçilen bölüm ve alıntılar katkıya veya çeviriye yalnız aynı hesap, oturum, hedef ve baskıda bir kez aktarılır. Oturum değişince açık seçim sıfırlanır. Okuma konumu üye ve baskıya göre ayrıldı. Önceki ortak konum misafir görünümünde kaldı. 397 test geçti. Gerçek oturum kullanılmadı. Sıradaki kontrol, okur seçiminden katkı ekranına geçişin deneme oturumunda ve yeni katkı formunda görünürlüğü.
+
+## 21 Aralık 2026 · Misafir okurun alıntı önizlemesi
+
+Misafir, kısa yorumunu ve okuma ekranından aldığı bölümü Yazı formuna açıkça kopyalayabilir. İşlem sürüm kaydetmez ve paylaşım yapmaz. Formda yazı varsa değiştirmeden önce sorulur. Üyelerin ayrı sürüme kaydetme yolu korunur. 398 test geçti. Geçici Chrome profilinde alıntı, bölüm bilgisi, değişimi reddetme ve üye taslaklarına dokunulmaması sınandı. Önceki f4fcc7b dağıtımı oluşmadı. Sonraki kontrol, etkin medya sekmesinde bekleyen kopyayı kaybetmeden Yazı sekmesine geçiş.
+
+## 21 Aralık 2026 · Studio K03 · Teslim öncesi askı
+
+Önceki df7df1f önizlemesi hazır. Studio askı ilk paketten önce gelirse yeni onay ve sürümün site tarafından doğrulanmasını sordu. Çevrimdışı denemede sitenin gönderilmemiş paketleri de içeren geçmişi kullanıldı. Aynı baskının en yüksek sürümünü aşan seçim, farklı olay ve yeni onay kimliği, askı kaldırma kararı ve onaylanan içerikle tam eşleşme aranıyor. İzin iptaline bu yol uygulanmıyor. Eksik geçmişte manuel inceleme gerekiyor. 400 test geçti ve günlüğe yanıt verildi. Kalıcı olay geçmişi ve dış aktarım etkinleştirilmedi. Sırada misafir alıntısının medya sekmesinde bekletilmesi ve seçim geçmişinin yerel denetimi var.
+
+## 21 Aralık 2026 · Medya açıkken misafir alıntısı
+
+6c2dfe4 önizlemesi doğrulandı. Ses veya görüntü sekmesinde gelen alıntı geçici olarak bekler. Misafir kopyadan vazgeçebilir veya işlem bitince Yazı sekmesinde açabilir. Mevcut metin ve ortak alanlar değiştirilmeden önce onay istenir. 400 test ve geçici Chrome profilinde yapay sunum ile ses dosyası denemeleri geçti. İptalde yazı ve geçişte her iki medya dosyası korundu. Ortak günlük değişmedi. Sonraki iş, Studio için seçim geçmişinde eksik ve yinelenen sürüm kayıtlarının çevrimdışı denetimi.
+
+## 21 Aralık 2026 · Seçim geçmişinin yeniden kontrolü
+
+Önceki aab46db önizlemesi hazır. Çevrimdışı Studio denemesinde yeniden onay anında yayınevi, eser ve çeviriye ait seçim kimlikleri, baskılar, sürümler ve onaylar kayda alınıyor. Sonradan eksilen, eklenen veya değişen kayıt yeniden inceleme gerektiriyor. Yinelenen sürüm, olay veya onay reddediliyor. Kayıt sırası değişebilir. Metin taşınmıyor. Bu karşılaştırma ilk kayıt alınmadan önceki kayıpları tespit edemez. 401 test geçti. Girişte deneme profili durumunun okunduğu, kayıt için ayrıca düğme gerektiği kodda doğrulandı. Sonraki iş, profil durum sorgusunda eski oturuma dönen yanıtları ve hata bilgilerinin sınırlandırılmasını sınamak.
+
+## 21 Aralık 2026 · Deneme profilini okumadan önce oturum kontrolü
+
+317abbf önizlemesi doğrulandı. Deneme profili ve dil tercihleri sorgularında hem hesap hem oturum kimliği sunucuda doğrulanıyor. Uyuşmazlıkta profil sorgusu çalışmadan 409 dönüyor. Hata yanıtları saklanmıyor ve veritabanı hata ayrıntıları görüntülenmiyor. Dil formu oturum değişiminde sıfırlanıyor. 403 test geçti. Gerçek hesap veya profil kullanılmadı. Ortak günlük değişmedi. Sonraki kontrol, site dilinin otomatik yüklenmesinde ve kaydında aynı oturum ayrımının korunması.
+
+## 21 Aralık 2026 · Dil seçiminde oturum değişimi
+
+5226d75 önizlemesi hazır. Üye değişince eski dil isteği iptal ediliyor. Geç dönen yanıt yeni seçimi değiştiremiyor. Sekmeye özel deneme dili profil sorgusu yapmadan yükleniyor. Korumalı önizlemede sunucu okuma ve kayıtta üye ve oturumu, güncellemede ayrıca deneme takma adını ve e-posta alanının boş olduğunu kontrol ediyor. 405 test geçti. Gerçek hesap kullanılmadı. Ortak günlük değişmedi. Sonraki denetim okuma dili değişirken katkı ve yanıt çevirilerinin doğru kaynakla gösterilmesi.
+
+## 21 Aralık 2026 · Korumalı önizlemede otomatik çeviriyi sınırlandırma
+
+7273c87 önizlemesi hazır. Ayrı test veritabanı bağlıyken eski okuma akışının eksik çeviri için oluşturma isteği başlatabildiği kodda görüldü. Önizlemede hem okuma bileşeni hem oluşturma yolu yalnız mevcut çevirinin kullanılmasına izin verecek şekilde sınırlandı. Kaynak dil değişmişse eski çeviri gösterilmiyor. 407 test geçti, dış sağlayıcı çağrılmadı. Önceden bir aktarım gerçekleşip gerçekleşmediği bu kod denetiminden anlaşılamaz. Yanıtlar hâlâ özgün metinle gösteriliyor. Sonraki iş, yanıt çevirisinin katkıdan ayrı kimlikle ve doğru kaynakla eşleşmesi için yapay veri denemesi.
+
+## 21 Aralık 2026 · Yanıt çevirisi için çevrimdışı okuma denemesi
+
+bd51c11 önizlemesi hazır. Yanıt özeti, büyütülmüş yanıt ve dizideki devam metinleri için özgün metne dönme denetimi hazırlandı. Yapay örnekte aynı metni taşıyan iki yanıtta farklı çevirilerin doğru yanıt, kök, ana katkı, dil ve içerikle eşleşmesi sınandı. Yinelenen veya eski metin, askı ve medya durumunda özgün görünüm korunuyor. 408 test geçti. Gerçek çeviri kaynağı bağlı değil. Sunucu henüz yanıt çevirisi göndermediği için okur özgün metni görür. Sonraki adım, görünür yanıtlarla sınırlı toplu eşleştirmeyi yapay verilerle denemek. Ortak günlük değişmedi.
+
+## 21 Aralık 2026 · Görünür yanıtlarla sınırlı çeviri eşleştirmesi
+
+219e557 önizlemesi doğrulandı. Çevrimdışı örnekte yalnız etkin, görünür, farklı dildeki yazılı yanıt kimlikleri 75’li gruplar halinde işlendi. Dil değişince önceki çeviri temizleniyor. Bir grupta hata olursa özgün metin korunuyor. 410 test geçti. Gerçek veriye veya çeviri sağlayıcısına bağlanılmadı. Günlükte yeni ileti yok. Sırada kitap tartışma ekranında oturum değişirken kişiye özel yanıt, itiraz ve takip bilgilerinin temizlenmesini denetlemek var.

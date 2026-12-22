@@ -1,62 +1,33 @@
-import { auth } from "@clerk/nextjs/server";
-import { createClient } from "@supabase/supabase-js";
-
-export async function POST(req) {
-  try {
-    const { userId } = auth();
-
-    if (!userId) {
-      return Response.json(
-        { success: false, error: "Giriş yapılmamış." },
-        { status: 401 }
-      );
-    }
-
-    const body = await req.json();
-
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
-    );
-
-    const { error } = await supabase.from("publisher_applications").insert([
-      {
-        user_id: userId,
-        full_name: body.fullName || "",
-        email: body.email || "",
-        phone: body.phone || "",
-        website: body.website || "",
-        social_links: body.socialLinks || "",
-        experience: body.experience || "",
-        reason: body.reason || "",
-        agreement_accepted: Boolean(body.agreementAccepted),
-        voice_acceptance_note: body.voiceAcceptanceNote || "",
-        status: "pending",
-      },
-    ]);
-
-    if (error) {
-      return Response.json(
-        { success: false, error: error.message },
-        { status: 500 }
-      );
-    }
-
-    await supabase
-      .from("profiles")
-      .update({
-        publisher_status: "pending",
-      })
-      .eq("user_id", userId);
-
-    return Response.json({
-      success: true,
-      message: "Başvurunuz admin paneline gönderildi.",
-    });
-  } catch (err) {
-    return Response.json(
-      { success: false, error: err.message },
-      { status: 500 }
-    );
-  }
+import {sameReviewMember} from "../../../lib/reportReview.mjs";
+import {auth} from "@clerk/nextjs/server";
+import {classicDb} from "../../../lib/classicServer";
+import {voiceType,maxVoice} from "../../../lib/voice.mjs";
+function fail(status,error){return Response.json({success:false,error},{status})}
+import {previewSealsOnly} from "../../../lib/sealPreview.mjs";
+export async function POST(req){
+  if(previewSealsOnly(process.env))return Response.json({ok:false,success:false,error:"Ortak önizlemede kayıt değiştirilemez."},{status:409});
+ const {userId}=await auth();
+ if(!userId)return fail(401,"Oturum açmalısınız.");
+ if(!sameReviewMember(req,userId))return fail(409,"Oturum değişti. Sayfayı yenileyin.");
+ if(process.env.KEVSER_PUBLISHER_APPLY!=="enabled")return fail(503,"Başvurular henüz açılmadı.");
+ if(Number(req.headers.get("content-length"))>4000000)return fail(413,"Başvuru çok büyük.");
+ const parts=await req.formData().catch(()=>null);
+ if(parts?.get("accepted")!=="yes")return fail(400,"Sözleşmeyi inceleyin.");
+ const form={};
+ for(const key of ["fullName","email","phone","website","experience","socialLinks","reason","agreement"]){
+   const value=parts.get(key)??"";
+   if(typeof value!=="string"||value.length>(key==="agreement"?60000:3000))return fail(400,"Form alanlarını kontrol edin.");
+   form[key]=key==="agreement"?value:value.trim();
+ }
+ if(!form.fullName||!form.reason||!form.agreement.trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email))return fail(400,"Başvuru bilgileri eksik.");
+ const voice=parts.get("voice");
+ if(!voice?.size||voice.size>maxVoice)return fail(400,"En fazla 3 MB ses kaydı seçin.");
+ const bytes=Buffer.from(await voice.arrayBuffer());
+ const mime=voiceType(bytes,voice.type);
+ if(!mime)return fail(400,"Ses dosyası tanınamadı.");
+ const {data,error}=await classicDb().rpc("kevser_submit_publisher",{member:userId,form,audio:bytes.toString("base64"),mime});
+ if(error||!data)return fail(503,"Başvuru kaydedilemedi. Lütfen yeniden deneyin.");
+ if(data==="changed")return fail(409,"Sözleşme değişti. Formu yeniden açıp yeni metni inceleyin.");
+ if(data!=="submitted")return fail(409,"Profilinizi ve başvuru durumunu yenileyin.");
+ return Response.json({success:true});
 }

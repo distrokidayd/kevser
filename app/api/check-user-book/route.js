@@ -1,5 +1,7 @@
+import {databaseKey} from "../../lib/previewKey.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { currentUser } from "@clerk/nextjs/server";
+import {memberSeals} from "../../lib/memberSeals";
 
 export async function POST(req) {
   try {
@@ -13,7 +15,7 @@ export async function POST(req) {
 
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
+      databaseKey(process.env)
     );
 
     const { data: book } = await supabase
@@ -26,19 +28,20 @@ export async function POST(req) {
       return Response.json({ ok: false });
     }
 
-    const { data } = await supabase
+    const { data,error } = await supabase
       .from("user_books")
-      .select("*")
+      .select("id,book_id,seal_code,verified")
       .eq("user_id", user.id)
-      .eq("book_id", book.id)
-      .maybeSingle();
+      .eq("book_id", book.id);
+    const seals=error?null:await memberSeals(supabase,user.id,data);
+    if(!seals)return Response.json({ok:false,hasBook:false},{status:503});
 
     return Response.json({
       ok: true,
-      hasBook: !!data
-    });
+      hasBook: seals.size>0,member:user.id,book_slug
+    },{headers:{"Cache-Control":"private, no-store"}});
 
   } catch (err) {
-    return Response.json({ ok: false, error: err.message });
+    return Response.json({ ok: false, error: "Mühür kontrol edilemedi." },{status:503});
   }
 }

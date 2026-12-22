@@ -1,80 +1,26 @@
-import { createClient } from "@supabase/supabase-js";
-import { currentUser } from "@clerk/nextjs/server";
+import {auth} from "@clerk/nextjs/server";
+import {classicDb} from "../../lib/classicServer";
+import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 
-export async function POST(req) {
-  try {
-    const user = await currentUser();
-
-    if (!user) {
-      return Response.json({ ok: false, error: "Unauthorized" }, { status: 401 });
-    }
-
-    const { seal_code } = await req.json();
-
-    if (!seal_code) {
-      return Response.json({ ok: false, error: "Mühür kodu gerekli" }, { status: 400 });
-    }
-
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
-    );
-
-    const cleanSeal = seal_code.trim();
-
-    const { data: seal, error: sealError } = await supabase
-      .from("seal_codes")
-      .select("*")
-      .eq("code", cleanSeal)
-      .single();
-
-    if (sealError || !seal) {
-      return Response.json({ ok: false, error: "Mühür kodu bulunamadı" }, { status: 404 });
-    }
-
-    if (!seal.book_id) {
-      return Response.json({
-        ok: false,
-        error: "Bu mühür henüz bir kitaba bağlanmamış"
-      }, { status: 400 });
-    }
-
-    const { data: existing } = await supabase
-      .from("user_books")
-      .select("*")
-      .eq("user_id", user.id)
-      .eq("book_id", seal.book_id)
-      .maybeSingle();
-
-    if (existing) {
-      return Response.json({
-        ok: true,
-        alreadyAdded: true,
-        message: "Bu kitap zaten hesabınızda"
-      });
-    }
-
-    const { data, error } = await supabase
-      .from("user_books")
-      .insert({
-        user_id: user.id,
-        book_id: seal.book_id,
-        seal_code: cleanSeal,
-        verified: true
-      })
-      .select();
-
-    if (error) {
-      return Response.json({ ok: false, error: error.message }, { status: 500 });
-    }
-
-    return Response.json({
-      ok: true,
-      message: "Kitap hesabınıza eklendi",
-      data
-    });
-
-  } catch (err) {
-    return Response.json({ ok: false, error: err.message }, { status: 500 });
-  }
+export async function POST(request) {
+  if(previewSealsOnly(process.env))return Response.json({ok:false,error:"Önizlemede yalnızca örnek mühürlerle deneme yapabilirsiniz."},{status:403});
+  const {userId}=await auth();
+  if(!userId)return Response.json({ok:false,error:"Mühür eklemek için giriş yapın."},{status:401});
+  const body=await request.json().catch(()=>null);
+  const code=typeof body?.seal_code==="string"?body.seal_code.trim():"";
+  if(!code || code.length>512)return Response.json({ok:false,error:"Mühür kodunu kontrol edin."},{status:400});
+  const target=body.target;
+  if(target!==undefined&&(typeof target!=="string"||!target.trim()||target.length>300))
+    return Response.json({ok:false,error:"Eser bilgisini kontrol edin."},{status:400});
+  const params={p_member:userId,p_code:code};
+  const {data,error}=target===undefined
+    ?await classicDb().rpc("claim_book_seal",params)
+    :await classicDb().rpc("claim_target_seal",{...params,p_slug:target});
+  if(error)return Response.json({ok:false,error:"Mühür şu anda doğrulanamadı. Tekrar deneyin."},{status:503});
+  if(data==="mismatch")return Response.json({ok:false,error:"Bu mühür seçtiğiniz esere ait değil. Kod kullanılmadı. Kitabın içindeki kodu kontrol edin."},{status:409});
+  if(data==="taken")return Response.json({ok:false,error:"Bu mühür daha önce kullanılmış."},{status:409});
+  if(data==="invalid")return Response.json({ok:false,error:"Kodla eşleşen bir nüsha bulunamadı."},{status:404});
+  if(data!=="claimed"&&data!=="already")return Response.json({ok:false,error:"Mühür doğrulanamadı."},{status:503});
+  const alreadyAdded=data==="already";
+  return Response.json({ok:true,alreadyAdded,message:alreadyAdded?"Bu mühürlü nüsha zaten kitaplığınızda.":"Mühür doğrulandı. Nüsha kitaplığınıza eklendi."});
 }

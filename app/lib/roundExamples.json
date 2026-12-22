@@ -1,0 +1,6 @@
+[
+  {"edition":2,"threshold":40,"places":20,"removed":1,"nextThreshold":60,"remaining":41},
+  {"edition":3,"threshold":60,"places":30,"removed":0,"nextThreshold":70,"remaining":40},
+  {"edition":4,"threshold":70,"places":35,"removed":0,"nextThreshold":75,"remaining":40},
+  {"edition":5,"threshold":75,"places":38,"removed":0,"nextThreshold":77,"remaining":40}
+]

@@ -1,0 +1,242 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {example,continuationExample,replyExample,mockReturn,checkExample} from "../scripts/studioExample.mjs";
+function run(job){
+ const {result,bytes}=mockReturn(job);
+ return checkExample(job,result,bytes);
+}
+test("Suda Kalan Gök preserves the Studio example order and sends only additions",()=>{
+ const second=example(2),third=example(3);
+ assert.deepEqual(run(second).ids,["genel","serh","aralik"]);
+ assert.deepEqual(second.contributions.map(x=>x.target),["book",["r12","r12"],["r11","r13"]]);
+ assert.equal(third.previousEditionId,second.editionId);
+ assert.deepEqual(run(third).ids,["avuc"]);
+ assert.deepEqual(run(second),run(example(2)));
+ assert.equal(run(third).publish,false);
+});
+test("Reject unauthorized, reordered, invalid or mismatched fixture results",()=>{
+ for(const change of [j=>j.publisherId="other",j=>j.approval.publish=true,j=>j.contributions.reverse(),
+ j=>j.contributions[1].target[0]="r99",j=>j.contributions[0].permission=null,j=>j.previousEditionId="wrong"]){
+   const job=example(2);change(job);assert.throws(()=>run(job));
+ }
+ const job=example(2),{result,bytes}=mockReturn(job);
+ assert.throws(()=>checkExample(job,result,Buffer.from("changed")),/DIGEST/);
+ assert.throws(()=>checkExample(example(3),result,bytes),/STALE/);
+ result.outputs[0].report.epubcheck="pass";
+ assert.throws(()=>checkExample(job,result,bytes),/OUTPUT/);
+});
+
+test("Yanıtlı çevrimdışı taslak yalnız izinli diziyi ana katkının altında tutar",()=>{
+ const job=replyExample(),rows=job.contributions[1].replies;
+ assert.deepEqual(rows.map(r=>[r.id,r.root]),[["y1",null],["y2","y1"]]);
+ assert.equal(JSON.stringify(job).includes("y3"),false);
+ assert.equal(run(job).publish,false);
+ assert.equal(example(2).contributions[1].replies,undefined);
+ const plain=mockReturn(example(2));
+ assert.throws(()=>checkExample(job,plain.result,plain.bytes),/STALE_RESULT/);
+ assert.throws(()=>replyExample(undefined,[{id:"y2",permission:"test-only",byline:"Okur B"}]),/MISSING_REPLY_ROOT/);
+ assert.throws(()=>replyExample(undefined,[{id:"y1",permission:"publish",byline:"Okur A"}]),/REPLY_PERMISSION/);
+ assert.throws(()=>run(replyExample(undefined,[])),/SELECTION_MISMATCH/);
+ rows.reverse();
+ assert.throws(()=>run(job),/SELECTION_MISMATCH/);
+});
+
+import {firstApprovalExample,previousApproval,renew,translationInbox,sectionLocation,sampleTranslationJobs,verifyLocation} from "../scripts/studioDelivery.mjs";
+test("İlk baskı v1, sonraki baskının önceki onayı yayımlanan sürümü izler",()=>{
+  assert.deepEqual(firstApprovalExample(),{editionId:"baski-01",selectionVersion:1,publicationId:"deneme-yayin-01",status:"published"});
+  const previous={...replyExample(),status:"published",publicationId:"p2"};
+  assert.equal(previousApproval(example(3),previous).selectionVersion,2);
+  assert.throws(()=>previousApproval(example(3),{...previous,status:"draft"}),/INVALID_PREVIOUS/);
+});
+test("Yenileme hedefleri değiştirmez, eski ve iptal edilmiş ayırmalar reddedilir",()=>{
+  const job={jobId:"j",leaseId:"l2",status:"active",targets:["kevser","kobo"],expiresAt:"2026-12-20T08:15:00Z"};
+  const now=Date.parse("2026-12-20T08:05:00Z");
+  const req={jobId:"j",leaseId:"l2"};
+  assert.deepEqual(renew(job,req,now),{...req,expiresAt:"2026-12-20T08:20:00.000Z"});
+  assert.deepEqual(job.targets,["kevser","kobo"]);
+  assert.throws(()=>renew(job,{...req,leaseId:"l1"},now),/STALE_LEASE/);
+  assert.throws(()=>renew(job,req,Date.parse(job.expiresAt)),/STALE_LEASE/);
+  assert.throws(()=>renew({...job,revoked:true},req,now),/STALE_LEASE/);
+});
+test("Çeviri tekrarında aynı onay döner, değişmiş veya silinmiş kaynakta eski onay dönmez",()=>{
+  const save=translationInbox(),source={id:"serh",version:1,language:"tr"};
+  const job={jobId:"j",contributionId:"serh",sourceVersion:1,targetLanguage:"en"};
+  const result={...job,text:"Two skies"};
+  for(let i=0;i<2;i++)assert.deepEqual(save(source,job,result),{status:200,body:{...job,stored:true}});
+  assert.equal(save(source,job,{...result,text:"Other"}).code,"RESULT_CONFLICT");
+  assert.equal(save(source,job,{...result,targetLanguage:"ja"}).status,400);
+  for(const changed of [{version:2},{deleted:true}])
+    assert.deepEqual(save({...source,...changed},job,result),{status:409,code:"STALE_SOURCE"});
+});
+test("Bölüm bağlantısı paket adı değişse de aynı kaynak sürümünü izler",()=>{
+  const ref={workId:"eser-01",translationId:"ceviri-tr-01",sourceVersion:1,sectionId:"r12"};
+  for(const href of ["EPUB/r12.xhtml#r12","Text/p12.xhtml#r12"]){
+    const manifest={...ref,sections:[{sectionId:"r12",href}]};
+    assert.equal(sectionLocation(manifest,ref),href);
+    assert.throws(()=>sectionLocation(manifest,{...ref,sourceVersion:2}),/STALE_SOURCE/);
+  }
+});
+
+test("K05 · Bir dilin teslimi diğer dilin işini tamamlamaz",()=>{
+ const source={id:"serh",version:1,language:"tr"},save=translationInbox();
+ const [en,fr]=sampleTranslationJobs();
+ assert.notEqual(en.jobId,fr.jobId);
+ assert.equal(save(source,fr,{...fr,jobId:en.jobId,text:"Deux ciels"}).status,400);
+ for(const job of [en,fr]){
+   const result={...job,text:job===en?"Two skies":"Deux ciels"};
+   assert.deepEqual(save(source,job,result),{status:200,body:{...job,stored:true}});
+   assert.equal(save({...source,version:2},job,result).code,"STALE_SOURCE");
+ }
+});
+test("K01/K08 · Konum bildirimi yalnız doğru hedef ve paket yoluyla geçer",()=>{
+ const notice={workId:"eser-01",translationId:"ceviri-tr-01",sourceVersion:1,sectionId:"r12",target:"kevser",href:"EPUB/r12.xhtml#r12"};
+ const manifest={...notice,sections:[{sectionId:"r12",href:notice.href}]};
+ assert.equal(verifyLocation(manifest,notice),notice.href);
+ assert.throws(()=>verifyLocation(manifest,{...notice,target:"kobo"}),/TARGET_MISMATCH/);
+ assert.throws(()=>verifyLocation(manifest,{...notice,href:"Text/p12.xhtml#r12"}),/LOCATION_MISMATCH/);
+ assert.throws(()=>verifyLocation(manifest,{...notice,sourceVersion:2}),/STALE_SOURCE/);
+});
+
+test("K05 · Geciken iki v1 teslimi yeni v2 işlerini etkilemez",()=>{
+ const source={id:"serh",version:2,language:"tr"},save=translationInbox();
+ const old=sampleTranslationJobs(),fresh=sampleTranslationJobs(2);
+ assert.throws(()=>sampleTranslationJobs(0),/INVALID_VERSION/);
+ for(const [i,job] of fresh.entries()){
+   const delivery={...job,text:i?"Trois ciels":"Three skies"};
+   assert.equal(save(source,job,{...delivery,jobId:old[i].jobId}).code,"INVALID_DELIVERY");
+   assert.equal(save(source,job,delivery).status,200);
+   assert.equal(save(source,old[i],{...old[i],text:"v1"}).code,"STALE_SOURCE");
+   assert.equal(save(source,job,delivery).status,200);
+   assert.equal(save(source,job,{...delivery,text:"v2!"}).code,"RESULT_CONFLICT");
+ }
+});
+
+test("İzinli metin geri çekilir, askıya alınır veya öneri kalkarsa eski paket kullanılamaz",()=>{
+ const rows=replyExample().contributions[1].replies.map(({id,root,paragraphs})=>({
+   id,root,content:paragraphs[0],status:"active",author_nomination:true
+ }));
+ assert.equal(run(replyExample(rows)).publish,false);
+ for(const patch of [{status:"withdrawn"},{status:"suspended"},{status:null},{deleted:true},{withdrawn:true},{author_nomination:false}]){
+   for(const i of [0,1]){
+     const changed=structuredClone(rows);
+     Object.assign(changed[i],patch);
+     assert.throws(()=>replyExample(changed),/STALE_REPLY/);
+   }
+ }
+ assert.throws(()=>replyExample(rows.slice(1)),/MISSING_REPLY_ROOT/);
+});
+
+test("Bağımsız devam örneği ilk yanıtın kimliğini, metnini ve sahibini dışarı taşımaz",()=>{
+ const job=continuationExample();
+ const [root,child]=replyExample().contributions[1].replies;
+ const wire=JSON.stringify(job);
+ for(const value of [root.id,root.byline,...root.paragraphs])assert.ok(!wire.includes(value));
+ assert.deepEqual(job.contributions[1].replies,[{...child,root:null,continuationOnly:true}]);
+ assert.equal(run(job).publish,false);
+ for(const status of ["withdrawn","suspended"]){
+   assert.throws(()=>continuationExample(undefined,{id:"y1",status,author_nomination:false}),/STALE_REPLY/);
+ }
+ assert.throws(()=>continuationExample(undefined,undefined,null),/REPLY_PERMISSION/);
+ const earlier=mockReturn(replyExample());
+ assert.throws(()=>checkExample(job,earlier.result,earlier.bytes),/STALE_RESULT/);
+ job.contributions[1].replies[0].root=root.id;
+ assert.throws(()=>run(job),/SELECTION_MISMATCH/);
+});
+
+import {exampleReview} from "../scripts/studioExample.mjs";
+test("İlk yanıt geri çekilirse gizli bağı bulunan devam seçimi de durur",()=>{
+ for(const type of ["permission.revoked","selection.suspended"]){
+   const review=exampleReview();
+   const receive=job=>{const {result,bytes}=mockReturn(job);return review.receive(job,result,bytes)};
+   const notice=review.invalidate("y1",type);
+   assert.deepEqual(notice,{type,affectedSelectionIds:["deneme-002-yanit","deneme-002-devam"]});
+   assert.deepEqual(review.invalidate("y1",type),notice);
+   for(const job of [replyExample(),continuationExample()])assert.throws(()=>receive(job),/SELECTION_BLOCKED/);
+   for(const n of [2,3])assert.equal(receive(example(n)).publish,false);
+   assert.throws(()=>review.invalidate("y1","selection.resumed"),/INVALID_EVENT/);
+   assert.throws(()=>review.invalidate("unknown",type),/UNKNOWN_SOURCE/);
+   assert.throws(()=>receive(continuationExample()),/SELECTION_BLOCKED/);
+ }
+});
+test("Ana katkının geri çekilmesi bütün ilgili seçim sürümlerini kapsar",()=>{
+ assert.deepEqual(exampleReview().invalidate("serh","permission.revoked").affectedSelectionIds,
+   ["deneme-002","deneme-002-yanit","deneme-002-devam"]);
+});
+
+import {selectionImpact} from "../scripts/studioExample.mjs";
+test("Kayıtlı seçimde gizli kök yalnız aynı yayınevi, eser ve çeviride eşleşir",()=>{
+ const scope={publisherId:"p",workId:"w",translationId:"tr"};
+ const row={contribution_id:"main",review_version:"rev",replies:[{id:"child",root:"parent"}]};
+ const job={...scope,eventId:"one",reviewVersion:"rev",expectedCount:1,rows:[row]};
+ const others=Object.keys(scope).map(field=>({...job,[field]:"other",eventId:field}));
+ const check=source=>selectionImpact(scope,[...others,job],source,"permission.revoked");
+ for(const source of ["main","child","parent"])assert.deepEqual(check(source),
+   {reviewRequired:[],notice:{type:"permission.revoked",affectedSelectionIds:["one"]}});
+ assert.equal(check("missing").notice,null);
+ assert.throws(()=>selectionImpact({},[job],"main","selection.suspended"),/INVALID_SCOPE/);
+ assert.throws(()=>selectionImpact(scope,[job,job],"main","selection.suspended"),/INVALID_SELECTION/);
+});
+test("Geçmiş eksik kayıtlar yalnız iç incelemeye ayrılır, doğrulanmış boş liste ayrılmaz",()=>{
+ const scope={publisherId:"p",workId:"w",translationId:"tr"};
+ const row={contribution_id:"main",review_version:"rev",replies:[]};
+ const jobs=[[row],[],[{...row,replies:null}],[{...row,review_version:"old"}],[{...row,replies:[{id:"child"}]}]]
+   .map((rows,i)=>({...scope,rows,expectedCount:1,eventId:"s"+i,reviewVersion:"rev"}));
+ const impact=selectionImpact(scope,jobs,"parent","selection.suspended");
+ assert.deepEqual(impact,{reviewRequired:["s1","s2","s3","s4"],notice:null});
+ assert.deepEqual(selectionImpact(scope,jobs,"main","selection.suspended").notice.affectedSelectionIds,["s0","s2","s3","s4"]);
+});
+
+import {checkReselection,selectionCheckpoint} from "../scripts/studioExample.mjs";
+test("Studio ilk paketi almadan gelen askıda site kendi geçmişi ve yeni onayıyla sınar",()=>{
+ const history=[example(2),replyExample(),continuationExample(),example(3)];
+ const notice={type:"selection.suspended",eventId:"aski-002",publisherId:"yayin-01",workId:"eser-01",
+   translationId:"ceviri-tr-01",affectedSelectionIds:["deneme-002-yanit","deneme-002-devam"]};
+ const next=continuationExample();
+ next.eventId="deneme-002-yeni";
+ next.selectionVersion=4;
+ next.approval.id="onay-02-yeni";
+ const clearance={checkpoint:selectionCheckpoint(history,notice),restored:true,suspensionId:notice.eventId,approvedSelection:structuredClone(next)};
+ const run=(patch={},decision=clearance)=>checkReselection(history,notice,decision,{...next,...patch});
+ assert.deepEqual(run(),{eventId:next.eventId,selectionVersion:4,publish:false});
+ assert.throws(()=>run({eventId:history[1].eventId}),/STALE_EVENT/);
+ for(const selectionVersion of [1,2,3,4.5])assert.throws(()=>run({selectionVersion}),/STALE_VERSION/);
+ assert.throws(()=>run({approval:history[0].approval}),/NEW_APPROVAL_REQUIRED/);
+ assert.throws(()=>run({contributions:[]}),/NEW_APPROVAL_REQUIRED/);
+ assert.throws(()=>run({},{...clearance,restored:false}),/NEW_APPROVAL_REQUIRED/);
+ assert.throws(()=>run({},{...clearance,suspensionId:"another"}),/NEW_APPROVAL_REQUIRED/);
+ assert.throws(()=>run({translationId:"other"}),/INVALID_SCOPE/);
+ assert.throws(()=>checkReselection(history.slice(2),notice,clearance,next),/REVIEW_REQUIRED/);
+ assert.throws(()=>checkReselection(history,{...notice,type:"permission.revoked"},clearance,next),/PERMISSION_REVOKED/);
+});
+
+import {selectionNotice} from "../scripts/studioExample.mjs";
+test("Askı ve izin iptali için yalnız kararlaştırılan alanlar çıkar",()=>{
+ const scope={publisherId:"p",workId:"w",translationId:"tr"};
+ const manifest={...scope,eventId:"s",expectedCount:1,reviewVersion:"r",
+   rows:[{contribution_id:"main",review_version:"r",replies:[{id:"child",root:"private"}]}]};
+ for(const type of ["permission.revoked","selection.suspended"]){
+   const notice=selectionNotice({...scope,private:"hidden"},[manifest],"private",type,"e");
+   assert.deepEqual(notice,{...scope,eventId:"e",type,affectedSelectionIds:["s"],
+     ...(type==="permission.revoked"?{contributionId:"private"}:{})});
+   assert.throws(()=>selectionNotice(scope,[{...manifest,rows:[]}],"private",type,"e"),/REVIEW_REQUIRED/);
+ }
+});
+
+test("Site onayındaki geçmişte kayıp, çakışma ve sonradan verilmiş seçim ayırt edilir",()=>{
+ const first=example(2),last=continuationExample();
+ const history=[first,replyExample(),last];
+ const {publisherId,workId,translationId}=first;
+ const notice={publisherId,workId,translationId,eventId:"askı",type:"selection.suspended",affectedSelectionIds:[first.eventId]};
+ const next={...last,eventId:"new",selectionVersion:4,approval:{...last.approval,id:"approved"}};
+ const clearance={checkpoint:selectionCheckpoint(history,notice),restored:true,suspensionId:notice.eventId,approvedSelection:structuredClone(next)};
+ const run=rows=>checkReselection(rows,notice,clearance,next);
+ assert.equal(run([last,first,history[1],{...first,workId:"another"}]).publish,false);
+ for(const rows of [[first,last],history.slice(0,2),[...history,next],
+   [first,history[1],{...last,approval:{id:"changed"}}]]){
+   assert.throws(()=>run(rows),/REVIEW_REQUIRED/);
+ }
+ for(const patch of [{eventId:first.eventId},{approval:first.approval},{selectionVersion:1},{editionId:""},{selectionVersion:0}]){
+   assert.throws(()=>selectionCheckpoint([first,{...last,...patch}],notice),/REVIEW_REQUIRED/);
+ }
+ assert.equal(JSON.stringify(clearance.checkpoint).includes("paragraphs"),false);
+});

@@ -1,179 +1,21 @@
-"use client";
+import {headers} from "next/headers";
+import ClassicShelf from "../../components/ClassicShelf";
+import {classicEditions} from "../../lib/classicServer";
+import {countryLanguage} from "../../lib/classicLabels";
 
-import Link from "next/link";
-import { useState } from "react";
-
-export default function StorePage({ params }) {
-  const lang = params?.lang || "tr";
-
-  const [loadingId, setLoadingId] = useState(null);
-  const [message, setMessage] = useState("");
-
-  const books = [
-    {
-      id: 1,
-      title: "Ömer Hayyam — Rubailer",
-      author: "Ömer Hayyam",
-      price: "120₺",
-      slug: "omerhayyam-rubailer",
-      href: `/${lang}/books/omerhayyam/rubailer`,
-    },
-  ];
-
-  async function buyBook(book) {
-    try {
-      setLoadingId(book.id);
-      setMessage("");
-
-      const res = await fetch("/api/buy-book", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          book_slug: book.slug,
-        }),
-      });
-
-      const data = await res.json();
-
-      if (!data.success) {
-        setMessage(data.error || "Satın alma başarısız.");
-        return;
-      }
-
-      setMessage(`Kitap eklendi! Mühür kodun: ${data.seal}`);
-    } catch (error) {
-      console.error(error);
-      setMessage("Bir hata oluştu.");
-    } finally {
-      setLoadingId(null);
-    }
-  }
-
-  return (
-    <main style={styles.page}>
-      <section style={styles.header}>
-        <h1>Mağaza</h1>
-        <p>Kitap satın al ve tahlil alanına katıl.</p>
-      </section>
-
-      {message && <div style={styles.message}>{message}</div>}
-
-      <section style={styles.layout}>
-        <div style={styles.grid}>
-          {books.map((book) => (
-            <div key={book.id} style={styles.card}>
-              <div style={styles.cover}>
-                <strong>{book.title}</strong>
-                <span>{book.author}</span>
-              </div>
-
-              <div style={styles.info}>
-                <h3>{book.title}</h3>
-                <p>{book.price}</p>
-
-                <div style={styles.buttons}>
-                  <button
-                    onClick={() => buyBook(book)}
-                    style={styles.buy}
-                    disabled={loadingId === book.id}
-                  >
-                    {loadingId === book.id
-                      ? "İşleniyor..."
-                      : "Sepete Ekle"}
-                  </button>
-
-                  <Link href={book.href} style={styles.analyze}>
-                    Tahlil’e Git
-                  </Link>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <aside style={styles.banner}>
-          <h2>Kitabı Al, Yorum Yaz</h2>
-          <p>
-            Kitabı satın aldığında hesabına tanımlanır. Ardından yorum, şerh ve
-            tartışma alanında yazabilirsin.
-          </p>
-
-          <button style={styles.buy}>Kitap Satın Al</button>
-        </aside>
-      </section>
-    </main>
-  );
+export default async function StorePage({params}){
+  const {lang}=await params;
+  const country=(await headers()).get("x-vercel-ip-country");
+  const editions=await classicEditions().catch(()=>null);
+  return <main style={{minHeight:"85vh",background:"#f8f5ed",color:"#163b35",padding:"4vh 5vw"}}>
+    <div style={{maxWidth:1400,margin:"auto"}}>
+      <div style={{display:"flex",flexWrap:"wrap",gap:16,justifyContent:"space-between",alignItems:"center"}}>
+        <h1 style={{font:"normal clamp(38px,5vw,64px) Georgia",margin:0}}>Mağaza</h1>
+        <a style={{background:"#164d41",color:"white",padding:"12px 18px",borderRadius:10,textDecoration:"none"}} href={"/"+lang+"/profile?sekme=kitaplik"}>Kitaplığım ve bekleyenler →</a>
+      </div>
+      <p>Dil seçerek baskıları karşılaştırın. Ücretsiz baskılar doğrudan kitaplığınıza eklenir. Ücretli baskılar bekleyenler listesinde kalır. Ödeme henüz açılmadı.</p>
+      {editions?<ClassicShelf initialFilter="all" editions={editions} lang={lang} localLanguage={countryLanguage(country)}/>:
+       <p role="alert">Katalog yüklenemedi. <a href={"/"+lang+"/store"}>Tekrar deneyin</a></p>}
+    </div>
+  </main>
 }
-
-const styles = {
-  page: {
-    minHeight: "100vh",
-    background: "black",
-    color: "white",
-    padding: "40px",
-  },
-  header: {
-    marginBottom: "30px",
-  },
-  message: {
-    background: "#052e16",
-    color: "#4ade80",
-    padding: "12px",
-    borderRadius: "10px",
-    marginBottom: "20px",
-  },
-  layout: {
-    display: "grid",
-    gridTemplateColumns: "2fr 1fr",
-    gap: "30px",
-  },
-  grid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-    gap: "20px",
-  },
-  card: {
-    border: "1px solid #333",
-    borderRadius: "20px",
-    padding: "16px",
-    background: "#111",
-  },
-  cover: {
-    height: "160px",
-    background: "#222",
-    borderRadius: "12px",
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: "12px",
-  },
-  buttons: {
-    display: "flex",
-    gap: "10px",
-    marginTop: "10px",
-  },
-  buy: {
-    background: "#f5b400",
-    color: "#000",
-    border: "none",
-    padding: "10px",
-    borderRadius: "10px",
-    cursor: "pointer",
-  },
-  analyze: {
-    border: "1px solid #f5b400",
-    padding: "10px",
-    borderRadius: "10px",
-    color: "#f5b400",
-    textDecoration: "none",
-  },
-  banner: {
-    border: "1px solid #333",
-    borderRadius: "20px",
-    padding: "20px",
-    background: "#111",
-  },
-};
