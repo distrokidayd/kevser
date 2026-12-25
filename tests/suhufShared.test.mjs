@@ -137,3 +137,16 @@ test("Kaynağı kapanan yeni alıntı yalnız yazarın kendi dosyası ve metniyl
  for(const patch of [{revision:1},{quoted:false},{quoteId:null},{reference:{excerpt:"Kaynak"}}])
    assert.equal(independentDraft({...draft,...patch}),null);
 });
+
+import {liveQuote} from "../app/lib/suhufPosts.mjs";
+test("Open quotes follow edits and lose withdrawn excerpts without copying them into the draft",()=>{
+ const row={key:"p-original",section:"posts",published:true,body:"Yeni metin"};
+ const view={visible:true,handle:"ada",tabs:["posts"],items:[row]};
+ assert.equal(liveQuote(view,"original").excerpt,"Yeni metin");
+ for(const current of [null,{...view,visible:false},{...view,hidden:[row.key]},{...view,tabs:[]},
+   {...view,items:[{...row,published:false}]},{...view,items:[]}]){
+   assert.equal(liveQuote(current,"original"),null);
+ }
+ const excerpt="a".repeat(349)+"🌹";
+ assert.deepEqual(liveQuote({...view,items:[{...row,body:excerpt+"!"}]},"original"),{handle:"ada",excerpt,more:true});
+});

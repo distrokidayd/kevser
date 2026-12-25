@@ -934,3 +934,7 @@ c4a8b1b8 önizlemesi hazır. Özel profil bilgileri, profil düzenleme ve kaynak
 ## 26 Aralık 2026 · Suhuf görselleri ve gönderi medyası
 
 711bd797 önizlemesi doğrulandı. Profil sahibi için avatar, kapak, arka plan ve gönderi eki istekleri sayfanın açıldığı oturumla eşleştiriliyor. Açık profilin medya sorgusunda oturum açmış sahibin özel görüntüleme hakkı kullanılmıyor. Önceden verilmiş geçici dosya bağlantılarının 90/120 saniyelik ömrü değişmedi. 420 test geçti. Yalnız yapay oturum kullanıldı. Ortak günlük değişmedi. Sonraki iş, Suhuf sayfasında gizlenen veya yayından kaldırılan gönderilerin alıntı ve paylaşım önizlemelerini denetlemek.
+
+## 26 Aralık 2026 · Açık alıntıda kaynak değişikliği
+
+5066aada önizlemesi doğrulandı. Suhuf alıntı penceresi artık kaynak karttan bağımsız. Sekmeye geri dönüp sayfa verisi yenilendiğinde değişen alıntı güncelleniyor. Kaynak gizlenir veya kaldırılırsa alıntı görünmez oluyor, kişinin kendi metni ve dosyası açık pencerede korunuyor. Kaynaksız özel taslak seçeneği kullanılabiliyor. 421 test ve son yerleşim düzenlemesinden sonra 46 Suhuf testi geçti. Gerçek paylaşım yapılmadı. Günlük değişmedi. Sırada okur alanında günlük katkı hakkının gün değişimi ve oturum yenilenmesindeki davranışı var.

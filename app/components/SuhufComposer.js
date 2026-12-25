@@ -5,11 +5,12 @@ import {kinds,postInput,independentDraft} from "../lib/suhufPosts.mjs";
 import SuhufMedia from "./SuhufMedia";
 import {accepted,mediaKind} from "../lib/localMedia.mjs";
 import s from "./suhuf.module.css";
-export default function SuhufComposer({scope,userId,sessionId,entry,offline,done,cancel}){
+export default function SuhufComposer({liveReference,scope,userId,sessionId,entry,offline,done,cancel}){
  const [draft,set]=useState(entry);
  const [busy,lock]=useState(false),[error,warn]=useState("");
  const update=change=>{set(prev=>({...prev,...change}));warn("")};
- const rescue=independentDraft(draft);
+ const reference=draft.reference===null?null:liveReference===undefined?draft.reference:liveReference;
+ const rescue=independentDraft({...draft,reference});
  async function submit(published,content=draft){
    if(busy)return;
    const {localFile,reference,...input}={...content,published};
@@ -33,7 +34,7 @@ export default function SuhufComposer({scope,userId,sessionId,entry,offline,done
  }
  return <section className={s.composer}>
    <fieldset disabled={busy}><legend>{entry.revision?"Gönderiyi düzenle":"Yeni paylaşım"}</legend>
-    {draft.quoted&&<blockquote>{draft.reference?<><b>@{draft.reference.handle}</b><p dir="auto">{draft.reference.excerpt}{draft.reference.more?"…":""}</p></>:"Kaynak şu anda görüntülenemiyor."}</blockquote>}
+    {draft.quoted&&<blockquote>{reference?<><b>@{reference.handle}</b><p dir="auto">{reference.excerpt}{reference.more?"…":""}</p></>:"Kaynak şu anda görüntülenemiyor."}</blockquote>}
     <div>{Object.entries(kinds).map(([k,label])=><button key={k} aria-pressed={k===draft.kind} onClick={()=>update({kind:k})}>{label}</button>)}</div>
     <label>Fotoğraf, görüntü aktarımı veya ses · En fazla 3 MiB
       <input type="file" accept={accepted} onChange={e=>{

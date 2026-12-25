@@ -5,7 +5,7 @@ import {flushSync} from "react-dom";
 import {useState,useEffect} from "react";
 import {useAuth} from "@clerk/nextjs";
 import {tabs,shiftTab,pageInput} from "../lib/suhuf.mjs";
-import SuhufQuote from "./SuhufQuote";
+import SuhufQuote,{QuoteDialog} from "./SuhufQuote";
 import SuhufShare from "./SuhufShare";
 import {videoId} from "../lib/suhufSources.mjs";
 import SuhufMedia from "./SuhufMedia";
@@ -41,6 +41,7 @@ function Profile({handle,userId,sessionId}){
  const [tab,choose]=useState(null),[offline,trial]=useState(false),[busy,lock]=useState(false);
  const [pictures,put]=useState({}),[urls,show]=useState({}),[paused,pause]=useState(false);
  const [visitor,preview]=useState(false),[entry,write]=useState(null);
+ const [quote,startQuote]=useState(null),[receipt,confirmQuote]=useState("");
  const [scope,setScope]=useState(null);
  const [destination,jump]=useState(null);
  const edit=!handle&&!visitor;
@@ -80,7 +81,10 @@ function Profile({handle,userId,sessionId}){
  useEffect(()=>{
    if(destination?.found&&all)document.getElementById(destination.hash.slice(1))?.scrollIntoView({block:"center"});
  },[destination,all]);
- if(!page)return <main className={s.page}><p>{status||"Suhuf hazırlanıyor…"}</p></main>;
+ const dialog=quote&&userId?<QuoteDialog page={page} draft={quote} userId={userId} sessionId={sessionId}
+   close={message=>{startQuote(null);confirmQuote(message)}}/>:null;
+ const notice=receipt&&<p role="status">{receipt} <a href="/tr/suhuf">Suhuf sayfama git →</a></p>;
+ if(!page)return <main className={s.page}>{dialog}<p>{status||"Suhuf hazırlanıyor…"}</p>{notice}</main>;
  const active=page.tabs.includes(tab)?tab:page.tabs[0];
  const items=postOrder(edit?page.items.filter(i=>i.section===active&&(!i.network||page.tabs.includes(i.network))):visitorItems(page,active));
  function update(change){set(prev=>({...prev,...change}));tell("")}
@@ -114,7 +118,7 @@ function Profile({handle,userId,sessionId}){
      put({});update({revision:data.revision});tell("Kaydedildi.");
    }catch(e){tell(e.message)}finally{lock(false)}
  }
- return <main className={s.page} data-theme={page.theme} data-font={page.font}>
+ return <main className={s.page} data-theme={page.theme} data-font={page.font}>{dialog}
    <div className={s.wall} aria-hidden="true" data-moving={page.motion&&!paused} style={{backgroundColor:page.tint||undefined,backgroundImage:src("wallpaper")?"url("+src("wallpaper")+")":undefined}}/>
    {!handle&&<div className={s.bar}><button disabled={busy||!!entry} onClick={()=>{preview(!visitor);choose(null);expand(false)}}>{visitor?"Düzenleyiciye dön":"Ziyaretçi olarak gör"}</button></div>}
    {visitor&&!page.visible?<div className={s.settings}>Sayfa gizli. Ziyaretçiler paylaşımlarınızı göremez.</div>:<>
@@ -175,6 +179,7 @@ function Profile({handle,userId,sessionId}){
    {entry&&<SuhufComposer scope={scope} sessionId={sessionId} userId={userId} entry={entry} offline={offline} cancel={()=>write(null)} done={saved=>{
      update({items:[saved,...page.items.filter(i=>i.key!==saved.key)]});write(null);expand(true);
    }}/>}
+   {notice}
    <div className={s.feed} data-two={page.two}>
     {(all?items:items.slice(0,6)).map(i=><article key={i.section+"-"+i.key} id={i.section+"-"+i.key}>
      <small>{i.pinned?"★ Sabit · ":""}{(i.section==="posts"||i.network)&&!i.published?"Taslak · ":""}{kinds[i.kind]||tabs[i.section]} {i.added&&" · "+new Date(i.added).toLocaleDateString("tr-TR")}</small>
@@ -185,7 +190,7 @@ function Profile({handle,userId,sessionId}){
      {videoId(i.network,i.link)&&<iframe loading="lazy" title={i.title||"YouTube videosu"} style={{width:"100%",aspectRatio:"16 / 9",border:0,borderRadius:10}}
        src={"https://www.youtube-nocookie.com/embed/"+videoId(i.network,i.link)} referrerPolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowFullScreen/>}
      {i.network&&<a href={i.link} target="_blank" rel="noreferrer">{tabs[i.network]} ↗</a>}
-     {!i.network&&i.section==="posts"&&<SuhufQuote page={page} item={i} allow={!!handle}/>}
+     {!i.network&&i.section==="posts"&&<SuhufQuote start={draft=>{confirmQuote("");startQuote(draft)}} item={i} allow={!!handle}/>}
      {handle&&<SuhufShare handle={page.handle} title={i.title||page.name} item={i}/>}
      {i.source&&<cite>{i.source}</cite>}
      {edit&&!i.network&&i.section==="posts"&&<button disabled={busy||!!entry} onClick={()=>{write(i);window.scrollTo({top:0,behavior:"smooth"})}}>Düzenle</button>}

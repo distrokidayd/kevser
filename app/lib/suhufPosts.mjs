@@ -115,3 +115,11 @@ export function independentDraft(draft){
  return {key,section:"posts",kind,title,body,source,pinned,localFile,
    media:localFile?draft.media:null,published:false,revision:0,quoted:false};
 }
+
+export function liveQuote(page,quoteId){
+ if(!page||!quoteId)return null;
+ const item=sharedTarget(page,"#posts-p-"+quoteId);
+ if(!item||item.network||typeof item.body!=="string")return null;
+ const chars=Array.from(item.body);
+ return {handle:page.handle,excerpt:chars.slice(0,350).join(""),more:chars.length>350};
+}
