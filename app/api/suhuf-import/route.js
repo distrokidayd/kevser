@@ -1,3 +1,4 @@
+import {matchesReader} from "../../lib/readerReplies.mjs";
 import {randomBytes} from "node:crypto";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../lib/classicServer";
@@ -5,10 +6,11 @@ import {importEnabled,digest,readImport,receiveImport} from "../../lib/suhufInbo
 import {networks,modes,sourceSession} from "../../lib/suhufSources.mjs";
 const enabled=()=>importEnabled(process.env);
 const json=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
-export async function GET(){
+export async function GET(req){
  if(!enabled())return json({offline:true});
- const {userId}=await auth();
+ const {userId,sessionId}=await auth();
  if(!userId)return json({},401);
+ if(!matchesReader(req.headers,{userId,sessionId}))return json({error:"Oturum değişti. Sayfayı yenileyin."},409);
  const {data,error}=await classicDb().from("suhuf_sources").select("network,mode").eq("member",userId).not("secret_hash","is",null);
  return error?json({},503):json({sources:data,viewer:userId});
 }
@@ -19,8 +21,9 @@ export async function POST(req){
    return json(code===200?{ok:true}:{},code);
  }
  if(req.headers.get("origin")!==new URL(req.url).origin)return json({},403);
- const {userId}=await auth();
+ const {userId,sessionId}=await auth();
  if(!userId)return json({},401);
+ if(!matchesReader(req.headers,{userId,sessionId}))return json({error:"Oturum değişti. Sayfayı yenileyin."},409);
  const {input,status}=await readImport(req);
  if(status)return json({},status);
  if(!sourceSession(input?.viewer,userId))return json({error:"Oturum değişti. Sayfayı yenileyin."},409);

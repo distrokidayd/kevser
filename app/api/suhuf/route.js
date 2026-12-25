@@ -1,3 +1,4 @@
+import {matchesReader} from "../../lib/readerReplies.mjs";
 import {profileWorks} from "../../lib/editionMembers.mjs";
 import catalog from "../../lib/klasikler.json";
 import {publicSuhufPage} from "../../lib/suhufPosts.mjs";
@@ -42,8 +43,9 @@ export async function GET(req){
    }
    return page?json(page):json({},404);
  }
- const {userId}=await auth();
+ const {userId,sessionId}=await auth();
  if(!userId)return json({},401);
+ if(!matchesReader(req.headers,{userId,sessionId}))return json({error:"Oturum değişti. Sayfayı yenileyin."},409);
  const [{data:p,error},items,posts,imports]=await Promise.all([db.from("suhuf_pages").select("*").eq("member",userId).maybeSingle(),db.rpc("suhuf_items",{p_member:userId}),db.rpc("suhuf_post_list",{p_member:userId,p_owner:true}),db.rpc("suhuf_import_list",{p_member:userId,p_owner:true})]);
  if(error||items.error||posts.error||imports.error)return json({},503);
  let works=[];
@@ -55,8 +57,9 @@ export async function GET(req){
 }
 export async function POST(req){
  if(!enabled()||req.headers.get("origin")!==new URL(req.url).origin)return json({},403);
- const {userId}=await auth();
+ const {userId,sessionId}=await auth();
  if(!userId)return json({},401);
+ if(!matchesReader(req.headers,{userId,sessionId}))return json({error:"Oturum değişti. Sayfayı yenileyin."},409);
  if(Number(req.headers.get("content-length"))>4*1024*1024)return json({error:"Dosyalar çok büyük."},413);
  const form=req.headers.get("content-type")?.startsWith("multipart/form-data")?await req.formData().catch(()=>null):null;
  let input;

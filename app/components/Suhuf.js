@@ -1,4 +1,5 @@
 "use client";
+import {readerHeaders} from "../lib/readerReplies.mjs";
 import {workUrl,languageNames} from "../lib/classicLabels";
 import {flushSync} from "react-dom";
 import {useState,useEffect} from "react";
@@ -49,7 +50,7 @@ function Profile({handle,userId,sessionId}){
  },[pictures]);
  useEffect(()=>{
    return watchSuhuf(handle,window,signal=>{
-   fetch("/api/suhuf"+(handle?"?handle="+encodeURIComponent(handle):""),{cache:"no-store",signal})
+   fetch("/api/suhuf"+(handle?"?handle="+encodeURIComponent(handle):""),{cache:"no-store",headers:handle?{}:readerHeaders(userId,sessionId),signal})
    .then(async r=>{
      if(!r.ok)throw Error(r.status===401?"Suhuf sayfanızı düzenlemek için giriş yapın.":r.status===404?"Bu sayfa görüntülenemiyor.":"Sayfa yüklenemedi.");
      const d=await r.json();
@@ -105,7 +106,7 @@ function Profile({handle,userId,sessionId}){
      const form=new FormData();
      form.set("profile",JSON.stringify({...payload,viewer:userId}));
      for(const [slot,img] of Object.entries(pictures))form.set(slot,img,slot+".jpg");
-     const res=await fetch("/api/suhuf",{method:"POST",body:form});
+     const res=await fetch("/api/suhuf",{method:"POST",headers:readerHeaders(userId,sessionId),body:form});
      const data=await res.json();
      if(!res.ok)throw Error(data.error||"Kaydedilemedi.");
      put({});update({revision:data.revision});tell("Kaydedildi.");
@@ -157,7 +158,7 @@ function Profile({handle,userId,sessionId}){
       <span role="status">{status}</span>
      </fieldset>
    </details>}
-   {edit&&<SuhufSources userId={userId} page={page} offline={offline} change={transform=>set(prev=>({...prev,items:transform(prev.items)}))}/>}
+   {edit&&<SuhufSources sessionId={sessionId} userId={userId} page={page} offline={offline} change={transform=>set(prev=>({...prev,items:transform(prev.items)}))}/>}
    <nav>{page.tabs.map(k=><button key={k} disabled={!!entry} aria-pressed={active===k} onClick={()=>{if(handle&&window.location.hash)history.replaceState(history.state,"",location.pathname+location.search);jump(null);choose(k);expand(false)}}>{tabs[k]}</button>)}</nav>
    {destination&&!destination.found&&<p role="status">Paylaşılan içerik şu anda görüntülenemiyor. Sayfanın açık bölümlerini inceleyebilirsiniz.</p>}
    {edit&&active==="books"&&<section className={s.settings} aria-label="Kitaplığımın görünürlüğü">

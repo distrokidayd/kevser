@@ -1,21 +1,22 @@
 "use client";
+import {readerHeaders} from "../lib/readerReplies.mjs";
 import {useState,useEffect} from "react";
 import {importExample,sourceSession,networks,modes,sourceItems,importTemplate,mergeImports,changeImport} from "../lib/suhufSources.mjs";
 import s from "./suhuf.module.css";
-export default function SuhufSources({userId,page,offline,change}){
+export default function SuhufSources({userId,sessionId,page,offline,change}){
  const [network,pick]=useState("youtube"),[links,set]=useState({}),[choices,choose]=useState({});
  const [demo,trial]=useState(true),[busy,lock]=useState(false),[secret,show]=useState(""),[notice,tell]=useState("");
  useEffect(()=>{
    if(offline||!page.revision)return;
    const ctrl=new AbortController();
-   fetch("/api/suhuf-import",{signal:ctrl.signal,cache:"no-store"}).then(async r=>{
+   fetch("/api/suhuf-import",{headers:readerHeaders(userId,sessionId),signal:ctrl.signal,cache:"no-store"}).then(async r=>{
      if(!r.ok)throw Error();
      const d=await r.json();
      if(!d.offline&&!sourceSession(d.viewer,userId))throw Error();
      if(!d.offline&&!ctrl.signal.aborted){set(Object.fromEntries(d.sources.map(n=>[n.network,n.mode])));trial(false)}
    }).catch(()=>{if(!ctrl.signal.aborted)tell("Bağlantılar yüklenemedi.")});
    return ()=>ctrl.abort();
- },[offline,!!page.revision,userId]);
+ },[offline,!!page.revision,userId,sessionId]);
  const mode=choices[network]||links[network]||"draft";
  const [filter,filterBy]=useState("all");
  const items=sourceItems(page.items,network,filter);
@@ -27,7 +28,7 @@ export default function SuhufSources({userId,page,offline,change}){
    if(demo||busy)return;
    lock(true);tell("");
    try{
-     const response=await fetch("/api/suhuf",{cache:"no-store"});
+     const response=await fetch("/api/suhuf",{headers:readerHeaders(userId,sessionId),cache:"no-store"});
      if(!response.ok)throw Error();
      const data=await response.json();
      if(!sourceSession(data.viewer,userId)||!Array.isArray(data.items)||data.page?.handle!==page.handle)throw Error();
@@ -42,7 +43,7 @@ export default function SuhufSources({userId,page,offline,change}){
    if(selection==="removed"&&!window.confirm("Bu kayıt Suhuf’tan kaldırılsın mı?"))return;
    lock(true);show("");tell("");
    try{
-     const res=await fetch("/api/suhuf-import",{method:"POST",headers:{"Content-Type":"application/json"},
+     const res=await fetch("/api/suhuf-import",{method:"POST",headers:{...readerHeaders(userId,sessionId),"Content-Type":"application/json"},
        body:JSON.stringify({viewer:userId,network,action,mode:selection,previous:item?.placement,id:item?.key.slice(2)})});
      const d=await res.json();
      if(item&&res.status===409){tell("Kayıt değişmiş olabilir. Aktarımları yenileyip tekrar kontrol edin.");return}

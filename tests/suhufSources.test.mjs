@@ -43,3 +43,24 @@ test("Kaynak tercihleri yalnız formun ait olduğu üye oturumunda değişir",()
  for(const pair of [["a","b"],[null,null],[undefined,"b"],["",""]])
    assert.equal(sourceSession(...pair),false);
 });
+
+import {readFileSync} from "node:fs";
+import {matchesReader,readerHeaders} from "../app/lib/readerReplies.mjs";
+for(const route of ["suhuf","suhuf-import"]){
+ test(route+" private reads and edits reject replaced sessions before accessing records or request bodies",async()=>{
+  const src=readFileSync(new URL("../app/api/"+route+"/route.js",import.meta.url),"utf8")
+    .replace(/^import .*$/gm,"").replaceAll("export async function","async function");
+  const active={userId:"writer",sessionId:"new"};
+  const handlers=Function("auth","matchesReader","classicDb","previewSealsOnly","importEnabled","process",
+    src+"\nreturn {GET,POST}")(async()=>active,matchesReader,()=>({}),()=>false,()=>true,
+      {env:{VERCEL_ENV:"preview",KEVSER_SUHUF:"enabled"}});
+  for(const expected of [{},readerHeaders("writer","old"),readerHeaders("other","new")]){
+   const req={url:"https://preview.invalid/api/"+route,headers:new Headers({origin:"https://preview.invalid",...expected})};
+   for(const fn of Object.values(handlers))assert.equal((await fn(req)).status,409);
+  }
+  const req={url:"https://preview.invalid/api/"+route,headers:new Headers({origin:"https://preview.invalid",
+     ...readerHeaders("writer","new"),"content-length":"5000000"})};
+  if(route==="suhuf")assert.equal((await handlers.POST(req)).status,413);
+  else assert.equal((await handlers.POST({...req,headers:new Headers()})).status,403);
+ });
+}
