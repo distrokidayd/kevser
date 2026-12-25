@@ -4,10 +4,11 @@ import {localEventTimes,eventLabel} from "../lib/eventTime.mjs";
 import {SignInButton} from "@clerk/nextjs";
 import {roomBookmark,restoreRoomPost,eventContext,answerLabel,readingWindow,eventPosition,restoreEvent,roomDraftKey,updateRoomDraft} from "../lib/roomHistory.mjs";
 import {currentRoomProfile,watchRoomVisibility,visibleRoom,exampleRoom,roomPerson,roomSessionMatches,roomScoreWarning} from "../lib/roomPrivacy.mjs";
+import {readerHeaders} from "../lib/readerReplies.mjs";
 import {Controls} from "./ReaderPeople";
 import s from "./bookRoom.module.css";
 
-function RoomMember({feed,item,userId,relations}){
+function RoomMember({feed,item,userId,sessionId,relations}){
  const [expanded,setExpanded]=useState(false);
  const person=roomPerson(feed,item,userId,expanded);
  const [status,setStatus]=useState("");
@@ -22,7 +23,7 @@ function RoomMember({feed,item,userId,relations}){
    pending.current=ctrl;
    setStatus("checking");
    try{
-     const href=await currentRoomProfile(feed,item,userId,fetch,ctrl.signal);
+     const href=await currentRoomProfile(feed,item,userId,fetch,ctrl.signal,sessionId);
      if(ctrl.signal.aborted)return;
      if(href)window.location.assign(href);
      else setStatus("unavailable");
@@ -49,7 +50,7 @@ function RoomContent({m,book}){
  </>;
 }
 
-export default function BookRoom({sample=false,bookSlug:book,title,author,userId,relations}){
+export default function BookRoom({sample=false,bookSlug:book,title,author,userId,sessionId,relations}){
  const [visible,setVisible]=useState(false);
  const examples=useRef([]);
  const attempts=useRef(new WeakMap()),sending=useRef(false);
@@ -106,7 +107,8 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
      const params=new URLSearchParams(query);
      if(anchor)params.set("anchor",anchor);
      if(before)params.set("before",before);
-     const res=await fetch("/api/book-room?"+params,{signal:ctrl.signal,cache:"no-store"});
+     const res=await fetch("/api/book-room?"+params,{signal:ctrl.signal,cache:"no-store",headers:readerHeaders(userId,sessionId)});
+     if(res.status===409)throw Error("session");
      if(!res.ok)throw Error();
      const data=await res.json();
      if(!roomSessionMatches(data,userId))throw Error("session");
@@ -143,7 +145,7 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
    load();
    const timer=setInterval(load,15000);
    return ()=>{clearInterval(timer);ctrl.abort()};
- },[sample,open,visible,query,tick,userId,kind,cursors.length]);
+ },[sample,open,visible,query,tick,userId,sessionId,kind,cursors.length]);
  const origin=useRef(null),returning=useRef(null);
  function go(next,item=null,button=null){
    if(!item&&!event&&next===tab)return;
@@ -178,9 +180,10 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
      data.set("member",userId);data.set("book",book);data.set("kind",kind);
      if(event)data.set("event",event.id);
      if(kind==="event"&&draft.photo)data.set("photo",draft.photo);
-     const res=await fetch("/api/book-room",{method:"POST",body:data});
+     const res=await fetch("/api/book-room",{method:"POST",headers:readerHeaders(userId,sessionId),body:data});
      const result=await res.json();
      if(!res.ok||!result.ok){
+       if(result.sessionChanged){setFeed(null);warn("Oturum değişti. Sayfayı yenileyin.");return}
        if(result.refreshScore){
          setFeed(old=>old?{...old,score:null}:old);
          refresh(n=>n+1);
@@ -275,7 +278,7 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
     {!current.offline&&!current.items.length&&<p>{cursors.length?"Bu sayfada başka kayıt yok.":event?"Bu duyuruya henüz yanıt verilmedi.":"Henüz gönderi yok."}</p>}
     {current.items.map(m=><article key={m.id} data-post={m.id}>
      <time>{new Date(m.created_at).toLocaleString("tr-TR")}</time>
-     {sample?<strong>{m.name}</strong>:<RoomMember feed={current} item={m} userId={userId} relations={relations}/>}
+     {sample?<strong>{m.name}</strong>:<RoomMember feed={current} item={m} userId={userId} sessionId={sessionId} relations={relations}/>}
      <RoomContent m={m} book={book}/>
      {kind==="event"&&<button disabled={busy} data-event={m.id} onClick={e=>go("event",m,e.currentTarget)}>{answerLabel(drafts,current.signed?userId:null,book,m)}</button>}
     </article>)}

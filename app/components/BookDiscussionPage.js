@@ -429,7 +429,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
   if(!showTranslations&&loadedScope!==viewScope)return <p role="status">Okur alanı yenileniyor…</p>;
   return (
     <main style={styles.page}>
-      {!isFullscreen&&<BookRoom sample={!!sample} key={JSON.stringify([userId,bookSlug,!!sample])} {...{bookSlug,title,author,userId,relations}}/>}
+      {!isFullscreen&&isLoaded&&<BookRoom sample={!!sample} key={JSON.stringify([userId,sessionId,bookSlug,!!sample])} {...{bookSlug,title,author,userId,sessionId,relations}}/>}
       <section style={styles.container}>
         {!isFullscreen && (
           <>

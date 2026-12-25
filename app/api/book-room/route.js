@@ -1,3 +1,4 @@
+import {matchesReader} from "../../lib/readerReplies.mjs";
 import {validEventInstant} from "../../lib/eventTime.mjs";
 import {roomFeed} from "../../lib/roomPrivacy.mjs";
 import {prepareRoomPhoto,releaseRoomPhoto} from "../../lib/roomPhoto.mjs";
@@ -28,7 +29,9 @@ export async function GET(req){
    if(!signed.data?.signedUrl)return new Response(null,{status:404});
    return new Response(null,{status:307,headers:{Location:signed.data.signedUrl,"Cache-Control":"private, no-store"}});
  }
- const args=params(input,(await auth()).userId);
+ const session=await auth();
+ if(!matchesReader(req.headers,session))return json({sessionChanged:true},409);
+ const args=params(input,session.userId);
  if(input.before&&!validId(input.before))return json({},400);
  if(!args||input.anchor&&(!validId(input.anchor)||input.before))return json({},400);
  const {data,error}=input.anchor?await classicDb().rpc("room_at_post",{...args,p_anchor:input.anchor}):await classicDb().rpc("room_page",{...args,p_before:input.before||null});
@@ -38,7 +41,9 @@ export async function GET(req){
 }
 export async function POST(req){
  if(!enabled()||req.headers.get("origin")!==new URL(req.url).origin)return json({},403);
- const {userId}=await auth();
+ const session=await auth();
+ if(!matchesReader(req.headers,session))return json({sessionChanged:true},409);
+ const {userId}=session;
  if(!userId)return json({},401);
  if(Number(req.headers.get("content-length"))>4*1024*1024)return json({error:"Dosya çok büyük."},413);
  const multipart=req.headers.get("content-type")?.startsWith("multipart/form-data");

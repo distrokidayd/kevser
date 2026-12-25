@@ -87,8 +87,9 @@ test("Sohbet menüsünde gizlenen, devredilen veya değişen Suhuf adresi tekrar
  const check=(data,ctrl=new AbortController())=>currentRoomProfile(page,item,"me",async(url,opts)=>{
    assert.equal(url,"/api/book-room?book=b&kind=answer&event=e&anchor=abc");
    assert.equal(opts.cache,"no-store");
+   assert.deepEqual(opts.headers,{"x-kevser-member":"me","x-kevser-session":"current"});
    return {ok:true,json:async()=>data};
- },ctrl.signal);
+ },ctrl.signal,"current");
  assert.equal(await check({...page,items:[{...item,handle:"new"}]}),"/@new");
  for(const data of [{...page,signed:false},{...page,viewer:"someone"},{...page,items:[]},
    ...[{handle:null},{member:"other"},{id:"other"},{handle:"../old"}].map(p=>({...page,items:[{...item,...p}]}))])
@@ -96,4 +97,16 @@ test("Sohbet menüsünde gizlenen, devredilen veya değişen Suhuf adresi tekrar
  const closed=new AbortController();closed.abort();
  assert.equal(await check(page,closed),null);
  assert.equal(await currentRoomProfile(page,item,null,()=>assert.fail(),closed.signal),null);
+});
+
+import {matchesReader,readerHeaders} from "../app/lib/readerReplies.mjs";
+test("Sohbet hesabı aynı olsa da eski oturum ve misafir isteği adları açamaz",async()=>{
+ const session={userId:"reader",sessionId:"new"};
+ for(const headers of [readerHeaders("reader","old"),readerHeaders("someone","new"),{}])
+   assert.equal(matchesReader(new Headers(headers),session),false);
+ const guest=await roomFeed({signed:true,score:540,items:[{id:"a",member:"owner",name:"Örnek",handle:"user",body:"Merhaba"}]},null,null);
+ assert.equal(guest.items[0].name,"***");
+ assert.equal(guest.score,null);
+ assert.equal(guest.viewer,null);
+ assert.equal("member" in guest.items[0]||"handle" in guest.items[0],false);
 });

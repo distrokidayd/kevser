@@ -914,3 +914,7 @@ bd51c11 önizlemesi hazır. Yanıt özeti, büyütülmüş yanıt ve dizideki de
 ## 25 Aralık 2026 · Okur oturumu ve Studio inceleme kararı
 
 20be3a2 önizlemesi doğrulandı. Oturum değiştiğinde tartışma ekranı önceki kartları kapatıyor. Önizlemede katkı ve yanıt sorguları hesap ile oturumu denetliyor, kimliği belirtilmeyen GET yalnız herkese açık katkıları döndürüyor. 412 test geçti. Ortak günlüğe K03 yanıtı eklendi. Çevrimdışı örnekte inceleme sebebi site içinde kaldı. İş henüz alınmadıysa listeden çıkarıldı. Geçerli ayırmada uzatma ve teslim 409 SELECTION_BLOCKED, eski ayırmada 409 STALE_LEASE döndü. Gerçek aktarım ve gerçek oturum kullanılmadı. Sonraki kontrol kitap sohbetinde oturum değişimi ve misafir adlarının gizlenmesi.
+
+## 25 Aralık 2026 · Kitap sohbetinde oturum ayrımı
+
+Önceki a1398f3 önizlemesi doğrulandı. Sohbet ve etkinlik listesi, profil bağlantısı doğrulaması ve gönderim için tarayıcıdaki üye ve oturum sunucudakiyle eşleştiriliyor. Aynı kullanıcı yeniden giriş yapsa bile eski sohbet penceresi kapanıyor. Misafir akışında adlar ***, üye kimliği ve profil bağlantısı yok. 413 test geçti. Gerçek mesaj gönderilmedi. Ortak günlük değişmedi. Sonraki kontrol etkinlik katılımında profil puanı değişirse açık form ve yanıtların davranışı.

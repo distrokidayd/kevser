@@ -1,3 +1,4 @@
+import {readerHeaders} from "./readerReplies.mjs";
 import {publicHandles} from "./readerSuhuf.mjs";
 
 export async function roomFeed(data,member,profiles){
@@ -59,12 +60,12 @@ export function visibleRoom(feed,query,member,active){
 }
 
 // Resolve against the current post owner before leaving the room.
-export async function currentRoomProfile(feed,item,viewer,request,signal){
+export async function currentRoomProfile(feed,item,viewer,request,signal,sessionId){
  if(!roomPerson(feed,item,viewer,true)?.href||!item.id)return null;
  const params=new URLSearchParams(feed.query);
  params.delete("before");
  params.set("anchor",item.id);
- const res=await request("/api/book-room?"+params,{cache:"no-store",signal});
+ const res=await request("/api/book-room?"+params,{cache:"no-store",signal,headers:readerHeaders(viewer,sessionId)});
  if(!res.ok||signal.aborted)return null;
  const latest=await res.json();
  if(signal.aborted||!Array.isArray(latest?.items))return null;
