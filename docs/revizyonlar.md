@@ -922,3 +922,7 @@ bd51c11 önizlemesi hazır. Yanıt özeti, büyütülmüş yanıt ve dizideki de
 ## 26 Aralık 2026 · Etkinlik taslağı ve K03 teslim makbuzu
 
 198088c önizlemesi doğrulandı. Etkinlik formu açıkken puan 400 altına düşerse taslağın pencerede kaldığı açıklanıyor. Puan yeterli olduğunda gönderim kullanıcıya ait. Sıfır puanda yanıta izin veriliyor. Studio’ya aynı işin iki hedefli teslimi için ilk ve tekrar makbuz örneği iletildi. Geçerli yeni ayırmada kayıt çoğaltılmıyor. Deneme yalnız bellekte yapıldı, gerçek dosya ve dış bağlantı kullanılmadı. 415 test geçti. Sonraki iş yerel makbuzların yeniden başlatma sonrasında aynı kalmasını ve yanlış kapsama taşınmamasını sınamak.
+
+## 26 Aralık 2026 · Makbuzun yeniden okunması ve Suhuf gönderileri
+
+60ea23b önizlemesi doğrulandı. Geçici SQLite dosyası kapatılıp yeniden açıldığında aynı işin önceki makbuzu doğrulandı. Farklı yayınevi, eser ve çeviri için ayrı kayıtlar oluştu. Değişen dosya ve incelemedeki hedef için tekrar reddedildi. Yalnız yapay girdiler kullanıldı. Suhuf gönderi ve alıntı düzenleyicisi oturum değişiminde yenileniyor. Gönderim isteği, dosya okunmadan önce oturumla eşleştiriliyor. 416 test geçti. Ortak günlük değişmedi. Sırada Suhuf profil ayarları ve kaynak içe aktarma ekranında aynı ayrımın denetlenmesi var.

@@ -1,3 +1,4 @@
+import {matchesReader} from "../../lib/readerReplies.mjs";
 import {randomUUID} from "node:crypto";
 import {matches} from "../../lib/publishMedia.mjs";
 import {mediaKind} from "../../lib/localMedia.mjs";
@@ -23,9 +24,11 @@ export async function GET(req){
 export async function POST(req){
  if(process.env.VERCEL_ENV!=="preview"||previewSealsOnly(process.env)||process.env.KEVSER_SUHUF!=="enabled"||
    req.headers.get("origin")!==new URL(req.url).origin)return Response.json({}, {status:403});
- const {userId}=await auth();
+ const session=await auth();
+ const {userId}=session;
  if(!userId)return Response.json({}, {status:401});
  const fail=(error,status=400)=>Response.json({error},{status});
+ if(!matchesReader(req.headers,session))return fail("Oturum değişti. Suhuf sayfanızı yeniden açın.",409);
  if(Number(req.headers.get("content-length"))>4*1024*1024)return fail("Dosya çok büyük.",413);
  const multipart=req.headers.get("content-type")?.startsWith("multipart/form-data");
  const form=multipart?await req.formData().catch(()=>null):null;

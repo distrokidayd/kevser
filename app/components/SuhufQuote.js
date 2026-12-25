@@ -5,7 +5,10 @@ import SuhufComposer from "./SuhufComposer";
 import s from "./suhuf.module.css";
 
 export default function SuhufQuote({page,item,allow}){
- const {userId,isLoaded}=useAuth();
+ const {userId,isLoaded,sessionId}=useAuth();
+ return <QuoteForm key={JSON.stringify([userId,sessionId,item.key])} {...{page,item,allow,userId,isLoaded,sessionId}}/>;
+}
+function QuoteForm({page,item,allow,userId,isLoaded,sessionId}){
  const panel=useRef(null);
  const [draft,setDraft]=useState(null),[saved,confirm]=useState("");
  const ref=item.reference;
@@ -26,8 +29,8 @@ export default function SuhufQuote({page,item,allow}){
    {allow&&userId&&<dialog className={s.quoteDialog} ref={panel} aria-label="Suhuf sayfamda alıntıla" onCancel={e=>e.preventDefault()} onClose={()=>setDraft(null)}>
     <h2>Suhuf sayfamda alıntıla</h2>
     <p>Kaynak gizlenirse alıntı metni de gizlenir. Kendi yazınız kalır.</p>
-    {draft&&<SuhufComposer userId={userId} entry={draft} offline={false} cancel={()=>panel.current.close()} done={entry=>{
-      panel.current.close();
+    {draft&&<SuhufComposer sessionId={sessionId} userId={userId} entry={draft} offline={false} cancel={()=>panel.current?.close()} done={entry=>{
+      panel.current?.close();
       confirm(!entry.quoted?"Yazınız alıntı olmadan taslaklara kaydedildi.":entry.published?"Alıntı Suhuf sayfanızda yayımlandı.":"Alıntı taslaklara kaydedildi.");
     }}/>}
    </dialog>}

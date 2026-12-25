@@ -102,9 +102,36 @@ export function leaseFailure(error){
 }
 
 // Synthetic receipts. The inspector resolves fileRef locally and returns checked bytes.
-// No transport, persistent records or publication in this example.
-export function receiptInbox(){
+// No transport or publication. Default to an isolated in-memory ledger.
+function memoryLedger(){
  const accepted=new Map();
+ return (key,receipt)=>{
+   const previous=accepted.get(key);
+   if(previous)return {...previous,replayed:true};
+   const entry={receiptId:"makbuz-"+String(accepted.size+1).padStart(3,"0"),receipt};
+   accepted.set(key,entry);
+   return {...entry,replayed:false};
+ };
+}
+
+// Only used with a disposable fixture database opened by the offline test.
+export function sqliteLedger(db){
+ db.exec("CREATE TABLE IF NOT EXISTS fixture_receipts (id INTEGER PRIMARY KEY, scope_key TEXT NOT NULL UNIQUE, payload TEXT NOT NULL)");
+ const insert=db.prepare("INSERT INTO fixture_receipts(scope_key,payload) VALUES (?,?) ON CONFLICT(scope_key) DO NOTHING");
+ const fetchReceipt=db.prepare("SELECT id,payload FROM fixture_receipts WHERE scope_key=?");
+ return (key,receipt)=>{
+   db.exec("BEGIN IMMEDIATE");
+   try{
+     const result=insert.run(key,JSON.stringify(receipt));
+     const row=fetchReceipt.get(key);
+     const entry={receiptId:"makbuz-"+String(row.id).padStart(3,"0"),receipt:JSON.parse(row.payload),replayed:result.changes===0};
+     db.exec("COMMIT");
+     return entry;
+   }catch(error){db.exec("ROLLBACK");throw error}
+ };
+}
+
+export function receiptInbox(record=memoryLedger()){
  return async function deliver(readJob,input,inspect,clock){
    const request=structuredClone(input),job=structuredClone(readJob());
    const conflict=()=>({status:409,body:{code:"RESULT_CONFLICT"}});
@@ -134,10 +161,9 @@ export function receiptInbox(){
        .every(k=>isDeepStrictEqual(current[k],job[k])))throw Error("SELECTION_BLOCKED");
      const key=JSON.stringify([publisherId,workId,translationId,jobId]);
      const receipt={jobId,eventId,editionId,selectionVersion,approvalId,status:"draft_ready",outputs};
-     const previous=accepted.get(key);
-     if(previous&&!isDeepStrictEqual(previous.receipt,receipt))return conflict();
-     if(!previous)accepted.set(key,{receiptId:"makbuz-"+String(accepted.size+1).padStart(3,"0"),receipt});
-     return {status:200,body:{receiptId:accepted.get(key).receiptId,...structuredClone(receipt),replayed:!!previous}};
+     const entry=record(key,receipt);
+     if(!isDeepStrictEqual(entry.receipt,receipt))return conflict();
+     return {status:200,body:{receiptId:entry.receiptId,...structuredClone(receipt),replayed:entry.replayed}};
    }catch(error){return leaseFailure(error)}
  };
 }

@@ -1,10 +1,11 @@
 "use client";
+import {readerHeaders} from "../lib/readerReplies.mjs";
 import {useState} from "react";
 import {kinds,postInput,independentDraft} from "../lib/suhufPosts.mjs";
 import SuhufMedia from "./SuhufMedia";
 import {accepted,mediaKind} from "../lib/localMedia.mjs";
 import s from "./suhuf.module.css";
-export default function SuhufComposer({userId,entry,offline,done,cancel}){
+export default function SuhufComposer({userId,sessionId,entry,offline,done,cancel}){
  const [draft,set]=useState(entry);
  const [busy,lock]=useState(false),[error,warn]=useState("");
  const update=change=>{set(prev=>({...prev,...change}));warn("")};
@@ -22,7 +23,7 @@ export default function SuhufComposer({userId,entry,offline,done,cancel}){
        const form=new FormData();
        form.set("post",JSON.stringify({...input,viewer:userId}));
        if(localFile)form.set("file",localFile);
-       const res=await fetch("/api/suhuf-post",{method:"POST",body:form});
+       const res=await fetch("/api/suhuf-post",{method:"POST",headers:readerHeaders(userId,sessionId),body:form});
        result=await res.json();
        if(!res.ok&&result.unavailable)update({reference:null});
        if(!res.ok)throw Error(result.error||"Gönderi kaydedilemedi.");

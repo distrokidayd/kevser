@@ -297,3 +297,47 @@ test("K03 · Kayıp makbuz yeni ayırmada aynı teslimi doğrular, hedef ve öze
  assert.equal((await send(make())).body.code,"RESULT_CONFLICT");
  assert.equal((await send(make(),(_,target)=>{job.reviewRequired=true;return bytes[target]})).body.code,"SELECTION_BLOCKED");
 });
+
+import {sqliteLedger} from "../scripts/studioDelivery.mjs";
+import {mkdtempSync,rmSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+test("K03 · Yeniden açılan yerel makbuz defteri ayırmayı değil iş ve eser kapsamını izler",async t=>{
+ const {DatabaseSync}=await import("node:sqlite");
+ const dir=mkdtempSync(join(tmpdir(),"kevser-fixture-"));
+ const file=join(dir,"receipts.sqlite");
+ let db;
+ t.after(()=>{db?.close();rmSync(dir,{recursive:true,force:true})});
+ const open=()=>{
+   db?.close();
+   db=new DatabaseSync(file);
+   return receiptInbox(sqliteLedger(db));
+ };
+ const job={publisherId:"p",workId:"w",translationId:"tr",jobId:"test",selectionId:"s",editionId:"e",
+   selectionVersion:4,language:"tr",approvalId:"a",status:"active",leaseId:"l1",
+   expiresAt:"2026-12-26T00:15:00Z",targets:["kevser","kobo"]};
+ let send=open();
+ const run=(scope={},text="fixture")=>{
+   const bytes=Buffer.from(text);
+   const input={eventId:"s",editionId:"e",selectionVersion:4,status:"draft_ready",jobId:job.jobId,leaseId:job.leaseId,
+     outputs:job.targets.map(target=>({target,language:"tr",fileRef:target+"-local",sha256:createHash("sha256").update(bytes).digest("hex")}))};
+   return send(()=>({...job,...scope}),input,()=>bytes,()=>Date.parse("2026-12-26T00:05:00Z"));
+ };
+ const first=await run();
+ assert.equal(first.status,200);
+ send=open();
+ job.leaseId="l2";
+ assert.equal((await run({},"other")).body.code,"RESULT_CONFLICT");
+ assert.deepEqual((await run()).body,{...first.body,replayed:true});
+ const receipts=new Set([first.body.receiptId]);
+ for(const field of ["publisherId","workId","translationId"]){
+   const result=await run({[field]:"other"});
+   assert.equal(result.body.replayed,false);
+   receipts.add(result.body.receiptId);
+ }
+ assert.equal(receipts.size,4);
+ send=open();
+ assert.equal(db.prepare("SELECT count(*) AS n FROM fixture_receipts").get().n,4);
+ assert.equal((await run({heldTargets:["kobo"]})).body.code,"SELECTION_BLOCKED");
+ assert.deepEqual((await run()).body,{...first.body,replayed:true});
+});
