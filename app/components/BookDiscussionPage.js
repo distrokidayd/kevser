@@ -8,7 +8,7 @@ import {originDiscussion} from "../lib/readerLinks.mjs";
 import {workUrl} from "../lib/classicLabels";
 import {useParams} from "next/navigation";
 import {SignInButton,useAuth} from "@clerk/nextjs";
-import {canShowReplyForm,suspendedReplies,activeDiscussions,watchReaderReturn} from "../lib/readerReplies.mjs";
+import {readerHeaders,canShowReplyForm,suspendedReplies,activeDiscussions,watchReaderReturn} from "../lib/readerReplies.mjs";
 import ReplyAuthor from "./ReplyAuthor";
 import ReaderBook from "./ReaderBook";
 import ReaderPeople from "./ReaderPeople";
@@ -100,6 +100,8 @@ export default function BookPage({sample, credits, editions, relations=false, ti
   const content=contributionText(passage,kind,commentText);
   const [owner,setOwner]=useState(null);
   const {isLoaded,isSignedIn,userId,sessionId}=useAuth();
+  const viewScope=JSON.stringify([userId,sessionId,isLoaded,editionKey,bookSlug]);
+  const [loadedScope,markScope]=useState(viewScope);
   const switched=owner&&owner!==userId;
   useEffect(()=>{
     setReceipt(null);
@@ -174,6 +176,8 @@ export default function BookPage({sample, credits, editions, relations=false, ti
     expandedPanel === "commentary" || expandedPanel === "discussion";
 
   useEffect(() => {
+    markScope(viewScope);
+    setSelectedUser(null);
     if(sample||showTranslations)return;
     setRound(null);
     setComments([]);
@@ -192,7 +196,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
       threadSequence.current++;
       commentSequence.current++;
     };
-  }, [showTranslations,bookSlug,userId,isLoaded,sample,editionKey]);
+  }, [showTranslations,bookSlug,userId,isLoaded,sample,editionKey,viewScope,sessionId]);
 
   async function loadComments(background=false) {
     const sequence=++commentSequence.current;
@@ -201,6 +205,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
     const res = await fetch("/api/get-contributions", {
       method: "POST",
       headers: {
+        ...readerHeaders(userId,sessionId),
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
@@ -226,6 +231,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
     const res = await fetch("/api/get-discussions", {
       method: "POST",
       headers: {
+        ...readerHeaders(userId,sessionId),
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
@@ -252,7 +258,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
   useEffect(()=>{
     setSending(false);
     return ()=>{submissionVersion.current++};
-  },[userId,editionKey,isLoaded]);
+  },[userId,sessionId,editionKey,isLoaded]);
   async function sendComment() {
     if (!isLoaded || switched || sending || !commentText.trim() || !isSignedIn || content.length>maxChars) return;
     const version=++submissionVersion.current;
@@ -285,7 +291,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
   useEffect(()=>{
     setSelectedReport(null);setAppealMessage("");setReportBusy(false);
     return ()=>{reviewVersion.current++;reportRequests.current.clear()};
-  },[userId,editionKey,isLoaded]);
+  },[userId,sessionId,editionKey,isLoaded]);
   async function reportContent(payload,notify=setSelectedReport) {
     if(trialVotes||reportBusy||!isLoaded||switched)return;
     if(!userId){notify("Şikâyet göndermek için giriş yapın.");return}
@@ -420,6 +426,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
     İşlem sonrası kalan hakkınız {receipt.positive} olumlu ve {receipt.negative} olumsuz puan.
   </p>;
 
+  if(!showTranslations&&loadedScope!==viewScope)return <p role="status">Okur alanı yenileniyor…</p>;
   return (
     <main style={styles.page}>
       {!isFullscreen&&<BookRoom sample={!!sample} key={JSON.stringify([userId,bookSlug,!!sample])} {...{bookSlug,title,author,userId,relations}}/>}

@@ -19,10 +19,23 @@ export function firstApprovalExample(){
     publicationId:"deneme-yayin-01",selectionVersion:1,status:"published"});
 }
 
-export function renew(job,request,now){
-  if(job.revoked||job.status!=="active"||!job.jobId||!job.leaseId||
+// REVIEW_REQUIRED is an internal hold. Never send its reason or source records.
+function blocked(job){
+  return job.reviewRequired===true||job.status==="review"||job.status==="suspended"||
+    job.targets?.some(target=>job.heldTargets?.includes(target));
+}
+export function claimable(jobs){
+  return jobs.filter(job=>job.status==="queued"&&!job.revoked&&!blocked(job));
+}
+function verifyLease(job,request,now){
+  if(job.revoked||!job.jobId||!job.leaseId||
      request.jobId!==job.jobId||request.leaseId!==job.leaseId||
      !Number.isFinite(now)||!(Date.parse(job.expiresAt)>now))throw Error("STALE_LEASE");
+  if(blocked(job))throw Error("SELECTION_BLOCKED");
+  if(job.status!=="active")throw Error("STALE_LEASE");
+}
+export function renew(job,request,now){
+  verifyLease(job,request,now);
   job.expiresAt=new Date(Math.max(Date.parse(job.expiresAt),now+15*60000)).toISOString();
   return {jobId:job.jobId,leaseId:job.leaseId,expiresAt:job.expiresAt};
 }
@@ -67,4 +80,22 @@ export function verifyLocation(manifest,notice){
   const href=sectionLocation(manifest,notice);
   if(href!==notice.href)throw Error("LOCATION_MISMATCH");
   return href;
+}
+
+export async function checkDelivery(readJob,request,inspect,clock){
+  const before=readJob();
+  verifyLease(before,request,clock());
+  const targets=[...before.targets];
+  const selection=before.selectionId;
+  if(!selection||!targets.length||!isDeepStrictEqual(request.targets,targets)||
+     request.selectionId!==selection)throw Error("INVALID_DELIVERY");
+  await inspect();
+  const after=readJob();
+  verifyLease(after,request,clock());
+  if(after.selectionId!==selection||!isDeepStrictEqual(after.targets,targets))throw Error("SELECTION_BLOCKED");
+  return {status:"draft_ready",publish:false};
+}
+export function leaseFailure(error){
+  if(!["STALE_LEASE","SELECTION_BLOCKED"].includes(error?.message))throw error;
+  return {status:409,body:{code:error.message}};
 }

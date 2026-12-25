@@ -4,12 +4,15 @@ import {databaseKey} from "../../lib/previewKey.mjs";
 import {attachReplyPeople} from "../../lib/replyPeople.mjs";
 import {replyMediaEnabled} from "../../lib/replyMedia.mjs";
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
-import {visibleThread} from "../../lib/readerReplies.mjs";
+import {visibleThread,matchesReader} from "../../lib/readerReplies.mjs";
 import { createClient } from "@supabase/supabase-js";
 import {auth} from "@clerk/nextjs/server";
 
 export async function POST(req) {
   try {
+    const session=await auth();
+    if(process.env.VERCEL_ENV==="preview"&&!matchesReader(req.headers,session))return Response.json({ok:false,error:"Oturum değişti."},{status:409});
+    const {userId}=session;
     const { book_slug, edition } = await req.json();
 
     const supabase = createClient(
@@ -48,7 +51,7 @@ export async function POST(req) {
       .order("created_at", { ascending: false });
 
     if (error) {
-      return Response.json({ ok: false, error: error.message });
+      return Response.json({ ok: false, error: "Yanıtlar yüklenemedi." });
     }
 
     let threads=sourceThreads;
@@ -63,7 +66,7 @@ export async function POST(req) {
         for(const r of result.data)if(r.origin!==edition)hidden.add(r.contribution_id);
       }
     }
-    const {userId}=await auth();
+
     const visible=(threads||[]).filter(t=>!hidden.has(t.contribution_id)).map(t=>visibleThread(t,userId));
     if(!previewSealsOnly(process.env))await attachReplyAppeals(supabase,visible,userId);
     if(process.env.VERCEL_ENV==='preview'&&!previewSealsOnly(process.env)&&process.env.KEVSER_SUHUF==='enabled')await attachReplyPeople(supabase,visible,userId);
@@ -77,6 +80,6 @@ export async function POST(req) {
     },{headers:{"Cache-Control":"private, no-store"}});
 
   } catch (err) {
-    return Response.json({ ok: false, error: err.message });
+    return Response.json({ ok: false, error: "Yanıtlar yüklenemedi." });
   }
 }

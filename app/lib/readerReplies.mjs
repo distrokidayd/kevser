@@ -152,3 +152,11 @@ export function watchReaderReturn(win,doc,refresh){
     win.removeEventListener("pageshow",schedule);
   };
 }
+
+export function readerHeaders(userId,sessionId){
+ return userId&&sessionId?{"x-kevser-member":userId,"x-kevser-session":sessionId}:{};
+}
+export function matchesReader(headers,{userId,sessionId}){
+ if(!userId)return !headers.has("x-kevser-member")&&!headers.has("x-kevser-session");
+ return !!sessionId&&headers.get("x-kevser-member")===userId&&headers.get("x-kevser-session")===sessionId;
+}

@@ -910,3 +910,7 @@ bd51c11 önizlemesi hazır. Yanıt özeti, büyütülmüş yanıt ve dizideki de
 ## 21 Aralık 2026 · Görünür yanıtlarla sınırlı çeviri eşleştirmesi
 
 219e557 önizlemesi doğrulandı. Çevrimdışı örnekte yalnız etkin, görünür, farklı dildeki yazılı yanıt kimlikleri 75’li gruplar halinde işlendi. Dil değişince önceki çeviri temizleniyor. Bir grupta hata olursa özgün metin korunuyor. 410 test geçti. Gerçek veriye veya çeviri sağlayıcısına bağlanılmadı. Günlükte yeni ileti yok. Sırada kitap tartışma ekranında oturum değişirken kişiye özel yanıt, itiraz ve takip bilgilerinin temizlenmesini denetlemek var.
+
+## 25 Aralık 2026 · Okur oturumu ve Studio inceleme kararı
+
+20be3a2 önizlemesi doğrulandı. Oturum değiştiğinde tartışma ekranı önceki kartları kapatıyor. Önizlemede katkı ve yanıt sorguları hesap ile oturumu denetliyor, kimliği belirtilmeyen GET yalnız herkese açık katkıları döndürüyor. 412 test geçti. Ortak günlüğe K03 yanıtı eklendi. Çevrimdışı örnekte inceleme sebebi site içinde kaldı. İş henüz alınmadıysa listeden çıkarıldı. Geçerli ayırmada uzatma ve teslim 409 SELECTION_BLOCKED, eski ayırmada 409 STALE_LEASE döndü. Gerçek aktarım ve gerçek oturum kullanılmadı. Sonraki kontrol kitap sohbetinde oturum değişimi ve misafir adlarının gizlenmesi.

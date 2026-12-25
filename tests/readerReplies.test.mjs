@@ -82,3 +82,14 @@ test("Sayfaya dönüşte tek yenileme yapılır, ayrılınca bekleyen işlem ipt
  visible("visible");stop();restore();visible("visible");
  assert.equal(queue.size,0);assert.equal(calls,1);
 });
+
+import {readerHeaders,matchesReader} from "../app/lib/readerReplies.mjs";
+test("Okur alanında oturum değişirse önceki sekmeye özel yanıt verisi dönmez",()=>{
+ const headers=new Headers(readerHeaders("a","s1"));
+ assert.equal(matchesReader(headers,{userId:"a",sessionId:"s1"}),true);
+ for(const other of [{userId:"a",sessionId:"s2"},{userId:"b",sessionId:"s1"},{}, {userId:"a"}])
+   assert.equal(matchesReader(headers,other),false);
+ const guest=new Headers(readerHeaders(null,null));
+ assert.equal(matchesReader(guest,{}),true);
+ assert.equal(matchesReader(guest,{userId:"a",sessionId:"s1"}),false);
+});

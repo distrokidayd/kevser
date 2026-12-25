@@ -240,3 +240,25 @@ test("Site onayındaki geçmişte kayıp, çakışma ve sonradan verilmiş seçi
  }
  assert.equal(JSON.stringify(clearance.checkpoint).includes("paragraphs"),false);
 });
+
+import {claimable,checkDelivery,leaseFailure} from "../scripts/studioDelivery.mjs";
+test("Eksik geçmiş iç incelemede kalır, ayrılmış iş incelemeye girerse iki hedef de durur",async()=>{
+ const now=Date.parse("2026-12-25T22:00:00Z");
+ const base={jobId:"j",selectionId:"deneme-002-yeni",leaseId:"l",targets:["kevser","kobo"],status:"queued",
+   expiresAt:"2026-12-25T22:05:00Z"};
+ const held={...base,reviewRequired:true};
+ assert.deepEqual(claimable([held,{...base,heldTargets:["kobo"]},base]),[base]);
+ const err=e=>{assert.deepEqual(leaseFailure(e),{status:409,body:{code:"SELECTION_BLOCKED"}});return true};
+ const job={...held,status:"active"};
+ assert.throws(()=>renew(job,base,now),err);
+ assert.equal(job.expiresAt,base.expiresAt);
+ assert.throws(()=>renew(job,{...base,leaseId:"old"},now),/STALE_LEASE/);
+ const run=fn=>checkDelivery(()=>job,base,fn,()=>now);
+ await assert.rejects(run(()=>assert.fail()),err);
+ job.reviewRequired=false;
+ await assert.rejects(run(()=>{job.heldTargets=["kobo"]}),err);
+ job.heldTargets=[];
+ await assert.rejects(run(()=>{job.reviewRequired=true}),err);
+ job.reviewRequired=false;
+ assert.deepEqual(await run(()=>{}),{status:"draft_ready",publish:false});
+});

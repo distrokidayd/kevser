@@ -1,3 +1,4 @@
+import {matchesReader} from "../../lib/readerReplies.mjs";
 import {editionRows} from "../../lib/readerMedia.mjs";
 import {centralProfiles,publicHandles} from "../../lib/readerSuhuf.mjs";
 import {sectionForEdition} from "../../lib/writtenDrafts.mjs";
@@ -12,10 +13,14 @@ export async function GET(request) {
 
 export async function POST(request) {
   const body = await request.json().catch(() => null);
-  return listComments(body?.book_slug,body?.edition);
+  return listComments(body?.book_slug,body?.edition,request.headers);
 }
 
-async function listComments(slug,edition) {
+async function listComments(slug,edition,headers) {
+  const session=await auth();
+  const preview=process.env.VERCEL_ENV==="preview";
+  if(preview&&headers&&!matchesReader(headers,session))return Response.json({ok:false,error:"Oturum değişti."},{status:409});
+  const userId=preview&&!headers?null:session.userId;
   if (typeof slug !== "string" || !slug.trim()) {
     return Response.json({ok:false,error:"Kitap belirtilmedi."},{status:400});
   }
@@ -30,7 +35,7 @@ async function listComments(slug,edition) {
     rows.push(...data);
     if(data.length<pageSize)break;
   }
-  const {userId}=await auth();
+
   let visible=visibleContributions(rows,userId);
   if(process.env.KEVSER_WRITTEN_V2==="enabled"){
     try{visible=await editionRows(db,visible,edition)}
