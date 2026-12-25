@@ -1,3 +1,4 @@
+import {mediaScope,ownsScope} from "../../lib/suhufMediaScope.mjs";
 import {matchesReader} from "../../lib/readerReplies.mjs";
 import {profileWorks} from "../../lib/editionMembers.mjs";
 import catalog from "../../lib/klasikler.json";
@@ -22,8 +23,8 @@ export async function GET(req){
    if(!slots.includes(asset))return unavailable();
    const lookup=db.from("suhuf_pages").select(asset);
    if(handle===null){
-     const {userId}=await auth();
-     if(!userId)return unavailable();
+     const {userId,sessionId}=await auth();
+     if(!ownsScope(params,{userId,sessionId}))return unavailable();
      lookup.eq("member",userId);
    }else lookup.eq("handle",handle).eq("visible",true);
    const {data}=await lookup.maybeSingle();
@@ -53,7 +54,7 @@ export async function GET(req){
    try{works=await profileWorks(db,catalog,{owner:userId})}
    catch{return json({},503)}
  }
- return json({viewer:userId,page:p?{handle:p.handle,font:p.font,motion:p.motion,tint:p.tint,avatar:!!p.avatar,cover:!!p.cover,wallpaper:!!p.wallpaper,name:p.display_name,theme:p.theme,two:p.two_columns,tabs:p.tabs,hidden:p.hidden,bio:p.bio,visible:p.visible,revision:p.revision}:null,items:[...imports.data,...posts.data,...items.data,...works]});
+ return json({viewer:userId,scope:mediaScope({userId,sessionId}),page:p?{handle:p.handle,font:p.font,motion:p.motion,tint:p.tint,avatar:!!p.avatar,cover:!!p.cover,wallpaper:!!p.wallpaper,name:p.display_name,theme:p.theme,two:p.two_columns,tabs:p.tabs,hidden:p.hidden,bio:p.bio,visible:p.visible,revision:p.revision}:null,items:[...imports.data,...posts.data,...items.data,...works]});
 }
 export async function POST(req){
  if(!enabled()||req.headers.get("origin")!==new URL(req.url).origin)return json({},403);

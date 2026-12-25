@@ -930,3 +930,7 @@ bd51c11 önizlemesi hazır. Yanıt özeti, büyütülmüş yanıt ve dizideki de
 ## 26 Aralık 2026 · Suhuf profil ve kaynak oturumu
 
 c4a8b1b8 önizlemesi hazır. Özel profil bilgileri, profil düzenleme ve kaynak yönetimi isteklerinde üye ve oturum birlikte denetleniyor. Hesap değişirse veya aynı üye tekrar giriş yaparsa eski sekmenin isteği 409 ile duruyor. Herkese açık profil, görsel erişimi ve dış kaynak kabul yolu değişmedi. 418 test geçti. Gerçek hesap veya dış bağlantı kullanılmadı. Studio iki hedefli çevrimdışı makbuz tekrarını doğruladı. Günlük t.0 / 44193 / 2026-12-25T23:20:57.176Z. Sırada oturum değişiminde kişisel görsel ve medya isteklerinin denetimi var.
+
+## 26 Aralık 2026 · Suhuf görselleri ve gönderi medyası
+
+711bd797 önizlemesi doğrulandı. Profil sahibi için avatar, kapak, arka plan ve gönderi eki istekleri sayfanın açıldığı oturumla eşleştiriliyor. Açık profilin medya sorgusunda oturum açmış sahibin özel görüntüleme hakkı kullanılmıyor. Önceden verilmiş geçici dosya bağlantılarının 90/120 saniyelik ömrü değişmedi. 420 test geçti. Yalnız yapay oturum kullanıldı. Ortak günlük değişmedi. Sonraki iş, Suhuf sayfasında gizlenen veya yayından kaldırılan gönderilerin alıntı ve paylaşım önizlemelerini denetlemek.

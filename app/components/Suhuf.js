@@ -41,6 +41,7 @@ function Profile({handle,userId,sessionId}){
  const [tab,choose]=useState(null),[offline,trial]=useState(false),[busy,lock]=useState(false);
  const [pictures,put]=useState({}),[urls,show]=useState({}),[paused,pause]=useState(false);
  const [visitor,preview]=useState(false),[entry,write]=useState(null);
+ const [scope,setScope]=useState(null);
  const [destination,jump]=useState(null);
  const edit=!handle&&!visitor;
  useEffect(()=>{
@@ -58,6 +59,7 @@ function Profile({handle,userId,sessionId}){
        if(!handle&&!d.offline&&d.viewer!==userId)throw Error("Oturum değişti. Sayfayı yenileyin.");
        if(handle)tell("");
        trial(!!d.offline);
+       setScope(handle?null:d.scope);
        set(handle?d:{...initial,...d.page,items:d.items||[]});
      }
    }).catch(e=>{if(!signal.aborted){if(handle)set(null);tell(e.message)}});
@@ -84,7 +86,7 @@ function Profile({handle,userId,sessionId}){
  function update(change){set(prev=>({...prev,...change}));tell("")}
  function src(slot){
    if(!page[slot])return null;
-   return urls[slot]||("/api/suhuf?asset="+slot+"&v="+page.revision+(handle?"&handle="+encodeURIComponent(handle):""));
+   return urls[slot]||("/api/suhuf?asset="+slot+"&v="+page.revision+(handle?"&handle="+encodeURIComponent(handle):"&scope="+encodeURIComponent(scope)));
  }
  async function picture(slot,file){
    if(!file){
@@ -170,13 +172,13 @@ function Profile({handle,userId,sessionId}){
      <button disabled={busy||(!offline&&!page.revision)} onClick={()=>write({section:"posts",key:"p-"+crypto.randomUUID(),kind:"note",title:"",body:"",source:"",pinned:false,published:false,revision:0})}>＋ Gönderi oluştur</button>
      {!offline&&!page.revision&&<small> Önce sayfa ayarlarınızı kaydedin.</small>}
    </div>}
-   {entry&&<SuhufComposer sessionId={sessionId} userId={userId} entry={entry} offline={offline} cancel={()=>write(null)} done={saved=>{
+   {entry&&<SuhufComposer scope={scope} sessionId={sessionId} userId={userId} entry={entry} offline={offline} cancel={()=>write(null)} done={saved=>{
      update({items:[saved,...page.items.filter(i=>i.key!==saved.key)]});write(null);expand(true);
    }}/>}
    <div className={s.feed} data-two={page.two}>
     {(all?items:items.slice(0,6)).map(i=><article key={i.section+"-"+i.key} id={i.section+"-"+i.key}>
      <small>{i.pinned?"★ Sabit · ":""}{(i.section==="posts"||i.network)&&!i.published?"Taslak · ":""}{kinds[i.kind]||tabs[i.section]} {i.added&&" · "+new Date(i.added).toLocaleDateString("tr-TR")}</small>
-     <h2 dir="auto">{i.title}</h2><SuhufMedia item={i}/>{i.kind==="quote"?<blockquote dir="auto">{i.body}</blockquote>:<p dir="auto">{i.body}</p>}
+     <h2 dir="auto">{i.title}</h2><SuhufMedia scope={scope} item={i}/>{i.kind==="quote"?<blockquote dir="auto">{i.body}</blockquote>:<p dir="auto">{i.body}</p>}
      {i.section==="works"&&i.editions?.map(e=><p key={e.id+e.role}>
        <a href={workUrl("tr",e.work,e.language,e.id)}>{e.role} · {languageNames[e.language]||e.language} · Kitap sayfasına git →</a>
      </p>)}

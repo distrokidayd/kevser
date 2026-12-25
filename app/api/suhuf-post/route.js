@@ -1,3 +1,4 @@
+import {ownsScope} from "../../lib/suhufMediaScope.mjs";
 import {matchesReader} from "../../lib/readerReplies.mjs";
 import {randomUUID} from "node:crypto";
 import {matches} from "../../lib/publishMedia.mjs";
@@ -10,11 +11,17 @@ import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 import {postInput,currentQuote} from "../../lib/suhufPosts.mjs";
 
 export async function GET(req){
- const id=new URL(req.url).searchParams.get("id");
+ const params=new URL(req.url).searchParams,id=params.get("id");
  const unavailable=()=>new Response(null,{status:404,headers:{"Cache-Control":"private, no-store"}});
  if(process.env.VERCEL_ENV!=="preview"||previewSealsOnly(process.env)||process.env.KEVSER_SUHUF!=="enabled"||!validId(id))return unavailable();
+ let viewer=null;
+ if(params.has("scope")){
+   const session=await auth();
+   if(!ownsScope(params,session))return unavailable();
+   viewer=session.userId;
+ }
  const db=classicDb();
- const {data,error}=await db.rpc("suhuf_attachment",{p_post:id,p_viewer:(await auth()).userId||null});
+ const {data,error}=await db.rpc("suhuf_attachment",{p_post:id,p_viewer:viewer});
  if(error||!validId(data))return unavailable();
  const signed=await db.storage.from(mediaBucket).createSignedUrl(data,120);
  if(!signed.data?.signedUrl)return unavailable();

@@ -5,7 +5,7 @@ import {kinds,postInput,independentDraft} from "../lib/suhufPosts.mjs";
 import SuhufMedia from "./SuhufMedia";
 import {accepted,mediaKind} from "../lib/localMedia.mjs";
 import s from "./suhuf.module.css";
-export default function SuhufComposer({userId,sessionId,entry,offline,done,cancel}){
+export default function SuhufComposer({scope,userId,sessionId,entry,offline,done,cancel}){
  const [draft,set]=useState(entry);
  const [busy,lock]=useState(false),[error,warn]=useState("");
  const update=change=>{set(prev=>({...prev,...change}));warn("")};
@@ -44,7 +44,7 @@ export default function SuhufComposer({userId,sessionId,entry,offline,done,cance
         update({media:kind,localFile:file,removeMedia:false});
       }}/>
     </label>
-    <SuhufMedia item={draft}/>
+    <SuhufMedia scope={scope} item={draft}/>
     {draft.media&&<button onClick={()=>update({localFile:null,media:null,removeMedia:true})}>Medyayı kaldır</button>}
     <label>Başlık<input value={draft.title} onChange={e=>update({title:e.target.value})}/></label>
     <label>{draft.kind==="quote"?"Alıntı":"Metin"}<textarea dir="auto" rows={8} value={draft.body} onChange={e=>update({body:e.target.value})}/></label>

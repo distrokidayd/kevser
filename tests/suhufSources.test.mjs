@@ -64,3 +64,30 @@ for(const route of ["suhuf","suhuf-import"]){
   else assert.equal((await handlers.POST({...req,headers:new Headers()})).status,403);
  });
 }
+
+import {mediaScope,ownsScope} from "../app/lib/suhufMediaScope.mjs";
+test("Private Suhuf images and attachments require the same authenticated session",()=>{
+ const owner={userId:"writer",sessionId:"example-session"};
+ const params=new URLSearchParams({scope:mediaScope(owner)});
+ assert.equal(ownsScope(params,owner),true);
+ assert.equal(ownsScope(params,{...owner,sessionId:"renewed"}),false);
+ assert.equal(ownsScope(params,{...owner,userId:"second"}),false);
+ assert.equal(ownsScope(params,{}),false);
+ assert.equal(ownsScope(new URLSearchParams(),owner),false);
+ assert.equal(ownsScope(new URLSearchParams(),{}),false);
+ assert.ok(!params.toString().includes(owner.sessionId));
+});
+
+test("Public post media never borrows the signed-in owner's privileges",async()=>{
+ const src=readFileSync(new URL("../app/api/suhuf-post/route.js",import.meta.url),"utf8")
+   .replace(/^import .*$/gm,"").replaceAll("export async function","async function");
+ const owner={userId:"writer",sessionId:"example-session"},seen=[];
+ const db={rpc:async(_,args)=>{seen.push(args.p_viewer);return {error:true}}};
+ const get=Function("auth","ownsScope","classicDb","previewSealsOnly","validId","process",src+"\nreturn GET")(
+  async()=>owner,ownsScope,()=>db,()=>false,()=>true,{env:{VERCEL_ENV:"preview",KEVSER_SUHUF:"enabled"}});
+ const url="https://preview.invalid/api/suhuf-post?id=example";
+ await get({url});
+ assert.equal((await get({url:url+"&scope=stale"})).status,404);
+ await get({url:url+"&scope="+mediaScope(owner)});
+ assert.deepEqual(seen,[null,"writer"]);
+});
