@@ -110,3 +110,12 @@ test("Sohbet hesabı aynı olsa da eski oturum ve misafir isteği adları açama
  assert.equal(guest.viewer,null);
  assert.equal("member" in guest.items[0]||"handle" in guest.items[0],false);
 });
+
+test("Puan düşerse açık etkinlik taslağı bekler, yanıt hakkı etkilenmez",()=>{
+ const warnings=[400,399,null,0,401].map(score=>roomScoreWarning("event",score,true));
+ assert.equal(warnings[0],"");
+ for(const warning of warnings.slice(1,-1))assert.match(warning,/Taslağınız bu pencerede/);
+ assert.equal(warnings.at(-1),"");
+ assert.equal(roomScoreWarning("answer",0,true),"");
+ assert.doesNotMatch(roomScoreWarning("event",0,false),/Taslağınız/);
+});

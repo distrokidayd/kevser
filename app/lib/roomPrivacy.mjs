@@ -16,10 +16,11 @@ export function roomSessionMatches(data,member){
  return !data.signed||!!member&&data.viewer===member;
 }
 
-export function roomScoreWarning(kind,score){
+export function roomScoreWarning(kind,score,hasDraft=false){
  if(kind!=="event")return "";
- if(!Number.isSafeInteger(score))return "Profil puanı doğrulanamadı. Etkinlik için en az 400 profil puanı gerekiyor.";
- return score>=400?"":"Etkinlik oluşturmak için en az 400 profil puanı gerekiyor. Puanınız "+score+". Eksik puan "+(400-score)+". Etkinliklere yanıt verebilirsiniz.";
+ const kept=hasDraft?" Taslağınız bu pencerede duruyor. Puanınız yeterli olduğunda kendiniz gönderebilirsiniz.":"";
+ if(!Number.isSafeInteger(score))return "Profil puanı doğrulanamadı. Etkinlik için en az 400 profil puanı gerekiyor."+kept;
+ return score>=400?"":"Etkinlik oluşturmak için en az 400 profil puanı gerekiyor. Puanınız "+score+". Eksik puan "+(400-score)+". Etkinliklere yanıt verebilirsiniz."+kept;
 }
 
 // Only the clicked name should initiate a relationship lookup.

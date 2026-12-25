@@ -918,3 +918,7 @@ bd51c11 önizlemesi hazır. Yanıt özeti, büyütülmüş yanıt ve dizideki de
 ## 25 Aralık 2026 · Kitap sohbetinde oturum ayrımı
 
 Önceki a1398f3 önizlemesi doğrulandı. Sohbet ve etkinlik listesi, profil bağlantısı doğrulaması ve gönderim için tarayıcıdaki üye ve oturum sunucudakiyle eşleştiriliyor. Aynı kullanıcı yeniden giriş yapsa bile eski sohbet penceresi kapanıyor. Misafir akışında adlar ***, üye kimliği ve profil bağlantısı yok. 413 test geçti. Gerçek mesaj gönderilmedi. Ortak günlük değişmedi. Sonraki kontrol etkinlik katılımında profil puanı değişirse açık form ve yanıtların davranışı.
+
+## 26 Aralık 2026 · Etkinlik taslağı ve K03 teslim makbuzu
+
+198088c önizlemesi doğrulandı. Etkinlik formu açıkken puan 400 altına düşerse taslağın pencerede kaldığı açıklanıyor. Puan yeterli olduğunda gönderim kullanıcıya ait. Sıfır puanda yanıta izin veriliyor. Studio’ya aynı işin iki hedefli teslimi için ilk ve tekrar makbuz örneği iletildi. Geçerli yeni ayırmada kayıt çoğaltılmıyor. Deneme yalnız bellekte yapıldı, gerçek dosya ve dış bağlantı kullanılmadı. 415 test geçti. Sonraki iş yerel makbuzların yeniden başlatma sonrasında aynı kalmasını ve yanlış kapsama taşınmamasını sınamak.

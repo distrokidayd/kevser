@@ -1,3 +1,4 @@
+import {createHash} from "node:crypto";
 // Offline only. Site-owned fixtures stand in for locked records, never remote input.
 import {isDeepStrictEqual} from "node:util";
 import {example} from "./studioExample.mjs";
@@ -98,4 +99,45 @@ export async function checkDelivery(readJob,request,inspect,clock){
 export function leaseFailure(error){
   if(!["STALE_LEASE","SELECTION_BLOCKED"].includes(error?.message))throw error;
   return {status:409,body:{code:error.message}};
+}
+
+// Synthetic receipts. The inspector resolves fileRef locally and returns checked bytes.
+// No transport, persistent records or publication in this example.
+export function receiptInbox(){
+ const accepted=new Map();
+ return async function deliver(readJob,input,inspect,clock){
+   const request=structuredClone(input),job=structuredClone(readJob());
+   const conflict=()=>({status:409,body:{code:"RESULT_CONFLICT"}});
+   try{
+     verifyLease(job,request,clock());
+     const {publisherId,workId,translationId,editionId,selectionVersion,language,approvalId,selectionId:eventId,jobId}=job;
+     if(![publisherId,workId,translationId,editionId,language,approvalId,eventId].every(v=>typeof v==="string"&&v.trim())||
+        !Number.isSafeInteger(selectionVersion)||selectionVersion<1||request.status!=="draft_ready"||
+        request.eventId!==eventId||request.editionId!==editionId||request.selectionVersion!==selectionVersion||
+        !Array.isArray(request.outputs)||!Array.isArray(job.targets)||!job.targets.length||
+        new Set(job.targets).size!==job.targets.length||request.outputs.length!==job.targets.length)return conflict();
+     const outputs=[];
+     for(const target of [...job.targets].sort()){
+       const matches=request.outputs.filter(r=>r?.target===target);
+       if(matches.length!==1)return conflict();
+       const out=matches[0];
+       if(out.language!==language||typeof out.fileRef!=="string"||!out.fileRef.trim()||
+          typeof out.sha256!=="string"||!/^[a-f0-9]{64}$/.test(out.sha256))return conflict();
+       const bytes=await inspect(out.fileRef,target);
+       if(!(bytes instanceof Uint8Array)||!bytes.length||createHash("sha256").update(bytes).digest("hex")!==out.sha256)
+         return {status:400,body:{code:"INVALID_OUTPUT"}};
+       outputs.push({target,language,sha256:out.sha256});
+     }
+     const current=readJob();
+     verifyLease(current,request,clock());
+     if(!["publisherId","workId","translationId","editionId","selectionVersion","language","approvalId","selectionId","targets"]
+       .every(k=>isDeepStrictEqual(current[k],job[k])))throw Error("SELECTION_BLOCKED");
+     const key=JSON.stringify([publisherId,workId,translationId,jobId]);
+     const receipt={jobId,eventId,editionId,selectionVersion,approvalId,status:"draft_ready",outputs};
+     const previous=accepted.get(key);
+     if(previous&&!isDeepStrictEqual(previous.receipt,receipt))return conflict();
+     if(!previous)accepted.set(key,{receiptId:"makbuz-"+String(accepted.size+1).padStart(3,"0"),receipt});
+     return {status:200,body:{receiptId:accepted.get(key).receiptId,...structuredClone(receipt),replayed:!!previous}};
+   }catch(error){return leaseFailure(error)}
+ };
 }

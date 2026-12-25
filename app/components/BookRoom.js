@@ -196,7 +196,7 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
    finally{sending.current=false;lock(false)}
  }
  const current=visibleRoom(feed,query,userId,open&&visible);
- const scoreWarning=roomScoreWarning(kind,current?.score);
+ const scoreWarning=roomScoreWarning(kind,current?.score,drafts.has(draftKey));
  useLayoutEffect(()=>{
    if(!open||!current)return;
    const saved=bookmark.current;

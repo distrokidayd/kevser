@@ -262,3 +262,38 @@ test("Eksik geçmiş iç incelemede kalır, ayrılmış iş incelemeye girerse i
  job.reviewRequired=false;
  assert.deepEqual(await run(()=>{}),{status:"draft_ready",publish:false});
 });
+
+import {receiptInbox} from "../scripts/studioDelivery.mjs";
+import {createHash} from "node:crypto";
+test("K03 · Kayıp makbuz yeni ayırmada aynı teslimi doğrular, hedef ve özeti değişemez",async()=>{
+ const inbox=receiptInbox(),clock=()=>Date.parse("2026-12-25T23:00:00Z");
+ const job={publisherId:"yayin-01",workId:"eser-01",translationId:"ceviri-tr-01",jobId:"is-004",
+   selectionId:"deneme-002-yeni",editionId:"baski-02",selectionVersion:4,approvalId:"onay-02-yeni",
+   language:"tr",leaseId:"l1",status:"active",expiresAt:"2026-12-25T23:15:00Z",targets:["kevser","kobo"]};
+ const bytes={kevser:Buffer.from("abc"),kobo:Buffer.from("hello")};
+ const make=()=>({jobId:job.jobId,eventId:job.selectionId,editionId:job.editionId,selectionVersion:4,
+   leaseId:job.leaseId,status:"draft_ready",outputs:job.targets.map(target=>({target,language:"tr",
+   fileRef:job.leaseId+"-"+target,sha256:createHash("sha256").update(bytes[target]).digest("hex")}))});
+ const send=(input,inspect=(_,target)=>bytes[target])=>inbox(()=>job,input,inspect,clock);
+ const first=make();
+ const [one,two]=await Promise.all([send(first),send(first)]);
+ assert.equal(one.status,200);
+ assert.equal(one.body.receiptId,"makbuz-001");
+ assert.equal(one.body.replayed,false);
+ assert.deepEqual(two.body,{...one.body,replayed:true});
+ job.leaseId="l2";
+ assert.equal((await send(first)).body.code,"STALE_LEASE");
+ const again=make();
+ again.outputs.reverse();
+ assert.deepEqual(await send(again),two);
+ assert.equal((await send(again,()=>Buffer.from("wrong"))).body.code,"INVALID_OUTPUT");
+ for(const patch of [{eventId:"different"},{editionId:"different"},{selectionVersion:3},
+   {outputs:again.outputs.slice(1)},{outputs:[again.outputs[0],again.outputs[0]]}])
+   assert.equal((await send({...again,...patch})).body.code,"RESULT_CONFLICT");
+ job.approvalId="other";
+ assert.equal((await send(again)).body.code,"RESULT_CONFLICT");
+ job.approvalId="onay-02-yeni";
+ bytes.kobo=Buffer.from("changed");
+ assert.equal((await send(make())).body.code,"RESULT_CONFLICT");
+ assert.equal((await send(make(),(_,target)=>{job.reviewRequired=true;return bytes[target]})).body.code,"SELECTION_BLOCKED");
+});
