@@ -315,7 +315,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
     const response=await fetch("/api/report-content", {
       method: "POST",
       headers: {
-          "x-kevser-member":userId,
+          ...readerHeaders(userId,sessionId),
         "Content-Type": "application/json",
       },
       body: JSON.stringify({...payload,requestId:reportRequests.current.get(key)}),
@@ -346,7 +346,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
       const res = await fetch("/api/create-appeal", {
         method: "POST",
         headers: {
-          "x-kevser-member":userId,
+          ...readerHeaders(userId,sessionId),
           "Content-Type": "application/json",
         },
         body: JSON.stringify({

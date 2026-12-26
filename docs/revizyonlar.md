@@ -1250,3 +1250,7 @@ f1147bc0 önizlemesi doğrulandı. Öneri formu hesap veya oturum değişince se
 ## 26 Aralık 2026 · Oy ve silme onayında hesap değişimi
 
 474cd2cb korumalı önizlemesi doğrulandı. Ana katkı ve yanıt oylaması ile silme onayı artık oturum değiştiğinde sıfırlanıyor. Sunucu üye veya oturum eşleşmiyorsa istek gövdesini okumadan işlemi reddediyor. Örnek oylama ayrı çalışmaya devam ediyor. 494 birim testi ile replyVote ve previewDatabase çevrimdışı denemeleri geçti. Ortak günlükte değişiklik yok. Sırada şikâyet ve itiraz işlemlerinde oturum değişimi denetimi var.
+
+## 26 Aralık 2026 · Şikâyet ve itiraz oturumları
+
+6a7304e0 korumalı önizlemesi doğrulandı. Şikâyet ve itiraz gönderimi, inceleme listesi, yayıncı oyu ve yöneticinin itiraz kararı artık hem hesap hem oturum eşleşmesi gerektiriyor. Aynı üye tekrar giriş yaptığında eski inceleme formu ve seçili karar taşınmıyor. Beş işlemde eski oturum ve eksik başlık örnekleri reddedildi. 499 birim testi ve iki çevrimdışı yayıncı denemesi geçti. Ortak günlük değişmedi. Sırada inceleme ekranındaki görsel, ses ve video erişimi için aynı oturum kontrolü var.

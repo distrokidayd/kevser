@@ -1,14 +1,15 @@
 import {databaseKey} from "../../lib/previewKey.mjs";
 import { createClient } from "@supabase/supabase-js";
 import {validReviewTarget,sameComplaint} from "../../lib/appealWindow.mjs";
-import {sameReviewMember} from "../../lib/reportReview.mjs";
+import {matchesReader} from "../../lib/readerReplies.mjs";
 import { auth } from "@clerk/nextjs/server";
 
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 export async function POST(req){
   if(previewSealsOnly(process.env))return Response.json({ok:false,success:false,error:"Ortak önizlemede kayıt değiştirilemez."},{status:409});
   try {
-    const {userId}=await auth();
+    const session=await auth();
+    const {userId}=session;
 
     if (!userId) {
       return Response.json(
@@ -17,7 +18,7 @@ export async function POST(req){
       );
     }
 
-    if(!sameReviewMember(req,userId))return Response.json({ok:false,error:"Oturum değişti. Sayfayı yenileyin."},{status:409});
+    if(!matchesReader(req.headers,session))return Response.json({ok:false,error:"Oturum değişti. Sayfayı yenileyin."},{status:409});
     const { contribution_id, reply_id, reason, requestId } = await req.json().catch(()=>null)||{};
 
     if (!validReviewTarget(requestId,null)||!validReviewTarget(contribution_id,reply_id)||(reason!=null&&typeof reason!=="string")) {

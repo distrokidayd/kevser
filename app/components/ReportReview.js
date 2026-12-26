@@ -1,4 +1,5 @@
 "use client";
+import {readerHeaders} from "../lib/readerReplies.mjs";
 import {useAuth} from "@clerk/nextjs";
 import {useEffect,useState} from "react";
 import ReaderMedia from "./ReaderMedia";
@@ -6,8 +7,8 @@ import ReaderMedia from "./ReaderMedia";
 import {reviewList,publisherQueue} from "../lib/reportReview.mjs";
 
 export default function ReportReview({expanded=false,appealsOnly=false,publisherView=false}){
-  const {userId,isLoaded}=useAuth();
-  return isLoaded&&userId?<MemberReview key={JSON.stringify([userId,appealsOnly])} userId={userId} expanded={expanded} publisherView={publisherView} appealsOnly={appealsOnly}/>:null;
+  const {userId,sessionId,isLoaded}=useAuth();
+  return isLoaded&&userId&&sessionId?<MemberReview sessionId={sessionId} key={JSON.stringify([userId,sessionId,appealsOnly])} userId={userId} expanded={expanded} publisherView={publisherView} appealsOnly={appealsOnly}/>:null;
 }
 function ReviewPanel({children}){
   const [visible,setVisible]=useState(false);
@@ -16,7 +17,7 @@ function ReviewPanel({children}){
   </details>;
 }
 
-function MemberReview({userId,expanded,appealsOnly,publisherView}){
+function MemberReview({userId,sessionId,expanded,appealsOnly,publisherView}){
   const [scope,setScope]=useState("all");
   const [open,setOpen]=useState(expanded);
   const [snapshot,setSnapshot]=useState(null);
@@ -29,7 +30,7 @@ function MemberReview({userId,expanded,appealsOnly,publisherView}){
     setBusy(true);
     tell("");
     try{
-      const response=await fetch(choice.appealId?"/api/admin/resolve-appeal":"/api/vote-report",{method:"POST",headers:{"x-kevser-member":userId,"Content-Type":"application/json"},body:JSON.stringify(choice)});
+      const response=await fetch(choice.appealId?"/api/admin/resolve-appeal":"/api/vote-report",{method:"POST",headers:{...readerHeaders(userId,sessionId),"Content-Type":"application/json"},body:JSON.stringify(choice)});
       const data=await response.json();
       if(choice.appealId){
         tell(data.success?(data.status==="accepted"?"İtiraz kabul edildi. Katkı yeniden görünür.":"İtiraz reddedildi. Katkı askıda kaldı."):data.error);
@@ -42,7 +43,7 @@ function MemberReview({userId,expanded,appealsOnly,publisherView}){
   useEffect(()=>{
     if(!userId||!open)return;
     const controller=new AbortController();
-    fetch("/api/get-reports",{cache:"no-store",headers:{"x-kevser-member":userId},signal:controller.signal}).then(async res=>{
+    fetch("/api/get-reports",{cache:"no-store",headers:{...readerHeaders(userId,sessionId)},signal:controller.signal}).then(async res=>{
       if([401,403].includes(res.status)){
         if(!controller.signal.aborted)setSnapshot({userId,revision,denied:true});
         return;
@@ -52,7 +53,7 @@ function MemberReview({userId,expanded,appealsOnly,publisherView}){
       if(!controller.signal.aborted)setSnapshot({userId,revision,reports:reviewList(reports,appealsOnly),canResolve});
     }).catch(()=>{if(!controller.signal.aborted)setSnapshot({userId,revision,error:true})});
     return ()=>controller.abort();
-  },[userId,revision,open,appealsOnly]);
+  },[userId,sessionId,revision,open,appealsOnly]);
   const loading=snapshot?.revision!==revision;
   const rows=publisherQueue(snapshot?.reports||[],publisherView?scope:"all");
   return <details open={open} onToggle={e=>{

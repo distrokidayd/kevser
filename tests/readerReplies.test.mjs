@@ -148,3 +148,19 @@ test("Arşiv penceresi eski yanıtı saklamaz, silinen ve askıdaki diziler gün
  assert.doesNotMatch(JSON.stringify(removed),/eski/);
  assert.equal(currentReaderView(snapshot,[],[]).missing,true);
 });
+
+for(const route of ["report-content","create-appeal","get-reports","vote-report","admin/resolve-appeal"]){
+ test(route+" rejects a previous session before loading the review or reading a decision",async()=>{
+   const src=readFileSync(new URL("../app/api/"+route+"/route.js",import.meta.url),"utf8")
+     .replace(/^import .*$/gm,"").replaceAll("export async function","async function");
+   const active={userId:"member",sessionId:"new"};
+   const send=Function("auth","previewSealsOnly","matchesReader","process",
+     src+"\nreturn "+(route==="get-reports"?"GET":"POST"))(async()=>active,()=>false,matchesReader,{env:{ADMIN_USER_ID:"member"}});
+   let reads=0;
+   for(const headers of [{},{"x-kevser-member":"member"},readerHeaders("member","old"),readerHeaders("other","new")]){
+     const result=await send({headers:new Headers(headers),json:async()=>{reads++;return {}}});
+     assert.equal(result.status,409);
+   }
+   assert.equal(reads,0);
+ });
+}

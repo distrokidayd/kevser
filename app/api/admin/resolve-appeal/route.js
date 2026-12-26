@@ -1,4 +1,4 @@
-import {sameReviewMember} from "../../../lib/reportReview.mjs";
+import {matchesReader} from "../../../lib/readerReplies.mjs";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../../lib/classicServer";
 
@@ -6,9 +6,10 @@ const fail=(status,error)=>Response.json({success:false,error},{status});
 import {previewSealsOnly} from "../../../lib/sealPreview.mjs";
 export async function POST(req){
   if(previewSealsOnly(process.env))return Response.json({ok:false,success:false,error:"Ortak önizlemede kayıt değiştirilemez."},{status:409});
-  const {userId}=await auth();
+  const session=await auth();
+  const {userId}=session;
   if(!userId || userId!==process.env.ADMIN_USER_ID)return fail(403,"Yönetici erişimi gerekli.");
-  if(!sameReviewMember(req,userId))return fail(409,"Oturum değişti. Sayfayı yenileyin.");
+  if(!matchesReader(req.headers,session))return fail(409,"Oturum değişti. Sayfayı yenileyin.");
   if(process.env.KEVSER_PUBLISHER_REVIEW!=="enabled")return fail(503,"Karar kaydı henüz etkinleştirilmedi.");
   const body=await req.json().catch(()=>null);
   if(typeof body?.appealId!=="string" || !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(body.appealId)
