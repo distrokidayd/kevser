@@ -29,5 +29,6 @@ export default function useClassicLibrary(){
    try{changeTrial(sessionStorage,id,edition,add);refresh(n=>n+1)}
    catch{setSnapshot(s=>({...s,storageError:true}))}
  }
- return {items,trial,select,prices:current?.prices,storageError:trial&&current.storageError,error:!!current?.error,loading:!isLoaded||!!id&&!current,statuses:Object.fromEntries(items.map(i=>[i.edition_id,i.status])),reload:()=>refresh(n=>n+1)};
+ const unavailable=new Set(items.filter(row=>row.unavailable).map(row=>row.edition_id));
+ return {items,trial,select,unavailable,prices:current?.prices,storageError:trial&&current.storageError,error:!!current?.error,loading:!isLoaded||!!id&&!current,statuses:Object.fromEntries(items.map(i=>[i.edition_id,i.status])),reload:()=>refresh(n=>n+1)};
 }

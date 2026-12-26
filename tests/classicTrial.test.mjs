@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {changeTrial,mergeTrial,trialIds,classicShelves,shelfPrices,stalePrice} from "../app/lib/classicTrial.mjs";
+import {classicOffer,changeTrial,mergeTrial,trialIds,classicShelves,shelfPrices,stalePrice} from "../app/lib/classicTrial.mjs";
 import {librarySearch} from "../app/lib/librarySearch.mjs";
 const catalog=["grc","en","tr"].map(language=>({id:"1497-"+language,work_id:"1497",language,price_kurus:language==="tr"?12000:0}));
 test("Klasik denemesi hesapları ayırır, gerçek kitapları korur ve fiyatı katalogdan alır",()=>{
@@ -134,5 +134,24 @@ test("Bekleyenlerin tutarı son katalog fiyatına göre değişir, ücretsiz bas
  assert.equal(saved.classic_editions.price_kurus,12000);
  assert.equal(saved.status,"pending");
  const owned={...saved,status:"owned"};
- assert.equal(pendingOffers([owned],[])[0],owned);
+ assert.equal(pendingOffers([owned],[])[0].status,"owned");
+});
+
+test("Edinilmiş kitapta baskı kaybolursa okuma bağlantısı bekler, sahiplik korunur",()=>{
+ const ed=catalog[2],books=[{id:ed.work_id}];
+ const saved={edition_id:ed.id,status:"owned",classic_editions:ed};
+ for(const rows of [[],[{...ed,language:"en"}],[{...ed,work_id:"246"}],[{...ed,price_kurus:null}]]){
+   const items=mergeTrial(pendingOffers([saved],rows),rows,[ed.id]);
+   assert.equal(items.length,1);
+   assert.equal(items[0].status,"owned");
+   assert.equal(classicShelves(items,books)[0].groups.unknown.length,1);
+   const offer=classicOffer(ed,{trial:true,statuses:{[ed.id]:"owned"},prices:shelfPrices([],rows),
+     unavailable:new Set(items.filter(row=>row.unavailable).map(row=>row.edition_id))},String);
+   assert.equal(offer.readable,false);
+   assert.equal(offer.download,false);
+ }
+ const updated=pendingOffers([saved],[{...ed,price_kurus:6500}]);
+ assert.equal(classicShelves(updated,books)[0].groups.owned.length,1);
+ assert.equal(saved.classic_editions.price_kurus,12000);
+ assert.equal(saved.unavailable,undefined);
 });

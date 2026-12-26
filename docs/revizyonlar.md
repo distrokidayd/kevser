@@ -1238,3 +1238,7 @@ c41326ba önizlemesi doğrulandı. Pencere odağı geri geldiğinde fiyat sorgus
 ## 26 Aralık 2026 · Okuma ve indirme sırasında fiyat doğrulaması
 
 33e21eb2 GitHub dalında doğrulandı. Vercel listesinde görünen son hazır sürüm c41326ba. Fiyat yenilenirken, sorgu başarısızken veya örnek katalogda baskı bulunamazsa okuma ve EPUB bağlantıları bekletiliyor. Sunucu geçersiz fiyatı ücretsiz saymıyor. Mevcut üyelikte edinilmiş baskının yalnız fiyatı değiştiyse okuma hakkı korunuyor. 489 birim testi ve altı tarayıcı denemesi geçti. Ortak günlük değişmedi. Sırada korumalı önizleme sırasını ve profil kitaplığındaki okuma bağlantılarını doğrulamak var.
+
+## 26 Aralık 2026 · Profil kitaplığında baskı doğrulaması
+
+161ace80 korumalı önizlemesi doğrulandı. Örnek katalogda artık bulunmayan, eser veya dil bilgisi değişen ya da fiyatı doğrulanamayan baskı, profil kitaplığında doğrulama bekleyenler arasında gösteriliyor. Okuma ve indirme bağlantıları gizleniyor. Hesaptaki sahiplik değişmiyor. Yalnız fiyat değişmişse okuma hakkı devam ediyor. 490 birim testi ve altı tarayıcı denemesi geçti. Ortak günlük değişmedi. Sırada okur alanında yanıt zincirleri ile baskıya öneri yetkilerinin birlikte denetlenmesi var.

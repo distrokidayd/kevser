@@ -52,7 +52,7 @@ export function classicShelves(items,works){
      if(Boolean(item.trial)!==trial)continue;
      const ed=item.classic_editions;
      const state=classicState(ed,item.status);
-     const valid=ed && available.has(ed.work_id) && ed.language && item.edition_id &&
+     const valid=!item.unavailable && ed && available.has(ed.work_id) && ed.language && item.edition_id &&
        (!ed.id||ed.id===item.edition_id);
      const group=valid && state.group || "unknown";
      groups[group].push(item);
@@ -78,10 +78,10 @@ export function stalePrice(edition,prices){
 
 export function classicOffer(edition,library,format){
  const state=classicState(edition,library.statuses[edition.id]);
- const missing=library.trial===true&&!library.prices?.has(edition.id);
+ const missing=library.trial===true&&(!library.prices?.has(edition.id)||library.unavailable?.has(edition.id));
  const stale=missing||stalePrice(edition,library.prices);
  const ready=!library.loading&&!library.error&&!missing;
- const changed=stale&&!state.owned;
+ const changed=missing||(stale&&!state.owned);
  const label=library.loading?"Fiyat kontrol ediliyor…":library.error?"Fiyat doğrulanamadı":stale?"Fiyatı yenileyin":!state.known?"Fiyat bilgisi alınamadı":
    state.paid?format(edition.price_kurus):"Ücretsiz";
  return {...state,stale,changed,label,readable:ready&&!changed&&state.readable,download:ready&&edition.source_kind==="catalog"&&
@@ -140,11 +140,11 @@ export function watchClassicShelf(win,load,clear){
 export function pendingOffers(items,catalog){
  const latest=new Map(catalog.map(ed=>[ed.id,ed]));
  return items.map(row=>{
-   if(row.status!=="pending")return row;
+   if(row.status!=="pending"&&row.status!=="owned")return row;
    const before=row.classic_editions,after=latest.get(row.edition_id);
-   if(!before||!after||!before.work_id||!before.language||
+   if(!before||!after||!classicState(after).known||!before.work_id||!before.language||
       (before.id&&before.id!==row.edition_id)||before.work_id!==after.work_id||before.language!==after.language)
-     return {...row,status:"unknown"};
+     return {...row,unavailable:true,...(row.status==="owned"?{}:{status:"unknown"})};
    return {...row,classic_editions:{...before,price_kurus:after.price_kurus}};
  });
 }
