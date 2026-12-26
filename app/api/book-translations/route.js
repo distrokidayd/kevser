@@ -1,3 +1,4 @@
+import {matchesReader} from "../../lib/readerReplies.mjs";
 import {translationBatch} from "../../lib/translationBatch.mjs";
 import {submissionMatches} from "../../lib/writtenDrafts.mjs";
 import {auth} from "@clerk/nextjs/server";
@@ -29,8 +30,10 @@ export async function GET(request){
 
 export async function POST(request){
   if(previewSealsOnly(process.env))return Response.json({error:"Önizlemede çevirinizi taslak olarak saklayabilirsiniz."},{status:409});
-  const {userId}=await auth();
+  const session=await auth();
+  const {userId}=session;
   if(!userId)return Response.json({error:"Öneri paylaşmak için giriş yapın."},{status:401});
+  if(!matchesReader(request.headers,session))return Response.json({ok:false,error:"Oturum değişti. Gönderim yapılmadı. Sayfayı yenileyin."},{status:409});
   const db=classicDb();
   const body=await request.json().catch(()=>null);
   if(!submissionMatches(userId,body))return Response.json({error:"Oturum değişti. Çeviri önerisi kaydedilmedi."},{status:409});

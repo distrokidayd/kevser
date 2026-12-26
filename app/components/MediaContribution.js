@@ -1,4 +1,5 @@
 "use client";
+import {readerHeaders} from "../lib/readerReplies.mjs";
 import {useState,useEffect,useRef} from "react";
 import {accepted,mediaKind,localSource} from "../lib/localMedia.mjs";
 import SlideText from "./SlideText";
@@ -42,11 +43,11 @@ function useLocalSource(file){
 }
 
 export default function MediaContribution(props){
-  const {userId,isLoaded}=useAuth();
+  const {userId,sessionId,isLoaded}=useAuth();
   if(!isLoaded)return null;
-  return <MediaForm key={JSON.stringify([userId,props.slug,props.edition])} {...props} userId={userId}/>;
+  return <MediaForm key={JSON.stringify([userId,sessionId,props.slug,props.edition])} {...props} userId={userId} sessionId={sessionId}/>;
 }
-function MediaForm({userId,edition,title,language,hidden,trial=true,slug,sealUrl,onSaved}){
+function MediaForm({userId,sessionId,edition,title,language,hidden,trial=true,slug,sealUrl,onSaved}){
 
   const [posting,setPosting]=useState(false),[required,setRequired]=useState(false);
   const [message,setMessage]=useState("");
@@ -130,7 +131,7 @@ function MediaForm({userId,edition,title,language,hidden,trial=true,slug,sealUrl
     for(const [k,v] of Object.entries({member:userId,edition,book:slug,section,note,description}))form.set(k,v);
     setPosting(true);setMessage("");setRequired(false);
     try{
-      const res=await fetch("/api/contribution-media",{method:"POST",headers:{"x-kevser-media":"publish"},body:form});
+      const res=await fetch("/api/contribution-media",{method:"POST",headers:{...readerHeaders(userId,sessionId),"x-kevser-media":"publish"},body:form});
       const result=await res.json();
       if(!res.ok){setRequired(res.status===403);setMessage(result.error||"Katkı gönderilemedi.");return}
       setMessage(result.duplicate?"Bu dosya bu esere daha önce gönderilmiş. Açıklama değiştirilmedi, yeni hak kullanılmadı.":"Katkınız kaydedildi.");

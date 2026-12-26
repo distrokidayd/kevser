@@ -1,3 +1,4 @@
+import {matchesReader} from "./readerReplies.mjs";
 import {languageNames} from "./classicLabels";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "./classicServer";
@@ -5,8 +6,10 @@ import {previewSealsOnly} from "./sealPreview.mjs";
 
 export async function joinDiscussion(request,reply) {
   if(previewSealsOnly(process.env))return Response.json({ok:false,error:"Önizlemede yanıt gönderimi kapalı."},{status:409});
-  const {userId}=await auth();
+  const session=await auth();
+  const {userId}=session;
   if(!userId)return Response.json({error:"Yanıt vermek için giriş yapın."},{status:401});
+  if(!matchesReader(request.headers,session))return Response.json({ok:false,error:"Oturum değişti. Gönderim yapılmadı. Sayfayı yenileyin."},{status:409});
   const body=await request.json().catch(()=>null);
   if(reply&&body?.member!==userId)return Response.json({ok:false,error:"Oturum değişti. Yanıtı göndermeden önce sayfayı yenileyin."},{status:409});
   const content=typeof body?.content==="string"?body.content.trim():"";

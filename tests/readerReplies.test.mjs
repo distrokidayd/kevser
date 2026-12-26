@@ -93,3 +93,34 @@ test("Okur alanında oturum değişirse önceki sekmeye özel yanıt verisi dön
  assert.equal(matchesReader(guest,{}),true);
  assert.equal(matchesReader(guest,{userId:"a",sessionId:"s1"}),false);
 });
+
+import {readFileSync} from "node:fs";
+for(const route of ["contribution-media","reply-media","book-translations","create-contribution","joinDiscussion"]){
+ test(route+" checks session before reading uploads or text",async()=>{
+   const join=route==="joinDiscussion";
+   const path=join?"lib/joinDiscussion.js":"api/"+route+"/route.js";
+   const src=readFileSync(new URL("../app/"+path,import.meta.url),"utf8")
+    .replace(/^import .*$/gm,"").replaceAll("export async function","async function");
+   const active={userId:"sample",sessionId:"current"};
+   const send=Function("auth","previewSealsOnly","replyMediaEnabled","matchesReader","classicDb","submissionMatches","process",
+     src+"\nreturn "+(join?"joinDiscussion":"POST"))(async()=>active,()=>false,()=>true,matchesReader,()=>({}),()=>false,{env:{VERCEL_ENV:"preview"}});
+   let reads=0;
+   const body=async()=>{reads++;return null};
+   const request=headers=>({url:"https://test.invalid/api/"+route,headers:new Headers({
+      origin:"https://test.invalid","x-kevser-media":route==="reply-media"?"reply":"publish",...headers
+    }),formData:body,json:body});
+   for(const headers of [{},readerHeaders("sample","old"),readerHeaders("other","current")]){
+     assert.equal((await send(request(headers),true)).status,409);
+     if(join)assert.equal((await send(request(headers),false)).status,409);
+   }
+   assert.equal(reads,0);
+   const accepted=request(readerHeaders("sample","current"));
+   if(route.includes("media")){
+     accepted.headers.set("content-length","6000000");
+     assert.equal((await send(accepted)).status,413);
+   }else{
+     assert.equal((await send(accepted,true)).status,409);
+     assert.equal(reads,1);
+   }
+ });
+}

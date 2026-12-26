@@ -1,4 +1,5 @@
 "use client";
+import {readerHeaders} from "../lib/readerReplies.mjs";
 import {useAuth} from "@clerk/nextjs";
 import {replyAttempts,checkedReply,replyMetadata,editReplyMetadata,replyKey,replySnapshot,saveReply,readReply,forgetReply} from "../lib/replyBackup.mjs";
 import ReplyCapture from "./ReplyCapture";
@@ -10,11 +11,11 @@ import s from "./discussionReply.module.css";
 import {useState,useRef,useLayoutEffect} from "react";
 
 export default function DiscussionReply(props){
-  const {userId,isLoaded}=useAuth();
+  const {userId,sessionId,isLoaded}=useAuth();
   if(!isLoaded||!userId)return null;
-  return <ReplyForm {...props} userId={userId} key={JSON.stringify([userId,props.contributionId,props.rootId])}/>;
+  return <ReplyForm {...props} userId={userId} sessionId={sessionId} key={JSON.stringify([userId,sessionId,props.contributionId,props.rootId])}/>;
 }
-function ReplyForm({userId,contributionId,onSaved,rootId,allowed=true,mediaEnabled=false}){
+function ReplyForm({userId,sessionId,contributionId,onSaved,rootId,allowed=true,mediaEnabled=false}){
   const key=replyKey(userId,contributionId,rootId);
   const [recording,setRecording]=useState(false),[backupNote,note]=useState("");
   const dialog=useRef(null);
@@ -72,7 +73,7 @@ function ReplyForm({userId,contributionId,onSaved,rootId,allowed=true,mediaEnabl
       form.set("request",requestId);
       form.set("title",fields.title);form.set("summary",fields.summary);
       form.set("language",language);form.set("file",files[mode]);
-      const res=await fetch("/api/reply-media",{method:"POST",signal,headers:{"x-kevser-media":"reply"},body:form});
+      const res=await fetch("/api/reply-media",{method:"POST",signal,headers:{...readerHeaders(userId,sessionId),"x-kevser-media":"reply"},body:form});
       const result=checkedReply(signal,res,await res.json());
       if(!result)return;
       if(!result.ok){setError(result.error);return}
@@ -94,7 +95,7 @@ function ReplyForm({userId,contributionId,onSaved,rootId,allowed=true,mediaEnabl
     try{
       const requestId=attempts.id(mode,text,fields,language);
       const response=await fetch("/api/reply-discussion",{
-        method:"POST",signal,headers:{"Content-Type":"application/json"},
+        method:"POST",signal,headers:{...readerHeaders(userId,sessionId),"Content-Type":"application/json"},
         body:JSON.stringify({member:userId,contribution_id:contributionId,root_reply_id:rootId,content:text,fields:{...fields,language},request_id:requestId})
       });
       const result=checkedReply(signal,response,await response.json());

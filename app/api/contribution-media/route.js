@@ -1,3 +1,4 @@
+import {matchesReader} from "../../lib/readerReplies.mjs";
 import {sameReviewMember} from "../../lib/reportReview.mjs";
 import {classicDb} from "../../lib/classicServer";
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
@@ -10,8 +11,10 @@ export async function POST(req){
     return Response.json({error:"Paylaşım yalnız ayrı test ortamında açık."},{status:409});
   if(req.headers.get("x-kevser-media")!=="publish"||req.headers.get("origin")!==new URL(req.url).origin)
     return Response.json({error:"İstek doğrulanamadı."},{status:400});
-  const {userId}=await auth();
+  const session=await auth();
+  const {userId}=session;
   if(!userId)return Response.json({error:"Oturum açın."},{status:401});
+  if(!matchesReader(req.headers,session))return Response.json({ok:false,error:"Oturum değişti. Gönderim yapılmadı. Sayfayı yenileyin."},{status:409});
   if(Number(req.headers.get("content-length"))>4*1024*1024)
     return Response.json({error:"Dosya çok büyük."},{status:413});
   const form=await req.formData().catch(()=>null);

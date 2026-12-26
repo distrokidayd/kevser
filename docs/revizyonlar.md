@@ -942,3 +942,7 @@ c4a8b1b8 önizlemesi hazır. Özel profil bilgileri, profil düzenleme ve kaynak
 ## 26 Aralık 2026 · Günlük katkı hakkı
 
 9cf42026 önizlemesi doğrulandı. Katkı formu ve yazı önizlemesi oturuma göre kalan günlük hakkı gösteriyor. Yazı gönderimi oturumla eşleştiriliyor. Üye değişimi, Türkiye saatiyle gece yarısı, kayıt ve sekmeye dönüşte sayaç yenileniyor. 422 test geçti. Yapay verilerle gün sınırı ve sorgu hatası sınandı. Ortak günlük değişmedi. Sırada medya katkısı ve çeviri gönderiminde oturum ayrımını denetlemek var.
+
+## 26 Aralık 2026 · Yanıtlar, medya ve çeviri önerilerinde oturum kontrolü
+
+18538c54 önizlemesi doğrulandı. Yazı, medya, yanıt, yanıta yanıt ve çeviri önerisi gönderilirken kullanıcı ve oturum eşleştiriliyor. Eski sekmeden gelen istek dosya veya metin okunmadan duruyor. Oturum değişince medya ve yanıt formları yenileniyor. Beş gönderim yolunda örnek oturumlarla kontrol yapıldı. 427 test geçti. Ortak günlük değişmedi. Sırada kitap sohbeti ve etkinliklerin hesap değişimi, gizlenen adlar ve 400 puan sınırıyla birlikte yeniden sınanması var.

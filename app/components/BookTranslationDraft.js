@@ -1,4 +1,5 @@
 "use client";
+import {readerHeaders} from "../lib/readerReplies.mjs";
 import {useEffect,useState,useRef} from "react";
 import {takePassage,selectionSlot,translationStart} from "../lib/passageDraft.mjs";
 import {blank,readShelf,saveVersion,draftFile,importDraft,draftOperations} from "../lib/translationShelf.mjs";
@@ -45,7 +46,7 @@ function TranslationEditor({storageKey,title,edition,sealUrl,bookSlug,trial=fals
     setMessage("");
     try{
       const response=await fetch("/api/book-translations",{
-        signal,method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...draft,edition,member})
+        signal,method:"POST",headers:{...readerHeaders(userId,sessionId),"Content-Type":"application/json"},body:JSON.stringify({...draft,edition,member})
       });
       const data=await response.json();
       if(signal.aborted)return;
