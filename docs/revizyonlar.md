@@ -1062,3 +1062,7 @@ D1bdba3c önizlemesi hazır. Ayrıntılı katkı formu ve kayıt denetimi katalo
 ## 26 Aralık 2026 · K05 yanıt çevirisi teslim onayı
 
 A2a783fd önizlemesi hazır. Studio örneklerinde ilk teslim ve tekrarında aynı altı kimlik alanı ile stored=true dönüyor. İlk yanıtın rootReplyId alanı açıkça null. Çevrimdışı 25 test geçti. Canlı bağlantı kurulmadı.
+
+## 26 Aralık 2026 · Hızlı yazıyı ayrıntılı forma taşıma
+
+069023dd korumalı önizlemesi hazır. Yazı formuna kopyalama işlemi oturumun dil tercihi yüklenince açılıyor. Alıntı ve metinle birlikte okuma dili yeni taslağa aktarılıyor. Önceki taslak değişmiyor. Latince, Farsça, geçersiz dil ve başka hesapla okuma denetimleri dahil 452 test geçti. Ortak günlükte yeni kayıt yok. Sırada doğrudan gönderilen hızlı yorumlarda otomatik dil bilgisinin çeviri hazırlığına nasıl yansıdığını denetlemek var.

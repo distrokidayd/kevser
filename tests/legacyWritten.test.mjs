@@ -33,3 +33,14 @@ test("Misafir alıntısı kaydedilmeden sayfalı forma aktarılır",()=>{
  assert.deepEqual(draft.links,[]);
  assert.throws(()=>passageToWritten("246-fa",{kind:"Şerh",text:"Metin",passage}));
 });
+
+test("Alıntılı hızlı yazıda okuma dili korunur ve başka hesabın taslağına aktarılmaz",()=>{
+ const entry={kind:"Şerh",text:"Rosa",passage,readingLanguage:"Latina"};
+ const id=copyToWritten(storage,"latin",passage.edition,entry);
+ const saved=readWritten(storage,"latin",passage.edition,id,[]);
+ assert.equal(saved.language,"Latina");
+ assert.ok(saved.body.includes(passage.quote));
+ assert.equal(readWritten(storage,"other",passage.edition,id,[]),null);
+ assert.equal(passageToWritten(passage.edition,{...entry,readingLanguage:"فارسی"}).language,"فارسی");
+ assert.equal(passageToWritten(passage.edition,{...entry,readingLanguage:"?"}).language,"Türkçe");
+});

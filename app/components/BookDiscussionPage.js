@@ -13,6 +13,7 @@ import ReplyAuthor from "./ReplyAuthor";
 import ReaderBook from "./ReaderBook";
 import ReaderPeople from "./ReaderPeople";
 import {copyToWritten,passageToWritten} from "../lib/legacyWritten.mjs";
+import {useLanguage} from "../context/LanguageContext";
 import ContributionDesk from "./ContributionDesk";
 import RemoveReaderItem from "./RemoveReaderItem";
 import {roomScope} from "../lib/roomHistory.mjs";
@@ -161,17 +162,18 @@ export default function BookPage({sample, credits, editions, relations=false, ti
   const [appealMessage, setAppealMessage] = useState("");
 
   const [sending,setSending]=useState(false), [sendStatus,setSendStatus]=useState("");
+  const {readingLanguage,loadingLanguage}=useLanguage();
   const [guestCopy,setGuestCopy]=useState(null);
   useEffect(()=>{setGuestCopy(null)},[isLoaded,userId,editionKey,sessionId]);
   function transferDraft(){
-    if(!isLoaded||switched||sending)return;
+    if(!isLoaded||loadingLanguage||switched||sending)return;
     try{
       if(!userId){
-        setGuestCopy({edition:editionKey,draft:passageToWritten(editionKey,{kind,text:commentText,passage})});
+        setGuestCopy({edition:editionKey,draft:passageToWritten(editionKey,{kind,text:commentText,passage,readingLanguage})});
         setExpandedPanel(null);
         return;
       }
-      const version=copyToWritten(localStorage,userId,editionKey,{kind,text:commentText,passage});
+      const version=copyToWritten(localStorage,userId,editionKey,{kind,text:commentText,passage,readingLanguage});
       setExpandedPanel(null);
       setSendStatus("Yazı ayrı bir sürüme kopyalandı. Asıl taslak korunuyor.");
       location.hash="yazi-surumu-"+version;
@@ -712,7 +714,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                   restore={row=>{setCommentText(row.text);setPassage(row.passage);setKind(row.kind);setSendStatus("");setNeedsSeal(false)}}/>}
                 {isLoaded&&!switched&&<>
                   <p>{userId?"Uzun yazılar için metninizi ve varsa alıntıyı sayfalı yazı formuna kopyalayabilirsiniz. Mevcut taslak değişmez.":"Misafir olarak alıntınızı ve yazınızı sayfalı formda deneyebilirsiniz. Kopya kaydedilmez. Giriş yapmadan önce metninizi indirin."}</p>
-                  <button type="button" style={styles.blackButton} disabled={sending||(!commentText.trim()&&!passage?.quote?.trim())} onClick={transferDraft}>Yazı formuna kopyala</button>
+                  <button type="button" style={styles.blackButton} disabled={loadingLanguage||sending||(!commentText.trim()&&!passage?.quote?.trim())} onClick={transferDraft}>Yazı formuna kopyala</button>
                 </>}
                 {content.length>maxChars&&<p>Kısa yorum alanının sınırı aşıldı. Uzun yazı formundan devam edebilirsiniz.</p>}
                 <p role="status">{sendStatus}</p>
