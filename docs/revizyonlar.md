@@ -1224,3 +1224,9 @@ a75329f4 önizlemesi doğrulandı. Okur penceresinin gezinme geçmişi artık es
 ## 26 Aralık 2026 · Ortak arşiv ve kişisel baskı bildirimi
 
 6b79e3ef önizlemesi doğrulandı. Ortak baskı bağlantısı yanlışlıkla yalnız üyenin yazılarını süzüyor, misafir boş liste görüyordu. Artık ortak bağlantı o dildeki tüm görünür katkıları açar. Bildirimden gelen üye kendi katkılarını görür. Oturumu kapalıysa aynı baskının açık katkıları ve giriş seçeneği görünür. Dil değişiminde bu ayrım korunur. 488 test geçti. Ortak günlük değişmedi. Sırada katalogda değişen fiyat ile kitaplığa ekleme arasındaki tutarlılık kontrolü var.
+
+## 26 Aralık 2026 · Kitaplığa eklerken fiyatın değişmesi
+
+cd53f867 önizlemesi doğrulandı. Katalog kontrolünden sonra fiyat değişirse kitaplık kaydının yanlış durumla açılmasını önlemek için add_classic_offer fiyatı aynı işlem içinde kilitleyip yeniden karşılaştırıyor. Uyuşmazlıkta kayıt yapılmadan 409 PRICE_CHANGED döner. Eski yönteme otomatik dönüş yok. Yeni SQL dosyası yalnız bellekteki test veritabanında çalıştırıldı. Kalıcı veritabanına uygulanmadı. Kitaplık yazımı açılmadan önce bu dosya gereklidir. Korumalı önizlemede seçimler sekmede kalır.
+
+Birim testleri ve 16 çevrimdışı senaryo geçti. Fiyatın iki yönde değişmesi, bekleyen kaydın korunması, geçersiz fiyat ve yetki denetimleri sınandı. Ortak günlük değişmedi. Sırada örnek kitaplıkta sekme değişiminden sonra eski fiyatla işlem yapılmamasının tarayıcıda denetlenmesi var.
