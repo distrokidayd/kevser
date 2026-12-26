@@ -1,3 +1,4 @@
+import {roomFeed,roomPerson} from "../app/lib/roomPrivacy.mjs";
 // No connection strings. This test creates a disposable in-memory PostgreSQL database.
 import {readFileSync,readdirSync} from "node:fs";
 import {pathToFileURL} from "node:url";
@@ -479,6 +480,29 @@ assert.equal(keptPage.held,latest.items.at(-1).id);
 assert.equal((await anchoredPage(newEvent)).held,null);
 assert.equal((await anchoredPage(latest.items[0].id)).held,null);
 assert.equal(keptPage.items[0].name,"***");
+// Verify both the query and the public payload for chats, event cards and their replies.
+const answerPage=who=>one("select room_page($1,$2,'answer',$3,null) v",[who,slug,meetup]);
+const guestAnswers=await answerPage(null);
+assert.equal(guestAnswers.items[0].body,"Katılıyorum");
+const memberAnswers=await answerPage("speaker");
+for(const page of [latest,earlier,keptPage,events,guestAnswers]){
+ assert.ok(page.items.length>0);
+ assert.equal(page.signed,false);
+ assert.equal(page.score,null);
+ assert.ok(page.items.every(item=>item.name==="***"&&item.member===null));
+ const masked=await roomFeed(page,null,{from(){assert.fail("Misafir profil sorgusu")}});
+ for(const item of masked.items){
+   assert.equal(item.name,"***");
+   assert.equal("member" in item||"handle" in item,false);
+   assert.equal(roomPerson(masked,item,null,true),null);
+ }
+}
+const signedAnswer=await roomFeed(memberAnswers,"speaker",null);
+assert.equal(signedAnswer.items[0].name,"listener_name");
+assert.equal(roomPerson(signedAnswer,signedAnswer.items[0],"speaker",true).target,"listener");
+assert.equal(roomPerson(signedAnswer,signedAnswer.items[0],null,true),null);
+const afterSignOut=await roomFeed(memberAnswers,null,null);
+assert.deepEqual(afterSignOut,await roomFeed(guestAnswers,null,null));
 await db.exec("insert into suhuf_pages(member,handle,display_name) values('speaker','kollektif','Kollektif')");
 const page=()=>one("select suhuf_view('kollektif') v");
 assert.equal(await page(),null);

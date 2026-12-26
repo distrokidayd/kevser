@@ -1090,3 +1090,7 @@ Bfa40efd korumalı önizlemesi doğrulandı. Kitap sayfası eksik veya tutarsız
 ## 26 Aralık 2026 · Son sıradaki eşit puanlar
 
 D4b14191 korumalı önizlemesi doğrulandı. 90 yapay katkıda kitap kartlarının sırası ve seçim listesi karşılaştırıldı. Puan ve tarih aynı olduğunda 20. sıra iki sorguda da aynı kimliğe gitti. Tarihsiz katkı eşit puanlı grubun sonunda kaldı. Yayımdan sonra 20. katkıya verilen 900 ek puan arşiv sırasını ve baskıdaki puanı değiştirmedi. Senaryo yerel veritabanında geri alındı. 459 test ve üç yerel senaryo geçti. Ortak günlük değişmedi. Sırada kitap sohbetinde misafir adlarının mesaj, alıntı ve etkinliklerde gizlenmesini denetlemek var.
+
+## 26 Aralık 2026 · Kitap sohbetinde misafir görünümü
+
+E0924f48 önizlemesi hazır. Yerel veritabanında 57 mesaj, önceki sayfa, kayıtlı konuma dönüş, görselli etkinlik ve etkinlik yanıtları denetlendi. Misafir görünümünde adlar *** olarak geliyor. Üye kimliği, profil bağlantısı ve puan gönderilmiyor. Etkinlik yanıtında oturum kapatılınca kişi menüsü açılamıyor. 459 test ve genişletilen yerel önizleme senaryosu geçti. Ortak günlük değişmedi. Sırada etkinlik hazırlarken profil puanı değiştiğinde taslağın ve yanıt hakkının korunmasını denetlemek var.
