@@ -1,7 +1,7 @@
 "use client";
 import {useRouter} from "next/navigation";
 import {useEffect,useRef,useState,useTransition} from "react";
-import {planTimeLeft,planTickDelay,watchPlan,studioPlanId,studioSession,readPlan,savePlan,deadline,extensionOffer} from "../lib/studioPlan.mjs";
+import {comparisonSource,rememberComparison,planTimeLeft,planTickDelay,watchPlan,studioPlanId,studioSession,readPlan,savePlan,deadline,extensionOffer} from "../lib/studioPlan.mjs";
 import {comparisonPage,studioTranslations,compareTranslations} from "../lib/translationGroups.mjs";
 import catalog from "../lib/klasikler.json";
 import ReportReview from "../components/ReportReview";
@@ -107,20 +107,22 @@ function Workspace({planId,lang="tr",member,ownerLink=null,demo=false,shelf}){
 }
 
 function TranslationDesk({memory,remember,books,demo,current}){
- const edition=memory.edition??current?.editionId??"";
- const selected=demo?"example":books.some(b=>b.editionId===edition)?edition:"";
+ const source=comparisonSource(memory,books,current);
+ const selected=demo?"example":source.selected;
  return <section className={s.panel}>
    <p className={s.kicker}>Yayıncı incelemesi</p>
    <h2>Çeviri önerileri</h2>
    <p>{demo?"Örnek karşılaştırma · Metinler bu deneme için hazırlandı.":"Yalnız seçilen baskıda yayımlanmış okur önerileri gösterilir."} Karşılaştırma EPUB dosyasını değiştirmez.</p>
    {!demo&&<label>Kaynak baskı
-     <select value={selected} onChange={e=>remember({...memory,edition:e.target.value})}>
+     <select value={source.option} onChange={e=>remember({...memory,edition:e.target.value==="plan"?null:e.target.value})}>
+       <option value="plan">Çalışma planını izle{current?" · "+current.title+" · "+current.editionId:" · Baskı seçilmedi"}</option>
        <option value="">Baskı seçin</option>
        {books.map(b=><option key={b.editionId} value={b.editionId}>{b.title} · {b.author} · {b.editionId}</option>)}
      </select>
    </label>}
+   {!demo&&source.missing&&<p role="status">Seçtiğiniz baskı artık rafta yok. Başka bir baskı seçebilir veya çalışma planını izleyebilirsiniz.</p>}
    {selected?<TranslationList view={memory.positions.get(selected)??{language:"",query:"",anchor:null}}
-     update={next=>remember({...memory,edition:selected,positions:new Map(memory.positions).set(selected,next)})} key={selected} edition={selected} demo={demo}/>:!books.length&&<p>Rafta uygun bir baskı yok.</p>}
+     update={next=>remember(rememberComparison(memory,selected,next))} key={selected} edition={selected} demo={demo}/>:!books.length&&<p>Rafta uygun bir baskı yok.</p>}
  </section>
 }
 function TranslationList({view,update,edition,demo}){

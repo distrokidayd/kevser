@@ -116,3 +116,14 @@ export function watchPlan(win,doc,key,storage,restore){
    doc.removeEventListener("visibilitychange",visible);
  };
 }
+
+export function comparisonSource(memory,books,current){
+ const follows=memory.edition==null;
+ const id=follows?current?.editionId:memory.edition;
+ const selected=id&&books.some(b=>b.editionId===id)?id:"";
+ return {selected,option:follows?"plan":selected,missing:!!id&&!selected};
+}
+
+export function rememberComparison(memory,selected,view){
+ return {...memory,positions:new Map(memory.positions).set(selected,view)};
+}

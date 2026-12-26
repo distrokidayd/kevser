@@ -1138,3 +1138,7 @@ aa320bbc önizlemesi doğrulandı. Yerel EPUB taslağı açılamadığında stü
 ## 26 Aralık 2026 · Yayınevi çeviri planı için çevrimdışı izin denemesi
 
 53165f78 önizlemesi doğrulandı. Stüdyo takviminde 15 günlük süre ve ilk bitişten itibaren tek 5 günlük uzatma testleri geçti. K06 için scripts/studioDelivery.mjs içindeki samplePublisherPlan ve checkPublisherPlan, kaynak sürümünü, güncel yayınevi iznini ve sıralı onayı ayrı yapay kayıtlarla denetliyor. Dil sırası değişince yeni onay gerekiyor. İzin iptali onayı geçersiz kılıyor. Kuyruğa veya veritabanına yazılmıyor. 467 test geçti. Sırada stüdyo çalışma planında baskı değişimlerinin denetimi var.
+
+## 26 Aralık 2026 · Çeviri önerilerinde baskı seçimi
+
+24e54a7f önizlemesi doğrulandı. Stüdyoda “Çalışma planını izle” seçiliyken arama yapmak veya sayfa değiştirmek artık önceki baskıyı sabitlemiyor. Elle seçilen baskı ise plan değişse de korunuyor. Raftan kaldırılmışsa başka bir baskının önerileri yerine uyarı çıkıyor. Aynı dilde iki baskıyla arama konumlarının ayrımı dahil 468 test geçti. Ortak günlük değişmedi. Sırada yayıncı oturumu değiştiğinde çeviri önerisi okuma yetkisinin yeniden denetlenmesi var.

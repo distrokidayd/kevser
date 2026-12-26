@@ -104,3 +104,20 @@ test("Geç uzatmada kalan saatler ilk bitiş tarihine göre gösterilir",()=>{
  assert.equal(planTickDelay(job,end-90000),30001);
  assert.equal(planTickDelay(job,end-1),1);
 });
+
+import {comparisonSource,rememberComparison} from "../app/lib/studioPlan.mjs";
+test("Çeviri araması planı sabitlemez, elle seçilen baskı ayrı kalır",()=>{
+ const a={editionId:"246-en"},b={editionId:"246-en-b"},shelf=[a,b];
+ const initial={positions:new Map()};
+ const memory=rememberComparison(initial,a.editionId,{query:"gül"});
+ assert.equal(initial.positions.size,0);
+ assert.deepEqual(comparisonSource(memory,shelf,b),{option:"plan",selected:b.editionId,missing:false});
+ assert.equal(comparisonSource(memory,shelf,null).selected,"");
+ const pinned={...memory,edition:a.editionId};
+ assert.equal(comparisonSource(pinned,shelf,b).selected,a.editionId);
+ assert.deepEqual(comparisonSource(pinned,[b],b),{option:"",selected:"",missing:true});
+ assert.equal(comparisonSource({...pinned,edition:""},shelf,b).selected,"");
+ const back=rememberComparison({...pinned,edition:null},b.editionId,{query:"gece"});
+ assert.equal(back.positions.get(comparisonSource(back,shelf,a).selected).query,"gül");
+ assert.equal(back.positions.get(comparisonSource(back,shelf,b).selected).query,"gece");
+});
