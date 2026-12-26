@@ -49,3 +49,23 @@ export function scoreExplanation(main,delta,round){
  lines.push("Baskı sıralamasında yalnız asıl puan kullanılır. Kitap mührü ana katkıdaki oyu dört katına çıkarır. Yanıt ve devam oyları bir kat sayılır.");
  return lines;
 }
+
+// Supplemental display only. Never change the reviewed order or its version.
+export async function candidateScores(db,selected){
+ const scores={};
+ for(let i=0;i<selected.length;i+=50){
+   const group=selected.slice(i,i+50);
+   try{
+     const {data,error}=await db.from("linked_reply_totals").select("contribution_id,reply_delta")
+       .in("contribution_id",group.map(row=>row.id));
+     if(error||!Array.isArray(data))continue;
+     const deltas=new Map(data.map(row=>[row.contribution_id,row.reply_delta]));
+     for(const {id,score} of group){
+       const delta=deltas.get(id);
+       if(Number.isSafeInteger(score)&&Number.isSafeInteger(delta)&&Number.isSafeInteger(score+delta))
+         scores[id]=scoreSummary(score,[{score:delta}]).display;
+     }
+   }catch{/* The review remains available even when reply totals are unavailable. */}
+ }
+ return scores;
+}

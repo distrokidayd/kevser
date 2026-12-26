@@ -970,3 +970,7 @@ c4a8b1b8 önizlemesi hazır. Özel profil bilgileri, profil düzenleme ve kaynak
 ## 26 Aralık 2026 · Çalışma planında ek sürenin gösterimi
 
 bd5722b2 önizlemesi doğrulandı. Stüdyoda 15 günlük plan geçtikten sonra 5 günün tamamı yeniden veriliyormuş izlenimini giderdik. İlk bitişten itibaren işleyen ek sürenin kalanı gösteriliyor. Son gün saat ve dakika izleniyor. 20 gün dolduğunda taslaklara erişim korunuyor. Yayıncı, deneme üyesi ve misafir planlarının ayrımı dahil 431 test geçti. Ortak günlük değişmedi. Sırada seçim puanlarının okur kartı ve yönetici önizlemesinde tutarlılığını denetlemek var.
+
+## 26 Aralık 2026 · Yönetici aday listesinde puanlar
+
+09ed3365 önizlemesi doğrulandı. Yönetici aday listesi asıl puanı ve okurla aynı gösterim kuralına sahip genel puanı ayrı gösteriyor. Yanıt toplamları ayrıca okunuyor. Olumlu katkı yoksa --, toplam alınamadıysa alınamadı yazıyor. Bu bilgi seçim sürümünü ve sıralamayı değiştirmiyor. 433 test ile nitelikli seçim, baskı turları ve yanıt oyu için üç bellek içi veritabanı denemesi geçti. Ortak günlük değişmedi. Sırada onay öncesi seçim önizlemesinde güncellik ve eşik değişimlerinin denetimi var.

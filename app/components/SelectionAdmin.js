@@ -5,13 +5,15 @@ import {canConfirmRound,policyForm,watchSelectionReview,roundImpact,recommendedG
 import ReaderMedia from "./ReaderMedia";
 
 const mediaNames={video:"Video",audio:"Ses kaydı",image:"Görsel"};
-function Candidate({entry,slug,mediaEnabled,replyPlayback}){
+function Candidate({entry,scores,slug,mediaEnabled,replyPlayback}){
   const groups=recommendedGroups(entry.recommendedReplies||[]);
   const media=Object.hasOwn(mediaNames,entry.type);
   return <details style={{marginBlock:10,overflowWrap:"anywhere"}}>
     <summary style={{cursor:"pointer"}}>
       {media&&<strong>{mediaNames[entry.type]} · </strong>}
-      {entry.author||"Katkı sahibi"} · {entry.score} puan · {entry.excerpt??entry.content.slice(0,120)}
+      {entry.author||"Katkı sahibi"} · Asıl puan {entry.score.toLocaleString("tr-TR")}
+      {scores&&<span style={{color:"#195d51"}}> · Genel puan {scores[entry.id]?.toLocaleString("tr-TR")??"alınamadı"}</span>}
+      {" · "}{entry.excerpt??entry.content.slice(0,120)}
       {groups.length>0&&<span style={{display:"block",color:"#195d51",marginBlock:5}}>
         {entry.recommendedReplies.length} yanıt önerisi
         {groups.some(g=>!g.hasRoot)&&<strong style={{color:"#853c13"}}> · İlk yanıtı önerilmeyen devam var</strong>}
@@ -192,7 +194,8 @@ function SelectionReview({sessionId}){
             }}>{rank}. katkıya git</button>)}
           </div>}
         </aside>}
-        <ol key={JSON.stringify([data.selected,r.edition,r.version])} ref={candidates}>{r.selected.map(row=><li key={row.id}><Candidate entry={row} slug={data.selected} mediaEnabled={data.mediaEnabled} replyPlayback={data.replyPlayback}/></li>)}</ol>
+        {data.scores&&r.selected.length>0&&<p>Sıralamada yalnız asıl puan kullanılır. Genel puan, liste açılırken alınan yanıt oylarını da içerir. Yanıtların net puanı sıfır veya eksiyse “--” gösterilir.</p>}
+        <ol key={JSON.stringify([data.selected,r.edition,r.version])} ref={candidates}>{r.selected.map(row=><li key={row.id}><Candidate entry={row} scores={data.scores} slug={data.selected} mediaEnabled={data.mediaEnabled} replyPlayback={data.replyPlayback}/></li>)}</ol>
         {r.excluded.length>0 && <details><summary>Seçimden çıkarılacak kayıtlar ({r.excluded.length})</summary>
           {r.excluded.map(row=><Candidate key={row.id} entry={row} slug={data.selected} mediaEnabled={data.mediaEnabled} replyPlayback={data.replyPlayback}/>)}
         </details>}

@@ -29,3 +29,23 @@ test("Okur adaylık ile sıralamayı ve eksik yanıt verisini ayırt eder",()=>{
  assert.match(note(10,390,{minimumMain:50,minimumOverall:401}),/İki eşik/);
  assert.match(note(200,0),/Asıl puan eşiği/);
 });
+
+import {candidateScores} from "../app/lib/scoreSummary.mjs";
+test("Yönetici ve okur aynı genel puanı görür, aday sırası değişmez",async()=>{
+ const selected=[{id:"a",score:1280},{id:"b",score:200},{id:"c",score:10},{id:"d",score:5}];
+ const before=structuredClone(selected);
+ const db={from(){return this},select(){return this},in(){return {data:[
+   {contribution_id:"c",reply_delta:390},{contribution_id:"b",reply_delta:-10},
+   {contribution_id:"a",reply_delta:7},{contribution_id:"outside",reply_delta:500}]}}};
+ assert.deepEqual(await candidateScores(db,selected),{a:1287,b:"--",c:400});
+ assert.deepEqual(selected,before);
+ assert.deepEqual(await candidateScores({},selected),{});
+});
+test("İlk 50 adayın yanıt toplamı alınamazsa kalan liste korunur",async()=>{
+ const selected=Array.from({length:51},(_,i)=>({id:String(i),score:200}));
+ const db={from(){return this},select(){return this},in(field,ids){
+   if(ids.length===50)throw Error("offline");
+   return {data:[{contribution_id:"50",reply_delta:0}]};
+ }};
+ assert.deepEqual(await candidateScores(db,selected),{"50":"--"});
+});
