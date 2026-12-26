@@ -125,3 +125,9 @@ Aynı sekmede misafir olarak bir eser ekleyin ve ikinci sayfaya geçin. Üye gir
 - Yalnız korumalı önizleme dalında veritabanı adresi, test projesi kimliği ve sunucu anahtarının aynı test projesine ait olduğunu kontrol edin. Anahtarı belgelere yazmayın.
 - Şema ve depolama izinlerini doğrulayın. Üye işlemlerini tek tek deneyin. Dış bildirim, sosyal paylaşım ve ödeme başlatmayın.
 - Sadece rehberde görünen ayar bilgisiyle kabul vermeyin. İki ayrı test hesabıyla yetki ve gizlilik denetimi yapın.
+
+### Çevrimdışı denetim
+
+Proje kökünde `node scripts/checkOffline.mjs ../kevser-pg-test/package/dist/index.js` çalıştırılır. PGlite başka yerde kuruluysa kendi yerel modül yolunu verin. Projeye kuruluysa yol gerekmiyor.
+
+Birim testlerinin ardından her senaryo için ayrı, geçici bir PostgreSQL veritabanı açılır. Boş kurulum ve önceki şemadan yükseltme ayrı sınanır. Başarısız bir adım varsa sonuç başarısız kabul edilir. Bu deneme tarayıcıdaki oturumu, dağıtım ayarlarını veya gerçek ödeme akışını doğrulamaz.

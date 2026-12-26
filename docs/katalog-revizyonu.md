@@ -11,4 +11,4 @@
 
 Normal tıklama tek dil seçer. Mac’te Command, dokunmatik ekranda Çoklu seçim aynı işi görür. Seçili diller renk ve onay işaretiyle ayrılır. Tüm diller filtresi dil kısıtını kaldırır. Klasikler ilk açıldığında Orijinal seçilir. Kapak değişikliği kaydedilmeden önce önizlenir.
 
-Klasikler için Gece Kütüphanesi ve Popüler Kitaplar için Boğaz seçildi. Önizleme kataloğunda Ctrl, Command ve Çoklu seçim desteği bulunur. Popüler Kitaplar yalnızca Türkçe örnek baskılar içerir. PNG örneklerinde gösterilen başka çeviriler eklenmedi. Kapaklar katalog sunumuna özgüdür. Yönetim panelinden fiyat ve kapak düzenleme sonraki aşamaya bırakıldı.
+Klasikler için Gece Kütüphanesi ve Popüler Kitaplar için Boğaz seçildi. Önizleme kataloğunda Ctrl, Command ve Çoklu seçim desteği bulunur. Popüler Kitaplar yalnızca Türkçe örnek baskılar içerir. PNG örneklerinde gösterilen başka çeviriler eklenmedi. Kapaklar katalog sunumuna özgüdür. Yönetim panelinde her baskının fiyat ve kapak taslağı tarayıcıda ayrı tutulur. Taslağı yedeklemek ve geri yüklemek mümkündür. Satış fiyatları ve okurların gördüğü kapaklar değişmez.

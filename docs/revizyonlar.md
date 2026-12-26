@@ -954,3 +954,7 @@ c4a8b1b8 önizlemesi hazır. Özel profil bilgileri, profil düzenleme ve kaynak
 ## 26 Aralık 2026 · Duyurunun yanıtlarından listeye dönüş
 
 3156c5b2 önizlemesi doğrulandı. Yanıtlar okunurken yeni etkinlikler gelirse ilk sayfanın sonundaki duyuru artık ikinci sayfaya kayıp gözden kaybolmuyor. Önceki listenin başlangıcı korunuyor, yeni duyurular düğmesiyle güncel listeye dönülebiliyor. 50. duyuru, bir sayfadan fazla yeni kayıt ve eski sayfa senaryoları yapay verilerle sınandı. 429 test ve sadeleştirme sonrası 22 oda testi geçti. Günlük değişmedi. Sırada önizlemedeki seçim, mühür ve katalog işlerinin tamamlanma durumunu topluca denetleyip kalan bağımsız işleri önceliklendirmek var.
+
+## 26 Aralık 2026 · Çevrimdışı kabul kontrolü
+
+0b922fa8 önizlemesi doğrulandı. Birim testleri ile 16 ayrı bellek içi veritabanı denemesi aynı komutla geçti. Kapsamda boş kurulum, yükseltme, seçim turları, mühür hakları, ana ve yanıt oyları, kitap edinme, yayıncı incelemesi ve katkı kayıtları var. Bu sonuç iki ayrı tarayıcı hesabıyla kabul yerine geçmez. Gerçek veri, ödeme veya yayın işlemi yok. Ortak günlük değişmedi. Sıradaki iş katalog fiyat ve kapak taslaklarını yöneticiye özel liste görünümünde doğrulamak, ardından stüdyodaki baskı aktarımını gözden geçirmek.
