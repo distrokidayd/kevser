@@ -501,3 +501,13 @@ test("Stüdyo ikinci baskının sırasını korur ve üçüncü baskının yaln�
  for(const n of [2,3])assert.deepEqual(samplePages(n).filter(r=>r.added).map(r=>r.id),example(n).contributions.map(r=>r.id));
  assert.throws(()=>samplePages(4),/UNKNOWN_EDITION/);
 });
+
+import {sampleReplyView} from "../app/lib/studioSampleReplies.mjs";
+test("Örnek incelemeye yalnız izinli yanıtların okura açık alanları gelir",()=>{
+ const view=sampleReplyView();
+ assert.deepEqual(view,{parent:"serh",entries:[
+   {byline:"Okur A",paragraphs:["Gök, su durulunca yeniden görünür."],continued:false},
+   {byline:"Okur B",paragraphs:["Ben de son dizeyi böyle okudum."],continued:true}
+ ]});
+ for(const n of [2,3])assert.equal(samplePages(n).filter(row=>row.id===view.parent).length,1);
+});

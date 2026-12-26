@@ -1200,3 +1200,7 @@ e2bd792f önizlemesi doğrulandı. Profil sekmesi gizlendiğinde mühürlü nüs
 f4bf2ab1 önizlemesi doğrulandı. Korumalı deneme stüdyosunda önceki ve yeni katkıları karşılaştıracak bir ekran eksikti. Suda Kalan Gök ikinci ve üçüncü baskıları aynı çevrimdışı örnek kayıtlarından görüntüleniyor. 481 test geçti. Ortak günlük değişmedi.
 
 Oturumlu iki ayrı test hesabıyla hizmet üzerinde doğrulama henüz yapılmadı. Gerçek sözleşme, başvuru kararı, ödeme, mağaza ve dış aktarım bu denemenin dışında kalıyor. Örnek baskı incelemesinde sırada izinli yanıt dizisini ana katkının altında, izinsiz yanıtı göstermeden sınamak var.
+
+## 26 Aralık 2026 · Örnek baskıda izinli yanıt dizisi
+
+fe3adce6 önizlemesi doğrulandı. “İki ayrı gök” şerhinin altına, çevrimdışı örneğin izinli yanıt dizisi eklendi. Sunucu yalnız iki örnek yazarın görünen adını, yanıt metinlerini ve dizideki ilişkiyi hazırlıyor. İzin verilmeyen yanıt metni ve onay kayıtları tarayıcıya aktarılmıyor. 482 test geçti. Ortak günlükte değişiklik yok. Sırada yalnız devam iletisinin seçildiği alternatif baskı örneğini aynı kurallarla denetlemek var.

@@ -150,3 +150,5 @@ Gerçek kullanıcı bilgisi gerektirmeyen bu testler korumalı sitedeki gezinmey
 ### Baskı inceleme örneği
 
 Korumalı önizlemede /tr/studyo-onizleme sayfasından “Baskı inceleme”yi açın. Suda Kalan Gök ikinci baskısında üç örnek metin sırasıyla bütün kitaba, 12. rubaiye ve 11–13. rubailere ait olmalı. Üçüncü baskıda önceki üç metin aynı sırada kapalı, yeni metin açık gelmeli. Sayfada çalışılan baskıyla yardımcı araca iletilecek yeni metinler böylece ayırt edilebilir. Örnek dosya göndermez ve seçim kaydı oluşturmaz.
+
+“İki ayrı gök” şerhinin altında Okur A ve Okur B sırasıyla görülmeli. İkinci ileti girintili olmalı. İzin verilmeyen üçüncü yanıt tarayıcıya gönderilmemeli. Yanıtlar ikinci baskının üç, üçüncü baskının dört katkı sayısını değiştirmemeli.

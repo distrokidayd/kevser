@@ -18,9 +18,9 @@ export default function Studio(props){
  if(!auth.isLoaded)return <p role="status">Stüdyo oturumu doğrulanıyor…</p>;
  if(!session)return <section className={s.panel}><p role="alert">Oturum değişti. Stüdyoyu güncel hesabınla yeniden aç.</p>
  <button className={s.primary} onClick={()=>window.location.reload()}>Oturumu yenile</button></section>;
- return <Workspace key={session.planId} {...session} demo={props.demo} lang={props.lang} shelf={props.shelf}/>;
+ return <Workspace key={session.planId} {...session} demo={props.demo} lang={props.lang} shelf={props.shelf} sampleReplies={props.sampleReplies}/>;
 }
-function Workspace({planId,lang="tr",member,ownerLink=null,demo=false,shelf}){
+function Workspace({planId,lang="tr",member,ownerLink=null,demo=false,shelf,sampleReplies}){
  const books=demo?catalog:shelf;
  const router=useRouter();
  const [refreshing,transition]=useTransition();
@@ -101,7 +101,7 @@ function Workspace({planId,lang="tr",member,ownerLink=null,demo=false,shelf}){
  <div className={s.shelf}>{filtered.map(b=><div key={studioPlanId(b)} className={s.book}><img src={"/eserler/"+b.cover} alt="" loading="lazy"/><div><strong>{b.title}</strong><small>{b.author} · {b.editionId||b.language.toUpperCase()}</small><div className={s.links}><button onClick={()=>choose({record:b})}>Aç</button><button disabled={!stored||current===b} onClick={()=>start(b)}>{current===b?"Planda":"Plana al"}</button></div></div></div>)}</div>{!filtered.length&&<p>Eşleşen eser bulunamadı.</p>}</section>
  <div ref={desk}><EpubDesk key={member||"guest"} member={member} request={request?.member===member?request:null} dirtyRef={dirty} choose={choose}/></div></div>
  {tab==="translations"&&<TranslationDesk memory={comparison} remember={setComparison} books={books} demo={demo} current={current}/>}
- {demo&&tab==="sample"&&<SampleEdition/>}
+ {demo&&tab==="sample"&&<SampleEdition replies={sampleReplies}/>}
  {tab==="pool"&&(demo?<section className={s.panel}><h2>Şikâyet havuzu</h2><a href="/tr/inceleme-denemesi">Örnek şikâyeti incele →</a></section>:<ReportReview expanded publisherView/>)}
  {tab==="earn"&&<section className={s.panel}><h2>Gelirler</h2><p>Hakediş hesabı henüz bağlı değil. Yorumlu baskılardan ayrılacak katkı paylarının burada izlenmesi planlanıyor.</p></section>}
  {tab==="profile"&&<section className={s.panel}><h2>Profil ve kalıcı dosyalar</h2><p>Başvuru durumunu profilinden takip edebilirsin.</p><a href={`/${lang}/profile?sekme=yayinci`}>Yayıncı profilini aç →</a></section>}
@@ -179,7 +179,7 @@ function TranslationList({view,update,edition,demo}){
  </>;
 }
 
-function SampleEdition(){
+function SampleEdition({replies}){
  const [number,change]=useState(2);
  const rows=samplePages(number);
  const added=rows.filter(r=>r.added).length;
@@ -196,6 +196,14 @@ function SampleEdition(){
       <p>{row.byline} · {row.type} · {row.section}</p>
       {row.quote&&<blockquote>{row.quote}</blockquote>}
       {row.paragraphs.map((line,i)=><p key={i}>{line}</p>)}
+      {row.id===replies?.parent&&<aside style={{borderInlineStart:"3px solid #bb8c43",paddingInlineStart:16}}>
+        <h3>İzinli yanıt dizisi ({replies.entries.length})</h3>
+        <p>Katkı sahibinin önerdiği ve yazarlarının izin verdiği yanıtlar konuşma sırasıyla yer alır. Ayrı katkı sayılmazlar.</p>
+        {replies.entries.map((reply,i)=><article key={i} style={{marginInlineStart:reply.continued?20:0}}>
+          <strong>{reply.byline} · {reply.continued?"Yanıta yanıt":"Yanıt"}</strong>
+          {reply.paragraphs.map((line,j)=><p key={j}>{line}</p>)}
+        </article>)}
+      </aside>}
      </details>
     </li>)}
    </ol>
