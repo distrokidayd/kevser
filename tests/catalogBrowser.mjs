@@ -39,6 +39,14 @@ try{
  const portableImage=await createImageBitmap(opened.file);
  check(portableImage.width===48&&portableImage.height===72&&opened.price===950,"portable cover");
  portableImage.close();
+ const art=URL.createObjectURL(opened.file);
+ const image=new Image();
+ try{
+   image.src=art;await image.decode();
+   check(image.naturalWidth===48&&image.naturalHeight===72,"preview backup before applying");
+ }finally{URL.revokeObjectURL(art)}
+ const free=await restoreCatalogBackup(row,catalogBackup(row,{price:0,file:null}));
+ check(free.price===0&&free.file===null,"free price with catalog cover");
  check(!(await read()),"backup did not save automatically");
  let stop;
  const changed=new Promise(resolve=>{stop=watchCatalog(resolve)});

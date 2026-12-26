@@ -1122,3 +1122,7 @@ F08a4476 korumalı önizlemesi doğrulandı. Yeni kaynak tercihi önceki taslakl
 ## 26 Aralık 2026 · Açık katalogda fiyat değişikliği
 
 E272521f önizlemesi doğrulandı. Üyenin henüz eklemediği baskıda da ekleme öncesi gösterilen fiyat katalogla karşılaştırılıyor. Fark varsa kayıt başlatılmıyor, fiyat yenileniyor ve okurun yeniden seçmesi bekleniyor. Eksik veya geçersiz fiyat işlem başlatmıyor. Bu kontrol ve kayıt iki ayrı sorgudur. Arada değişiklik olursa edinim durumuna veritabanındaki son fiyat karar verir. Ödeme işlemi yok. 465 test ve iki yerel veritabanı senaryosu geçti. Ortak günlük değişmedi. Sırada stüdyo kataloğundaki fiyat ve kapak taslaklarının önizleme ve geri yükleme denetimi var.
+
+## 26 Aralık 2026 · Kapak ve fiyat yedeğini karşılaştırma
+
+1cb56ae5 korumalı önizlemesi doğrulandı. Katalog düzenleyicisinde yedek açılınca kapak, form fiyatı ve yedek fiyatı ayrı bir önizlemede gösteriliyor. Forma aktarma ve taslağı kaydetme ayrı adımlar. Vazgeçmek formu değiştirmiyor. 465 test ile beş yerel Chrome denetimi geçti. Örnek kapak görüntüsü, ücretsiz fiyat ve özel kapaksız yedek dosyası sınandı. Ortak günlük değişmedi. Sırada stüdyoda EPUB içeriği ve çalışma sürümü geri yüklenirken farklı eserlerin ayrımını denetlemek var.

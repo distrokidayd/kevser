@@ -93,12 +93,31 @@ function ShelfPreview({rows,row,value,url}){
  </details>
 }
 
+function BackupPreview({row,data,value,apply,cancel,conflict}){
+ const [image,setImage]=useState(null);
+ useEffect(()=>{
+   if(!data.file)return;
+   const url=URL.createObjectURL(data.file);
+   setImage({file:data.file,url});
+   return ()=>URL.revokeObjectURL(url);
+ },[data.file]);
+ const label=n=>n===null?"Geçersiz":n===0?"Ücretsiz":priceText(n);
+ return <section aria-label="Yedek önizlemesi" style={{marginBlock:12,padding:14,border:"1px solid #92816a",borderRadius:10}}>
+   <strong>{row.title} · Yedek önizlemesi</strong>
+   <p>Formdaki fiyat · {label(value)}<br/>Yedekteki fiyat · {label(data.price)}</p>
+   {data.file?image?.file===data.file&&<img src={image.url} alt="Yedekteki kapak" style={{width:125,height:175,objectFit:"contain"}}/>:<Cover {...row}/>}
+   <p>{data.file?"Yedekteki özel kapak kullanılacak.":"Yedekte özel kapak yok. Katalog kapağı kullanılacak."}</p>
+   <button type="button" style={button} disabled={conflict||!!data.file&&image?.file!==data.file} onClick={apply}>Yedeği forma aktar</button>{" "}
+   <button type="button" style={field} onClick={cancel}>Vazgeç</button>
+ </section>;
+}
 function Draft({member,row,rows,dirty,change,busy,lock}){
  const [input,price]=useState(asPrice(row.price_kurus)),[file,cover]=useState(null);
  const [url,preview]=useState(""),[message,tell]=useState("");
  const [version,mark]=useState(null),[conflict,stale]=useState(false);
  const value=amount(row,input);
  const [loaded,ready]=useState(false);
+ const [backup,stage]=useState(null);
  useEffect(()=>protectCatalogDraft(window,dirty),[dirty]);
  useEffect(()=>{
    if(!loaded||busy||conflict)return;
@@ -163,6 +182,7 @@ function Draft({member,row,rows,dirty,change,busy,lock}){
  async function restore(e){
    const blob=e.target.files?.[0];e.target.value="";
    if(!blob||busy||conflict)return;
+   stage(null);tell("");
    lock(true);
    try{
      const data=await restoreCatalogBackup(row,blob);
@@ -170,11 +190,15 @@ function Draft({member,row,rows,dirty,change,busy,lock}){
        const bitmap=await createImageBitmap(data.file);
        bitmap.close();
      }
-     if(dirty&&!confirm("Yedek açılsın mı? Formdaki kaydedilmemiş değişiklikler kaybolacak."))return;
-     price(asPrice(data.price));cover(data.file);change(true);
-     tell("Yedek forma alındı. Kontrol ettikten sonra Taslağı kaydet düğmesine basın.");
+     stage(data);
    }catch(error){tell(error.message==="edition"?"Yedek bu baskıya ait değil. Doğru baskıyı seçin.":"Yedek açılamadı. Formdaki bilgiler korunuyor.")}
    finally{lock(false)}
+ }
+ function applyBackup(){
+   if(!backup||busy||conflict)return;
+   if(dirty&&!confirm("Yedek forma aktarılsın mı? Formdaki kaydedilmemiş değişiklikler kaybolacak."))return;
+   price(asPrice(backup.price));cover(backup.file);change(true);stage(null);
+   tell("Yedek forma alındı. Kontrol ettikten sonra Taslağı kaydet düğmesine basın.");
  }
  async function refresh(){
    if(dirty&&!confirm("Formdaki kaydedilmemiş değişikliklerden vazgeçip güncel taslağı açmak istiyor musunuz?"))return;
@@ -228,6 +252,7 @@ function Draft({member,row,rows,dirty,change,busy,lock}){
        <p>Dosya bu baskının formdaki fiyatını ve seçtiğiniz özel kapağı içerir. Yedeği açmak kayıtlı taslağı değiştirmez.</p>
        <button type="button" style={field} disabled={!loaded||value===null} onClick={downloadBackup}>Yedeği indir</button>{" "}
        <label>Yedeği aç <input type="file" style={{maxWidth:"100%"}} disabled={!loaded||conflict} accept=".kevserkapak" onChange={restore}/></label>
+       {backup&&<BackupPreview row={row} data={backup} value={value} conflict={conflict} apply={applyBackup} cancel={()=>stage(null)}/>}
      </details>
      <div role="status">{message}</div>
      {conflict&&<div role="alert" style={{padding:12,borderLeft:"4px solid #966217",background:"#ffedc7"}}>
