@@ -1170,3 +1170,7 @@ aa320bbc önizlemesi doğrulandı. Yerel EPUB taslağı açılamadığında stü
 ## 26 Aralık 2026 · Suhuf gizlilik değişiklikleri
 
 cf6410e5 önizlemesi doğrulandı. Profil ayarları kaydedildiğinde aynı tarayıcıda ve aynı site adresinde açık ziyaretçi sayfaları, alıntılardaki değişiklikleri de alabilmek için görünürlüğü yeniden denetliyor. Sekmeler arasında yalnızca yenileme sinyali taşınıyor. Gizli sekmeler görünür olmayı bekliyor, açık düzenleyici korunuyor. Sekmeler arası iletişimi desteklemeyen tarayıcılarda önceki sekmeye dönüş denetimi sürüyor. Bu özellik başka cihazlara bildirim göndermiyor. 474 test geçti. Ortak günlük değişmedi. Sırada mühürlü kitaplığa dönüş akışı var.
+
+## 26 Aralık 2026 · Mobilde mühür ekledikten sonra taslağa dönüş
+
+bea028d5 önizlemesi doğrulandı. Açık mühür uyarısı artık sekme görünür olduğunda ve tarayıcı geçmişinden geri dönüldüğünde de doğrulama başlatıyor. Gizlenirken önceki sorgu iptal ediliyor. Odak ve görünürlük olayları birlikte gelirse devam eden kontrol tekrarlanmıyor. Taslak kendiliğinden gönderilmiyor. 475 yerel test geçti. Ortak günlük değişmedi. Sırada klasikler kitaplığının mobil sekmeye dönüşte durum ve fiyat yenilemesi var.

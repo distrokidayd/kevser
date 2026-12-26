@@ -21,13 +21,31 @@ export function watchSeal({events,request,member,sessionId,slug,report}){
       report(data.hasBook?"verified":"missing");
     }catch{
       if(!controller.signal.aborted)report("error");
+    }finally{
+      if(active===controller)active=null;
     }
   }
-  events.addEventListener("focus",check);
+  const doc=events.document;
+  function suspend(){
+    active?.abort();
+    active=null;
+  }
+  function resume(){
+    if(!doc?.hidden&&!active&&!stopped)void check();
+  }
+  function visible(){if(doc.hidden)suspend();else resume()}
+  function restored(event){if(event.persisted)resume()}
+  events.addEventListener("focus",resume);
+  events.addEventListener("pagehide",suspend);
+  events.addEventListener("pageshow",restored);
+  doc?.addEventListener("visibilitychange",visible);
   return {check,stop(){
     stopped=true;
-    events.removeEventListener("focus",check);
-    active?.abort();
+    events.removeEventListener("focus",resume);
+    events.removeEventListener("pagehide",suspend);
+    events.removeEventListener("pageshow",restored);
+    doc?.removeEventListener("visibilitychange",visible);
+    suspend();
   }};
 }
 
