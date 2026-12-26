@@ -1034,3 +1034,7 @@ Ccc62774 önizlemesi doğrulandı. Suda Kalan Gök yapay örneğinde eksik veya 
 ## 26 Aralık 2026 · Eski teslim makbuzlarının ayrılması
 
 353bf261 önizlemesi doğrulandı. Yerel makbuz defteri artık değerlendirme sürümünü kendi içinde saklıyor. Aynı iş kimliğiyle farklı veya eksik sürüm gelirse önceki makbuz dönmüyor. Aynı sürüm yeni ayırmayla tekrar doğrulanabiliyor. İç sürüm bilgisi Studio yanıtında yer almıyor. 444 test geçti. Ortak günlük değişmedi. Sırada okur kartlarındaki metin önizlemeleriyle büyütülmüş katkının profil dilini aynı biçimde kullanıp kullanmadığını incelemek var.
+
+## 26 Aralık 2026 · Profil dilinde okur kartları
+
+44136917 önizlemesi doğrulandı. Yazılı katkı kartı görünür alana yaklaşınca yalnız kayıtlı çeviriyi arıyor. Büyütülmüş görünümle aynı kaynak, dil ve içerik denetimi kullanılıyor. Doğrulanmış çeviri varsa özgün başlığın altında çevrilmiş metinden kısa bir bölüm ve kaynak dil bilgisi gösteriliyor. Çeviri yoksa özgün kart korunuyor. Kartlar çeviri üretimi başlatmıyor. Örnek, ses ve video kartları değişmedi. 445 test geçti. Ortak günlük değişmedi. Sırada tümünü gör ekranında çok sayıda kartın eşzamanlı çeviri sorgularını sınırlandırmak var.

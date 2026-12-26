@@ -31,3 +31,12 @@ test("Ayrıntılı taslak kartı seçili tür ve özeti kullanır, tam metni kor
  assert.ok(preview.copy.endsWith("…"));
  assert.equal(fields.p_content.length,7200);
 });
+
+test("Profil dilinde kart, özgün başlığı korur ve çevrilmemiş özeti çeviriye karıştırmaz",()=>{
+ const source={title:"Gül",summary:"Kısa özet",content:"Tam yazı"};
+ assert.deepEqual(cardPreview(source,"The rose opens."),{heading:"Gül",copy:"The rose opens."});
+ assert.deepEqual(cardPreview(source," "),{heading:"Gül",copy:"Kısa özet"});
+ assert.deepEqual(cardPreview({content:"Gül"},"The rose\nIn spring"),{heading:"The rose",copy:"In spring"});
+ assert.equal(cardPreview(source,"Rose ".repeat(200)).copy.endsWith("…"),true);
+ assert.equal(source.content,"Tam yazı");
+});

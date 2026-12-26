@@ -137,7 +137,9 @@ export default function ReaderBook({refreshSelection,editionKey,discussionLink=(
     return <article className={s.card} key={row.id}>
       <div className={s.line}><span>{i+1}　·　{kind}</span>{scores(row)}</div>
       <div className={s.by}><strong>{name}</strong>　{row.created_at&&new Date(row.created_at).toLocaleDateString("tr-TR",{timeZone:"Europe/Istanbul"})}</div>
-      <CardBody {...{heading,copy,player}}/>
+      {!sample&&row.type==="commentary"?
+        <TranslatedContent contribution={row} renderCard={text=><CardBody {...cardPreview(row,text)}/>}/>:
+        <CardBody {...{heading,copy,player}}/>}
       <div className={s.foot}><span>{countLabel(row)}</span><button onClick={()=>open({row,parent:view?.list?view:null})}>⛶　Sayfayı büyüt</button></div>
     </article>
   }

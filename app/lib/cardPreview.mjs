@@ -6,7 +6,9 @@ function excerpt(value){
  const boundary=head.lastIndexOf(" ");
  return (boundary>350?head.slice(0,boundary):head).trimEnd()+"…";
 }
-export function cardPreview(row){
+export function cardPreview(row,translatedBody=null){
+ // Only the body has a verified translation. Keep authored titles and omit untranslated summaries.
+ if(typeof translatedBody==="string"&&translatedBody.trim())row={...row,content:translatedBody,summary:null};
  const text=(row.content||"").trim();
  const title=row.title?.trim();
  const summary=row.summary?.trim();

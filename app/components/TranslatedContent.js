@@ -1,17 +1,29 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useState,useRef} from "react";
 import {useLanguage} from "../context/LanguageContext";
 import {readingPlan,readingActions,verifiedReading,sourceLabel} from "../lib/readingLanguage.mjs";
 import {languageNames} from "../lib/classicLabels";
 
-export default function TranslatedContent({contribution}){
+export default function TranslatedContent({contribution,renderCard}){
   const {readingLanguage:target,trial,allowCreation,loadingLanguage}=useLanguage();
   const {id,content,source_language}=contribution;
   const {source,to,lookup}=readingPlan(contribution,target,languageNames);
   const [result,setResult]=useState(null);
   const [original,setOriginal]=useState(false);
   const [attempt,retry]=useState(0);
-  const active=lookup&&!loadingLanguage;
+  const compact=!!renderCard;
+  const marker=useRef(null);
+  const [seen,setSeen]=useState(false);
+  useEffect(()=>{
+    if(!compact||seen||!lookup)return;
+    if(typeof IntersectionObserver==="undefined"){setSeen(true);return}
+    const observer=new IntersectionObserver(entries=>{
+      if(entries.some(e=>e.isIntersecting)){setSeen(true);observer.disconnect()}
+    },{rootMargin:"100px"});
+    observer.observe(marker.current);
+    return ()=>observer.disconnect();
+  },[compact,seen,lookup]);
+  const active=lookup&&!loadingLanguage&&(!compact||seen);
   useEffect(()=>{
     setResult(null);setOriginal(false);
     if(!active)return;
@@ -20,7 +32,7 @@ export default function TranslatedContent({contribution}){
       if(!controller.signal.aborted)setResult({id,target,content,source_language,text,error,attempt});
     }
     async function load(){
-      for(const action of readingActions(allowCreation,trial)){
+      for(const action of readingActions(allowCreation,trial||compact)){
         const response=await fetch("/api/"+action+"-contribution-translation",{
           method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json"},
           body:JSON.stringify({contributionId:id,targetLanguage:target})
@@ -35,9 +47,13 @@ export default function TranslatedContent({contribution}){
     }
     load().catch(()=>finish(null,true));
     return ()=>controller.abort();
-  },[id,content,source_language,active,target,trial,allowCreation,attempt]);
+  },[id,content,source_language,active,target,trial,allowCreation,attempt,compact]);
   const current=active&&result?.id===id&&result.target===target&&result.content===content&&result.source_language===source_language&&result.attempt===attempt?result:null;
   const translated=current?.text&&!original;
+  if(compact)return <div ref={marker}>
+    {translated&&<small style={{color:"#155849"}}>{sourceLabel(source)} · {target}</small>}
+    {renderCard(translated?current.text:null)}
+  </div>;
   const style={color:"#155849",border:0,background:"transparent",textDecoration:"underline",cursor:"pointer",padding:4};
   return <div>
     {active&&<div role="status" style={{color:"#173855",fontSize:14}}>
