@@ -946,3 +946,7 @@ c4a8b1b8 önizlemesi hazır. Özel profil bilgileri, profil düzenleme ve kaynak
 ## 26 Aralık 2026 · Yanıtlar, medya ve çeviri önerilerinde oturum kontrolü
 
 18538c54 önizlemesi doğrulandı. Yazı, medya, yanıt, yanıta yanıt ve çeviri önerisi gönderilirken kullanıcı ve oturum eşleştiriliyor. Eski sekmeden gelen istek dosya veya metin okunmadan duruyor. Oturum değişince medya ve yanıt formları yenileniyor. Beş gönderim yolunda örnek oturumlarla kontrol yapıldı. 427 test geçti. Ortak günlük değişmedi. Sırada kitap sohbeti ve etkinliklerin hesap değişimi, gizlenen adlar ve 400 puan sınırıyla birlikte yeniden sınanması var.
+
+## 26 Aralık 2026 · Etkinlik önizlemesi
+
+1581a7d8 önizlemesi doğrulandı. Kitap grubunda ad gizleme, oturum değişimi, 400 puanla duyuru ve sıfır puanla yanıt kuralları tekrar sınandı. Duyuruyu önizle seçeneği seçilen görseli, başlığı, yerel saati, yeri ve metni cihazda gösteriyor. Bağlantı açılmadan yalnız hedef alan adı ve varsa port gösteriliyor. Form ve sunucu kullanıcı bilgisi içeren bağlantıları reddediyor. 428 test, son düzenleme sonrası 21 oda testi geçti. Gerçek duyuru veya paylaşım yapılmadı. Ortak günlük değişmedi. Sırada etkinlik yanıtlarının görünürlüğünü ve kaynak duyuruya dönüşte güncelliğini sınamak var.

@@ -93,3 +93,14 @@ test("Sekme dönüşünde sabit başlık altındaki uzun iletinin okunan satır�
  restoreRoomPost(panel,mark);assert.equal(panel.scrollTop,320);
  assert.equal(roomBookmark(panel,mark.query),null);
 });
+
+import {eventPreview} from "../app/lib/roomHistory.mjs";
+test("Etkinlik önizlemesi yerel kalır, bağlantıdan yalnız hedefi gösterir",()=>{
+ const draft={title:" Buluşma ",body:" Okuma ",venue:" Salon ",link:"https://example.test:8443/join?code=private",photo:{name:"photo.jpg"},member:"sample"};
+ const time="2026-12-26T16:00:00Z";
+ assert.deepEqual(eventPreview(draft,time),{title:"Buluşma",body:"Okuma",venue:"Salon",starts_at:time,destination:"example.test:8443",invalidLink:false});
+ assert.equal(eventPreview({}).invalidLink,false);
+ for(const link of ["http://example.test","https://","https://user@example.test","https://a b","javascript:void(0)"]){
+   assert.equal(eventPreview({link}).invalidLink,true);
+ }
+});

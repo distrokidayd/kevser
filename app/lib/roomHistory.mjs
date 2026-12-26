@@ -68,3 +68,17 @@ export function restoreRoomPost(panel,position){
  panel.scrollTop+=offset-position.offset;
  return post;
 }
+
+export function eventPreview(draft,instant){
+ const text=key=>typeof draft[key]==="string"?draft[key].trim():"";
+ const link=text("link");
+ let destination="";
+ if(/^https:\/\/\S+$/.test(link)){
+   try{
+     const url=new URL(link);
+     if(!url.username&&!url.password)destination=url.host;
+   }catch{}
+ }
+ return {title:text("title"),body:text("body"),venue:text("venue"),starts_at:instant||null,
+   destination,invalidLink:!!link&&!destination};
+}

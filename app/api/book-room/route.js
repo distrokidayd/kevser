@@ -1,3 +1,4 @@
+import {eventPreview} from "../../lib/roomHistory.mjs";
 import {matchesReader} from "../../lib/readerReplies.mjs";
 import {validEventInstant} from "../../lib/eventTime.mjs";
 import {roomFeed} from "../../lib/roomPrivacy.mjs";
@@ -56,8 +57,8 @@ export async function POST(req){
  if(input.kind==="event"){
    if(typeof input.title!=="string"||!input.title.trim())return json({},400);
    if(input.link){
-     if(typeof input.link!=="string"||!/^https:\/\/\S+$/.test(input.link))return json({error:"Geçerli bir HTTPS bağlantısı girin."},400);
-     try{new URL(input.link)}catch{return json({error:"Geçerli bir HTTPS bağlantısı girin."},400)}
+     if(typeof input.link!=="string"||!eventPreview(input).destination)return json({error:"Kullanıcı bilgisi içermeyen geçerli bir HTTPS bağlantısı girin."},400);
+     input.link=input.link.trim();
    }
    if(input.start!=null&&input.start!==""&&!validEventInstant(input.start))return json({error:"Etkinlik zamanı geçersiz."},400);
    Object.assign(args,{p_title:input.title,p_start:input.start||null,p_venue:input.venue||null,p_link:input.link||null});

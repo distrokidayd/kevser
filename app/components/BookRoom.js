@@ -2,7 +2,7 @@
 import {useState,useRef,useEffect,useLayoutEffect} from "react";
 import {localEventTimes,eventLabel} from "../lib/eventTime.mjs";
 import {SignInButton} from "@clerk/nextjs";
-import {roomBookmark,restoreRoomPost,eventContext,answerLabel,readingWindow,eventPosition,restoreEvent,roomDraftKey,updateRoomDraft} from "../lib/roomHistory.mjs";
+import {eventPreview,roomBookmark,restoreRoomPost,eventContext,answerLabel,readingWindow,eventPosition,restoreEvent,roomDraftKey,updateRoomDraft} from "../lib/roomHistory.mjs";
 import {currentRoomProfile,watchRoomVisibility,visibleRoom,exampleRoom,roomPerson,roomSessionMatches,roomScoreWarning} from "../lib/roomPrivacy.mjs";
 import {readerHeaders} from "../lib/readerReplies.mjs";
 import {Controls} from "./ReaderPeople";
@@ -39,6 +39,24 @@ function RoomMember({feed,item,userId,sessionId,relations}){
  </details>;
 }
 
+function EventPreview({draft,instant}){
+ const [preview,setPreview]=useState(null);
+ const photo=draft.photo;
+ useEffect(()=>{
+   if(!photo)return;
+   const src=URL.createObjectURL(photo);
+   setPreview({photo,src});
+   return ()=>URL.revokeObjectURL(src);
+ },[photo]);
+ const item=eventPreview(draft,instant);
+ return <article aria-label="Duyuru önizlemesi">
+   <small>Önizleme · Henüz paylaşılmadı</small>
+   {photo&&preview?.photo===photo&&<img src={preview.src} alt="Seçilen etkinlik görseli" style={{width:"100%",maxHeight:250,objectFit:"contain",borderRadius:9,marginTop:10}}/>}
+   <RoomContent m={item}/>
+   {item.destination&&<small>Etkinlik bağlantısı · {item.destination}</small>}
+ </article>;
+}
+
 function RoomContent({m,book}){
  return <>
      {m.has_image&&<img src={"/api/book-room?"+new URLSearchParams({book,image:m.id})} alt={m.title||"Etkinlik görseli"} loading="lazy" style={{width:"100%",borderRadius:9,marginTop:10}}/>}
@@ -66,6 +84,7 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
  const draft=drafts.get(draftKey)||{};
  const instants=localEventTimes(draft.start);
  const instant=instants.length===1?instants[0]:instants.find(t=>t===draft.instant);
+ const invalidLink=kind==="event"&&eventPreview(draft,instant).invalidLink;
  function edit(patch){setDrafts(old=>updateRoomDraft(old,draftKey,patch))}
  function field(name){
    return {name,disabled:busy,value:draft[name]||"",onChange:e=>edit({[name]:e.target.value})};
@@ -160,6 +179,7 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
  async function send(e){
    e.preventDefault();
    if(!current?.signed||busy||sending.current||scoreWarning)return;
+   if(invalidLink){warn("Geçerli bir HTTPS bağlantısı girin.");return}
    if(sample){
      if(!userId||kind==="event")return;
      const body=draft.body?.trim();
@@ -268,7 +288,11 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
         <input {...field("link")} aria-label="Bağlantı" type="url" placeholder="https://…"/>
        </>}
        <textarea {...field("body")} required placeholder={kind==="chat"?"Kitap grubuna yaz…":kind==="event"?"Duyurunu yaz…":"Yanıtını yaz…"} aria-label="Mesaj"/>
-       <button className={s.gold} disabled={busy||!!scoreWarning||!!draft.start&&!instant}>{sample?"Örneğe ekle":"Gönder"}</button>
+       {invalidLink&&<small role="alert">Bağlantı https:// ile başlamalı ve kullanıcı bilgisi içermemeli.</small>}
+       {kind==="event"&&<details><summary style={{cursor:"pointer",color:"#ffdc93"}}>Duyuruyu önizle</summary>
+         <EventPreview draft={draft} instant={instant}/>
+       </details>}
+       <button className={s.gold} disabled={busy||!!scoreWarning||!!draft.start&&!instant||invalidLink}>{sample?"Örneğe ekle":"Gönder"}</button>
        {writing&&<button type="button" disabled={busy} onClick={()=>compose(false)}>Kapat</button>}
        {drafts.has(draftKey)&&<><button type="button" disabled={busy} onClick={()=>{
          if(window.confirm("Bu taslak silinsin mi?")){edit(null);warn("");compose(false)}
