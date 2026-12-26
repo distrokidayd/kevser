@@ -1,10 +1,12 @@
 "use client";
 import {useEffect,useState,useRef} from "react";
 import {useLanguage} from "../context/LanguageContext";
-import {readingPlan,readingActions,verifiedReading,sourceLabel} from "../lib/readingLanguage.mjs";
+import {cardLookupQueue,readingPlan,readingActions,verifiedReading,sourceLabel} from "../lib/readingLanguage.mjs";
 import {languageNames} from "../lib/classicLabels";
 
-export default function TranslatedContent({contribution,renderCard}){
+const queueCard=cardLookupQueue();
+
+export default function TranslatedContent({contribution,renderCard,listed=false}){
   const {readingLanguage:target,trial,allowCreation,loadingLanguage}=useLanguage();
   const {id,content,source_language}=contribution;
   const {source,to,lookup}=readingPlan(contribution,target,languageNames);
@@ -12,18 +14,19 @@ export default function TranslatedContent({contribution,renderCard}){
   const [original,setOriginal]=useState(false);
   const [attempt,retry]=useState(0);
   const compact=!!renderCard;
+  const deferred=compact||listed;
   const marker=useRef(null);
   const [seen,setSeen]=useState(false);
   useEffect(()=>{
-    if(!compact||seen||!lookup)return;
+    if(!deferred||seen||!lookup)return;
     if(typeof IntersectionObserver==="undefined"){setSeen(true);return}
     const observer=new IntersectionObserver(entries=>{
       if(entries.some(e=>e.isIntersecting)){setSeen(true);observer.disconnect()}
     },{rootMargin:"100px"});
     observer.observe(marker.current);
     return ()=>observer.disconnect();
-  },[compact,seen,lookup]);
-  const active=lookup&&!loadingLanguage&&(!compact||seen);
+  },[deferred,seen,lookup]);
+  const active=lookup&&!loadingLanguage&&(!deferred||seen);
   useEffect(()=>{
     setResult(null);setOriginal(false);
     if(!active)return;
@@ -32,7 +35,7 @@ export default function TranslatedContent({contribution,renderCard}){
       if(!controller.signal.aborted)setResult({id,target,content,source_language,text,error,attempt});
     }
     async function load(){
-      for(const action of readingActions(allowCreation,trial||compact)){
+      for(const action of readingActions(allowCreation,trial||deferred)){
         const response=await fetch("/api/"+action+"-contribution-translation",{
           method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json"},
           body:JSON.stringify({contributionId:id,targetLanguage:target})
@@ -45,9 +48,13 @@ export default function TranslatedContent({contribution,renderCard}){
       }
       finish(null);
     }
-    load().catch(()=>finish(null,true));
+    async function loadCard(){
+      const timer=setTimeout(()=>{finish(null,true);controller.abort()},12000);
+      try{await load()}finally{clearTimeout(timer)}
+    }
+    (deferred?queueCard(controller.signal,loadCard):load()).catch(()=>finish(null,true));
     return ()=>controller.abort();
-  },[id,content,source_language,active,target,trial,allowCreation,attempt,compact]);
+  },[id,content,source_language,active,target,trial,allowCreation,attempt,deferred]);
   const current=active&&result?.id===id&&result.target===target&&result.content===content&&result.source_language===source_language&&result.attempt===attempt?result:null;
   const translated=current?.text&&!original;
   if(compact)return <div ref={marker}>
@@ -55,7 +62,7 @@ export default function TranslatedContent({contribution,renderCard}){
     {renderCard(translated?current.text:null)}
   </div>;
   const style={color:"#155849",border:0,background:"transparent",textDecoration:"underline",cursor:"pointer",padding:4};
-  return <div>
+  return <div ref={marker}>
     {active&&<div role="status" style={{color:"#173855",fontSize:14}}>
       {!current?"Çeviri aranıyor. Özgün metni okuyabilirsiniz.":current.error?
         <>Çeviri yüklenemedi. Özgün metin gösteriliyor. <button type="button" style={style} onClick={()=>retry(n=>n+1)}>Tekrar dene</button></>:

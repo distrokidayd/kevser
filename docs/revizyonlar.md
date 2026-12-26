@@ -1038,3 +1038,7 @@ Ccc62774 önizlemesi doğrulandı. Suda Kalan Gök yapay örneğinde eksik veya 
 ## 26 Aralık 2026 · Profil dilinde okur kartları
 
 44136917 önizlemesi doğrulandı. Yazılı katkı kartı görünür alana yaklaşınca yalnız kayıtlı çeviriyi arıyor. Büyütülmüş görünümle aynı kaynak, dil ve içerik denetimi kullanılıyor. Doğrulanmış çeviri varsa özgün başlığın altında çevrilmiş metinden kısa bir bölüm ve kaynak dil bilgisi gösteriliyor. Çeviri yoksa özgün kart korunuyor. Kartlar çeviri üretimi başlatmıyor. Örnek, ses ve video kartları değişmedi. 445 test geçti. Ortak günlük değişmedi. Sırada tümünü gör ekranında çok sayıda kartın eşzamanlı çeviri sorgularını sınırlandırmak var.
+
+## 26 Aralık 2026 · Kart ve liste çevirilerinde istek sayısı
+
+Dfdc306e önizlemesi doğrulandı. Kartlar ve katkı listeleri aynı anda en çok dört kayıtlı çeviri arıyor. Kapanan kartların bekleyen istekleri iptal ediliyor. Yanıt gecikirse 12 saniye sonra özgün metin korunarak sıra ilerliyor. Tek başına büyütülen katkı bu sırayı beklemiyor. 68 yapay kart ve oturum değişimiyle birlikte 447 test geçti. Harici çeviri çağrısı yapılmadı. Ortak günlük değişmedi. Sırada aynı dilin kodla ve adıyla saklanan çeviri kayıtlarının eşleşmesini denetlemek var.

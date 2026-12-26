@@ -101,3 +101,34 @@ test("Bir grup okunamazsa özgün yanıtlar kalır ve sonraki grup işlenir",asy
  assert.equal(result.discussion_replies[0].content,"Gül");
  assert.equal(result.discussion_replies[75].readings[0].translated_content,"Rose");
 });
+
+import {cardLookupQueue} from "../app/lib/readingLanguage.mjs";
+test("68 kartta en fazla dört çeviri aranır, kapanan kartlar sıradan çıkar",async()=>{
+ const queue=cardLookupQueue(),calls=[];
+ const controllers=Array.from({length:68},()=>new AbortController());
+ let peak=0,active=0;
+ const requests=controllers.map(({signal},i)=>queue(signal,async()=>{
+   calls.push(i);
+   peak=Math.max(peak,++active);
+   await new Promise(resolve=>setImmediate(resolve));
+   active--;
+   if(i===2)throw Error("offline");
+   return i;
+ }));
+ controllers[4].abort();
+ controllers[67].abort();
+ const results=await Promise.allSettled(requests);
+ assert.equal(peak,4);
+ assert.deepEqual(calls,Array.from({length:67},(_,i)=>i).filter(i=>i!==4));
+ assert.equal(results[2].status,"rejected");
+ assert.equal(results[66].value,66);
+ assert.equal(active,0);
+});
+test("Kart açılırken oturum değişirse eski sorgu başlamaz",async()=>{
+ const queue=cardLookupQueue(1),c=new AbortController();
+ const stale=queue(c.signal,()=>assert.fail("eski oturum"));
+ c.abort();
+ await stale;
+ await queue(c.signal,()=>assert.fail("iptal edildi"));
+ assert.equal(await queue(new AbortController().signal,()=>"new"),"new");
+});

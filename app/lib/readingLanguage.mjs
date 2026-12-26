@@ -84,3 +84,30 @@ export async function withReplyReadings(visible,target,names,readLocal){
  }
  return copy;
 }
+
+// Browser-side lookups only. No results or member data are cached.
+export function cardLookupQueue(limit=4){
+ if(!Number.isSafeInteger(limit)||limit<1)throw new RangeError("limit");
+ let running=0;
+ const waiting=new Set();
+ function drain(){
+   while(running<limit&&waiting.size){
+     const next=waiting.values().next().value;
+     waiting.delete(next);
+     running++;
+     next();
+   }
+ }
+ return (signal,lookup)=>new Promise((resolve,reject)=>{
+   if(signal.aborted)return resolve();
+   function cancel(){waiting.delete(start);resolve()}
+   function start(){
+     signal.removeEventListener("abort",cancel);
+     Promise.resolve().then(()=>signal.aborted?undefined:lookup())
+       .then(resolve,reject).finally(()=>{running--;drain()});
+   }
+   signal.addEventListener("abort",cancel,{once:true});
+   waiting.add(start);
+   drain();
+ });
+}

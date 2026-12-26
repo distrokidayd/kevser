@@ -622,7 +622,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                       <div style={styles.commentText}>
                         {Object.hasOwn(mediaLabels,item.type)&&<strong>{mediaLabels[item.type]}</strong>}
                         {showMedia&&!trialVotes&&Object.hasOwn(mediaLabels,item.type)&&item.status==="active"&&<ReaderMedia edition={editionKey} entry={item} slug={bookSlug}/>}
-                        {item.status==="suspended"?<p dir="auto">{item.content}</p>:<TranslatedContent contribution={item} />}
+                        {item.status==="suspended"?<p dir="auto">{item.content}</p>:<TranslatedContent contribution={item} listed />}
                       </div>
                     </div>
 
@@ -886,7 +886,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                 </div>
 
                 <div style={styles.commentText}>
-                  {sample?<p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{item.content}</p>:<TranslatedContent contribution={item} />}
+                  {sample?<p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{item.content}</p>:<TranslatedContent contribution={item} listed />}
                 </div>
               </article>
             ))}
