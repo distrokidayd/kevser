@@ -1,3 +1,4 @@
+import {matchesReader} from "../../lib/readerReplies.mjs";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../lib/classicServer";
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
@@ -6,8 +7,10 @@ export async function POST(request){
  const fail=(error,status,refresh=false)=>Response.json({ok:false,error,refresh},{status});
  if(process.env.KEVSER_REPLY_AUTHOR!=="enabled"||previewSealsOnly(process.env))
    return fail("Bu ortamda yanıt gönderimi kapalı.",409);
- const {userId}=await auth();
+ const session=await auth();
+ const {userId}=session;
  if(!userId)return fail("Giriş yapın.",401);
+ if(!matchesReader(request.headers,session))return fail("Oturum değişti. Yanıt dizisini yeniden açın.",409,true);
  const data=await request.json().catch(()=>null);
  const validId=value=>typeof value==="string"&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value);
  if(!validId(data?.id)||!Array.isArray(data.choices)||!data.choices.length||

@@ -1,22 +1,29 @@
 "use client";
 import {useAuth} from "@clerk/nextjs";
-import {useState} from "react";
-import {nominationSummary} from "../lib/readerReplies.mjs";
+import {useEffect,useRef,useState} from "react";
+import {nominationSummary,readerHeaders} from "../lib/readerReplies.mjs";
 
 export default function ReplyAuthor({reply,onSaved}){
+ const {userId,sessionId,isLoaded}=useAuth();
+ if(!isLoaded||!userId||!sessionId)return null;
+ return <SessionProposal key={JSON.stringify([userId,sessionId,reply.id])} {...{reply,onSaved,userId,sessionId}}/>;
+}
+
+function SessionProposal({reply,onSaved,userId,sessionId}){
  const rows=[reply,...(reply.series||[])];
  const version=JSON.stringify(rows.map(row=>[row.id,row.author_revision]));
  const [receipt,report]=useState("");
  return <>
-   <Nomination key={version} rows={rows} onSaved={onSaved} report={report}/>
+   <Nomination userId={userId} sessionId={sessionId} key={version} rows={rows} onSaved={onSaved} report={report}/>
    <div role="status">{receipt}</div>
  </>;
 }
 
-function Nomination({rows,onSaved,report}){
+function Nomination({rows,onSaved,report,userId,sessionId}){
  const [chosen,setChosen]=useState(()=>new Set(rows.filter(r=>r.author_nomination).map(r=>r.id)));
  const [busy,lock]=useState(false),[message,tell]=useState("");
- const {userId}=useAuth();
+ const pending=useRef(null);
+ useEffect(()=>()=>pending.current?.abort(),[]);
  const {added,removed,notify}=nominationSummary(rows,chosen,userId);
  const changed=added+removed>0;
  const [stale,setStale]=useState(false);
@@ -29,21 +36,24 @@ function Nomination({rows,onSaved,report}){
  }
  async function save(e){
    e.preventDefault();
-   if(busy||stale||!changed)return;
+   if(busy||pending.current||stale||!changed)return;
+   const controller=new AbortController();
+   pending.current=controller;
    lock(true);tell("");
    try{
-     const res=await fetch("/api/respond-to-reply",{method:"POST",headers:{"Content-Type":"application/json"},
+     const res=await fetch("/api/respond-to-reply",{method:"POST",signal:controller.signal,headers:{...readerHeaders(userId,sessionId),"Content-Type":"application/json"},
        body:JSON.stringify({id:rows[0].id,choices:rows.map(row=>({
          id:row.id,revision:row.author_revision,selected:chosen.has(row.id)
        }))})});
      const result=await res.json();
+     if(controller.signal.aborted)return;
      if(!result.ok){setStale(!!result.refresh);tell(result.error);return}
      report("Baskı önerisi kaydedildi. Seçili yanıt sayısı "+chosen.size+".");
      setStale(true);
      try{await onSaved()}
      catch{tell("Güncel yanıtlar yüklenemedi.")}
-   }catch{setStale(true);tell("İşlem doğrulanamadı. Önce güncel diziyi kontrol edin.")}
-   finally{lock(false)}
+   }catch{if(controller.signal.aborted)return;setStale(true);tell("İşlem doğrulanamadı. Önce güncel diziyi kontrol edin.")}
+   finally{pending.current=null;lock(false)}
  }
  return <details style={{padding:16,marginBlock:18,border:"1px solid #c8ab74",borderRadius:10}}>
    <summary style={{cursor:"pointer",fontWeight:600}}>Katkımla birlikte baskıya öner · {chosen.size} seçili{changed&&!stale?" · Kaydedilmedi":""}</summary>

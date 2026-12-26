@@ -95,7 +95,7 @@ test("Okur alanında oturum değişirse önceki sekmeye özel yanıt verisi dön
 });
 
 import {readFileSync} from "node:fs";
-for(const route of ["contribution-media","reply-media","book-translations","create-contribution","joinDiscussion"]){
+for(const route of ["respond-to-reply","contribution-media","reply-media","book-translations","create-contribution","joinDiscussion"]){
  test(route+" checks session before reading uploads or text",async()=>{
    const join=route==="joinDiscussion";
    const path=join?"lib/joinDiscussion.js":"api/"+route+"/route.js";
@@ -103,7 +103,7 @@ for(const route of ["contribution-media","reply-media","book-translations","crea
     .replace(/^import .*$/gm,"").replaceAll("export async function","async function");
    const active={userId:"sample",sessionId:"current"};
    const send=Function("auth","previewSealsOnly","replyMediaEnabled","matchesReader","classicDb","submissionMatches","process",
-     src+"\nreturn "+(join?"joinDiscussion":"POST"))(async()=>active,()=>false,()=>true,matchesReader,()=>({}),()=>false,{env:{VERCEL_ENV:"preview"}});
+     src+"\nreturn "+(join?"joinDiscussion":"POST"))(async()=>active,()=>false,()=>true,matchesReader,()=>({}),()=>false,{env:{VERCEL_ENV:"preview",KEVSER_REPLY_AUTHOR:"enabled"}});
    let reads=0;
    const body=async()=>{reads++;return null};
    const request=headers=>({url:"https://test.invalid/api/"+route,headers:new Headers({
@@ -119,7 +119,7 @@ for(const route of ["contribution-media","reply-media","book-translations","crea
      accepted.headers.set("content-length","6000000");
      assert.equal((await send(accepted)).status,413);
    }else{
-     assert.equal((await send(accepted,true)).status,409);
+     assert.equal((await send(accepted,true)).status,route==="respond-to-reply"?400:409);
      assert.equal(reads,1);
    }
  });
