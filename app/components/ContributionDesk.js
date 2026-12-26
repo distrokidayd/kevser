@@ -1,4 +1,5 @@
 "use client";
+import {readerHeaders} from "../lib/readerReplies.mjs";
 import {useState,useEffect,useRef} from "react";
 import {WrittenCard} from "./ReaderBook";
 import {writtenCardPreview} from "../lib/cardPreview.mjs";
@@ -8,8 +9,35 @@ import {useAuth} from "@clerk/nextjs";
 import {watchWritten,draftAccess,canSendReview,exportWritten,importWritten,saveWritten,readWritten,writtenList,writtenSubmission,sectionLabel,writtenTarget} from "../lib/writtenDrafts.mjs";
 import {mediaSlot,mediaTarget} from "../lib/mediaSlot.mjs";
 import {languageNames} from "../lib/classicLabels";
-export default function ContributionDesk({guestCopy,clearCopy,hidden,editionKey,editions,title,languageLabel,trial,slug,onSaved}){
- const {userId,isLoaded}=useAuth();
+export default function ContributionDesk({usageVersion,guestCopy,clearCopy,hidden,editionKey,editions,title,languageLabel,trial,slug,onSaved}){
+ const {userId,sessionId,isLoaded}=useAuth();
+ const [left,showLeft]=useState(null),[version,reload]=useState(0);
+ const enabled=isLoaded&&userId&&sessionId&&!trial&&!hidden;
+ useEffect(()=>{
+   showLeft(null);
+   if(!enabled)return;
+   let active=true,timer,controller;
+   async function check(){
+     clearTimeout(timer);
+     controller?.abort();
+     if(!active||document.hidden)return;
+     controller=new AbortController();
+     const {signal}=controller;
+     try{
+       const res=await fetch("/api/create-contribution",{headers:readerHeaders(userId,sessionId),cache:"no-store",signal});
+       if(!res.ok)throw Error();
+       const {remaining,renewIn}=await res.json();
+       if(!active||signal.aborted)return;
+       if(!Number.isInteger(remaining)||remaining<0||remaining>3||!Number.isFinite(renewIn))throw Error();
+       showLeft(remaining);
+       timer=setTimeout(check,Math.max(1000,renewIn+250));
+     }catch{if(active&&!signal.aborted)showLeft(null)}
+   }
+   check();
+   document.addEventListener("visibilitychange",check);
+   return ()=>{active=false;controller?.abort();clearTimeout(timer);document.removeEventListener("visibilitychange",check)};
+ },[enabled,userId,sessionId,version,usageVersion]);
+ const allowance=enabled&&left!==null?<p role="status">Bugün kalan katkı hakkınız <strong>{left} / 3</strong> · Tüm kitaplar için ortak. Türkiye saatiyle gece yarısı yenilenir. Taslaklar ve önizlemeler hakkınızı azaltmaz.</p>:null;
  const [compact,setCompact]=useState(false);
  const [page,setPage]=useState(0);
  const dialog=useRef(null),[review,setReview]=useState(null);
@@ -18,8 +46,9 @@ export default function ContributionDesk({guestCopy,clearCopy,hidden,editionKey,
    if(busy||!isLoaded||!canSendReview(review,userId,editionKey,trial))return;
    setBusy(true);notify("");
    try{
-     const res=await fetch("/api/create-contribution",{method:"POST",headers:{"Content-Type":"application/json"},
+     const res=await fetch("/api/create-contribution",{method:"POST",headers:{...readerHeaders(userId,sessionId),"Content-Type":"application/json"},
        body:JSON.stringify({member:userId,type:"commentary",book_slug:slug,origin:editionKey,draft:review.draft})});
+     if(res.ok||res.status===429)reload(v=>v+1);
      const result=await res.json();
      if(!res.ok||!result.ok)throw Error(result.error||"Gönderim doğrulanamadı.");
      setReview(null);notify("Katkınız kaydedildi.");
@@ -128,9 +157,10 @@ export default function ContributionDesk({guestCopy,clearCopy,hidden,editionKey,
    };
  },[isLoaded,userId,editionKey,query]);
  return <>
+ {allowance&&<div style={{color:"#fff6e4"}}>{allowance}</div>}
  <dialog ref={dialog} style={{margin:"auto",background:"#fffaf0",color:"#123343",padding:"clamp(16px,4vw,38px)",width:"min(94vw,780px)",maxHeight:"88dvh",overflow:"auto",borderRadius:14,overflowWrap:"anywhere"}} onCancel={e=>{if(busy)e.preventDefault()}}>
    <button disabled={busy} onClick={()=>dialog.current.close()}>Kapat ×</button>
-   {review&&<>
+   {review&&<>{allowance}
     <p>{title} · {languageLabel} · {sectionLabel(review.fields.p_section)}</p>
     {compact?<WrittenCard preview={review.card} onExpand={()=>{setCompact(false);dialog.current.scrollTop=0}}/>:<>
     <button type="button" disabled={busy} onClick={()=>{setCompact(true);dialog.current.scrollTop=0}}>Kart görünümünü dene</button>

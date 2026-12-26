@@ -110,3 +110,18 @@ test("Medya katkısında farklı, eksik veya çift hesap bilgisi depolamadan ön
  form.delete("member");
  assert.equal((await publishMedia(null,"member",form)).status,409);
 });
+
+import {contributionAllowance} from "../app/lib/publishMedia.mjs";
+test("Daily allowance follows the authenticated member across books and resets at Istanbul midnight",async()=>{
+ const calls=[];
+ const db={from(table){assert.equal(table,"contributions");return this},select(){return this},
+   eq(k,v){assert.equal(k,"user_id");assert.equal(v,"sample");return this},
+   gte(k,v){assert.equal(k,"created_at");calls.push(v);return this},
+   limit(n){assert.equal(n,3);return {data:calls.length===1?[1,2,3]:[]}}};
+ assert.equal(await contributionAllowance(db,null),null);
+ assert.deepEqual(await contributionAllowance(db,"sample",new Date("2026-12-25T20:59:59Z")),{remaining:0,renewIn:1000});
+ assert.deepEqual(await contributionAllowance(db,"sample",new Date("2026-12-25T21:00:00Z")),{remaining:3,renewIn:86400000});
+ assert.deepEqual(calls,["2026-12-24T21:00:00.000Z","2026-12-25T21:00:00.000Z"]);
+ db.limit=()=>({error:true});
+ assert.equal(await contributionAllowance(db,"sample"),null);
+});

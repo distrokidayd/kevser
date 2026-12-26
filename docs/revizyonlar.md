@@ -938,3 +938,7 @@ c4a8b1b8 önizlemesi hazır. Özel profil bilgileri, profil düzenleme ve kaynak
 ## 26 Aralık 2026 · Açık alıntıda kaynak değişikliği
 
 5066aada önizlemesi doğrulandı. Suhuf alıntı penceresi artık kaynak karttan bağımsız. Sekmeye geri dönüp sayfa verisi yenilendiğinde değişen alıntı güncelleniyor. Kaynak gizlenir veya kaldırılırsa alıntı görünmez oluyor, kişinin kendi metni ve dosyası açık pencerede korunuyor. Kaynaksız özel taslak seçeneği kullanılabiliyor. 421 test ve son yerleşim düzenlemesinden sonra 46 Suhuf testi geçti. Gerçek paylaşım yapılmadı. Günlük değişmedi. Sırada okur alanında günlük katkı hakkının gün değişimi ve oturum yenilenmesindeki davranışı var.
+
+## 26 Aralık 2026 · Günlük katkı hakkı
+
+9cf42026 önizlemesi doğrulandı. Katkı formu ve yazı önizlemesi oturuma göre kalan günlük hakkı gösteriyor. Yazı gönderimi oturumla eşleştiriliyor. Üye değişimi, Türkiye saatiyle gece yarısı, kayıt ve sekmeye dönüşte sayaç yenileniyor. 422 test geçti. Yapay verilerle gün sınırı ve sorgu hatası sınandı. Ortak günlük değişmedi. Sırada medya katkısı ve çeviri gönderiminde oturum ayrımını denetlemek var.

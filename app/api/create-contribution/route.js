@@ -1,12 +1,25 @@
+import {matchesReader} from "../../lib/readerReplies.mjs";
+import {contributionAllowance} from "../../lib/publishMedia.mjs";
 import {writtenSubmission,submissionMatches} from "../../lib/writtenDrafts.mjs";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../lib/classicServer";
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 
+export async function GET(req){
+ const reply=(data,status)=>Response.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
+ if(process.env.VERCEL_ENV!=="preview"||previewSealsOnly(process.env)||process.env.KEVSER_WRITTEN_V2!=="enabled")return reply({},404);
+ const session=await auth();
+ if(!session.userId||!matchesReader(req.headers,session))return reply({},401);
+ const data=await contributionAllowance(classicDb(),session.userId);
+ return data?reply(data,200):reply({},503);
+}
+
 export async function POST(req){
  if(previewSealsOnly(process.env))return Response.json({ok:false,error:"Önizlemede katkı yayımlanamaz. Taslağınızı indirebilirsiniz."},{status:409});
- const {userId}=await auth();
+ const session=await auth();
+ const {userId}=session;
  if(!userId)return Response.json({ok:false,error:"Katkı göndermek için giriş yapın."},{status:401});
+ if(!matchesReader(req.headers,session))return Response.json({ok:false,error:"Oturum değişti. Katkı kaydedilmedi."},{status:409});
  const body=await req.json().catch(()=>null);
  if(!submissionMatches(userId,body))return Response.json({ok:false,error:"Oturum değişti. Katkı kaydedilmedi."},{status:409});
  const enabled=process.env.KEVSER_WRITTEN_V2==="enabled";

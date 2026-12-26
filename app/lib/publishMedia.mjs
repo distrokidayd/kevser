@@ -29,6 +29,14 @@ export function contributionDayStart(now=new Date()){
   const date=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
   return new Date(date+"T00:00:00+03:00").toISOString();
 }
+export async function contributionAllowance(db,member,now=new Date()){
+ if(!member)return null;
+ const start=contributionDayStart(now);
+ const {data,error}=await db.from("contributions").select("id").eq("user_id",member)
+   .gte("created_at",start).limit(3);
+ if(error||!Array.isArray(data))return null;
+ return {remaining:Math.max(0,3-data.length),renewIn:Date.parse(start)+86400000-now.getTime()};
+}
 export async function publishMedia(db,member,form){
   const file=form.get("file"),kind=mediaKind(file);
   const [edition,slug,section,note,description]=["edition","book","section","note","description"].map(k=>form.get(k)??"");

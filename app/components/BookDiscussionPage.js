@@ -77,6 +77,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
     </>;
   }
   const [expandedPanel, setExpandedPanel] = useState(null);
+  const [usageVersion,refreshUsage]=useState(0);
   const [comments, setComments] = useState([]);
   const [commentState,setCommentState]=useState(sample?"ready":"loading");
   const [removal,allowRemoval]=useState(false);
@@ -266,11 +267,12 @@ export default function BookPage({sample, credits, editions, relations=false, ti
     setSendStatus("");
     try {
       const response=await fetch("/api/create-contribution",{
-        method:"POST",headers:{"Content-Type":"application/json"},
+        method:"POST",headers:{...readerHeaders(userId,sessionId),"Content-Type":"application/json"},
         body:JSON.stringify({member:userId,content,type:"commentary",book_slug:bookSlug})
       });
       const result=await response.json();
       if(version!==submissionVersion.current)return;
+      if(response.ok||response.status===429)refreshUsage(v=>v+1);
       setNeedsSeal(response.status===403);
       if(!response.ok || !result.ok) throw Error(result.error || "Gönderim doğrulanamadı.");
       setCommentText("");
@@ -487,12 +489,12 @@ export default function BookPage({sample, credits, editions, relations=false, ti
 
         <div hidden={isFullscreen||showTranslations}>
           {sample&&<p style={{color:"#fff6e4"}}>Ayrıntılı taslak · Yazı sekmesinde kart görünümünü deneyebilirsiniz. Taslağınız örnek kartlar arasına eklenmez.</p>}
-          <ContributionDesk guestCopy={isLoaded&&!userId&&guestCopy?.edition===editionKey?guestCopy:null} clearCopy={setGuestCopy} hidden={isFullscreen||showTranslations} trial={trialVotes||!!sample} slug={bookSlug} onSaved={loadComments} key={JSON.stringify([editionKey,userId])} {...{editionKey,editions,title,languageLabel}}/></div>
+          <ContributionDesk usageVersion={usageVersion} guestCopy={isLoaded&&!userId&&guestCopy?.edition===editionKey?guestCopy:null} clearCopy={setGuestCopy} hidden={isFullscreen||showTranslations} trial={trialVotes||!!sample} slug={bookSlug} onSaved={loadComments} key={JSON.stringify([editionKey,userId,sessionId])} {...{editionKey,editions,title,languageLabel}}/></div>
         {!isFullscreen && <BookSections showTranslations={showTranslations}/>}
         {showTranslations && (localEditor || <BookTranslationDraft key={editionKey} trial={trialVotes} edition={editionKey} storageKey={"kevser-ceviri-taslagi:"+editionKey} title={title} sealUrl={sealUrl} bookSlug={bookSlug}/>)}
         {showMedia && !isFullscreen && !showTranslations && <p><a href="/tr/oy-denemesi" target="_blank" rel="noopener noreferrer">Örnek oylarla günlük puan hesabını dene ↗</a></p>}
         {showMedia && !showTranslations && <MediaContribution key={editionKey} edition={editionKey} title={title} language={languageLabel} hidden={isFullscreen}
-          trial={trialVotes} slug={bookSlug} sealUrl={sealUrl} onSaved={loadComments}/>}
+          trial={trialVotes} slug={bookSlug} sealUrl={sealUrl} onSaved={()=>{refreshUsage(v=>v+1);return loadComments()}}/>}
         {!showTranslations && !isFullscreen && <>
           {!sample&&commentState==="ready" && <SelectionProgress onRound={setRound} bookSlug={bookSlug} revision={allComments.length+":"+voteRevision}/>}
           <details ref={publications} style={{background:"#fffdf7",color:"#23443e",padding:18,borderRadius:14,marginBottom:18,scrollMarginTop:120}}>
