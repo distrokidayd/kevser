@@ -104,3 +104,17 @@ test("Etkinlik önizlemesi yerel kalır, bağlantıdan yalnız hedefi gösterir"
    assert.equal(eventPreview({link}).invalidLink,true);
  }
 });
+
+import {returningWindow} from "../app/lib/roomHistory.mjs";
+test("Yanıtlardan dönüşte 50. duyuru yeni paylaşımlar yüzünden kaybolmaz",()=>{
+ const old=Array.from({length:50},(_,i)=>({id:"event-"+i}));
+ const button={dataset:{event:old.at(-1).id},getBoundingClientRect:()=>({top:300})};
+ const panel={scrollTop:5000,getBoundingClientRect:()=>({top:0})};
+ const back=eventPosition(panel,button,[],old[0].id);
+ const latest={items:[{id:"new"},...old.slice(0,49)],more:true};
+ assert.deepEqual(returningWindow(back,latest),{before:"new"});
+ assert.deepEqual(returningWindow(back,{items:[{id:"new"}],more:true}),{anchor:"event-0"});
+ assert.equal(returningWindow(back,{items:old,more:false}),null);
+ assert.equal(returningWindow({...back,cursors:["previous"]},latest),null);
+ assert.equal(returningWindow(null,latest),null);
+});

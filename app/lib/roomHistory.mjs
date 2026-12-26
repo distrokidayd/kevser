@@ -1,5 +1,5 @@
-export function eventPosition(panel,button,cursors){
- return {id:button.dataset.event,cursors:[...cursors],top:panel.scrollTop,
+export function eventPosition(panel,button,cursors,first){
+ return {id:button.dataset.event,first,cursors:[...cursors],top:panel.scrollTop,
    offset:button.getBoundingClientRect().top-panel.getBoundingClientRect().top};
 }
 
@@ -81,4 +81,10 @@ export function eventPreview(draft,instant){
  }
  return {title:text("title"),body:text("body"),venue:text("venue"),starts_at:instant||null,
    destination,invalidLink:!!link&&!destination};
+}
+
+export function returningWindow(position,page){
+ if(!position||position.cursors.length)return null;
+ // Keep the previous page intact even when the selected button was its last row.
+ return readingWindow(position.first,page,1);
 }

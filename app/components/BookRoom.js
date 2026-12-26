@@ -2,7 +2,7 @@
 import {useState,useRef,useEffect,useLayoutEffect} from "react";
 import {localEventTimes,eventLabel} from "../lib/eventTime.mjs";
 import {SignInButton} from "@clerk/nextjs";
-import {eventPreview,roomBookmark,restoreRoomPost,eventContext,answerLabel,readingWindow,eventPosition,restoreEvent,roomDraftKey,updateRoomDraft} from "../lib/roomHistory.mjs";
+import {returningWindow,eventPreview,roomBookmark,restoreRoomPost,eventContext,answerLabel,readingWindow,eventPosition,restoreEvent,roomDraftKey,updateRoomDraft} from "../lib/roomHistory.mjs";
 import {currentRoomProfile,watchRoomVisibility,visibleRoom,exampleRoom,roomPerson,roomSessionMatches,roomScoreWarning} from "../lib/roomPrivacy.mjs";
 import {readerHeaders} from "../lib/readerReplies.mjs";
 import {Controls} from "./ReaderPeople";
@@ -98,7 +98,7 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
    }
    warn("");edit({photo});
  }
- const bookmark=useRef(null);
+ const bookmark=useRef(null),origin=useRef(null),returning=useRef(null);
  const query=new URLSearchParams({book,kind,before:cursors.at(-1)||"",event:event?.id||""}).toString();
  useEffect(()=>{
    if(!open)return;
@@ -139,8 +139,9 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
      try{
        let data=await page(held);
        if(stale())return;
-       if(!held&&!cursors.length&&(kind!=="event"||bookmark.current)){
-         const windowPage=readingWindow(first,data,bookmark.current?.top??panel.current?.scrollTop);
+       if(!held&&!cursors.length){
+         const windowPage=kind==="event"&&returning.current?returningWindow(returning.current,data):
+           readingWindow(first,data,bookmark.current?.top??panel.current?.scrollTop);
          if(windowPage){
            data=await page(windowPage.before,windowPage.anchor);
            if(stale())return;
@@ -165,10 +166,9 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
    const timer=setInterval(load,15000);
    return ()=>{clearInterval(timer);ctrl.abort()};
  },[sample,open,visible,query,tick,userId,sessionId,kind,cursors.length]);
- const origin=useRef(null),returning=useRef(null);
  function go(next,item=null,button=null){
    if(!item&&!event&&next===tab)return;
-   if(item)origin.current=eventPosition(panel.current,button,current?.held?[...cursors,current.held]:cursors);
+   if(item)origin.current=eventPosition(panel.current,button,current?.held?[...cursors,current.held]:cursors,current?.items[0]?.id);
    const back=event&&next==="event"&&!item?origin.current:null;
    returning.current=back;
    if(!item)origin.current=null;
