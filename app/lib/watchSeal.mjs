@@ -1,7 +1,10 @@
+import {readerHeaders} from "./readerReplies.mjs";
 // The server still checks ownership on submission. This only refreshes the editor hint.
-export function watchSeal({events,request,member,slug,report}){
-  let active;
+export function watchSeal({events,request,member,sessionId,slug,report}){
+  if(!member||!sessionId||!slug)return {check(){report("error")},stop(){}};
+  let active,stopped=false;
   async function check(){
+    if(stopped)return;
     active?.abort();
     const controller=new AbortController();
     active=controller;
@@ -9,7 +12,7 @@ export function watchSeal({events,request,member,slug,report}){
     try{
       const response=await request("/api/check-user-book",{
         method:"POST",cache:"no-store",signal:controller.signal,
-        headers:{"Content-Type":"application/json"},body:JSON.stringify({book_slug:slug})
+        headers:{...readerHeaders(member,sessionId),"Content-Type":"application/json"},body:JSON.stringify({book_slug:slug})
       });
       const data=await response.json();
       if(controller.signal.aborted)return;
@@ -22,6 +25,7 @@ export function watchSeal({events,request,member,slug,report}){
   }
   events.addEventListener("focus",check);
   return {check,stop(){
+    stopped=true;
     events.removeEventListener("focus",check);
     active?.abort();
   }};

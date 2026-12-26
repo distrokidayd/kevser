@@ -198,7 +198,7 @@ function MediaForm({userId,sessionId,onRecording,edition,title,language,hidden,t
             <button type="button" disabled={localOnly||!userId||!file||file.size>3145728||!note.trim()||!!error||!!captionError}
               onClick={publish}>{posting?"Gönderiliyor…":"Katkıyı paylaş"}</button>}
           <p role="status">{message}</p>
-          {required&&<SealReturn member={userId} slug={slug} url={sealUrl} required={required} busy={posting}
+          {required&&<SealReturn member={userId} sessionId={sessionId} slug={slug} url={sealUrl} required={required} busy={posting}
             setRequired={setRequired} setMessage={setMessage}/>}
         </section>}
       </fieldset>

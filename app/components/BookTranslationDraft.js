@@ -214,7 +214,7 @@ function TranslationEditor({storageKey,title,edition,sealUrl,bookSlug,trial=fals
           </div>
           {trial?<p>Önizlemede herkese açık paylaşım kapalı. Taslağı kaydedip yukarıdaki karşılaştırmaya ekleyebilirsiniz.</p>:<>
           <p>Bu öneri kitabın Çeviriler sekmesinde tüm okurlara görünür. Paylaşmak için kitabın mührü gerekir.</p>
-          {needsSeal && <SealReturn member={userId} slug={bookSlug} url={sealUrl} required={needsSeal}
+          {needsSeal && <SealReturn member={userId} sessionId={sessionId} slug={bookSlug} url={sealUrl} required={needsSeal}
             busy={busy} setRequired={setNeedsSeal} setMessage={setMessage}/>}
           {isLoaded && !isSignedIn ? <SignInButton mode="modal"><button type="button">Paylaşmak için giriş yap</button></SignInButton> :
             <button type="button" onClick={share} disabled={!isLoaded||busy}>{busy?"Paylaşılıyor…":"Öneriyi herkese açık paylaş"}</button>}

@@ -729,7 +729,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                   <button style={styles.blackButton}>Katkı göndermek için giriş yap</button>
                 </SignInButton> : <>
                   <p>Katkı için bu eserin mührü gerekir.</p>
-                  <SealReturn member={userId} slug={bookSlug} url={sealUrl} required={needsSeal}
+                  <SealReturn member={userId} sessionId={sessionId} slug={bookSlug} url={sealUrl} required={needsSeal}
                     busy={sending} setRequired={setNeedsSeal} setMessage={setSendStatus}/>
                   <button disabled={!isLoaded || loadingLanguage || sending || !commentText.trim() || content.length>maxChars} onClick={sendComment} style={styles.blackButton}>
                     {sending?"Gönderiliyor…":needsSeal?"Gönderimi yeniden dene":"Gönder"}

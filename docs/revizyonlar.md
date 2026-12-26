@@ -1074,3 +1074,7 @@ A2a783fd önizlemesi hazır. Studio örneklerinde ilk teslim ve tekrarında ayn�
 ## 26 Aralık 2026 · Hızlı yorum oturum ayrımı
 
 1ad98900 korumalı önizlemesi doğrulandı. Üye kimliği tek başına aynı hesabın yeni oturumunu ve farklı baskıları ayırmıyordu. Artık kitap, baskı, oturum veya deneme modu değişince hızlı yorum alanı, bekleyen dosya ve gönderim durumu sıfırlanıyor. Kimlik yüklenirken form açılmıyor. Aynı oturumda çeviri sekmesine geçmek metni silmiyor. Cihaza kaydedilen sürümler korunuyor. 454 test geçti. Ortak günlük değişmedi. Sırada hızlı yorumdan mühür eklemeye gidip dönerken doğru baskı ve üyenin taslağını koruma denetimi var.
+
+## 26 Aralık 2026 · Mühür ekleme sekmesinden dönüş
+
+58a59175 korumalı önizlemesi doğrulandı. Hızlı yorum, çeviri ve medya editörlerinden mühür eklemeye gidip dönünce yalnız eserin mühür durumu okunuyor. Sunucu, veritabanına erişmeden önce üyeyi ve oturumu karşılaştırıyor. Kapatılan formdaki kontrol yeniden başlayamıyor. Taslak otomatik gönderilmiyor. 456 test ve iki yerel mühür senaryosu geçti. Ortak günlük değişmedi. Sırada ayrıntılı yazı formundaki mühür eksikliği uyarısını ve taslağa dönüşü denetlemek var.

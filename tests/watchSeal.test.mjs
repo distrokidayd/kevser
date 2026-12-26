@@ -5,7 +5,7 @@ import {watchSeal} from "../app/lib/watchSeal.mjs";
 const record={ok:true,member:"reader",book_slug:"platon-devlet",hasBook:true};
 const reply=data=>({ok:true,json:async()=>data});
 const start=(request,states,events=new EventTarget())=>watchSeal({request,events,
-  member:record.member,slug:record.book_slug,report:s=>states.push(s)});
+  member:record.member,sessionId:"demo-session",slug:record.book_slug,report:s=>states.push(s)});
 
 test("Sekmeye dönüşte sadece eserin mührü sorgulanır, taslak gönderilmez",async()=>{
   const events=new EventTarget(),calls=[],states=[];
@@ -44,4 +44,28 @@ test("Geç gelen sonuç son kontrolü veya kapatılan düzenleyiciyi değiştirm
   pending[2](reply(record));
   await c;
   assert.deepEqual(states,["checking","checking","missing","checking"]);
+});
+
+import {matchesReader} from "../app/lib/readerReplies.mjs";
+test("Mühür kontrolü aynı okurun başka oturumunda ve farklı üyede kabul edilmez",async()=>{
+ const states=[];
+ let headers;
+ const sub=start(async(url,opts)=>{headers=new Headers(opts.headers);return reply(record)},states);
+ await sub.check();
+ sub.stop();
+ await sub.check();
+ assert.deepEqual(states,["checking","verified"]);
+ assert.equal(matchesReader(headers,{userId:"reader",sessionId:"demo-session"}),true);
+ assert.equal(matchesReader(headers,{userId:"reader",sessionId:"next"}),false);
+ assert.equal(matchesReader(headers,{userId:"other",sessionId:"demo-session"}),false);
+});
+test("Oturumsuz mühür dönüşünde otomatik istek başlatılmaz",async()=>{
+ const events=new EventTarget(),states=[];
+ let calls=0;
+ const sub=watchSeal({events,member:"reader",slug:record.book_slug,request:()=>calls++,report:s=>states.push(s)});
+ events.dispatchEvent(new Event("focus"));
+ await sub.check();
+ sub.stop();
+ assert.equal(calls,0);
+ assert.deepEqual(states,["error"]);
 });
