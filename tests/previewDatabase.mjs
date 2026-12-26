@@ -1,3 +1,4 @@
+import {publicSuhufPage,sharedTarget} from "../app/lib/suhufPosts.mjs";
 import {roomDraftKey,updateRoomDraft} from "../app/lib/roomHistory.mjs";
 import {roomFeed,roomPerson,roomScoreWarning} from "../app/lib/roomPrivacy.mjs";
 // No connection strings. This test creates a disposable in-memory PostgreSQL database.
@@ -553,18 +554,23 @@ await db.exec("insert into suhuf_pages(member,handle,display_name,visible,tabs) 
 const booksPage=await one("select suhuf_view('okur') v");
 assert.equal(booksPage.items.length,1);
 const shelfKey=booksPage.items[0].key;
+const shelfLink=async()=>sharedTarget(publicSuhufPage(await one("select suhuf_view('okur') v"),"okur"),"#books-"+shelfKey);
+assert.deepEqual(await shelfLink(),booksPage.items[0]);
 assert.deepEqual(Object.keys(booksPage.items[0]).sort(),["added","body","key","section","title"]);
 await db.exec("begin");
 await db.query("update suhuf_pages set hidden=array[$1::text] where member='reader'",[shelfKey]);
 const publicBooks=()=>one("select jsonb_array_length(suhuf_view('okur')->'items') v");
 assert.equal(await publicBooks(),0);
+assert.equal(await shelfLink(),null);
 assert.equal(await one("select count(*)::int v from suhuf_items('reader') where section='books'"),1);
 await db.exec("update suhuf_pages set hidden='{}',tabs='{posts}' where member='reader'");
 assert.equal(await publicBooks(),0);
+assert.equal(await shelfLink(),null);
 await db.exec("update suhuf_pages set tabs='{books}' where member='reader'");
 assert.equal(await publicBooks(),1);
 await db.exec("update user_books set verified=false where user_id='reader'");
 assert.equal(await publicBooks(),0);
+assert.equal(await shelfLink(),null);
 await db.exec("rollback");
 assert.ok(booksPage.items.every(r=>r.section==='books'&&!('seal_code' in r)));
 await db.exec("insert into suhuf_posts(member,kind,title,body,source,pinned,published) values ('speaker','note','','draft','',false,false),('speaker','article','Başlık','article','',false,true),('speaker','quote','','quote','Rubailer',true,true)");

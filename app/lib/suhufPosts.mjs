@@ -27,6 +27,19 @@ export function visitorItems(page,active){
  return page.items.filter(i=>visible(i)&&i.section===active);
 }
 
+// A library card represents the work, never a particular receipt or seal.
+export function shelfCards(items){
+ const seen=new Set();
+ return items.flatMap(item=>{
+   if(item?.section!=="books")return [item];
+   const {key,title,body}=item;
+   if(typeof key!=="string"||!/^b-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(key)||
+      seen.has(key)||typeof title!=="string"||body!=null&&typeof body!=="string")return [];
+   seen.add(key);
+   return [{section:"books",key,title,body:body??null,added:null}];
+ });
+}
+
 // suhuf_view selects only public pages and omits the visibility column.
 export function publicSuhufPage(data,handle){
  if(!data||data.handle!==handle||("visible" in data&&data.visible!==true)||
@@ -35,7 +48,7 @@ export function publicSuhufPage(data,handle){
  const {name,bio,font,motion,tint,revision,theme,two,tabs,cover,avatar,wallpaper}=data;
  return {handle,name,bio,font,motion,tint,revision,theme,two,tabs,visible:true,
    cover:cover===true,avatar:avatar===true,wallpaper:wallpaper===true,
-   items:data.items.filter(visibleRows(data))};
+   items:shelfCards(data.items.filter(visibleRows(data)))};
 }
 
 export function sharedTarget(page,hash){

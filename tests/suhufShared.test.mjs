@@ -198,3 +198,17 @@ test("Alıntı reddedilince eski önizleme kullanılamaz, yeni doğrulamada yaz�
  assert.equal(quoteReview({...draft,revision:1},null,null).blocked,false);
  assert.equal(quoteReview({quoted:false},undefined,null).blocked,false);
 });
+
+import {shelfCards} from "../app/lib/suhufPosts.mjs";
+test("Kitaplık kartı yalnız eseri gösterir, nüsha ve mühür alanları bağlantıya taşınmaz",()=>{
+ const card={section:"books",key:"b-aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",title:"Devlet",body:"Platon",added:null};
+ const raw={...card,member:"example",seal_code:"demo",product_number:"sample",added:"date",link:"private"};
+ const items=[raw,{...raw,seal_code:"other"},{...raw,key:"p-1"},{...raw,body:{seal_code:"demo"}}];
+ assert.deepEqual(shelfCards(items),[card]);
+ const data={handle:"ada",tabs:["books"],items};
+ const hash="#books-"+card.key;
+ assert.deepEqual(sharedTarget(publicSuhufPage(data,"ada"),hash),card);
+ for(const patch of [{hidden:[card.key]},{tabs:["posts"]}]){
+   assert.equal(sharedTarget(publicSuhufPage({...data,...patch},"ada"),hash),null);
+ }
+});

@@ -2,7 +2,7 @@ import {mediaScope,ownsScope} from "../../lib/suhufMediaScope.mjs";
 import {matchesReader} from "../../lib/readerReplies.mjs";
 import {profileWorks} from "../../lib/editionMembers.mjs";
 import catalog from "../../lib/klasikler.json";
-import {publicSuhufPage} from "../../lib/suhufPosts.mjs";
+import {publicSuhufPage,shelfCards} from "../../lib/suhufPosts.mjs";
 import {randomUUID} from "node:crypto";
 import {matches} from "../../lib/publishMedia.mjs";
 import {mediaBucket} from "../../lib/readerMedia.mjs";
@@ -54,7 +54,7 @@ export async function GET(req){
    try{works=await profileWorks(db,catalog,{owner:userId})}
    catch{return json({},503)}
  }
- return json({viewer:userId,scope:mediaScope({userId,sessionId}),page:p?{handle:p.handle,font:p.font,motion:p.motion,tint:p.tint,avatar:!!p.avatar,cover:!!p.cover,wallpaper:!!p.wallpaper,name:p.display_name,theme:p.theme,two:p.two_columns,tabs:p.tabs,hidden:p.hidden,bio:p.bio,visible:p.visible,revision:p.revision}:null,items:[...imports.data,...posts.data,...items.data,...works]});
+ return json({viewer:userId,scope:mediaScope({userId,sessionId}),page:p?{handle:p.handle,font:p.font,motion:p.motion,tint:p.tint,avatar:!!p.avatar,cover:!!p.cover,wallpaper:!!p.wallpaper,name:p.display_name,theme:p.theme,two:p.two_columns,tabs:p.tabs,hidden:p.hidden,bio:p.bio,visible:p.visible,revision:p.revision}:null,items:[...imports.data,...posts.data,...shelfCards(items.data),...works]});
 }
 export async function POST(req){
  if(!enabled()||req.headers.get("origin")!==new URL(req.url).origin)return json({},403);
