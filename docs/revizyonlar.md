@@ -1204,3 +1204,7 @@ Oturumlu iki ayrı test hesabıyla hizmet üzerinde doğrulama henüz yapılmad�
 ## 26 Aralık 2026 · Örnek baskıda izinli yanıt dizisi
 
 fe3adce6 önizlemesi doğrulandı. “İki ayrı gök” şerhinin altına, çevrimdışı örneğin izinli yanıt dizisi eklendi. Sunucu yalnız iki örnek yazarın görünen adını, yanıt metinlerini ve dizideki ilişkiyi hazırlıyor. İzin verilmeyen yanıt metni ve onay kayıtları tarayıcıya aktarılmıyor. 482 test geçti. Ortak günlükte değişiklik yok. Sırada yalnız devam iletisinin seçildiği alternatif baskı örneğini aynı kurallarla denetlemek var.
+
+## 26 Aralık 2026 · Bağımsız devam iletisi
+
+8cf8393f önizlemesi doğrulandı. Örnek baskı incelemesinde yalnız devam iletisi seçildiğinde sunucu ilk yanıtın metnini ve yazarını sayfaya göndermiyor. Tam dizi farklı bir örnek olarak ayrı sekmede açılıyor. 483 test geçti. Studio izin ve onay kimliklerinin yenilenmesini, eski planın başlatılmamasını ve yeniden denemede iş sayısının sabit kalmasını doğruladı. Yanıt bekleyen soru yok. Sıradaki denetim örnek baskı ile seçim arşivinde kaldırılan ve askıya alınan yanıtların görünürlüğü.

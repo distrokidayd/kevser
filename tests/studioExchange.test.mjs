@@ -511,3 +511,12 @@ test("Örnek incelemeye yalnız izinli yanıtların okura açık alanları gelir
  ]});
  for(const n of [2,3])assert.equal(samplePages(n).filter(row=>row.id===view.parent).length,1);
 });
+
+test("Yalnız devam örneğinin sayfa verisi ilk yanıtı ve ilk yazarın adını içermez",()=>{
+ const single=sampleReplyView("devam");
+ assert.deepEqual(single,{parent:"serh",entries:[
+   {byline:"Okur B",paragraphs:["Ben de son dizeyi böyle okudum."],continued:false,standalone:true}
+ ]});
+ assert.throws(()=>sampleReplyView("other"),/UNKNOWN_SAMPLE/);
+ assert.deepEqual(sampleReplyView("dizi"),sampleReplyView());
+});

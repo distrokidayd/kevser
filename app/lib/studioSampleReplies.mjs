@@ -52,9 +52,11 @@ export function continuationExample(row=continuation,root=context,grant=approval
 }
 
 // Only the approved rendering fields cross the server/client boundary.
-export function sampleReplyView(){
- const row=replyExample().contributions.find(c=>c.id==="serh");
- return {parent:row.id,entries:row.replies.map(({byline,paragraphs,root})=>({
-   byline,paragraphs,continued:root!==null
+export function sampleReplyView(mode="dizi"){
+ if(mode!=="dizi"&&mode!=="devam")throw Error("UNKNOWN_SAMPLE");
+ const job=mode==="devam"?continuationExample():replyExample();
+ const row=job.contributions.find(c=>c.id==="serh");
+ return {parent:row.id,entries:row.replies.map(({byline,paragraphs,root,continuationOnly})=>({
+   byline,paragraphs,continued:root!==null,...(continuationOnly?{standalone:true}:{})
  }))};
 }

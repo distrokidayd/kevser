@@ -18,13 +18,13 @@ export default function Studio(props){
  if(!auth.isLoaded)return <p role="status">Stüdyo oturumu doğrulanıyor…</p>;
  if(!session)return <section className={s.panel}><p role="alert">Oturum değişti. Stüdyoyu güncel hesabınla yeniden aç.</p>
  <button className={s.primary} onClick={()=>window.location.reload()}>Oturumu yenile</button></section>;
- return <Workspace key={session.planId} {...session} demo={props.demo} lang={props.lang} shelf={props.shelf} sampleReplies={props.sampleReplies}/>;
+ return <Workspace key={session.planId} {...session} demo={props.demo} lang={props.lang} shelf={props.shelf} reviewSample={props.reviewSample} sampleReplies={props.sampleReplies}/>;
 }
-function Workspace({planId,lang="tr",member,ownerLink=null,demo=false,shelf,sampleReplies}){
+function Workspace({planId,lang="tr",member,ownerLink=null,demo=false,shelf,reviewSample,sampleReplies}){
  const books=demo?catalog:shelf;
  const router=useRouter();
  const [refreshing,transition]=useTransition();
- const [tab,tabTo]=useState("desk"),[query,setQuery]=useState(""),[request,setRequest]=useState(null),[job,setJob]=useState(null),[stored,setStored]=useState(false),[notice,say]=useState("");
+ const [tab,tabTo]=useState(demo&&reviewSample?"sample":"desk"),[query,setQuery]=useState(""),[request,setRequest]=useState(null),[job,setJob]=useState(null),[stored,setStored]=useState(false),[notice,say]=useState("");
  const [comparison,setComparison]=useState(()=>({positions:new Map()}));
  const desk=useRef(null),dirty=useRef(false);
  const [now,tick]=useState(Date.now);
@@ -181,12 +181,14 @@ function TranslationList({view,update,edition,demo}){
 
 function SampleEdition({replies}){
  const [number,change]=useState(2);
+ const standalone=replies?.entries?.[0]?.standalone===true;
  const rows=samplePages(number);
  const added=rows.filter(r=>r.added).length;
  return <section className={s.panel}>
    <p className={s.kicker}>Örnek baskı · Türkçe</p>
    <h2>Suda Kalan Gök</h2>
    <p>Bu küçük örnekte seçilmiş katkıların kitaba hangi sırayla eklendiğini inceleyebilirsiniz. Metinler ve adlar örnektir. Yayın veya dosya aktarımı yapılmaz.</p>
+   <p><a href={standalone?"?yanit=dizi":"?yanit=devam"} target="_blank" rel="noopener noreferrer">{standalone?"Tam yanıt dizisini":"Yalnız devam iletisini"} yeni sekmede incele ↗</a></p>
    <div className={s.buttons}>{[2,3].map(n=><button key={n} type="button" className={number===n?s.gold:undefined} aria-pressed={number===n} onClick={()=>change(n)}>{n}. baskı</button>)}</div>
    <p role="status">{rows.length} katkı · {rows.length-added} önceki baskıdan · {added} yeni</p>
    <ol key={number} style={{paddingInlineStart:24}}>
@@ -197,10 +199,10 @@ function SampleEdition({replies}){
       {row.quote&&<blockquote>{row.quote}</blockquote>}
       {row.paragraphs.map((line,i)=><p key={i}>{line}</p>)}
       {row.id===replies?.parent&&<aside style={{borderInlineStart:"3px solid #bb8c43",paddingInlineStart:16}}>
-        <h3>İzinli yanıt dizisi ({replies.entries.length})</h3>
-        <p>Katkı sahibinin önerdiği ve yazarlarının izin verdiği yanıtlar konuşma sırasıyla yer alır. Ayrı katkı sayılmazlar.</p>
+        <h3>{standalone?"Seçilen devam iletisi":"İzinli yanıt dizisi"} ({replies.entries.length})</h3>
+        {standalone?<p>Bu örnekte yalnızca devam iletisi baskıya seçildi. Önceki yanıt bu baskıda yer almıyor.</p>:<p>Katkı sahibinin önerdiği ve yazarlarının izin verdiği yanıtlar konuşma sırasıyla yer alır. Ayrı katkı sayılmazlar.</p>}
         {replies.entries.map((reply,i)=><article key={i} style={{marginInlineStart:reply.continued?20:0}}>
-          <strong>{reply.byline} · {reply.continued?"Yanıta yanıt":"Yanıt"}</strong>
+          <strong>{reply.byline} · {reply.standalone?"Devam iletisi":reply.continued?"Yanıta yanıt":"Yanıt"}</strong>
           {reply.paragraphs.map((line,j)=><p key={j}>{line}</p>)}
         </article>)}
       </aside>}
