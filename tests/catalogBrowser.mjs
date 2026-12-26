@@ -37,13 +37,15 @@ try{
  available=[{...sample,price_kurus:100}];
  window.dispatchEvent(new Event("focus"));
  check(offer===null,"old offer during refresh");
+ const waiting=classicOffer(sample,{loading:true,statuses:{}},String);
+ check(!waiting.download&&!waiting.readable,"links while checking price");
  await new Promise(resolve=>setTimeout(resolve,0));
- check(offer?.changed&&!offer.download,"new price after focus");
+ check(offer?.changed&&!offer.download&&!offer.readable,"new price after focus");
  window.dispatchEvent(new PageTransitionEvent("pagehide",{persisted:true}));
  available=[];
  window.dispatchEvent(new PageTransitionEvent("pageshow",{persisted:true}));
  await new Promise(resolve=>setTimeout(resolve,0));
- check(offer?.changed&&!offer.download,"missing edition after restore");
+ check(offer?.changed&&!offer.download&&!offer.readable,"missing edition after restore");
  stopShelf();
  const count=queries;
  window.dispatchEvent(new Event("focus"));

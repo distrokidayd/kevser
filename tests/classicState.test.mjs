@@ -43,3 +43,19 @@ test("Catalog and edition views never label unknown or stale prices as free",()=
  assert.equal(offer(free).changed,false);
  assert.equal(offer(free).readable,true);
 });
+
+test("Fiyat sorgusunda ve eksik katalogda okuma ile indirme birlikte bekler",()=>{
+ const edition={...free,source_kind:"catalog"};
+ for(const statuses of [{},{[edition.id]:"owned"}]){
+   for(const state of [{loading:true},{error:true},{trial:true,prices:new Map()}]){
+     const offer=classicOffer(edition,{statuses,...state},String);
+     assert.equal(offer.download,false);
+     assert.equal(offer.readable,false);
+     assert.notEqual(offer.label,"Ücretsiz");
+   }
+ }
+ const current=classicOffer(edition,{statuses:{},trial:true,prices:new Map([[free.id,0]])},String);
+ assert.equal(current.download,true);
+ assert.equal(current.readable,true);
+ assert.equal(classicOffer(edition,{statuses:{},prices:new Map([[free.id,100]])},String).readable,false);
+});

@@ -78,11 +78,13 @@ export function stalePrice(edition,prices){
 
 export function classicOffer(edition,library,format){
  const state=classicState(edition,library.statuses[edition.id]);
- const stale=(library.trial===true&&!library.prices?.has(edition.id))||stalePrice(edition,library.prices);
+ const missing=library.trial===true&&!library.prices?.has(edition.id);
+ const stale=missing||stalePrice(edition,library.prices);
+ const ready=!library.loading&&!library.error&&!missing;
  const changed=stale&&!state.owned;
- const label=stale?"Fiyatı yenileyin":!state.known?"Fiyat bilgisi alınamadı":
+ const label=library.loading?"Fiyat kontrol ediliyor…":library.error?"Fiyat doğrulanamadı":stale?"Fiyatı yenileyin":!state.known?"Fiyat bilgisi alınamadı":
    state.paid?format(edition.price_kurus):"Ücretsiz";
- return {...state,stale,changed,label,download:edition.source_kind==="catalog"&&
+ return {...state,stale,changed,label,readable:ready&&!changed&&state.readable,download:ready&&edition.source_kind==="catalog"&&
    state.known&&!state.paid&&!stale};
 }
 

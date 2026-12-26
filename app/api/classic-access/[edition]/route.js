@@ -1,3 +1,4 @@
+import {classicState} from "../../../lib/classicTrial.mjs";
 import { auth } from "@clerk/nextjs/server";
 import { classicDb } from "../../../lib/classicServer";
 
@@ -6,7 +7,9 @@ export async function GET(req,{params}){
   const db=classicDb();
   const {data:ed,error}=await db.from("classic_editions").select("*").eq("id",edition).maybeSingle();
   if(error||!ed)return new Response(error?"Geçici erişim hatası":"Baskı bulunamadı",{status:error?503:404});
-  if(ed.price_kurus>0){
+  const offer=classicState(ed);
+  if(!offer.known||ed.id!==edition)return new Response("Baskı fiyatı doğrulanamadı",{status:503});
+  if(offer.paid){
     const {userId}=await auth();
     if(!userId)return new Response("Giriş gerekli",{status:401});
     const {data,error:lookup}=await db.from("classic_library").select("status").eq("member_id",userId).eq("edition_id",edition).maybeSingle();

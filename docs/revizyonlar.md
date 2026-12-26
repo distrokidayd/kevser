@@ -1234,3 +1234,7 @@ Birim testleri ve 16 çevrimdışı senaryo geçti. Fiyatın iki yönde değişm
 ## 26 Aralık 2026 · Sekmeye dönüşte fiyat kontrolü
 
 c41326ba önizlemesi doğrulandı. Pencere odağı geri geldiğinde fiyat sorgusu tamamlanana kadar önceki seçim durumu temizleniyor. Örnek katalogdan kaldırılmış bir baskı eski kitaplık fiyatıyla seçilemiyor. Mühürlü kitaplar da aynı yenileme mekanizmasını kullanıyor. Chrome denemesinde ücretsiz baskının ücretli olması, eski fiyatın sorgu sırasında kullanılmaması ve geri dönüldüğünde katalogdan kalkan baskının indirme bağlantısının kapanması doğrulandı. 488 birim testi ve altı tarayıcı senaryosu geçti. Ortak günlük değişmedi. Sırada katalogdaki fiyat yenileme sırasında açık kalan okuma ve indirme bağlantılarının kontrolü var.
+
+## 26 Aralık 2026 · Okuma ve indirme sırasında fiyat doğrulaması
+
+33e21eb2 GitHub dalında doğrulandı. Vercel listesinde görünen son hazır sürüm c41326ba. Fiyat yenilenirken, sorgu başarısızken veya örnek katalogda baskı bulunamazsa okuma ve EPUB bağlantıları bekletiliyor. Sunucu geçersiz fiyatı ücretsiz saymıyor. Mevcut üyelikte edinilmiş baskının yalnız fiyatı değiştiyse okuma hakkı korunuyor. 489 birim testi ve altı tarayıcı denemesi geçti. Ortak günlük değişmedi. Sırada korumalı önizleme sırasını ve profil kitaplığındaki okuma bağlantılarını doğrulamak var.
