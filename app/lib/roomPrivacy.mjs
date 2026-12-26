@@ -73,3 +73,19 @@ export async function currentRoomProfile(feed,item,viewer,request,signal,session
  const row=latest.items.find(m=>m.id===item.id&&m.member===item.member);
  return roomPerson(latest,row,viewer,true)?.href||null;
 }
+
+// A poll begun before a write must not restore a revoked session or outdated score.
+export function roomPollExpired(generation,signal){
+ const version=generation.current;
+ return ()=>signal.aborted||version!==generation.current;
+}
+
+export function roomPostOutcome(generation,ok,result){
+ if(!ok||!result?.ok){
+   if(result?.sessionChanged){generation.current++;return "session"}
+   if(result?.refreshScore){generation.current++;return "score"}
+   return "failed";
+ }
+ generation.current++;
+ return "sent";
+}

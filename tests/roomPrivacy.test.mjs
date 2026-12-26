@@ -119,3 +119,18 @@ test("Puan düşerse açık etkinlik taslağı bekler, yanıt hakkı etkilenmez"
  assert.equal(roomScoreWarning("answer",0,true),"");
  assert.doesNotMatch(roomScoreWarning("event",0,false),/Taslağınız/);
 });
+
+import {roomPollExpired,roomPostOutcome} from "../app/lib/roomPrivacy.mjs";
+test("Gönderimden önceki oda sorgusu eski adları, puanı veya listeyi geri getiremez",()=>{
+ for(const [ok,response,expected] of [[false,{sessionChanged:true},"session"],[false,{refreshScore:true},"score"],[true,{ok:true},"sent"],[false,{},"failed"]]){
+   const generation={current:0},ctrl=new AbortController();
+   const old=roomPollExpired(generation,ctrl.signal);
+   assert.equal(old(),false);
+   assert.equal(roomPostOutcome(generation,ok,response),expected);
+   assert.equal(old(),expected!=="failed");
+   const fresh=roomPollExpired(generation,ctrl.signal);
+   assert.equal(fresh(),false);
+   ctrl.abort();
+   assert.equal(fresh(),true);
+ }
+});

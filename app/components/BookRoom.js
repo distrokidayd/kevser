@@ -3,7 +3,7 @@ import {useState,useRef,useEffect,useLayoutEffect} from "react";
 import {localEventTimes,eventLabel} from "../lib/eventTime.mjs";
 import {SignInButton} from "@clerk/nextjs";
 import {returningWindow,eventPreview,roomBookmark,restoreRoomPost,eventContext,answerLabel,readingWindow,eventPosition,restoreEvent,roomDraftKey,updateRoomDraft} from "../lib/roomHistory.mjs";
-import {currentRoomProfile,watchRoomVisibility,visibleRoom,exampleRoom,roomPerson,roomSessionMatches,roomScoreWarning} from "../lib/roomPrivacy.mjs";
+import {roomPollExpired,roomPostOutcome,currentRoomProfile,watchRoomVisibility,visibleRoom,exampleRoom,roomPerson,roomSessionMatches,roomScoreWarning} from "../lib/roomPrivacy.mjs";
 import {readerHeaders} from "../lib/readerReplies.mjs";
 import {Controls} from "./ReaderPeople";
 import s from "./bookRoom.module.css";
@@ -121,8 +121,8 @@ export default function BookRoom({hidden=false,sample=false,bookSlug:book,title,
      setFeed({...exampleRoom(kind,userId,examples.current),query});
      return;
    }
-   const ctrl=new AbortController(),version=generation.current;
-   const stale=()=>ctrl.signal.aborted||version!==generation.current;
+   const ctrl=new AbortController();
+   const stale=roomPollExpired(generation,ctrl.signal);
    const resume=bookmark.current?.query===query?bookmark.current:null;
    let pending=false,first=resume?.first,held=null;
    async function page(before,anchor){
@@ -205,13 +205,14 @@ export default function BookRoom({hidden=false,sample=false,bookSlug:book,title,
      if(kind==="event"&&draft.photo)data.set("photo",draft.photo);
      const res=await fetch("/api/book-room",{method:"POST",headers:readerHeaders(userId,sessionId),body:data});
      const result=await res.json();
-     if(!res.ok||!result.ok){
-       if(result.sessionChanged){setFeed(null);warn("Oturum değişti. Sayfayı yenileyin.");return}
-       if(result.refreshScore){
+     const outcome=roomPostOutcome(generation,res.ok,result);
+     if(outcome!=="sent"){
+       if(outcome==="session"){setFeed(null);warn("Oturum değişti. Sayfayı yenileyin.");return}
+       if(outcome==="score"){
          setFeed(old=>old?{...old,score:null}:old);
          refresh(n=>n+1);
          warn("Etkinlik gönderilmedi. Taslağınız korundu.");
-       }else warn(result.error||"Gönderilemedi.");
+       }else warn(result?.error||"Gönderilemedi.");
        return;
      }
      if(panel.current)panel.current.scrollTop=0;

@@ -1162,3 +1162,7 @@ aa320bbc önizlemesi doğrulandı. Yerel EPUB taslağı açılamadığında stü
 ## 26 Aralık 2026 · Çevrimdışı toplu denetim
 
 51cf6a28 önizlemesi doğrulandı. Birim paketi, 16 geçici veritabanı senaryosu ve altı Chrome denetimi geçti. Çeviri taslakları artık iki ayrı tarayıcı belgesi arasında gerçek yerel depolama olaylarıyla da sınanıyor. Bu denetimlerin kapsamı dışında kalan canlı oturumlar ve dış servisler kullanılmadı. Ortak günlük değişmedi. Öncelik kitap sohbetinde oturum değişirken görünen adların ve etkinlik taslaklarının ayrımında. Ardından Suhuf görünürlük değişiklikleri ve mühürlü kitaplığa dönüş akışı denetlenecek.
+
+## 26 Aralık 2026 · Kitap sohbetinde geç gelen yanıtlar
+
+9575a033 önizlemesi doğrulandı. Gönderim sırasında oturumun değiştiği ya da etkinlik puanının yetersiz kaldığı anlaşılırsa daha önce başlamış bir liste sorgusu eski adları veya puanı geri getiremiyor. Başarılı gönderimde de önceki sorgu geçersiz kalıyor. Olağan gönderim hatalarında liste yenilenmeye devam ediyor. Taslaklar kitap, hesap ve yanıt verilen etkinlik kapsamında kalıyor. 473 test geçti. Ortak günlük değişmedi. Sırada Suhuf görünürlük değişiklikleri ve mühürlü kitaplığa dönüş var.
