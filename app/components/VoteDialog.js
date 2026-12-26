@@ -1,15 +1,16 @@
 "use client";
+import {readerHeaders} from "../lib/readerReplies.mjs";
 import {useRef,useState} from "react";
 import {dailyVoteUsage,submitVoteOnce,votePreview,voteLimit,readPoints,voteContext} from "../lib/votePreview.mjs";
 import {voteReturnPath} from "../lib/voteReturn.mjs";
 import {useAuth,useClerk} from "@clerk/nextjs";
 
 export default function VoteDialog({id,edition,onSaved,reply=false,title,total,compact=false}){
-  const {isLoaded,isSignedIn,userId}=useAuth();
+  const {isLoaded,isSignedIn,userId,sessionId}=useAuth();
   const {openSignIn}=useClerk();
-  return <VoteButtons edition={edition} title={title} total={total} compact={compact} reply={reply} key={JSON.stringify([id,userId,edition,reply])} member={userId} id={id} onSaved={onSaved} isLoaded={isLoaded} isSignedIn={isSignedIn} openSignIn={openSignIn}/>;
+  return <VoteButtons edition={edition} title={title} total={total} compact={compact} reply={reply} key={JSON.stringify([id,userId,sessionId,edition,reply])} member={userId} sessionId={sessionId} id={id} onSaved={onSaved} isLoaded={isLoaded} isSignedIn={isSignedIn} openSignIn={openSignIn}/>;
 }
-export function VoteButtons({id,edition,onSaved,isLoaded,isSignedIn,openSignIn,simulate,member,reply=false,title,total,compact=false}){
+export function VoteButtons({id,edition,onSaved,isLoaded,isSignedIn,openSignIn,simulate,member,sessionId,reply=false,title,total,compact=false}){
   const dialog=useRef(null);
   const [direction,setDirection]=useState(1);
   const [input,setPoints]=useState("1");
@@ -22,7 +23,7 @@ export function VoteButtons({id,edition,onSaved,isLoaded,isSignedIn,openSignIn,s
     let response,data;
     try{
       response=await fetch(reply?"/api/vote-reply":"/api/vote-contribution",{
-        method:"POST",headers:{"Content-Type":"application/json"},
+        method:"POST",headers:{...readerHeaders(member,sessionId),"Content-Type":"application/json"},
         body:JSON.stringify({[reply?"reply_id":"contribution_id"]:id,member,...change}),
         signal:AbortSignal.timeout?.(20000)
       });

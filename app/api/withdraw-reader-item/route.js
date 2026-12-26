@@ -1,3 +1,4 @@
+import {matchesReader} from "../../lib/readerReplies.mjs";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../lib/classicServer";
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
@@ -5,8 +6,10 @@ import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 export async function POST(request){
  const fail=(error,status)=>Response.json({error},{status});
  if(process.env.KEVSER_OWNER_REMOVAL!=="enabled"||previewSealsOnly(process.env))return fail("Bu ortamda silme kapalı.",403);
- const {userId}=await auth();
+ const session=await auth();
+ const {userId}=session;
  if(!userId)return fail("Giriş yapın.",401);
+ if(!matchesReader(request.headers,session))return Response.json({error:"Oturum değişti. Sayfayı yenileyin."},{status:409});
  const body=await request.json().catch(()=>null);
  const uuid=v=>typeof v==="string"&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(v);
  if(body?.confirm!==true||!uuid(body.main)||

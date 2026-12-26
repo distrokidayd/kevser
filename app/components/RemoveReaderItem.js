@@ -1,17 +1,25 @@
 "use client";
+import {useAuth} from "@clerk/nextjs";
+import {readerHeaders} from "../lib/readerReplies.mjs";
 import {useState,useRef} from "react";
 export default function RemoveReaderItem({main,reply,onRemoved}){
+ const {userId,sessionId,isLoaded}=useAuth();
+ if(!isLoaded||!userId||!sessionId)return null;
+ return <Removal key={JSON.stringify([userId,sessionId,main,reply])} {...{userId,sessionId,main,reply,onRemoved}}/>;
+}
+function Removal({userId,sessionId,main,reply,onRemoved}){
  const dialog=useRef(null);
  const [busy,setBusy]=useState(false),[error,setError]=useState("");
  async function remove(){
    if(busy)return;
    setBusy(true);setError("");
    try{
-     const res=await fetch("/api/withdraw-reader-item",{method:"POST",headers:{"Content-Type":"application/json"},
+     const res=await fetch("/api/withdraw-reader-item",{method:"POST",headers:{...readerHeaders(userId,sessionId),"Content-Type":"application/json"},
        body:JSON.stringify({main,reply,kind:reply?"reply":"main",confirm:true})});
      const data=await res.json();
      if(!res.ok||!data.ok){setError(data.error||"Silme doğrulanamadı.");return}
-     dialog.current?.close();
+     if(!dialog.current)return;
+     dialog.current.close();
      onRemoved();
    }catch{setError("Silme doğrulanamadı. Lütfen listeyi yenileyin.")}
    finally{setBusy(false)}

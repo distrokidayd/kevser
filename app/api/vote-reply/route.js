@@ -1,3 +1,4 @@
+import {matchesReader} from "../../lib/readerReplies.mjs";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../lib/classicServer";
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
@@ -7,8 +8,10 @@ export async function POST(request){
  const fail=(error,status,refresh=false)=>Response.json({error,refresh},{status});
  if(process.env.KEVSER_REPLY_VOTES!=="enabled"||previewSealsOnly(process.env))
    return fail("Bu ortamda yanıt oylaması kapalı.",403);
- const {userId}=await auth();
+ const session=await auth();
+ const {userId}=session;
  if(!userId)return fail("Oy vermek için giriş yapın.",401);
+ if(!matchesReader(request.headers,session))return Response.json({error:"Oturum değişti. Sayfayı yenileyin."},{status:409});
  const body=await request.json().catch(()=>null);
  if(!sameVoter(userId,body))return fail("Oturum değişti. Sayfayı yenileyin.",409);
  const value=body.value;

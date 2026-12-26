@@ -1246,3 +1246,7 @@ c41326ba önizlemesi doğrulandı. Pencere odağı geri geldiğinde fiyat sorgus
 ## 26 Aralık 2026 · Yanıt dizilerinde baskıya öneri ve oturum
 
 f1147bc0 önizlemesi doğrulandı. Öneri formu hesap veya oturum değişince seçimleri sıfırlıyor. Form kapanınca bekleyen isteğin sonucu yeni forma taşınmıyor. Sunucu eksik, eski veya farklı oturumdan gelen öneriyi içeriği okumadan reddediyor. Ana katkı sahibinin yetkisi ve dizinin güncelliği ayrıca veritabanında denetleniyor. 491 birim testi, replyAuthor ve previewDatabase çevrimdışı senaryoları geçti. Gerçek bildirim gönderilmedi. Ortak günlük değişmedi. Sırada bağlı yanıtlarda silme ve oy işlemlerinin aynı oturum denetiminden geçtiğini doğrulamak var.
+
+## 26 Aralık 2026 · Oy ve silme onayında hesap değişimi
+
+474cd2cb korumalı önizlemesi doğrulandı. Ana katkı ve yanıt oylaması ile silme onayı artık oturum değiştiğinde sıfırlanıyor. Sunucu üye veya oturum eşleşmiyorsa istek gövdesini okumadan işlemi reddediyor. Örnek oylama ayrı çalışmaya devam ediyor. 494 birim testi ile replyVote ve previewDatabase çevrimdışı denemeleri geçti. Ortak günlükte değişiklik yok. Sırada şikâyet ve itiraz işlemlerinde oturum değişimi denetimi var.
