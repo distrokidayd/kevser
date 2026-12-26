@@ -89,3 +89,14 @@ export function classicOffer(edition,library,format){
 export function currentShelf(snapshot,member,sessionId){
  return member&&sessionId&&snapshot?.id===member&&snapshot.sessionId===sessionId?snapshot:null;
 }
+
+// Compare with the current catalog even when the edition is not on this member's shelf yet.
+// The database still decides ownership from its own price at insertion.
+export async function checkShelfOffer(db,edition,expected){
+ if(!Number.isSafeInteger(expected)||expected<0)return 400;
+ const {data,error}=await db.from("classic_editions").select("id,price_kurus").eq("id",edition).maybeSingle();
+ if(error)return 503;
+ if(!data)return 404;
+ if(data.id!==edition||!classicState(data).known)return 503;
+ return data.price_kurus===expected?200:409;
+}

@@ -1,3 +1,4 @@
+import {checkShelfOffer} from "../../lib/classicTrial.mjs";
 import {matchesReader} from "../../lib/readerReplies.mjs";
 import { auth } from "@clerk/nextjs/server";
 import { classicDb } from "../../lib/classicServer";
@@ -31,7 +32,11 @@ export async function POST(request) {
   if(typeof body?.edition!=="string" || body.edition.length>100)
     return Response.json({error:"Geçersiz baskı."},{status:400});
   if(previewSealsOnly(process.env))return Response.json({error:"Önizlemede seçimler yalnızca sekmede saklanır."},{status:409});
-  const {data,error}=await classicDb().rpc("add_classic_edition",{member:userId,edition:body.edition});
+  const db=classicDb();
+  const status=await checkShelfOffer(db,body.edition,body.expectedPrice);
+  if(status===409)return Response.json({code:"PRICE_CHANGED",error:"Fiyat değişti. Yeni fiyatı kontrol edip tekrar seçin."},{status});
+  if(status!==200)return Response.json({error:status===404?"Baskı bulunamadı.":"Baskı fiyatı doğrulanamadı. Sayfayı yenileyin."},{status});
+  const {data,error}=await db.rpc("add_classic_edition",{member:userId,edition:body.edition});
   if(error) return Response.json({error:"Baskı kitaplığa eklenemedi."},{status:error.code==="P0002"?404:503});
   return Response.json({status:data});
 }

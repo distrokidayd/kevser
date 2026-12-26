@@ -21,8 +21,12 @@ export default function ClassicActions({edition,lang,library,detail=false,resume
     if(library.trial){library.select(edition.id,true);return}
     setBusy(true);setError("");
     try{
-      const r=await fetch("/api/classic-library",{method:"POST",headers:{...readerHeaders(userId,sessionId),"Content-Type":"application/json"},body:JSON.stringify({edition:edition.id,member:userId})});
+      const r=await fetch("/api/classic-library",{method:"POST",headers:{...readerHeaders(userId,sessionId),"Content-Type":"application/json"},body:JSON.stringify({edition:edition.id,member:userId,expectedPrice:edition.price_kurus})});
       const data=await r.json();
+      if(r.status===409&&data.code==="PRICE_CHANGED"){
+        library.reload();
+        router.refresh();
+      }
       if(!r.ok)throw Error(data.error);
       library.reload();
     }catch(err){setError(err.message||"Yeniden deneyin.")}finally{setBusy(false)}

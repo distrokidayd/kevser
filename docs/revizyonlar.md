@@ -1118,3 +1118,7 @@ F08a4476 korumalı önizlemesi doğrulandı. Yeni kaynak tercihi önceki taslakl
 ## 26 Aralık 2026 · Klasik kitaplığında oturum ve baskı durumu
 
 7e98d9f3 önizlemesi doğrulandı. Kitaplık okunurken ve baskı eklenirken üye ve oturum birlikte doğrulanıyor. Hesap veya oturum değiştiğinde eski fiyatlar ve kitaplık durumları yeni sorguya kadar gösterilmiyor. Yerel denemede ücretsiz baskı kitaplığa girdi, ücretli baskı beklemede kaldı. Sonradan ücretsiz olan baskı onayla eklendi, fiyat tekrar yükseldiğinde edinilmiş baskı korundu. 464 test ve yerel edinim senaryosu geçti. Ödeme yapılmadı. Ortak günlük değişmedi. Sırada katalogda fiyat değiştiğinde açık kalan ekleme düğmesinin davranışı var.
+
+## 26 Aralık 2026 · Açık katalogda fiyat değişikliği
+
+E272521f önizlemesi doğrulandı. Üyenin henüz eklemediği baskıda da ekleme öncesi gösterilen fiyat katalogla karşılaştırılıyor. Fark varsa kayıt başlatılmıyor, fiyat yenileniyor ve okurun yeniden seçmesi bekleniyor. Eksik veya geçersiz fiyat işlem başlatmıyor. Bu kontrol ve kayıt iki ayrı sorgudur. Arada değişiklik olursa edinim durumuna veritabanındaki son fiyat karar verir. Ödeme işlemi yok. 465 test ve iki yerel veritabanı senaryosu geçti. Ortak günlük değişmedi. Sırada stüdyo kataloğundaki fiyat ve kapak taslaklarının önizleme ve geri yükleme denetimi var.

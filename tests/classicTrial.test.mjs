@@ -55,3 +55,23 @@ test("Ücretsiz ve bekleyen baskıların durumu yalnız açık kitaplık oturumu
  for(const pair of [["a","second"],["b","first"],["a",null],[null,null]])
    assert.equal(currentShelf(snapshot,...pair),null);
 });
+
+import {checkShelfOffer} from "../app/lib/classicTrial.mjs";
+test("Rafta henüz bulunmayan baskının değişen fiyatı yeniden seçim gerektirir",async()=>{
+ const db=(data,error=null)=>({from(table){
+   assert.equal(table,"classic_editions");
+   return {select:()=>({eq:(field,id)=>{
+     assert.equal(field,"id");assert.equal(id,"1497-tr");
+     return {maybeSingle:async()=>({data,error})};
+   }})};
+ }});
+ const check=(shown,current)=>checkShelfOffer(db({id:"1497-tr",price_kurus:current}),"1497-tr",shown);
+ for(const [a,b] of [[0,12000],[12000,0],[12000,13000]])assert.equal(await check(a,b),409);
+ for(const n of [0,12000])assert.equal(await check(n,n),200);
+ for(const n of [null,undefined,"0",-1,1.5]){
+   assert.equal(await check(n,0),400);
+   assert.equal(await check(0,n),503);
+ }
+ assert.equal(await checkShelfOffer(db(null),"1497-tr",0),404);
+ assert.equal(await checkShelfOffer(db(null,true),"1497-tr",0),503);
+});
