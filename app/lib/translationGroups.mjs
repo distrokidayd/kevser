@@ -67,3 +67,12 @@ export function comparisonPage(groups,anchor){
  return {page,pages:Math.ceil(groups.length/6),rows:groups.slice(page*6,page*6+6),
    previous:at(page-1),next:at(page+1),missing:!!anchor&&start<0};
 }
+
+export function savedComparisonId(versions,current,draft){
+  const fields=["section","source","language","translation"];
+  const saved=versions.find(row=>row.id===current)?.draft;
+  if(!saved||!fields.every(key=>typeof draft?.[key]==="string"&&draft[key].trim()&&draft[key]===saved[key]))return null;
+  // Equal local copies collapse to the first version in translationGroups.
+  return versions.find(row=>fields.every(key=>typeof row.draft?.[key]==="string"&&
+    clean(row.draft[key])===clean(saved[key])))?.id??null;
+}

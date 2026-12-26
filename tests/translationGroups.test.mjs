@@ -112,3 +112,18 @@ test("Okur sayfasında dil süzgeci sayfalamadan önce uygulanır ve aynı kayna
  assert.equal(comparisonPage(matches,last.previous).page,0);
  assert.deepEqual(comparisonPage(translationGroups(edition,rows),first.next).rows.at(-1).rows.map(r=>r.id),["id13"]);
 });
+
+import {savedComparisonId} from "../app/lib/translationGroups.mjs";
+test("Seçilen kayıt yinelenmişse görünen kopyanın sayfasını açar, kaydedilmemiş değişikliği eski sürümle karıştırmaz",()=>{
+ const versions=Array.from({length:8},(_,i)=>({id:"v"+i,draft:{...base,section:"S"+i}}));
+ versions.push({id:"older",draft:{...base,section:" S7 ",translation:"Söz ".normalize("NFD")}});
+ const draft=versions.at(-1).draft;
+ const target=savedComparisonId(versions,"older",draft);
+ assert.equal(target,"v7");
+ const page=comparisonPage(translationGroups(edition,[base],versions),target);
+ assert.equal(page.page,1);
+ assert.equal(page.missing,false);
+ assert.equal(savedComparisonId(versions,"older",{...draft,translation:"yeni"}),null);
+ assert.equal(savedComparisonId(versions,"missing",draft),null);
+ assert.equal(savedComparisonId([{id:"x",draft:{...base,source:" "}}],"x",{...base,source:" "}),null);
+});

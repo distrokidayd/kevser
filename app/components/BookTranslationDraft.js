@@ -6,7 +6,7 @@ import {blank,readShelf,saveVersion,draftFile,importDraft,draftOperations} from 
 import {SignInButton,useAuth} from "@clerk/nextjs";
 import styles from "../[lang]/books/katalog.module.css";
 
-import {translationGroups,readTranslations,compareTranslations,comparisonPage} from "../lib/translationGroups.mjs";
+import {translationGroups,readTranslations,compareTranslations,comparisonPage,savedComparisonId} from "../lib/translationGroups.mjs";
 import SealReturn from "./SealReturn";
 
 export default function BookTranslationDraft(props){
@@ -17,6 +17,8 @@ function TranslationEditor({storageKey,title,edition,sealUrl,bookSlug,trial=fals
   const [compare,setCompare]=useState(false);
   const [anchor,setAnchor]=useState(null);
   const heading=useRef(null);
+  const comparisonTarget=useRef(null);
+  const savedButton=useRef(null);
   const [filter,setFilter]=useState("");
   const {isLoaded,isSignedIn,userId,sessionId}=useAuth();
   const member=userId||null;
@@ -152,6 +154,15 @@ function TranslationEditor({storageKey,title,edition,sealUrl,bookSlug,trial=fals
     }catch{setMessage("Taslak kaydedilemedi. Metninizi sayfadan ayrılmadan kopyalayın.")}
   }
   const own=isLoaded && owner===member && (isSignedIn?!!member:!member);
+  const savedId=own&&!incoming?savedComparisonId(versions,current,draft):null;
+  function compareSaved(){
+    if(!savedId)return;
+    setCompare(true);setFilter("");setAnchor(savedId);
+    requestAnimationFrame(()=>{
+      comparisonTarget.current?.focus({preventScroll:true});
+      comparisonTarget.current?.scrollIntoView({block:"start"});
+    });
+  }
   const groups=translationGroups(edition,Array.isArray(items)?items:[],own&&compare?versions:[]);
   const languages=[...new Set(groups.flatMap(g=>g.rows.map(r=>r.language.trim())))];
   const active=languages.includes(filter)?filter:"";
@@ -180,12 +191,14 @@ function TranslationEditor({storageKey,title,edition,sealUrl,bookSlug,trial=fals
     {pages}
     {part.rows.map(group=>{
       const rows=group.rows;
-      return rows.length>0 && <article key={group.key} style={{overflowWrap:"anywhere",marginBlock:"1.5rem"}}>
+      const targeted=rows.some(row=>row.local&&row.id===savedId);
+      return rows.length>0 && <article key={group.key} ref={targeted?comparisonTarget:null} tabIndex={-1} style={{overflowWrap:"anywhere",marginBlock:"1.5rem",scrollMarginTop:120}}>
         <h3 dir="auto">{group.section}</h3>
-        <details open={rows.length>1}><summary>Kaynak metin</summary><p dir="auto" style={{whiteSpace:"pre-wrap"}}>{group.source}</p></details>
+        {targeted&&<button type="button" onClick={()=>savedButton.current?.focus()}>Taslağa dön ↓</button>}
+        <details open={targeted||rows.length>1}><summary>Kaynak metin</summary><p dir="auto" style={{whiteSpace:"pre-wrap"}}>{group.source}</p></details>
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,17rem),1fr))",gap:12}}>
           {rows.map(item=><div key={item.id} style={{background:item.local?"#fff6dc":"#edf6f1",padding:16,borderRadius:12,color:"#183f36"}}>
-            <strong><bdi>{item.language}</bdi> · {item.local?"Özel taslağım":"Okur önerisi"}</strong>
+            <strong><bdi>{item.language}</bdi> · {item.local?(item.id===savedId?"Seçili taslağım":"Özel taslağım"):"Okur önerisi"}</strong>
             <p dir="auto" style={{whiteSpace:"pre-wrap"}}>{item.translation}</p>
           </div>)}
         </div>
@@ -219,6 +232,7 @@ function TranslationEditor({storageKey,title,edition,sealUrl,bookSlug,trial=fals
         return <label key={key}>{label}{key==="source"||key==="translation"?<textarea rows={5} {...props}/>:<input {...props}/>}</label>
       })}
       <button disabled={!draft||busy}>Taslağı kaydet</button>{" "}
+      {savedId&&<button type="button" ref={savedButton} disabled={busy} onClick={compareSaved}>Bu taslağı karşılaştır ↑</button>}{" "}
       <button type="button" disabled={!draft||busy} onClick={download}>JSON olarak indir</button>{" "}
       <label>Bu baskının taslak dosyasını aç <input type="file" accept=".json,application/json" disabled={busy} onChange={openFile}/></label>
       {shared===JSON.stringify(draft) ? <span>Bu öneriyi paylaştınız.</span> :
