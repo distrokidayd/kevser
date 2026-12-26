@@ -171,8 +171,10 @@ export function receiptInbox(record=memoryLedger()){
        .every(k=>isDeepStrictEqual(current[k],job[k])))throw Error("SELECTION_BLOCKED");
      const key=JSON.stringify([publisherId,workId,translationId,jobId]);
      const receipt={jobId,eventId,editionId,selectionVersion,approvalId,status:"draft_ready",outputs};
-     const entry=record(key,receipt);
-     if(!isDeepStrictEqual(entry.receipt,receipt))return conflict();
+     // Keep the site's review revision private and stable across lease retries.
+     const snapshot=job.reviewVersion===undefined?receipt:{...receipt,reviewVersion:job.reviewVersion};
+     const entry=record(key,snapshot);
+     if(!isDeepStrictEqual(entry.receipt,snapshot))return conflict();
      return {status:200,body:{receiptId:entry.receiptId,...structuredClone(receipt),replayed:entry.replayed}};
    }catch(error){return leaseFailure(error)}
  };

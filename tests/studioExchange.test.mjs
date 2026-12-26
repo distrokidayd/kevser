@@ -314,7 +314,7 @@ test("K03 · Yeniden açılan yerel makbuz defteri ayırmayı değil iş ve eser
    return receiptInbox(sqliteLedger(db));
  };
  const job={publisherId:"p",workId:"w",translationId:"tr",jobId:"test",selectionId:"s",editionId:"e",
-   selectionVersion:4,language:"tr",approvalId:"a",status:"active",leaseId:"l1",
+   selectionVersion:4,reviewVersion:"internal-v1",language:"tr",approvalId:"a",status:"active",leaseId:"l1",
    expiresAt:"2026-12-26T00:15:00Z",targets:["kevser","kobo"]};
  let send=open();
  const run=(scope={},text="fixture")=>{
@@ -329,6 +329,10 @@ test("K03 · Yeniden açılan yerel makbuz defteri ayırmayı değil iş ve eser
  job.leaseId="l2";
  assert.equal((await run({},"other")).body.code,"RESULT_CONFLICT");
  assert.deepEqual((await run()).body,{...first.body,replayed:true});
+ assert.equal("reviewVersion" in first.body,false);
+ for(const reviewVersion of ["internal-v2",undefined]){
+   assert.deepEqual(await run({reviewVersion}),{status:409,body:{code:"RESULT_CONFLICT"}});
+ }
  const receipts=new Set([first.body.receiptId]);
  for(const field of ["publisherId","workId","translationId"]){
    const result=await run({[field]:"other"});
@@ -395,6 +399,11 @@ test("Arşiv uyuşmazlığı ayırmayı, uzatmayı ve teslimi durdurur, eski mak
  assert.equal(accepted.status,200);
  assert.equal(accepted.body.replayed,false);
  assert.equal(JSON.stringify(accepted).includes("internal-root"),false);
+ assert.equal("reviewVersion" in accepted.body,false);
+ changeVersion("replacement");
+ assert.deepEqual(await send(()=>bytes),{status:409,body:{code:"RESULT_CONFLICT"}});
+ changeVersion(binding.reviewVersion);
+ assert.deepEqual((await send(()=>bytes)).body,{...accepted.body,replayed:true});
  rows[0].score++;
  assert.deepEqual(await send(()=>bytes),refused);
 });

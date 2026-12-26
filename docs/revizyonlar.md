@@ -1030,3 +1030,7 @@ D483d7c1 önizlemesi doğrulandı. Studio için çevrimdışı örneklerde seçi
 ## 26 Aralık 2026 · Arşiv uyuşmazlığında taslak teslimi
 
 Ccc62774 önizlemesi doğrulandı. Suda Kalan Gök yapay örneğinde eksik veya başka baskıya ait arşiv işi durduruyor. Dosya incelemesi sırasında yanıt bağı ya da değerlendirme sürümü değişirse makbuz oluşmuyor. Önceden alınmış makbuz da arşiv uyuşmazlığı sürerken geri verilmiyor. Mevcut inceleme engeli kendiliğinden kalkmıyor. 444 test geçti. Gerçek aktarım yapılmadı. Ortak günlük değişmedi. Sırada seçim sürümü değiştiğinde önceki kabul kaydının yeni sürümle karışmamasını denetlemek var.
+
+## 26 Aralık 2026 · Eski teslim makbuzlarının ayrılması
+
+353bf261 önizlemesi doğrulandı. Yerel makbuz defteri artık değerlendirme sürümünü kendi içinde saklıyor. Aynı iş kimliğiyle farklı veya eksik sürüm gelirse önceki makbuz dönmüyor. Aynı sürüm yeni ayırmayla tekrar doğrulanabiliyor. İç sürüm bilgisi Studio yanıtında yer almıyor. 444 test geçti. Ortak günlük değişmedi. Sırada okur kartlarındaki metin önizlemeleriyle büyütülmüş katkının profil dilini aynı biçimde kullanıp kullanmadığını incelemek var.
