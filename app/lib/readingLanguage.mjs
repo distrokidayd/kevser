@@ -13,10 +13,26 @@ export function readingPlan(row,target,names){
  const eligible=!!row.id&&row.type==="commentary"&&(!row.status||row.status==="active")&&!!row.content?.trim();
  return {source,to,lookup:eligible&&!!to&&source!==to};
 }
+export function readingAliases(target,names){
+ const code=languageCode(target,names);
+ if(!code||!Object.hasOwn(names,code))return [];
+ return [...new Set([code,code.toUpperCase(),names[code],...(code==="ms"?["Malay"]:[])])];
+}
+
+export function savedReading(rows,contribution,target,names){
+ if(!Array.isArray(rows)||!languageCode(target,names))return null;
+ const valid=rows.filter(row=>verifiedReading(row,contribution,target,names));
+ if(!valid.length||valid.some(row=>row.translated_content!==valid[0].translated_content))return null;
+ return {...valid[0],target_language:target};
+}
+
 export function verifiedReading(row,contribution,target,names={}){
  if(!row||row.original_content!==contribution.content)return null;
  const source=value=>languageCode(value,names)||value?.trim().toLowerCase()||"auto";
  if(row.source_language&&source(row.source_language)!==source(contribution.source_language))return null;
+ const code=languageCode(target,names);
+ if(code&&languageCode(row.target_language,names)===code)
+   return readingTranslation(row,contribution.id,row.target_language);
  return readingTranslation(row,contribution.id,target);
 }
 export function sourceLabel(code){

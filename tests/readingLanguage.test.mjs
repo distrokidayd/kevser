@@ -132,3 +132,25 @@ test("Kart açılırken oturum değişirse eski sorgu başlamaz",async()=>{
  await queue(c.signal,()=>assert.fail("iptal edildi"));
  assert.equal(await queue(new AbortController().signal,()=>"new"),"new");
 });
+
+import {readingAliases,savedReading} from "../app/lib/readingLanguage.mjs";
+test("Dil kodu ve dil adı aynı güncel çeviriye ulaşır",()=>{
+ const t={target_language:"en",contribution_id:"r",translated_content:"Rose",original_content:"Gül",source_language:"tr"};
+ assert.deepEqual(readingAliases("English",names),["en","EN","English"]);
+ assert.deepEqual(readingAliases("Malay",{ms:"Bahasa Melayu"}),["ms","MS","Bahasa Melayu","Malay"]);
+ assert.deepEqual(readingAliases("unknown",names),[]);
+ for(const label of ["English","EN","en"]){
+   const saved=savedReading([t,{...t,target_language:"English"}],row,label,names);
+   assert.equal(saved.target_language,label);
+   assert.equal(verifiedReading(saved,row,label,names),"Rose");
+ }
+ assert.equal(t.target_language,"en");
+});
+test("Aynı dilde farklı çeviriler karışmaz, eski veya ilgisiz satırlar dışarıda kalır",()=>{
+ const t={target_language:"English",contribution_id:"r",translated_content:"Rose",original_content:"Gül",source_language:"tr"};
+ const other={...t,target_language:"en",translated_content:"A rose"};
+ assert.equal(savedReading([t,other],row,"en",names),null);
+ for(const patch of [{original_content:"Eski"},{source_language:"fa"},{target_language:"ar"},{contribution_id:"other"}]){
+   assert.equal(savedReading([t,{...other,...patch}],row,"en",names).translated_content,"Rose");
+ }
+});
