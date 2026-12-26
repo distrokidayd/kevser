@@ -1126,3 +1126,7 @@ E272521f önizlemesi doğrulandı. Üyenin henüz eklemediği baskıda da ekleme
 ## 26 Aralık 2026 · Kapak ve fiyat yedeğini karşılaştırma
 
 1cb56ae5 korumalı önizlemesi doğrulandı. Katalog düzenleyicisinde yedek açılınca kapak, form fiyatı ve yedek fiyatı ayrı bir önizlemede gösteriliyor. Forma aktarma ve taslağı kaydetme ayrı adımlar. Vazgeçmek formu değiştirmiyor. 465 test ile beş yerel Chrome denetimi geçti. Örnek kapak görüntüsü, ücretsiz fiyat ve özel kapaksız yedek dosyası sınandı. Ortak günlük değişmedi. Sırada stüdyoda EPUB içeriği ve çalışma sürümü geri yüklenirken farklı eserlerin ayrımını denetlemek var.
+
+## 26 Aralık 2026 · EPUB çalışma sürümünün bütünlüğü
+
+28a2972f önizlemesi doğrulandı. Yeni yerel EPUB sürümlerinde dosyanın içerik özeti saklanıyor. Açma ve dışa aktarma sırasında aynı boyutta farklı bir dosya tespit edilirse işlem duruyor. Önceki sürümler eski kimlik ve boyut denetimiyle açılabiliyor. Kontrol rafı listelerken tüm dosyaları okumuyor. 465 test ve beş yerel Chrome denetimi geçti. Ortak günlük değişmedi. Sırada en yeni dosya bozulduğunda önceki sağlam sürüme yönlendirmeyi denetlemek var.

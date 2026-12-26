@@ -21,11 +21,12 @@ async function transaction(write,run){
    });
  }finally{db.close()}
 }
-export function saveStudioDraft(member,{edition,title,filename,chapter,page},blob){
+export async function saveStudioDraft(member,{edition,title,filename,chapter,page},blob){
  const version=crypto.randomUUID(),key=studioKey(member,edition,version);
  if(!(blob instanceof Blob)||!blob.size||!title.trim()||!filename||![chapter,page].every(n=>Number.isSafeInteger(n)&&n>=0))
    throw Error("Geçersiz baskı taslağı.");
- const row={edition,title:title.trim(),filename,chapter,page,version,time:Date.now(),size:blob.size};
+ const contentId=await localStudioEdition(blob);
+ const row={contentId,edition,title:title.trim(),filename,chapter,page,version,time:Date.now(),size:blob.size};
  return transaction(true,(index,books)=>{
    // String keys sit outside the array-key range used by the shelf.
    // Allocate in the same write transaction, even across two open tabs.
@@ -45,6 +46,7 @@ export function newestStudioFirst(a,b){
 }
 function validSnapshot(meta,key){
  return key.length===3&&meta?.edition===key[1]&&meta?.version===key[2]&&
+   (meta.contentId===undefined||typeof meta.contentId==="string"&&/^file-[a-f0-9]{64}$/.test(meta.contentId))&&
    [meta.edition,meta.version,meta.filename,meta.title].every(v=>typeof v==="string"&&v.trim())&&
    [meta.chapter,meta.page,meta.time,meta.size,meta.sequence??0].every(n=>Number.isSafeInteger(n)&&n>=0)&&meta.size>0;
 }
@@ -73,6 +75,9 @@ export async function readStudioDraft(member,{edition,version}){
    return ()=>({meta:row.result,blob:file.result});
  });
  if(!validSnapshot(meta,key)||!(blob instanceof Blob)||meta.size!==blob.size)throw Error("Bu taslak silinmiş veya okunamıyor.");
+ // Older local versions have size and identity metadata only.
+ if(meta.contentId!==undefined&&await localStudioEdition(blob)!==meta.contentId)
+   throw Error("EPUB içeriği kayıtlı sürümle eşleşmiyor. Önceki bir sürümü seçin.");
  return {meta,file:new File([blob],meta.filename,{type:"application/epub+zip"})};
 }
 export function deleteStudioDraft(member,{edition,version}){

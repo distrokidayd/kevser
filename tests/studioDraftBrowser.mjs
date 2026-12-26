@@ -152,6 +152,10 @@ try{
  const before=await openEpub(original);
  check((await copy.chapter(0))[24].links[0]==="Çiçek","saved links");
  check(before.title==="Deneme"&&(await before.chapter(0))[0].parts[1].value==="gül","original book");
+ const swapped=await save("abc","246-en-test");
+ const legacyRow=await save("old","246-en-old");
+ const {contentId,...legacyMeta}=legacyRow;
+ check(/^file-[a-f0-9]{64}$/.test(contentId),"content ID");
  const missing=await save("missing");
  const mismatch=await save("wrong-edition");
  const db=await new Promise((ok,no)=>{
@@ -160,11 +164,21 @@ try{
  });
  await new Promise((ok,no)=>{
    const tx=db.transaction(["books","index"],"readwrite");
+   const replacement=new Blob([source,"-xyz"],{type:source.type});
+   check(replacement.size===swapped.size,"equal size");
+   tx.objectStore("books").put(replacement,[owner,swapped.edition,swapped.version]);
+   tx.objectStore("index").put(legacyMeta,[owner,legacyRow.edition,legacyRow.version]);
    tx.objectStore("books").delete([owner,edition,missing.version]);
    tx.objectStore("index").put({...mismatch,edition:"246-fa"},[owner,edition,mismatch.version]);
    tx.oncomplete=ok;tx.onabort=()=>no(tx.error);
  });
  db.close();
+ check((await readStudioDraft(owner,legacyRow)).meta.version===legacyRow.version,"legacyRow draft");
+ for(const attempt of [()=>readStudioDraft(owner,swapped),()=>exportStudioDraft(owner,swapped,()=>false)]){
+   let refused=false;
+   try{await attempt()}catch(err){refused=err.message.includes("eşleşmiyor")}
+   check(refused,"same-size replacement rejected");
+ }
  const snapshot=await studioSnapshot(owner);
  check(snapshot.skipped===2&&snapshot.rows.every(r=>r.version!==missing.version&&r.version!==mismatch.version),"skip broken records");
  check((await latestStudioDraft(owner,record)).version===row.version,"restore previous intact version");
