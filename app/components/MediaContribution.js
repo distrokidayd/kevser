@@ -47,13 +47,17 @@ export default function MediaContribution(props){
   if(!isLoaded)return null;
   return <MediaForm key={JSON.stringify([userId,sessionId,props.slug,props.edition])} {...props} userId={userId} sessionId={sessionId}/>;
 }
-function MediaForm({userId,sessionId,edition,title,language,hidden,trial=true,slug,sealUrl,onSaved}){
+function MediaForm({userId,sessionId,onRecording,edition,title,language,hidden,trial=true,slug,sealUrl,onSaved}){
 
   const [posting,setPosting]=useState(false),[required,setRequired]=useState(false);
   const [message,setMessage]=useState("");
   useEffect(()=>{setRequired(false);setMessage("")},[userId]);
   const [pending,setPending]=useState(null);
   const [capture,setCapture]=useState(null),[recording,setRecording]=useState(false);
+  useEffect(()=>{
+    onRecording?.(recording);
+    return ()=>onRecording?.(false);
+  },[recording,onRecording]);
   const [file,setFile]=useState(null);
   const [caption,setCaption]=useState(null);
   const [section,setSection]=useState("");

@@ -78,6 +78,8 @@ export default function BookPage({sample, credits, editions, relations=false, ti
       </small>}
     </>;
   }
+  const [mediaRecording,setMediaRecording]=useState(false);
+  const [translationScope,visitTranslation]=useState(null);
   const [expandedPanel, setExpandedPanel] = useState(null);
   const [usageVersion,refreshUsage]=useState(0);
   const [comments, setComments] = useState([]);
@@ -104,6 +106,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
   const [owner,setOwner]=useState(null);
   const {isLoaded,isSignedIn,userId,sessionId}=useAuth();
   const viewScope=JSON.stringify([userId,sessionId,isLoaded,editionKey,bookSlug]);
+  useEffect(()=>{if(showTranslations)visitTranslation(viewScope)},[showTranslations,viewScope]);
   const [loadedScope,markScope]=useState(viewScope);
   const switched=owner&&owner!==userId;
   useEffect(()=>{
@@ -495,10 +498,11 @@ export default function BookPage({sample, credits, editions, relations=false, ti
         <div hidden={isFullscreen||showTranslations}>
           {sample&&<p style={{color:"#fff6e4"}}>Ayrıntılı taslak · Yazı sekmesinde kart görünümünü deneyebilirsiniz. Taslağınız örnek kartlar arasına eklenmez.</p>}
           <ContributionDesk usageVersion={usageVersion} guestCopy={isLoaded&&!userId&&guestCopy?.edition===editionKey?guestCopy:null} clearCopy={setGuestCopy} hidden={isFullscreen||showTranslations} trial={trialVotes||!!sample} slug={bookSlug} onSaved={loadComments} key={JSON.stringify([editionKey,userId,sessionId])} {...{editionKey,editions,title,languageLabel}}/></div>
-        {!isFullscreen && <BookSections showTranslations={showTranslations}/>}
-        {showTranslations && (localEditor || <BookTranslationDraft key={editionKey} trial={trialVotes} edition={editionKey} storageKey={"kevser-ceviri-taslagi:"+editionKey} title={title} sealUrl={sealUrl} bookSlug={bookSlug}/>)}
+        {!isFullscreen && <BookSections recording={mediaRecording} showTranslations={showTranslations}/>}
+        {sample ? showTranslations&&localEditor : (showTranslations||translationScope===viewScope)&&
+          <div hidden={!showTranslations}><BookTranslationDraft key={viewScope} trial={trialVotes} edition={editionKey} storageKey={"kevser-ceviri-taslagi:"+editionKey} title={title} sealUrl={sealUrl} bookSlug={bookSlug}/></div>}
         {showMedia && !isFullscreen && !showTranslations && <p><a href="/tr/oy-denemesi" target="_blank" rel="noopener noreferrer">Örnek oylarla günlük puan hesabını dene ↗</a></p>}
-        {showMedia && !showTranslations && <MediaContribution key={editionKey} edition={editionKey} title={title} language={languageLabel} hidden={isFullscreen}
+        {showMedia && <MediaContribution onRecording={setMediaRecording} key={editionKey} edition={editionKey} title={title} language={languageLabel} hidden={isFullscreen||showTranslations}
           trial={trialVotes} slug={bookSlug} sealUrl={sealUrl} onSaved={()=>{refreshUsage(v=>v+1);return loadComments()}}/>}
         {!showTranslations && !isFullscreen && <>
           {!sample&&commentState==="ready" && <SelectionProgress onRound={setRound} bookSlug={bookSlug} revision={allComments.length+":"+voteRevision}/>}

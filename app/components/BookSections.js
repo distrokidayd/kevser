@@ -1,7 +1,20 @@
-export default function BookSections({showTranslations,className}){
+import Link from "next/link";
+
+export default function BookSections({showTranslations,className,recording}){
+  const target=showTranslations?"katkilar":"ceviriler";
+  const href="?sekme="+target+"#kitap-bolumleri";
+  function tab(name,label){
+    if(name!==target)return <a aria-current="page" href="#kitap-bolumleri">{label}</a>;
+    if(recording)return <a href={href} target="_blank" rel="noopener noreferrer">{label} ↗</a>;
+    return <Link prefetch={false} href={href}>{label}</Link>;
+  }
   return <nav aria-label="Kitap bölümleri" id="kitap-bolumleri" className={className}
-    style={{display:"flex",gap:20,margin:"18px 0"}}>
-    <a aria-current={!showTranslations?"page":undefined} href="?sekme=katkilar#kitap-bolumleri">Katkılar</a>
-    <a aria-current={showTranslations?"page":undefined} href="?sekme=ceviriler#kitap-bolumleri">Çeviriler</a>
+    style={{display:"flex",flexWrap:"wrap",gap:20,margin:"18px 0"}}>
+    {tab("katkilar","Katkılar")}
+    {tab("ceviriler","Çeviriler")}
+    {recording?<small>Kayıt sürerken diğer bölüm yeni sekmede açılır.</small>:
+      <a style={{marginInlineStart:"auto",fontSize:14}} href={href} target="_blank" rel="noopener noreferrer">
+        {showTranslations?"Katkıları":"Çevirileri"} yeni sekmede aç ↗
+      </a>}
   </nav>;
 }

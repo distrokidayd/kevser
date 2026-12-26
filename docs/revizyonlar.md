@@ -1006,3 +1006,7 @@ A552eb41 önizlemesi doğrulandı. Yayımlanmış Katkılar filtresi artık kapa
 ## 26 Aralık 2026 · Kitap sohbetinin taslakları
 
 E8a03665 önizlemesi doğrulandı. Yorum veya tartışma alanını büyütüp küçültmek sohbet, etkinlik görseli ve yanıt taslaklarını artık silmiyor. Taslaklar yalnız açık sayfanın belleğinde kalıyor. Hesap, oturum, kitap veya örnek görünüm değişince ayrılıyor. Duyuru içeriği güncel oturum doğrulanana kadar gizli, listeye dönüş açık. 441 test geçti. Son görünüm değişikliğinden sonra 23 oda testi yeniden geçti. Ortak günlük değişmedi. Sırada katkı yazarken Çeviriler sekmesine geçişte kaydedilmemiş metin ve dosyaların durumunu incelemek var.
+
+## 26 Aralık 2026 · Katkılar ile Çeviriler arasında geçiş
+
+F62728fb önizlemesi doğrulandı. Bölüm bağlantıları aynı kitapta uygulama içi geçiş kullanıyor. Medya formu ve açılmış çeviri düzenleyicisi sekme değişince gizleniyor. Ayrı sekmede karşılaştırma bağlantısı eklendi. Medya formunda kayıt sırasında diğer bölüm yeni sekmede açılıyor. Yenileme veya sayfadan ayrılma için taslakları ayrıca kaydetmek gerekiyor. 441 test ve Chrome’da yerel medya düzenleyicisi ile tarayıcı depolama denemesi geçti. Korumalı sitede sekme geçişi elle doğrulanmadı. Ortak günlük değişmedi. Sırada örnek kitapların yerel katkı ve çeviri taslaklarında bölüm geçişini denetlemek var.
