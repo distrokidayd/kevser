@@ -1178,3 +1178,7 @@ bea028d5 önizlemesi doğrulandı. Açık mühür uyarısı artık sekme görün
 ## 26 Aralık 2026 · Klasikler kitaplığına mobil dönüş
 
 81396078 önizlemesi doğrulandı. Sekme gizlendiğinde kişisel kitaplık görünümü temizleniyor ve bekleyen sorgu iptal ediliyor. Görünürlük, odak ve geçmişten dönüş olayları çakıştığında aynı anda tek sorgu çalışıyor. Önceki sorgudan geç gelen fiyat yeni sonucun yerini alamıyor. 476 test geçti. Ortak günlük değişmedi. Sırada profil kitaplığında bekleyen baskılar ve güncel tutarların ayrı denetimi var.
+
+## 26 Aralık 2026 · Bekleyen baskıların tutarı
+
+c00adf30 önizlemesi doğrulandı. Deneme kataloğu kitaplıkla birlikte döndüğünde bekleyen baskıların toplamı son katalog fiyatıyla hesaplanıyor. Ücretsiz olan baskı kullanıcının onayına kadar bekliyor. Eksik veya başka eserle eşleşen baskı toplama katılmıyor. Edinilmiş nüshalar ve kalıcı kayıtlar değişmiyor. 477 test geçti. Ortak günlük değişmedi. Sırada profil aramasında deneme rafıyla mühürlü nüshaların ayrı gösterilmesi var.

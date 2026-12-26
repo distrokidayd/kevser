@@ -2,7 +2,7 @@
 import {useEffect,useState} from "react";
 import {readerHeaders} from "../lib/readerReplies.mjs";
 import {useAuth} from "@clerk/nextjs";
-import {watchClassicShelf,currentShelf,changeTrial,mergeTrial,trialIds,shelfPrices} from "../lib/classicTrial.mjs";
+import {pendingOffers,watchClassicShelf,currentShelf,changeTrial,mergeTrial,trialIds,shelfPrices} from "../lib/classicTrial.mjs";
 export default function useClassicLibrary(){
  const {userId:id,sessionId,isLoaded}=useAuth();
  const [snapshot,setSnapshot]=useState({}),[revision,refresh]=useState(0);
@@ -14,7 +14,8 @@ export default function useClassicLibrary(){
      if(member!==id)throw Error();
      let merged=items,storageError=false;
      if(trialCatalog){
-       try{merged=mergeTrial(items,trialCatalog,trialIds(sessionStorage,id))}
+       merged=pendingOffers(items,trialCatalog);
+       try{merged=mergeTrial(merged,trialCatalog,trialIds(sessionStorage,id))}
        catch{storageError=true}
      }
      if(!signal.aborted)setSnapshot({id,sessionId,items:merged,prices:shelfPrices(items,trialCatalog||[]),trial:!!trialCatalog,storageError});

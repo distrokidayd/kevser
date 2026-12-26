@@ -111,3 +111,28 @@ test("Mobil kitaplık dönüşünde eski fiyat sorgusu iptal olur ve yalnız bir
  assert.equal(price,null);
  assert.equal(pending.length,3);
 });
+
+import {pendingOffers} from "../app/lib/classicTrial.mjs";
+test("Bekleyenlerin tutarı son katalog fiyatına göre değişir, ücretsiz baskı otomatik edinilmez",()=>{
+ const original=catalog[2];
+ const saved={edition_id:original.id,status:"pending",classic_editions:original};
+ const books=[{id:original.work_id}];
+ function check(editions,ids=[]){
+   return classicShelves(mergeTrial(pendingOffers([saved],editions),editions,ids),books)[0];
+ }
+ assert.equal(check([{...original,price_kurus:3500}]).total,3500);
+ const free={...original,price_kurus:0};
+ assert.equal(check([free]).groups.free.length,1);
+ assert.equal(check([free]).total,0);
+ assert.equal(check([free],[original.id]).trial,true);
+ for(const ed of [[],[{...free,language:"en"}],[{...free,work_id:"246"}],[{...free,price_kurus:null}]]){
+   const shelf=check(ed,[original.id]);
+   assert.equal(shelf.groups.unknown.length,1);
+   assert.equal(shelf.total,0);
+   assert.equal(shelf.trial,false);
+ }
+ assert.equal(saved.classic_editions.price_kurus,12000);
+ assert.equal(saved.status,"pending");
+ const owned={...saved,status:"owned"};
+ assert.equal(pendingOffers([owned],[])[0],owned);
+});

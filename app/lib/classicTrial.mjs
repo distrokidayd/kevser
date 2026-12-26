@@ -132,3 +132,16 @@ export function watchClassicShelf(win,load,clear){
    win.removeEventListener("pageshow",restore);
  };
 }
+
+// The preview catalogue is read after the shelf. Keep ownership separate from its current offer.
+export function pendingOffers(items,catalog){
+ const latest=new Map(catalog.map(ed=>[ed.id,ed]));
+ return items.map(row=>{
+   if(row.status!=="pending")return row;
+   const before=row.classic_editions,after=latest.get(row.edition_id);
+   if(!before||!after||!before.work_id||!before.language||
+      (before.id&&before.id!==row.edition_id)||before.work_id!==after.work_id||before.language!==after.language)
+     return {...row,status:"unknown"};
+   return {...row,classic_editions:{...before,price_kurus:after.price_kurus}};
+ });
+}
