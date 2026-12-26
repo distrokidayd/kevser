@@ -91,3 +91,23 @@ test("Public post media never borrows the signed-in owner's privileges",async()=
  await get({url:url+"&scope="+mediaScope(owner)});
  assert.deepEqual(seen,[null,"writer"]);
 });
+
+import {savedImportVisibility,changeImport} from "../app/lib/suhufSources.mjs";
+import {visitorItems} from "../app/lib/suhufPosts.mjs";
+test("Yeni aktarım tercihi önceki taslağı yayımlamaz, onay ve gizleme her iki kopyayı etkiler",()=>{
+ const draft={key:"i-1",network:"youtube",section:"youtube",placement:"draft",published:false};
+ const page={visible:true,tabs:["posts","youtube"],hidden:[],items:[draft]};
+ for(const mode of ["only","both","draft"]){
+   const next={...page,mode};
+   assert.match(savedImportVisibility(next,draft),/Taslak/);
+   assert.equal(visitorItems(next,"posts").length+visitorItems(next,"youtube").length,0);
+ }
+ const items=changeImport(page.items,draft,"both"),approved=items[0];
+ for(const [patch,count,label] of [[{},2,/ana akışı ve YouTube/],[{hidden:["i-1"]},0,/gizlendi/],
+   [{tabs:["posts"]},0,/Kaynak sekmesi gizli/],[{visible:false},0,/sayfanız gizli/],[{tabs:["youtube"]},1,/yerler · YouTube sekmesi$/]]){
+   const view={...page,items,...patch};
+   assert.match(savedImportVisibility(view,approved),label);
+   assert.equal(visitorItems(view,"youtube").length+visitorItems(view,"posts").length,count);
+ }
+ assert.deepEqual(changeImport(items,approved,"draft"),[draft]);
+});

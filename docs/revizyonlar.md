@@ -1106,3 +1106,7 @@ Ad9c2945 korumalı önizlemesi doğrulandı. Yerel denemede 400 puanlı örnek �
 ## 26 Aralık 2026 · Yeni alıntıda kaynak doğrulaması
 
 7dde4309 korumalı önizlemesi doğrulandı. Kaynağı gizlenen veya doğrulanamayan yeni alıntının yayımlanması ve alıntılı taslak olarak kaydı duruyor. Yazar kendi metnini ve eklediği dosyayı alıntısız özel taslak olarak koruyabiliyor. Aynı kaynak tekrar açılır ve yeni önizleme doğrulanırsa alıntı düğmeleri kullanılabiliyor. 461 test ve yerel önizleme senaryosu geçti. Ortak günlük değişmedi. Sırada Suhuf dış kaynak tercihlerinin değiştirilmesi halinde mevcut taslakların görünürlüğünü denetlemek var.
+
+## 26 Aralık 2026 · Suhuf aktarım görünürlüğü
+
+F08a4476 korumalı önizlemesi doğrulandı. Yeni kaynak tercihi önceki taslakları kendiliğinden yayımlamıyor. Aktarım listesinde her kayıt için hangi sekmelerde görüneceği veya neden gizli olduğu açıklanıyor. Her iki sekmede gösterilen bir gönderi taslağa alındığında iki görünümden de kalkıyor. 462 test ve yerel önizleme senaryosu geçti. Gerçek sosyal hesap veya IFTTT bağlantısı kurulmadı. Ortak günlük değişmedi. Sırada mühürlü kitapların Suhuf kitaplığında gösterilmesi ve gizlenmesi var.

@@ -1,7 +1,7 @@
 "use client";
 import {readerHeaders} from "../lib/readerReplies.mjs";
 import {useState,useEffect} from "react";
-import {importExample,sourceSession,networks,modes,sourceItems,importTemplate,mergeImports,changeImport} from "../lib/suhufSources.mjs";
+import {savedImportVisibility,importExample,sourceSession,networks,modes,sourceItems,importTemplate,mergeImports,changeImport} from "../lib/suhufSources.mjs";
 import s from "./suhuf.module.css";
 export default function SuhufSources({userId,sessionId,page,offline,change}){
  const [network,pick]=useState("youtube"),[links,set]=useState({}),[choices,choose]=useState({});
@@ -65,6 +65,7 @@ export default function SuhufSources({userId,sessionId,page,offline,change}){
       {Object.entries(networks).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
     <label>Yeni paylaşımlar<select value={mode} onChange={e=>{decide(null);choose({...choices,[network]:e.target.value})}}>
       {Object.entries(modes).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+    <small>Bu tercih yalnızca yeni aktarımlar için geçerlidir. Önceki gönderiler ve onay bekleyen taslaklar değişmez.</small>
     {!demo&&<p>{links[network]?"Aktarım anahtarı etkin. Kayıtlı tercih · "+modes[links[network]]:"Bu kaynak için etkin aktarım anahtarı yok."}
       {links[network]&&links[network]!==mode&&" Yeni tercih henüz kaydedilmedi."}</p>}
     {!page.visible&&<small>Suhuf sayfanız gizli. Ziyaretçiler bu paylaşımları göremez.</small>}
@@ -105,10 +106,11 @@ export default function SuhufSources({userId,sessionId,page,offline,change}){
     <p role="status">{notice}</p>
     {!demo&&<button type="button" onClick={refresh}>Aktarımları yenile</button>}
     <label>Aktarımlar<select value={filter} onChange={e=>filterBy(e.target.value)}>
-      <option value="all">Tümü</option><option value="draft">Onay bekleyenler ({pending})</option><option value="sent">Yayımlananlar</option>
+      <option value="all">Tümü</option><option value="draft">Onay bekleyenler ({pending})</option><option value="sent">Onaylananlar</option>
     </select></label>
     {!demo&&!items.length&&<p>Bu seçimde gösterilecek aktarım yok.</p>}
     {items.map(i=><section key={i.key}><strong>{i.placement==="draft"?"Onay bekliyor":"Aktarıldı"} · {i.title}</strong>
+      <p>{savedImportVisibility(page,i)}</p>
       <p>{i.body}</p><a href={i.link} target="_blank" rel="noreferrer">Kaynağı aç</a>
       {Object.entries({...modes,draft:"Taslağa al",removed:"Kaldır"}).filter(([k])=>i.placement!==k).map(([k,label])=>
         <button disabled={demo} key={k} onClick={()=>act("placement",k,i)}>{label}</button>)}

@@ -67,3 +67,13 @@ export function importExample(page,network,mode,isPublic,decision){
  const placement=decision??(isPublic?mode:"draft");
  return {placement,visibleIn:placementPreview(page,network,placement,true)};
 }
+
+export function savedImportVisibility(page,item){
+ if(item.placement==="draft"||item.published!==true)return "Taslak · Yalnızca siz görebilirsiniz.";
+ if(!page.visible)return "Suhuf sayfanız gizli.";
+ if(page.hidden?.includes(item.key))return "Bu gönderi ziyaretçilerden gizlendi.";
+ if(!page.tabs.includes(item.network))return "Kaynak sekmesi gizli. Gönderi ana akışta da görünmez.";
+ const tabs=placementPreview(page,item.network,item.placement,true);
+ if(!tabs.length)return "Ziyaretçilere kapalı.";
+ return "Görüneceği yerler · "+tabs.map(tab=>tab==="posts"?"Suhuf ana akışı":networks[tab]+" sekmesi").join(" ve ");
+}
