@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {localStudioEdition,latestLocalDraft,studioEdition,studioFilename,downloadStudioFile,exportStudioDraft,latestStudioDraft,saveStudioDraft,readStudioDraft,deleteStudioDraft,studioSnapshot} from "../lib/studioDrafts.mjs";
+import {priorStudioDraft,localStudioEdition,latestLocalDraft,studioEdition,studioFilename,downloadStudioFile,exportStudioDraft,latestStudioDraft,saveStudioDraft,readStudioDraft,deleteStudioDraft,studioSnapshot} from "../lib/studioDrafts.mjs";
 import {paragraphChanged,discardParagraph,hasStudioChanges} from "../lib/studioEdit.mjs";
 import {prepareStudioBook} from "../lib/studioOpen.mjs";
 import {studioVersions,watchStudioVersions} from "../lib/studioVersions.mjs";
@@ -40,6 +40,7 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
  }
  const loader=useRef(0),section=useRef(0);
  const [edition,identify]=useState(""),[list,show]=useState([]),[refresh,reload]=useState(0);
+ const [fallback,offerPrevious]=useState(null);
  const [choice,promptSource]=useState(null);
  const savedTitle=useRef(''),opened=useRef(null),applied=useRef(false);
  const [search,setSearch]=useState(""),[scope,setScope]=useState("all"),[limit,setLimit]=useState(10);
@@ -88,7 +89,8 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
    try{await deleteStudioDraft(member,row);if(opened.current===row.version)dirtyRef.current=applied.current=true;reload(n=>n+1);setMessage("Seçilen sürüm silindi.")}
    catch{setMessage("Sürüm silinemedi.")}
  }
- async function load(filePromise,checkCatalog=false,localId=null){
+ async function load(filePromise,checkCatalog=false,localId=null,draft=null){
+   offerPrevious(null);
    promptSource(null);
    const serial=++loader.current;section.current++;setBusy(true);setMessage("Kitap açılıyor…");
    try{
@@ -130,7 +132,14 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
      identify(nextEdition);
      savedTitle.current=next.title;setBook(next);setTitle(next.title);setIndex(chapter);setBlocks(content);
      setPage(nextPage);setSelected(null);dirtyRef.current=applied.current=false;setMessage("");
-   }catch(e){if(serial===loader.current)setMessage(e.message||"EPUB açılamadı.")}
+   }catch(e){
+     if(serial!==loader.current)return;
+     setMessage(e.message||"EPUB açılamadı.");
+     if(draft&&member){
+       const previous=await priorStudioDraft(member,draft).catch(()=>null);
+       if(serial===loader.current)offerPrevious(previous);
+     }
+   }
    finally{if(serial===loader.current)setBusy(false)}
  }
  useEffect(()=>{if(request)load(async()=>{
@@ -139,7 +148,7 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
    const source=request.record.sourceId||request.record.id;
    const res=await fetch("/eserler/"+encodeURIComponent(source)+".epub");if(!res.ok)throw Error("Katalog dosyası açılamadı.");
    return {file:new File([await res.blob()],request.record.id+".epub")}
- },true)},[request]);
+ },true,null,request.draft)},[request]);
  useEffect(()=>{const guard=e=>{if(dirtyRef.current){e.preventDefault();e.returnValue=""}};window.addEventListener("beforeunload",guard);return()=>window.removeEventListener("beforeunload",guard)},[dirtyRef]);
  async function go(n){const seq=++section.current;setBusy(true);try{const next=await book.chapter(n);if(seq!==section.current)return;setBlocks(next);setIndex(n);setPage(0);setSelected(null)}catch(e){if(seq===section.current)setMessage(e.message)}finally{if(seq===section.current)setBusy(false)}}
  function select(i){setSelected(i);setValues(blocks[i].parts.map(p=>p.value))}
@@ -150,7 +159,7 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
  {choice&&<div role="group" aria-label="Kitap sürümünü seç">
    <h3>{choice.record?choice.record.title+" · "+studioEdition(choice.record):choice.filename}</h3>
    {choice.row?<><p>Bu tarayıcıdaki son taslağınız <strong>{choice.row.title}</strong> · Bölüm {choice.row.chapter+1} · {new Date(choice.row.time).toLocaleString("tr-TR")}</p>
-   <button className={s.primary} onClick={()=>load(()=>readStudioDraft(member,choice.row))}>Son taslaktan devam et</button></>:<p>Yerel taslaklar kontrol edilemedi. Özgün dosyayı açabilir veya daha sonra tekrar deneyebilirsiniz.</p>}
+   <button className={s.primary} onClick={()=>load(()=>readStudioDraft(member,choice.row),false,null,choice.row)}>Son taslaktan devam et</button></>:<p>Yerel taslaklar kontrol edilemedi. Özgün dosyayı açabilir veya daha sonra tekrar deneyebilirsiniz.</p>}
    {" "}<button className={s.secondary} onClick={()=>load(choice.original,false,choice.localId)}>Özgün EPUB’u aç</button>
    {" "}<button className={s.secondary} onClick={()=>promptSource(null)}>Vazgeç</button>
  </div>}
@@ -180,6 +189,11 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
    {versions.count>versions.visible.length&&<button onClick={()=>setLimit(n=>n+10)}>Daha fazla göster ({versions.count-versions.visible.length} kaldı)</button>}
  </details>}
  {message&&<p role="status">{message}</p>}
+ {fallback&&<section aria-label="Önceki EPUB sürümü">
+   <p>Bu baskının önceki kaydı · <strong>{fallback.title}</strong> · Bölüm {fallback.chapter+1} · {new Date(fallback.time).toLocaleString("tr-TR")}</p>
+   <button className={s.primary} disabled={busy||selected!==null} onClick={()=>choose({draft:fallback})}>Önceki sürümü dene</button>{" "}
+   <button className={s.secondary} disabled={busy} onClick={()=>offerPrevious(null)}>Vazgeç</button>
+ </section>
  {!book?<p>Katalogdan bir eser seçebilir veya bilgisayarından EPUB açabilirsin. Özgün dosya korunur. Giriş yaptıysan ayrıca bu tarayıcıda sürüm saklayabilirsin.</p>:<>
  {dirtyRef.current&&<p role="status">{selected!==null&&paragraphChanged(blocks[selected].parts,values)?"Paragraf düzenlemesini kaydetmeden önce uygula.":member?"Kaydedilmemiş değişiklikler var. Yeni sürüm kaydet veya EPUB kopyasını indir.":"Değişikliklerini saklamak için EPUB kopyasını indir."}</p>}
  {!title.trim()&&<p role="alert">Kitap adı boş olamaz.</p>}

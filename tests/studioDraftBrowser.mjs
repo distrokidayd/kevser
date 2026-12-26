@@ -12,7 +12,7 @@ const jszip=readFileSync(process.argv[2]||"node_modules/jszip/dist/jszip.min.js"
 const epub=readFileSync("app/lib/studioEpub.js","utf8").replace('import JSZip from "jszip";','const JSZip=window.JSZip;');
 const page=`<!doctype html><meta charset="utf-8"><body><output></output>
 <script src="/zip"></script><script async src="/hold"></script><script type="module">
-import {studioSnapshot,localStudioEdition,latestLocalDraft,exportStudioDraft,latestStudioDraft,studioIndex,saveStudioDraft,readStudioDraft,deleteStudioDraft} from "/draft";
+import {priorStudioDraft,studioSnapshot,localStudioEdition,latestLocalDraft,exportStudioDraft,latestStudioDraft,studioIndex,saveStudioDraft,readStudioDraft,deleteStudioDraft} from "/draft";
 import {openEpub} from "/epub";
 function check(value,message){if(!value)throw Error(message)}
 const owner="publisher",edition="246-en";
@@ -152,6 +152,7 @@ try{
  const before=await openEpub(original);
  check((await copy.chapter(0))[24].links[0]==="Çiçek","saved links");
  check(before.title==="Deneme"&&(await before.chapter(0))[0].parts[1].value==="gül","original book");
+ const earlierCopy=await save("intact","246-en-test");
  const swapped=await save("abc","246-en-test");
  const legacyRow=await save("old","246-en-old");
  const {contentId,...legacyMeta}=legacyRow;
@@ -179,6 +180,12 @@ try{
    try{await attempt()}catch(err){refused=err.message.includes("eşleşmiyor")}
    check(refused,"same-size replacement rejected");
  }
+ const previous=await priorStudioDraft(owner,swapped);
+ check(previous.version===earlierCopy.version,"same edition recovery");
+ check((await readStudioDraft(owner,previous)).meta.title==="intact","prior draft readable");
+ check(!await priorStudioDraft("different",swapped),"different account");
+ check(!await priorStudioDraft(owner,previous),"no other edition");
+ check(!await priorStudioDraft(owner,legacy),"no unrelated fallback");
  const snapshot=await studioSnapshot(owner);
  check(snapshot.skipped===2&&snapshot.rows.every(r=>r.version!==missing.version&&r.version!==mismatch.version),"skip broken records");
  check((await latestStudioDraft(owner,record)).version===row.version,"restore previous intact version");

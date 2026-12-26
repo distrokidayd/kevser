@@ -134,3 +134,11 @@ export async function latestLocalDraft(member,edition){
  if(!member||!/^file-[a-f0-9]{64}$/.test(edition))return null;
  return (await studioIndex(member)).find(row=>row.edition===edition)||null;
 }
+
+// Offer an older copy from this account and edition without reopening it automatically.
+export async function priorStudioDraft(member,failed){
+ if(!member||!failed?.edition||!failed.version)return null;
+ const rows=await studioIndex(member);
+ return rows.find(row=>row.edition===failed.edition&&row.version!==failed.version&&
+   newestStudioFirst(row,failed)>0)??null;
+}

@@ -1130,3 +1130,7 @@ E272521f önizlemesi doğrulandı. Üyenin henüz eklemediği baskıda da ekleme
 ## 26 Aralık 2026 · EPUB çalışma sürümünün bütünlüğü
 
 28a2972f önizlemesi doğrulandı. Yeni yerel EPUB sürümlerinde dosyanın içerik özeti saklanıyor. Açma ve dışa aktarma sırasında aynı boyutta farklı bir dosya tespit edilirse işlem duruyor. Önceki sürümler eski kimlik ve boyut denetimiyle açılabiliyor. Kontrol rafı listelerken tüm dosyaları okumuyor. 465 test ve beş yerel Chrome denetimi geçti. Ortak günlük değişmedi. Sırada en yeni dosya bozulduğunda önceki sağlam sürüme yönlendirmeyi denetlemek var.
+
+## 26 Aralık 2026 · Önceki EPUB taslağına dönüş
+
+aa320bbc önizlemesi doğrulandı. Yerel EPUB taslağı açılamadığında stüdyo aynı üyenin aynı baskıya ait bir önceki kaydını sunuyor. Kullanıcı “Önceki sürümü dene” düğmesine basınca dosya yeniden denetleniyor. 465 test ve beş yerel Chrome denetimi geçti. Ortak günlük değişmedi. Sırada stüdyodaki 15 günlük çalışma süresi ve 5 günlük uzatma var.
