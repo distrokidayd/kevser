@@ -1,7 +1,7 @@
 "use client";
 import {useState,useEffect,useRef} from "react";
 import {useAuth} from "@clerk/nextjs";
-import {canConfirmRound,policyForm,watchSelectionReview,roundImpact,recommendedGroups,replyReview} from "../lib/roundImpact.mjs";
+import {samePolicy,canConfirmRound,policyForm,watchSelectionReview,roundImpact,recommendedGroups,replyReview} from "../lib/roundImpact.mjs";
 import ReaderMedia from "./ReaderMedia";
 
 const mediaNames={video:"Video",audio:"Ses kaydı",image:"Görsel"};
@@ -120,7 +120,8 @@ function SelectionReview({sessionId}){
     setApproval(null);setNotice("");
   }
   const labels={main:"Asıl puan",overall:"Genel puan",floor:"Silme baremi"};
-  const r=data.round;
+  const outdated=data.round&&!samePolicy(data.round,data.policy);
+  const r=outdated?null:data.round;
   const replies=replyReview(r?.selected||[]);
   const impact=roundImpact(r,Number(floor));
   const available=data.policy.minimum_main!=null&&data.policy.minimum_overall!=null;
@@ -154,11 +155,12 @@ function SelectionReview({sessionId}){
       {!data.readOnly&&<button disabled={busy||!changed||conflicts.length>0}>Seçim ayarlarını kaydet</button>}
     </form>
     <p role="status">{notice}</p>
+    {outdated&&<p role="alert">Seçim ayarları liste hazırlanırken değişti. Onay için güncel listeyi yükleyin. <button type="button" disabled={busy} onClick={()=>setRevision(n=>n+1)}>Listeyi yenile</button></p>}
     {data.books.length>0&&<label>Eser <select disabled={busy} value={data.issue==="missing"?"":data.selected} onChange={e=>{setNotice("");setApproval(null);setData(null);setSlug(e.target.value)}}>
         {data.issue==="missing"&&<option disabled value="">Başka bir eser seçin</option>}
         {data.books.map(book=><option key={book.slug} value={book.slug}>{book.author} — {book.title}</option>)}
       </select></label>}
-    {!r&&<p role="status">
+    {!r&&!outdated&&<p role="status">
       {data.issue==="empty"?"Katalogda henüz eser yok.":data.issue==="missing"?"Seçtiğiniz eser artık listede yok. Başka bir eser seçebilirsiniz.":"Bu eserin seçim listesi yüklenemedi. Başka bir eser seçebilir veya tekrar deneyebilirsiniz."}{" "}
       <button type="button" disabled={busy} onClick={()=>setRevision(n=>n+1)}>Listeyi yenile</button>
     </p>}

@@ -974,3 +974,7 @@ bd5722b2 önizlemesi doğrulandı. Stüdyoda 15 günlük plan geçtikten sonra 5
 ## 26 Aralık 2026 · Yönetici aday listesinde puanlar
 
 09ed3365 önizlemesi doğrulandı. Yönetici aday listesi asıl puanı ve okurla aynı gösterim kuralına sahip genel puanı ayrı gösteriyor. Yanıt toplamları ayrıca okunuyor. Olumlu katkı yoksa --, toplam alınamadıysa alınamadı yazıyor. Bu bilgi seçim sürümünü ve sıralamayı değiştirmiyor. 433 test ile nitelikli seçim, baskı turları ve yanıt oyu için üç bellek içi veritabanı denemesi geçti. Ortak günlük değişmedi. Sırada onay öncesi seçim önizlemesinde güncellik ve eşik değişimlerinin denetimi var.
+
+## 26 Aralık 2026 · Baskı onayında eşik tutarlılığı
+
+4ab3a5fc önizlemesi doğrulandı. Yönetici sekmeye dönünce eski onay temizleniyor, liste yeniden isteniyor. Eşik sürümü ya da puan değerleri uyuşmadığında liste yenilenene kadar onay kapalı. Tekrarlı veya kimliği eksik adaylar da onaylanamıyor. 435 test geçti. Bellek içi boş kurulum ve yükseltmede seçim sürümü kayıtlı ayarlarla karşılaştırıldı. Gerçek baskı kaydı yapılmadı. Ortak günlük değişmedi. Sırada seçim eşiği güncellendiğinde okurun gördüğü ilerleme ve puan açıklamalarının yenilenmesini doğrulamak var.

@@ -69,14 +69,14 @@ test("Eşik taslağı yalnız değiştirilen alanları korur ve çakışmaları 
 import {canConfirmRound} from "../app/lib/roundImpact.mjs";
 test("Baskı onayı yalnız istenen kitabın tam ve sürümlü seçimine açılır",()=>{
  const round={version:"review",edition:2,remaining:0,places:20,selected:Array.from({length:20},(_,id)=>({id}))};
- const snapshot={selected:"rubailer",readOnly:false,round};
+ const snapshot={selected:"rubailer",readOnly:false,round:{...round,policyVersion:"v1",minimumMain:200,minimumOverall:300},policy:{changed_at:"v1",minimum_main:200,minimum_overall:300}};
  assert.equal(canConfirmRound(snapshot,""),true);
  assert.equal(canConfirmRound(snapshot,"rubailer"),true);
  assert.equal(canConfirmRound(snapshot,"devlet"),false);
- for(const value of [null,false,{...snapshot,readOnly:true},{...snapshot,round:null}])
+ for(const value of [null,false,{...snapshot,policy:null},{...snapshot,readOnly:true},{...snapshot,round:null}])
    assert.equal(canConfirmRound(value,"rubailer"),false);
  for(const change of [{version:null},{edition:1},{remaining:1},{places:21},{selected:[]},{selected:round.selected.slice(1)}])
-   assert.equal(canConfirmRound({...snapshot,round:{...round,...change}},"rubailer"),false);
+   assert.equal(canConfirmRound({...snapshot,round:{...snapshot.round,...change}},"rubailer"),false);
 });
 
 import {loadSelectionBook} from "../app/lib/roundImpact.mjs";
@@ -100,4 +100,23 @@ test("Yüklenemeyen seçim onaylanmaz ve diğer kitaplar erişilebilir kalır",a
    assert.equal(canConfirmRound({...result,readOnly:false},"a"),false);
  }
  assert.equal((await loadSelectionBook(books,"b",()=>({data:{selected:[],excluded:[]}}))).issue,null);
+});
+
+test("Sekmeye dönünce onay yenilenmez, güncel seçim bir kez istenir",()=>{
+ const win=new EventTarget(),doc=new EventTarget(),events=[];
+ const stop=watchSelectionReview(win,doc,()=>events.push("reset"),()=>events.push("load"));
+ for(const hidden of [false,true,false,false]){
+   doc.hidden=hidden;doc.dispatchEvent(new Event("visibilitychange"));
+ }
+ assert.deepEqual(events,["reset","load"]);
+ stop();
+});
+test("Farklı eşik sürümleri veya tekrarlı adaylar baskı onayı açamaz",()=>{
+ const policy={changed_at:"v1",minimum_main:200,minimum_overall:300};
+ const round={version:"book",edition:2,remaining:0,places:2,selected:[{id:"a"},{id:"b"}],
+   policyVersion:"v1",minimumMain:200,minimumOverall:300};
+ const check=patch=>canConfirmRound({selected:"book",readOnly:false,round:{...round,...patch},policy},"book");
+ assert.equal(check({}),true);
+ for(const patch of [{policyVersion:"v2"},{minimumMain:250},{minimumOverall:400},
+   {selected:[{id:"a"},{id:"a"}]},{selected:[{id:"a"},{}]}])assert.equal(check(patch),false);
 });

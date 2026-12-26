@@ -27,8 +27,12 @@ export function matchesSelectionSession(headers,sessionId){
 }
 
 export function watchSelectionReview(win,doc,clear,reload){
- const hidden=()=>{if(doc.hidden)clear()};
- const restore=event=>{if(event.persisted){clear();reload()}};
+ let paused=false;
+ const hidden=()=>{
+   if(doc.hidden){paused=true;clear()}
+   else if(paused){paused=false;reload()}
+ };
+ const restore=event=>{if(event.persisted){paused=false;clear();reload()}};
  doc.addEventListener("visibilitychange",hidden);
  win.addEventListener("pageshow",restore);
  return ()=>{
@@ -66,12 +70,20 @@ export function replyReview(entries){
   return result;
 }
 
+export function samePolicy(round,policy){
+ if(!policy)return false;
+ return !!policy.changed_at&&round?.policyVersion===policy.changed_at&&
+   round.minimumMain===policy.minimum_main&&round.minimumOverall===policy.minimum_overall;
+}
 export function canConfirmRound(snapshot,requested){
  const round=snapshot?.round;
  return snapshot?.readOnly===false&&!!snapshot.selected&&(!requested||snapshot.selected===requested)&&
    round?.remaining===0&&Number.isInteger(round.edition)&&round.edition>=2&&
    typeof round.version==="string"&&round.version.length>0&&Array.isArray(round.selected)&&
-   round.selected.length>0&&round.places===round.selected.length;
+   round.selected.length>0&&round.places===round.selected.length&&
+   samePolicy(round,snapshot.policy)&&
+   round.selected.every(entry=>entry?.id!=null&&entry.id!=="")&&
+   new Set(round.selected.map(entry=>entry.id)).size===round.places;
 }
 
 export async function loadSelectionBook(books,requested,review){
