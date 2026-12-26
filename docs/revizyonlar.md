@@ -966,3 +966,7 @@ c4a8b1b8 önizlemesi hazır. Özel profil bilgileri, profil düzenleme ve kaynak
 ## 26 Aralık 2026 · Stüdyo sürümlerini geri yükleme
 
 8d2e5d6a önizlemesi doğrulandı. Stüdyo rafı artık EPUB dosyasının kayıt anahtarını ve sürüm bilgilerini birlikte kontrol ediyor. Eksik dosyalar ve baskı kimliği tutarsız kayıtlar silinmeden listeden ayrılıyor, sayıları gösteriliyor. Son taslak önerisi önceki uygun sürüme dönebiliyor. Dosyanın içeriği açılışta doğrulanıyor. Geçici Chrome profilinde iki bozuk örnek ve sağlam EPUB kopyasıyla geri dönüş geçti. 430 test geçti. Ortak günlük değişmedi. Sırada stüdyo çalışma planının hesap ve deneme ayrımı ile süresi dolmuş planın devam akışı var.
+
+## 26 Aralık 2026 · Çalışma planında ek sürenin gösterimi
+
+bd5722b2 önizlemesi doğrulandı. Stüdyoda 15 günlük plan geçtikten sonra 5 günün tamamı yeniden veriliyormuş izlenimini giderdik. İlk bitişten itibaren işleyen ek sürenin kalanı gösteriliyor. Son gün saat ve dakika izleniyor. 20 gün dolduğunda taslaklara erişim korunuyor. Yayıncı, deneme üyesi ve misafir planlarının ayrımı dahil 431 test geçti. Ortak günlük değişmedi. Sırada seçim puanlarının okur kartı ve yönetici önizlemesinde tutarlılığını denetlemek var.

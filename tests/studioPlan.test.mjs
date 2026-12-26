@@ -54,14 +54,15 @@ test("Stüdyo hesap değişiminde yayıncı masasını ve kişisel düzenleyici 
  assert.equal(new Set([live,...sessions].map(s=>s.planId)).size,4);
 });
 
-import {watchPlan,planTickDelay} from "../app/lib/studioPlan.mjs";
+import {watchPlan,planTickDelay,planTimeLeft} from "../app/lib/studioPlan.mjs";
 test("Çalışma takvimi başlangıç saatine göre on beşinci ve yirminci günde güncellenir",()=>{
  for(const extended of [true,false]){
    const plan={...job,extended};
    for(const days of [1,14,15,19,20]){
      const at=job.start+day*days;
-     assert.equal(planTickDelay(plan,at-1),1);
-     assert.equal(planTickDelay(plan,at),days===20?null:day);
+     const boundary=days===20||days===19||(!extended&&(days===14||days===15));
+     assert.equal(planTickDelay(plan,at-1),boundary?1:2);
+     assert.equal(planTickDelay(plan,at),days===20?null:1);
    }
  }
  assert.equal(planTickDelay(null,job.start),null);
@@ -85,4 +86,18 @@ test("Stüdyo geri dönüşte planı okur, diğer hesap ve misafir sekmesi deği
  doc.dispatchEvent(new Event("visibilitychange"));
  dispatch("storage",{key,storageArea:storage});
  assert.deepEqual(calls,[false,false,true,true]);
+});
+
+test("Geç uzatmada kalan saatler ilk bitiş tarihine göre gösterilir",()=>{
+ const end=job.start+20*day;
+ assert.equal(planTimeLeft(end,end-90*60000),"1 saat 30 dakika kaldı");
+ assert.equal(planTimeLeft(end,end-45000),"Bir dakikadan az kaldı");
+ assert.equal(planTimeLeft(end,end),"Süre doldu");
+ assert.equal(planTimeLeft(end,end-2*day),"2 gün kaldı");
+ assert.equal(planTimeLeft(end,end-day-100),"1 gün kaldı");
+ assert.equal(planTimeLeft(end,end-day-7200000),"1 gün 2 saat kaldı");
+ assert.equal(planTickDelay(job,end-day-1800000),1800000);
+ assert.equal(planTickDelay(job,end-45000),45000);
+ assert.equal(planTickDelay(job,end-90000),30001);
+ assert.equal(planTickDelay(job,end-1),1);
 });

@@ -1,7 +1,7 @@
 "use client";
 import {useRouter} from "next/navigation";
 import {useEffect,useRef,useState,useTransition} from "react";
-import {planTickDelay,watchPlan,studioPlanId,studioSession,readPlan,savePlan,deadline,extensionOffer} from "../lib/studioPlan.mjs";
+import {planTimeLeft,planTickDelay,watchPlan,studioPlanId,studioSession,readPlan,savePlan,deadline,extensionOffer} from "../lib/studioPlan.mjs";
 import {comparisonPage,studioTranslations,compareTranslations} from "../lib/translationGroups.mjs";
 import catalog from "../lib/klasikler.json";
 import ReportReview from "../components/ReportReview";
@@ -91,9 +91,11 @@ function Workspace({planId,lang="tr",member,ownerLink=null,demo=false,shelf}){
  {!demo&&(!books.length||(job&&!current))&&<button type="button" className={s.secondary} disabled={refreshing}
    onClick={()=>transition(()=>router.refresh())}>{refreshing?"Raf yenileniyor…":"Rafı yenile"}</button>}
  {featured?<section className={s.feature}><div><p className={s.kicker}>{current?"Bu cihazdaki çalışmam":"Geleneksel eserler"}</p><h2>{featured.title}</h2><p>{featured.author} · {featured.editionId||featured.language.toUpperCase()}</p>
- {current&&!job.extended&&!offer&&<p>Beş günlük ek süre de doldu. EPUB taslaklarınız korunuyor.</p>}
- {current&&<p>{period.days} günlük plan · {dateText(period.end)} · {period.remaining?period.remaining+" gün kaldı":"Süre doldu"}</p>}
- <div className={s.buttons}><button className={s.gold} onClick={()=>choose({record:featured})}>Çalışma masasında aç →</button>{current&&offer&&<button onClick={extendPlan}>5 gün uzat · Yeni bitiş {dateText(offer.end)}</button>}{current&&<button onClick={finishPlan}>Planı tamamla</button>}</div></div><img src={"/eserler/"+featured.cover} alt={(featured.title)+" kitap kapağı"}/></section>:<p role="status">Katalogda açılabilir EPUB bulunamadı. Kendi dosyanızı veya kayıtlı taslağınızı açabilirsiniz.</p>}
+ {current&&!period.remaining&&<p role="status">{offer?
+   "15 günlük plan sona erdi. Ek süre ilk bitiş tarihinden hesaplanır. Ek sürenin sonuna "+planTimeLeft(offer.end,now)+".":
+   "Çalışma süresi sona erdi. EPUB taslaklarınız korunuyor. Çalışma masasından açabilir veya indirebilirsiniz."}</p>}
+ {current&&<p>{period.days} günlük plan · {dateText(period.end)} · {planTimeLeft(period.end,now)}</p>}
+ <div className={s.buttons}><button className={s.gold} onClick={()=>choose({record:featured})}>Çalışma masasında aç →</button>{current&&offer&&<button onClick={extendPlan}>{period.remaining?"5 gün uzat":"Kalan ek süreyi kullan"} · Yeni bitiş {dateText(offer.end)}</button>}{current&&<button onClick={finishPlan}>Planı tamamla</button>}</div></div><img src={"/eserler/"+featured.cover} alt={(featured.title)+" kitap kapağı"}/></section>:<p role="status">Katalogda açılabilir EPUB bulunamadı. Kendi dosyanızı veya kayıtlı taslağınızı açabilirsiniz.</p>}
  <section className={s.panel}><div className={s.row}><h2>Eser seçimi</h2><input type="search" aria-label="Eser veya yazar ara" value={query} placeholder="Eser veya yazar ara" onChange={e=>setQuery(e.target.value)}/></div>
  <div className={s.shelf}>{filtered.map(b=><div key={studioPlanId(b)} className={s.book}><img src={"/eserler/"+b.cover} alt="" loading="lazy"/><div><strong>{b.title}</strong><small>{b.author} · {b.editionId||b.language.toUpperCase()}</small><div className={s.links}><button onClick={()=>choose({record:b})}>Aç</button><button disabled={!stored||current===b} onClick={()=>start(b)}>{current===b?"Planda":"Plana al"}</button></div></div></div>)}</div>{!filtered.length&&<p>Eşleşen eser bulunamadı.</p>}</section>
  <div ref={desk}><EpubDesk key={member||"guest"} member={member} request={request?.member===member?request:null} dirtyRef={dirty} choose={choose}/></div></div>

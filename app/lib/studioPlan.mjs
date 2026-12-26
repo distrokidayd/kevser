@@ -74,11 +74,27 @@ export function studioCoverPaths(catalog,editions){
  return paths;
 }
 
+export function planTimeLeft(end,now){
+ const span=end-now;
+ if(span<=0)return "Süre doldu";
+ if(span>=day){
+   const hours=Math.floor(span%day/3600000);
+   return Math.floor(span/day)+" gün"+(hours?" "+hours+" saat":"")+" kaldı";
+ }
+ const minutes=Math.floor(span/60000);
+ if(!minutes)return "Bir dakikadan az kaldı";
+ const hours=Math.floor(minutes/60);
+ return [hours&&hours+" saat",minutes%60&&minutes%60+" dakika"].filter(Boolean).join(" ")+" kaldı";
+}
+
 export function planTickDelay(plan,now){
  if(!plan)return null;
  const end=plan.start+20*day;
  if(now>=end)return null;
- return (end-now)%day||day;
+ const original=plan.start+15*day;
+ const left=(!plan.extended&&now<original?original:end)-now;
+ if(left<=day)return Math.min(left,left%60000+1);
+ return Math.min(left-day,left%3600000+1);
 }
 
 export function watchPlan(win,doc,key,storage,restore){
