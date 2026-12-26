@@ -998,3 +998,7 @@ A552eb41 önizlemesi doğrulandı. Yayımlanmış Katkılar filtresi artık kapa
 ## 26 Aralık 2026 · Kitaplık ve mühür oturumu
 
 6edf262b önizlemesi doğrulandı. Dil tercihleri zaten üye ve oturuma bağlı. Mühürlü kitap listesi artık yalnız Kitaplığım açılınca isteniyor. Aynı kullanıcı yeniden giriş yaptığında da profil görünümü sıfırlanıyor. Liste yenilenince eski istek iptal ediliyor. Listeleme ve mühür ekleme sırasında tarayıcıdaki üye ve oturum sunucuyla uyuşmazsa kayıt işleminden önce duruluyor. 440 test geçti. Gerçek hesap veya mühür kullanılmadı. Ortak günlük değişmedi. Sırada yayıncı başvuru durumu ve stüdyoya geçişte aynı oturum denetimi var.
+
+## 26 Aralık 2026 · Yayıncı oturumu
+
+3a892467 önizlemesi doğrulandı. Başvuru durumu ve sesli başvuru gönderimi açık hesap ve oturumla eşleşiyor. Stüdyo, aynı hesap yeni oturum açtığında eski yetkilendirmeyle çalışma masasını göstermiyor. Tekrar açıldığında aynı üyenin yerel çalışma planı korunuyor. Ortak deneme ekranı başvuru durumu istemiyor. 440 test ve bellek içi başvuru ile yayıncı değerlendirme senaryoları geçti. Gerçek başvuru yapılmadı. Ortak günlük değişmedi. Sırada kitap sohbeti ve etkinliklerde oturum geçişini ve taslakların ayrımını doğrulamak var.

@@ -106,16 +106,16 @@ function MemberProfile({sessionId,activeTab,section,targetId,showDemo,trialSeals
   const [publisherState,setPublisherState]=useState("loading");
   const [publisherRevision,recheckPublisher]=useState(0);
   useEffect(()=>{
-    if(!isSignedIn||activeTab!=="publisher")return;
+    if(!isSignedIn||activeTab!=="publisher"||trialSeals)return;
     const control=new AbortController();
     setPublisherState("loading");
-    fetch("/api/publisher/status",{signal:control.signal,cache:"no-store"}).then(async res=>{
+    fetch("/api/publisher/status",{headers:{"x-kevser-member":user.id,"x-kevser-session":sessionId},signal:control.signal,cache:"no-store"}).then(async res=>{
       if(!res.ok)throw Error();
       const data=await res.json();
       if(!control.signal.aborted)setPublisherState(data.status);
     }).catch(()=>{if(!control.signal.aborted)setPublisherState("error")});
     return ()=>control.abort();
-  },[activeTab,isSignedIn,publisherRevision]);
+  },[activeTab,isSignedIn,publisherRevision,sessionId,user?.id,trialSeals]);
   const booksRequest=useRef(null);
   useEffect(()=>{
     if(!isSignedIn||activeTab!=="books")return;
@@ -370,16 +370,16 @@ function MemberProfile({sessionId,activeTab,section,targetId,showDemo,trialSeals
                   </button>
 
                   {showDemo&&<p><a href="/tr/basvuru-denemesi">Örnek başvuruyu dene →</a></p>}
-                  {publisherFormOpen&&<PublisherForm user={user} onSent={()=>{setPublisherFormOpen(false);recheckPublisher(n=>n+1)}}/>}
+                  {publisherFormOpen&&<PublisherForm sessionId={sessionId} user={user} onSent={()=>{setPublisherFormOpen(false);recheckPublisher(n=>n+1)}}/>}
                 </div>}
 
                 <div style={styles.card}>
                   <h2 style={styles.cardTitle}>Yayıncı stüdyosu</h2>
-                  <p role="status">{{loading:"Durum kontrol ediliyor…",approved:"Stüdyo erişiminiz açık.",pending:"Başvurunuz inceleniyor.",rejected:"Başvurunuz reddedildi. Sistem mesajlarını kontrol edin.",sync:"Başvurunuz onaylandı ancak erişim henüz tanımlanmadı.",none:"Stüdyo erişimi yayıncı onayıyla açılır.",error:"Durum alınamadı."}[publisherState]}</p>
+                  <p role="status">{trialSeals?"Deneme stüdyosu örnek kitaplarla açılır.":{loading:"Durum kontrol ediliyor…",approved:"Stüdyo erişiminiz açık.",pending:"Başvurunuz inceleniyor.",rejected:"Başvurunuz reddedildi. Sistem mesajlarını kontrol edin.",sync:"Başvurunuz onaylandı ancak erişim henüz tanımlanmadı.",none:"Stüdyo erişimi yayıncı onayıyla açılır.",error:"Durum alınamadı."}[publisherState]}</p>
                   <div style={styles.actionRow}>
                     {publisherState==="approved"&&<a style={styles.primaryButton} href={profileUrl.replace(/profile$/,"studyo")}>Stüdyoya git →</a>}
                     {showDemo&&<a style={styles.linkButton} href={`/${lang}/studyo-onizleme`}>Stüdyoyu dene</a>}
-                    <button style={styles.smallButton} disabled={publisherState==="loading"} onClick={()=>recheckPublisher(n=>n+1)}>Durumu yenile</button>
+                    {!trialSeals&&<button style={styles.smallButton} disabled={publisherState==="loading"} onClick={()=>recheckPublisher(n=>n+1)}>Durumu yenile</button>}
                   </div>
                 </div>
               </section>

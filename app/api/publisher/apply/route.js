@@ -1,4 +1,4 @@
-import {sameReviewMember} from "../../../lib/reportReview.mjs";
+import {profileReadMatches} from "../../../lib/previewKey.mjs";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../../lib/classicServer";
 import {voiceType,maxVoice} from "../../../lib/voice.mjs";
@@ -6,9 +6,9 @@ function fail(status,error){return Response.json({success:false,error},{status})
 import {previewSealsOnly} from "../../../lib/sealPreview.mjs";
 export async function POST(req){
   if(previewSealsOnly(process.env))return Response.json({ok:false,success:false,error:"Ortak önizlemede kayıt değiştirilemez."},{status:409});
- const {userId}=await auth();
+ const {userId,sessionId}=await auth();
  if(!userId)return fail(401,"Oturum açmalısınız.");
- if(!sameReviewMember(req,userId))return fail(409,"Oturum değişti. Sayfayı yenileyin.");
+ if(!profileReadMatches({userId,sessionId},req.headers))return fail(409,"Oturum değişti. Sayfayı yenileyin.");
  if(process.env.KEVSER_PUBLISHER_APPLY!=="enabled")return fail(503,"Başvurular henüz açılmadı.");
  if(Number(req.headers.get("content-length"))>4000000)return fail(413,"Başvuru çok büyük.");
  const parts=await req.formData().catch(()=>null);

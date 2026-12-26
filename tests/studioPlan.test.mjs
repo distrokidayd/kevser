@@ -39,8 +39,11 @@ test("Late studio extension keeps the original clock and cannot offer an expired
 });
 
 test("Stüdyo hesap değişiminde yayıncı masasını ve kişisel düzenleyici bağlantısını kapatır",()=>{
- const publisher={account:"a",ownerLink:"https://example.invalid/desk"};
- const signed={userId:"a",isLoaded:true};
+ const publisher={account:"a",approvedSession:"current",ownerLink:"https://example.invalid/desk"};
+ const signed={userId:"a",isLoaded:true,sessionId:"current"};
+ for(const sessionId of [null,undefined,"old"])assert.equal(studioSession(publisher,{...signed,sessionId}),null);
+ assert.equal(studioSession({...publisher,approvedSession:undefined},signed),null);
+ assert.ok(studioSession({demo:true},{userId:null,isLoaded:true}));
  assert.equal(studioSession(publisher,{...signed,isLoaded:false}),null);
  for(const userId of [null,undefined,"b"])assert.equal(studioSession(publisher,{...signed,userId}),null);
  const live=studioSession(publisher,signed);

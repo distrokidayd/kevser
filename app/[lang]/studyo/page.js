@@ -18,5 +18,5 @@ export default async function Page({params}){
       .eq("source_kind","catalog").eq("price_kurus",0);
     if(!error)shelf=studioShelf(catalog,data);
   }catch{/* Local file editing remains available if the catalogue is offline. */}
-  return <Studio shelf={shelf} lang={lang} account={state.userId} ownerLink={link}/>;
+  return <Studio shelf={shelf} lang={lang} account={state.userId} approvedSession={state.sessionId} ownerLink={link}/>;
 }

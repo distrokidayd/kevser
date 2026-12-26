@@ -5,7 +5,7 @@ import PublisherReview from "./PublisherReview";
 const box={display:"block",width:"100%",boxSizing:"border-box",padding:10,border:"1px solid #b5c8be",borderRadius:8,font:"inherit",background:"#fff",color:"#173e36"};
 const button={background:"#145546",border:0,color:"white",borderRadius:8,padding:12,fontWeight:600};
 const fields=[["fullName","Ad soyad",true],["email","E-posta",true],["phone","Telefon"],["website","İnternet sitesi"],["socialLinks","Sosyal medya hesapları"],["experience","Yayıncılık deneyimi"],["reason","Başvuru sebebi",true]];
-export default function PublisherForm({demo=false,user,onSent,demoAgreement}){
+export default function PublisherForm({demo=false,user,sessionId,onSent,demoAgreement}){
  const [agreement,setAgreement]=useState(demo?(demoAgreement||"Bu örnek metni yalnızca başvuru adımlarını denemek için okuyorum. Bu işlem bir sözleşme oluşturmaz."):null);
  const [message,tell]=useState(""),[url,play]=useState(""),[busy,wait]=useState(false),[ready,allow]=useState(false),[done,finish]=useState(false);
  const version=useRef(0);
@@ -36,12 +36,12 @@ export default function PublisherForm({demo=false,user,onSent,demoAgreement}){
      finish({name:values.get("fullName"),reason:values.get("reason"),agreement,url,acceptedAt:new Date().toISOString()});
      return;
    }
-   if(!user?.id){tell("Oturum değişti. Sayfayı yenileyin.");return}
+   if(!user?.id||!sessionId){tell("Oturum değişti. Sayfayı yenileyin.");return}
    const body=new FormData(e.currentTarget);
    body.set("agreement",agreement);
    wait(true);tell("");
    try{
-     const r=await fetch("/api/publisher/apply",{method:"POST",headers:{"x-kevser-member":user.id},body});
+     const r=await fetch("/api/publisher/apply",{method:"POST",headers:{"x-kevser-member":user.id,"x-kevser-session":sessionId},body});
      const result=await r.json();
      if(!r.ok||!result.success){tell(result.error||"Başvuru kaydedilemedi.");return}
      onSent();

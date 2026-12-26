@@ -4,7 +4,8 @@ export function planKey(account,demo,userId,loaded){
  if(!demo)return userId && account===userId ? "kevser-studio-work:"+account : null;
  return "kevser-studio-preview:"+JSON.stringify(userId||null);
 }
-export function studioSession({account,demo=false,ownerLink=null},{userId,isLoaded}){
+export function studioSession({account,approvedSession,demo=false,ownerLink=null},{userId,isLoaded,sessionId}){
+ if(!demo&&(!sessionId||sessionId!==approvedSession))return null;
  const planId=planKey(account,demo,userId,isLoaded);
  if(!planId)return null;
  return {
