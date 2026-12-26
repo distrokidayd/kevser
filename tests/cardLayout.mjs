@@ -5,7 +5,7 @@ import {join} from "node:path";
 import {execFileSync} from "node:child_process";
 import assert from "node:assert/strict";
 const css=readFileSync("app/components/readerBook.module.css","utf8");
-const card=media=>`<article class="card"><div class="line"><span>1 · Görüntü aktarımı</span><b>+120 puan</b></div>
+const card=media=>`<article class="card"><div class="line"><span>1 · Görüntü aktarımı</span><span style="display:flex;flex-wrap:wrap;gap:5px"><strong style="padding:4px 7px">Seçim puanı 1280</strong><strong style="padding:4px 7px">Görünür yanıtlarla genel puan 1287</strong></span></div>
 <div class="by">Örnek</div><h3>${"Başlık".repeat(20)}</h3>
 ${media?"<div>"+media+"</div>":""}<p class="${media?"caption":"excerpt"}">${"UzunYazı".repeat(90)}</p>
 <div class="foot"><span>24 yanıt</span><button>Sayfayı büyüt</button></div></article>`;
@@ -15,6 +15,10 @@ ${card("")}${card("<video controls></video>")}${card("<audio controls></audio>")
 <div class="gallery">${card("<img width=1200 height=800 alt='Görsel'>")}</div></div>
 <output></output><script>
 let ok=document.documentElement.scrollWidth<=innerWidth;
+for(const badge of document.querySelectorAll(".line strong")){
+ const bounds=badge.getBoundingClientRect(),card=badge.closest("article").getBoundingClientRect();
+ ok=ok&&bounds.left>=card.left&&bounds.right<=card.right&&badge.scrollWidth<=badge.clientWidth;
+}
 for(const element of document.querySelectorAll("audio,video,img,.foot button")){
  const r=element.getBoundingClientRect(),c=element.closest("article").getBoundingClientRect();
  ok=ok&&r.left>=c.left&&r.right<=c.right&&r.width>80&&r.height>=44;

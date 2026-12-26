@@ -4,7 +4,8 @@ import {readdirSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {resolve} from "node:path";
 const root=fileURLToPath(new URL("../",import.meta.url));
-const pg=process.argv[2]?[resolve(process.argv[2])]:[];
+const browserOnly=process.argv[2]==="--browser";
+const pg=!browserOnly&&process.argv[2]?[resolve(process.argv[2])]:[];
 const cases=["previewDatabase","classicAcquisition","editionMembers","publisherReview","qualifiedSelection",
  "readerRelations","replyAuthor","replyVote","reviewApplication","sealRights","selectionRounds",
  "submitPublisher","targetSeal","voteCandles","writtenSections"];
@@ -18,6 +19,20 @@ function run(name,args){
    process.exitCode=1;
  }else console.log(name,"OK");
 }
+if(browserOnly){
+ const {mkdtempDisposableSync}=await import("node:fs");
+ const {tmpdir}=await import("node:os");
+ if(!mkdtempDisposableSync)throw Error("Tarayıcı denetimi için Node 24.4 veya üstü gerekiyor.");
+ const scratch=mkdtempDisposableSync(resolve(tmpdir(),"kevser-browser-"));
+ try{
+   for(const key of Object.keys(env))if(/^(tmp|temp|tmpdir)$/i.test(key))delete env[key];
+   env.TEMP=env.TMP=env.TMPDIR=scratch.path;
+   if(process.env.CHROME_PATH)env.CHROME_PATH=process.env.CHROME_PATH;
+   for(const name of ["cardLayout","catalogBrowser","mediaBrowser","slideBrowser","studioDraftBrowser"])
+     run(name,["tests/"+name+".mjs",...(["slideBrowser","studioDraftBrowser"].includes(name)&&process.argv[3]?[resolve(process.argv[3])]:[])]);
+ }finally{scratch.remove()}
+}else{
 run("Unit",["--test",...unit.map(n=>"tests/"+n),"tests/writtenDrafts.mjs"]);
 for(const name of cases)run(name,["tests/"+name+".mjs",...pg]);
 run("previewDatabase upgrade",["tests/previewDatabase.mjs",...pg,"--upgrade"]);
+}

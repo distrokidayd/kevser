@@ -1014,3 +1014,7 @@ F62728fb önizlemesi doğrulandı. Bölüm bağlantıları aynı kitapta uygulam
 ## 26 Aralık 2026 · Örnek kitaplarda iki ayrı taslak
 
 9b5e6539 önizlemesi doğrulandı. Popüler kitap örneklerinde hızlı kart ve çeviri düzenleyicileri aynı kitabın bölümleri arasında geçişte ayrı tutuluyor. Metin, başlık ve önizleme sayfası görünmeyen formda kalıyor. Hesap, oturum veya baskı değişiminde açık taslak kullanılmıyor. Kaydedilen örnekler yine yalnız sekme belleğinde. 442 test geçti. Korumalı sitede tarayıcı geçişi elle doğrulanmadı. Ortak günlük değişmedi. Sırada çevrimdışı kabul listesini güncel uygulamayla karşılaştırıp kalan işlerin kapsamını netleştirmek var.
+
+## 26 Aralık 2026 · Çevrimdışı kabul kapsamı
+
+Cdf43614 önizlemesi doğrulandı. Birim testleri ve 16 veritabanı senaryosu geçti. Kartlar, katalog, medya, sunum ve stüdyo için beş Chrome denetimi tek komutta toplandı. JSZip yerel yolu verilince beşi de geçti. Kart geometrisi artık arşivdeki iki puan etiketini kapsıyor. Tarayıcı denetimi bu çalıştırmada oluşturduğu geçici profilleri sonunda temizliyor. Korumalı sitedeki oturumlu gezinme ayrı kabul adımı. Ortak günlük değişmedi. Sırada adaylıktan arşive kadar genel puanla eşiği geçen düşük asıl puanlı katkının ve baskıya önerilmiş yanıtların aynı senaryoda denetlenmesi var.

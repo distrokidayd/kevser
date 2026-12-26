@@ -131,3 +131,17 @@ Aynı sekmede misafir olarak bir eser ekleyin ve ikinci sayfaya geçin. Üye gir
 Proje kökünde `node scripts/checkOffline.mjs ../kevser-pg-test/package/dist/index.js` çalıştırılır. PGlite başka yerde kuruluysa kendi yerel modül yolunu verin. Projeye kuruluysa yol gerekmiyor.
 
 Birim testlerinin ardından her senaryo için ayrı, geçici bir PostgreSQL veritabanı açılır. Boş kurulum ve önceki şemadan yükseltme ayrı sınanır. Başarısız bir adım varsa sonuç başarısız kabul edilir. Bu deneme tarayıcıdaki oturumu, dağıtım ayarlarını veya gerçek ödeme akışını doğrulamaz.
+
+### Geçici tarayıcı profilleriyle kabul denetimi
+
+Node 24.4 veya üstü ve yerel Chrome ile `node scripts/checkOffline.mjs --browser` çalıştırılır. JSZip proje dışında kuruluysa örnek komut `node scripts/checkOffline.mjs --browser ../kevser-zip-test/package/dist/jszip.min.js`. Chrome standart dizinde değilse CHROME_PATH ile yerel çalıştırılabilir dosyanın yolunu verin. Tarayıcı denetimi veritabanı denetiminden ayrı çalışır. Her çalıştırma yalnız o tur için yeni geçici dizin açar ve sonunda kaldırır.
+
+| Alan | Yerel denetimin kapsamı |
+| --- | --- |
+| Okur kartları | 360, 768 ve 1366 pencere genişliği, iki puan etiketi, medya ve büyütme düğmesi |
+| Katalog | Kapak, ücret, taslakların ayrımı ve eşzamanlı kaydetme |
+| Katkılar | Örnek form, medya dosyası ve tarayıcı depolaması |
+| Sunum | Yerel örnek sunumun slayt metni |
+| Stüdyo | Örnek EPUB ve yerel taslakların geri yüklenmesi |
+
+Gerçek kullanıcı bilgisi gerektirmeyen bu testler korumalı sitedeki gezinmeyi kapsamaz. Ayrı kabul adımında aynı kitapta Katkılar ve Çeviriler arasında gidip dönün. Yazı ve çeviri taslağı kendi bölümünde kalmalı. Kayıt sürerken diğer bölüm ayrı sekmede açılmalı. Başka üyeye geçince önceki üyenin taslakları görünmemeli. Korumalı önizlemenin derleme durumunu bu kontrollerin sonucu olarak kaydetmeyin.
