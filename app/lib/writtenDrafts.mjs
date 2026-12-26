@@ -1,6 +1,7 @@
 import {popularEdition} from "./popularLibrary.mjs";
 const categories=["Şerh","Yorum","Tahlil","İnceleme","Eleştiri","Deneme","Karşılaştırma","Okuma notu","Diğer"];
-const languages=["Türkçe","English","فارسی","العربية","Français","Deutsch"];
+import {languageNames} from "./languageNames.mjs";
+const languages=Object.values(languageNames);
 // One immutable snapshot per save. The parent supplies the signed-in member
 // and the current edition. Neither identifier comes from an iframe message.
 function prefix(member,edition){

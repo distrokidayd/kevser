@@ -7,7 +7,7 @@ import {execFile} from "node:child_process";
 import {promisify} from "node:util";
 import assert from "node:assert/strict";
 const files={"/popularLibrary.mjs":readFileSync("app/lib/popularLibrary.mjs"),"/form":readFileSync("public/kevser/katki.html"),"/slot":readFileSync("app/lib/mediaSlot.mjs")};
-for(const name of ["writtenDrafts","cardPreview","replyPages"])files["/"+name+".mjs"]=readFileSync("app/lib/"+name+".mjs");
+for(const name of ["writtenDrafts","cardPreview","replyPages","languageNames"])files["/"+name+".mjs"]=readFileSync("app/lib/"+name+".mjs");
 const page=`<!doctype html><meta charset="utf-8"><body><output></output>
 <script async src="/hold"></script><script type="module">
 import {mediaSlot,mediaIndex,watchMediaIndex,mediaDownload} from "/slot"
@@ -52,7 +52,7 @@ async function wait(check,label){
 }
 async function open(tab,target){
  mediaTarget=target
- frame.src="/form?book=Rubailer&n="+Math.random()
+ frame.src="/form?book=Rubailer&langOption=Latina&n="+Math.random()
  await new Promise(resolve=>frame.onload=resolve)
  frame.contentWindow.confirm=()=>true
  await wait(()=>field("draft8")?.dataset.ready==="yes","init")
@@ -133,6 +133,11 @@ try{
    expect(field("msg11").textContent.includes("silinmiş"),"deleted link")
  }
  const w=frame.contentWindow
+ w.postMessage({type:"written-result",preferredLanguage:"Latina"},location.origin)
+ await wait(()=>field("lang6").value==="Latina","profile language")
+ field("lang6").value="Türkçe"
+ field("lang6").dispatchEvent(new Event("change"))
+ w.postMessage({type:"written-result",preferredLanguage:"English"},location.origin)
  const long="Rubailer ve okur. ".repeat(1200)
  field("body6").value=long
  mediaTarget=null
@@ -146,6 +151,7 @@ try{
  field("jump12").click()
  await wait(()=>!field("write6").hidden&&field("saved8").value==="v12","jump")
  expect(field("body6").value===long,"long text retained")
+ expect(field("lang6").value==="Türkçe","manual language retained")
  w.confirm=()=>false
  w.postMessage({type:"written-result",draft:{body:"değişiklik"}},location.origin)
  await wait(()=>field("message8").textContent.includes("korundu"),"cancel")

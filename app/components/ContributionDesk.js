@@ -1,4 +1,5 @@
 "use client";
+import {useLanguage} from "../context/LanguageContext";
 import {readerHeaders} from "../lib/readerReplies.mjs";
 import {useState,useEffect,useRef} from "react";
 import {WrittenCard} from "./ReaderBook";
@@ -60,7 +61,9 @@ export default function ContributionDesk({usageVersion,guestCopy,clearCopy,hidde
  useEffect(()=>{
    if(hidden)frame.current?.contentWindow?.postMessage({type:"desk-hidden"},location.origin);
  },[hidden]);
+ const {readingLanguage,loadingLanguage}=useLanguage();
  const params=new URLSearchParams({book:title+" · "+(languageLabel||editionKey)});
+ for(const name of Object.values(languageNames))params.append("langOption",name);
  const choices=editionChoices(editions,editionKey,languageNames);
  for(const [id,label] of choices){
    params.append("editionId",id);
@@ -68,6 +71,10 @@ export default function ContributionDesk({usageVersion,guestCopy,clearCopy,hidde
  }
  const query=params.toString();
  const [readyQuery,ready]=useState(null);
+ useEffect(()=>{
+   if(!loadingLanguage&&readyQuery===query)
+     frame.current?.contentWindow?.postMessage({type:"written-result",preferredLanguage:readingLanguage},location.origin);
+ },[loadingLanguage,readingLanguage,readyQuery,query]);
  useEffect(()=>{
    if(!guestCopy||hidden||!isLoaded||userId||guestCopy.edition!==editionKey)return;
    frame.current?.scrollIntoView({block:"start"});

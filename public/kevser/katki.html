@@ -253,12 +253,20 @@ el('save6').onclick=()=>{let a=document.createElement('a');a.href=URL.createObje
 select6(0);validate7()
 new ResizeObserver(()=>parent.postMessage({type:"kevser-height",height:document.body.offsetHeight},location.origin)).observe(document.body)
 const draft8=el("draft8"),saved8=el("saved8"),message8=el("message8")
+const languageField=el("lang6")
+let languageChosen=false
+for(const name of new Set(params.getAll("langOption"))){
+ if(name&&name.length<=60&&![...languageField.options].some(option=>option.value===name))
+   languageField.add(new Option(name,name))
+}
+languageField.addEventListener("change",()=>{languageChosen=true})
 function snapshot8(){
  return {kind:el("type6").value,otherKind:el("name6").value,title:el("title6").value,
    summary:el("desc6").value,language:el("lang6").value,body:body6.value,
    scope:scope7.value,section:other7.value,ranges:rows7().map(pair=>pair.map(i=>i.value)),links:[...document.querySelectorAll("#links input:checked")].map(x=>x.dataset.edition)}
 }
 function restore8(d){
+ languageChosen=true
  for(const [key,id] of Object.entries({kind:"type6",otherKind:"name6",title:"title6",summary:"desc6",language:"lang6",body:"body6",section:"place6"}))el(id).value=d[key]
  ranges7.replaceChildren();scope7.options[1].disabled=false;scope7.value=d.scope
  el("custom7").hidden=d.scope!=="other";other7.required=d.scope==="other"
@@ -340,6 +348,13 @@ el("jump12").onclick=()=>{
 }
 window.addEventListener("message",e=>{
  if(e.source!==parent||parent===window||e.origin!==location.origin||e.data?.type!=="written-result")return
+ if(e.data.preferredLanguage){
+   if(!languageChosen&&[...languageField.options].some(option=>option.value===e.data.preferredLanguage)){
+     languageField.value=e.data.preferredLanguage
+     languageChosen=true
+   }
+   return
+ }
  if(e.data.guestPassage){
    el("guest8").hidden=false
    guestPending=e.data.guestPassage

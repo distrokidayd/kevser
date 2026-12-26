@@ -1054,3 +1054,7 @@ A501d677 önizlemesi doğrulandı. Sunucuda kayıtlı yanıt çevirisi kaynağı
 ## 26 Aralık 2026 · Menü ve okuma dilinin ayrılması
 
 7a0e5894 önizlemesi doğrulandı. Profil, kayıtlı dil kodlarını adlarıyla gösteriyor. Ana dil ve menü dili bağımsız eşleşiyor. Malay ve Bahasa Melayu okuma listesinde tek seçenek. Menü karşılığı bulunmayan bir okuma dili seçildiğinde geçerli menü korunuyor. 451 test ve son düzenlemenin ardından 19 dil testi geçti. Profil kayıtları değiştirilmedi. Ortak günlükte yeni kayıt yok. Sırada katkı ve yanıt yazma ekranlarının bu tercihi varsayılan dil olarak kullanmasını denetlemek var.
+
+## 26 Aralık 2026 · Katkı formunun dili
+
+D1bdba3c önizlemesi hazır. Ayrıntılı katkı formu ve kayıt denetimi katalogdaki 28 dili kullanıyor. Form açılışta profilin okuma dilini seçiyor. Elle seçilen veya taslaktan geri yüklenen dil korunuyor. 451 test ve beş Chrome denetimi geçti. Ortak günlük değişmedi. Sırada hızlı yorumdan ayrıntılı taslağa aktarılan yazının dilini denetlemek var.
