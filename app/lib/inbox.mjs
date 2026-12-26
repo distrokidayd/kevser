@@ -1,3 +1,7 @@
+export function inboxSessionMatches(headers,userId,sessionId){
+  return typeof userId==="string"&&userId.length>0&&typeof sessionId==="string"&&sessionId.length>0&&
+    headers.get("x-kevser-member")===userId&&headers.get("x-kevser-session")===sessionId;
+}
 const fail=status=>({status,body:{success:false}});
 export async function inbox(db,userId,req){
   if(!userId)return fail(401);

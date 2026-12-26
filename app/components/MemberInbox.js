@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
+import {useAuth} from "@clerk/nextjs";
 import styles from "./memberInbox.module.css";
 import {useLanguage} from "../context/LanguageContext";
 import {useParams} from "next/navigation";
@@ -7,6 +8,12 @@ import {workPaths} from "../lib/classicLabels";
 import {publicationLink} from "../lib/publication.mjs";
 
 export default function MemberInbox({onPublisher}){
+  const {isLoaded,userId,sessionId}=useAuth();
+  if(!isLoaded||!userId||!sessionId)return null;
+  return <SessionInbox key={JSON.stringify([userId,sessionId])} userId={userId} sessionId={sessionId} onPublisher={onPublisher}/>;
+}
+
+function SessionInbox({userId,sessionId,onPublisher}){
   const {trial}=useLanguage();
   const {lang="tr"}=useParams();
   const [items,setItems]=useState([]);
@@ -17,14 +24,14 @@ export default function MemberInbox({onPublisher}){
   const [status,setStatus]=useState("loading");
   useEffect(()=>{
     const controller=new AbortController();
-    setStatus("loading");setMessage("");
-    fetch("/api/notifications",{signal:controller.signal,cache:"no-store"}).then(async res=>{
+    setItems([]);setStatus("loading");setMessage("");
+    fetch("/api/notifications",{headers:{"x-kevser-member":userId,"x-kevser-session":sessionId},signal:controller.signal,cache:"no-store"}).then(async res=>{
       const body=await res.json();
       if(!res.ok||!Array.isArray(body.notifications))throw Error();
       if(!controller.signal.aborted){setItems(body.notifications);setStatus("ready")}
     }).catch(()=>{if(!controller.signal.aborted)setStatus("error")});
     return ()=>controller.abort();
-  },[revision]);
+  },[revision,userId,sessionId]);
   async function mark(id){
     if(pending)return;
     if(trial){
@@ -34,7 +41,7 @@ export default function MemberInbox({onPublisher}){
     }
     setPending(id);setMessage("");
     try{
-      const response=await fetch("/api/notifications",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});
+      const response=await fetch("/api/notifications",{method:"PATCH",headers:{"x-kevser-member":userId,"x-kevser-session":sessionId,"Content-Type":"application/json"},body:JSON.stringify({id})});
       const data=await response.json();
       if(!response.ok||data.id!==id)throw Error();
       setItems(rows=>rows.map(row=>row.id===id?{...row,is_read:true}:row));

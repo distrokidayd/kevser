@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {inbox} from "../app/lib/inbox.mjs";
+import {inbox,inboxSessionMatches} from "../app/lib/inbox.mjs";
 const id="00000000-0000-4000-8000-000000000001";
 function fixture(){
   const rows=[{user_id:"a",id,is_read:false},{user_id:"b",id:id.slice(0,-1)+"2",is_read:false}];
@@ -27,4 +27,13 @@ test("Giriş ve geçerli mesaj kimliği gerekir",async()=>{
   assert.equal((await inbox(null,null,{method:"GET"})).status,401);
   assert.equal((await inbox(null,"a",{method:"PATCH",json:async()=>({})})).status,400);
   assert.equal((await inbox(null,"a",{method:"DELETE"})).status,405);
+});
+
+test("Mesaj listesi ve okundu işlemi yalnız açık hesap ve oturuma aittir",()=>{
+ const headers=new Headers({"x-kevser-member":"a","x-kevser-session":"s1"});
+ assert.equal(inboxSessionMatches(headers,"a","s1"),true);
+ assert.equal(inboxSessionMatches(headers,"b","s1"),false);
+ assert.equal(inboxSessionMatches(headers,"a","s2"),false);
+ assert.equal(inboxSessionMatches(new Headers(),"a","s1"),false);
+ assert.equal(inboxSessionMatches(new Headers(),null,null),false);
 });

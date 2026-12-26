@@ -990,3 +990,7 @@ A552eb41 önizlemesi doğrulandı. Yayımlanmış Katkılar filtresi artık kapa
 ## 26 Aralık 2026 · Arşivde seçim puanı
 
 6299a629 önizlemesi doğrulandı. Arşiv kartında ve ayrıntılarda baskı için kaydedilen seçim puanı ile bugün görünür yanıtları içeren genel puan ayrı etiketlendi. Güncel yanıtlar yayımlanan sıralamayı değiştirmiyor. Toplam alınamadığında ve yanıtlar puanı artırmadığında farklı açıklamalar gösteriliyor. 438 test geçti. Ortak günlük değişmedi. Sırada önizleme akışlarında kalan eksikleri ve çevrimdışı denemelerin kapsamını gözden geçirmek var.
+
+## 26 Aralık 2026 · Sistem mesajlarında oturum ayrımı
+
+00aebe00 önizlemesi doğrulandı. Çevrimdışı denetimde 16 bellek içi veritabanı senaryosu geçti. Sistem mesajlarında hesap veya oturum değişince liste ve bekleyen işlemler yeni görünüme taşınmıyor. Liste ve okundu istekleri oturumla eşleşmedikçe veritabanına gönderilmiyor. Değişiklik sonrası 439 test geçti. Gerçek oturum ve bildirim kullanılmadı. Ortak günlük değişmedi. Sıradaki kontrol, profil dil tercihlerinin ve kitaplık görünümünün hesap değişiminde ayrılması.
