@@ -1,7 +1,7 @@
 import {createHash} from "node:crypto";
 // Offline only. Site-owned fixtures stand in for locked records, never remote input.
 import {isDeepStrictEqual} from "node:util";
-import {example} from "./studioExample.mjs";
+import {example,matchesArchivedSelection} from "./studioExample.mjs";
 
 export function previousApproval(selection,previous){
   if(!previous||previous.status!=="published"||!previous.publicationId||
@@ -18,6 +18,16 @@ export function firstApprovalExample(){
   return previousApproval(second,{publisherId:second.publisherId,workId:second.workId,
     translationId:second.translationId,editionNumber:1,editionId:second.previousEditionId,
     publicationId:"deneme-yayin-01",selectionVersion:1,status:"published"});
+}
+
+// Read only local site records. Rebuild this view on every lease and receipt check.
+// A matching archive never clears an existing hold or grants permission to publish.
+export function archivedJob(job,archive){
+  const fields=["publisherId","workId","translationId","editionId","selectionId","approvalId","reviewVersion"];
+  const matches=fields.every(k=>typeof job[k]==="string"&&job[k].trim()&&archive?.[k]===job[k])&&
+    Number.isSafeInteger(job.selectionVersion)&&job.selectionVersion>0&&archive.selectionVersion===job.selectionVersion&&
+    archive.review?.version===job.reviewVersion&&matchesArchivedSelection(archive.review,archive.rows);
+  return matches?{...job}:{...job,reviewRequired:true};
 }
 
 // REVIEW_REQUIRED is an internal hold. Never send its reason or source records.
@@ -87,13 +97,13 @@ export async function checkDelivery(readJob,request,inspect,clock){
   const before=readJob();
   verifyLease(before,request,clock());
   const targets=[...before.targets];
-  const selection=before.selectionId;
+  const selection=before.selectionId,reviewVersion=before.reviewVersion;
   if(!selection||!targets.length||!isDeepStrictEqual(request.targets,targets)||
      request.selectionId!==selection)throw Error("INVALID_DELIVERY");
   await inspect();
   const after=readJob();
   verifyLease(after,request,clock());
-  if(after.selectionId!==selection||!isDeepStrictEqual(after.targets,targets))throw Error("SELECTION_BLOCKED");
+  if(after.reviewVersion!==reviewVersion||after.selectionId!==selection||!isDeepStrictEqual(after.targets,targets))throw Error("SELECTION_BLOCKED");
   return {status:"draft_ready",publish:false};
 }
 export function leaseFailure(error){
@@ -157,7 +167,7 @@ export function receiptInbox(record=memoryLedger()){
      }
      const current=readJob();
      verifyLease(current,request,clock());
-     if(!["publisherId","workId","translationId","editionId","selectionVersion","language","approvalId","selectionId","targets"]
+     if(!["publisherId","workId","translationId","editionId","selectionVersion","language","approvalId","selectionId","reviewVersion","targets"]
        .every(k=>isDeepStrictEqual(current[k],job[k])))throw Error("SELECTION_BLOCKED");
      const key=JSON.stringify([publisherId,workId,translationId,jobId]);
      const receipt={jobId,eventId,editionId,selectionVersion,approvalId,status:"draft_ready",outputs};

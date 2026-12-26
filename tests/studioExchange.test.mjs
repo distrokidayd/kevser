@@ -358,3 +358,43 @@ test("Baskı denetimi satır sırasından bağımsızdır, seçilen yanıt sıra
  }
  assert.equal(matchesArchivedSelection(review,[a]),false);
 });
+
+import {archivedJob} from "../scripts/studioDelivery.mjs";
+test("Arşiv uyuşmazlığı ayırmayı, uzatmayı ve teslimi durdurur, eski makbuz da açılmaz",async()=>{
+ const sample=continuationExample(),{result,bytes}=mockReturn(sample);
+ const binding={publisherId:sample.publisherId,workId:sample.workId,translationId:sample.translationId,
+   editionId:sample.editionId,selectionId:sample.eventId,approvalId:sample.approval.id,
+   selectionVersion:sample.selectionVersion,reviewVersion:"review-v3"};
+ const job={...binding,language:sample.language,jobId:"job-3",leaseId:"lease-3",status:"active",targets:["kevser"],expiresAt:"2026-12-26T06:45:00Z"};
+ const clock=()=>Date.parse("2026-12-26T06:30:00Z");
+ const selected=sample.contributions.map((c,i)=>({id:c.id,score:300-i,
+   recommendedReplies:(c.replies||[]).map(r=>({id:r.id,root:"internal-root"}))}));
+ const rows=selected.map(item=>({contribution_id:item.id,score:item.score,
+   review_version:binding.reviewVersion,replies:structuredClone(item.recommendedReplies)}));
+ const archive={...binding,review:{version:binding.reviewVersion,selected},rows};
+ const read=()=>archivedJob(job,archive);
+ const inbox=receiptInbox(),request={...result,jobId:job.jobId,leaseId:job.leaseId};
+ const send=inspect=>inbox(read,request,inspect,clock);
+ const refused={status:409,body:{code:"SELECTION_BLOCKED"}};
+ for(const patch of [null,{...archive,rows:[]},{...archive,translationId:"other"},{...archive,selectionVersion:4}]){
+   assert.deepEqual(claimable([archivedJob({...job,status:"queued"},patch)]),[]);
+   assert.throws(()=>renew(archivedJob(job,patch),request,clock()),/SELECTION_BLOCKED/);
+ }
+ assert.equal(archivedJob({...job,reviewRequired:true},archive).reviewRequired,true);
+ const reply=rows.find(row=>row.replies.length).replies[0];
+ assert.deepEqual(await send(()=>{reply.root=null;return bytes}),refused);
+ assert.deepEqual(await send(()=>assert.fail("İnceleme sırasında dosya okunamaz")),refused);
+ reply.root="internal-root";
+ const changeVersion=v=>{
+   job.reviewVersion=archive.reviewVersion=archive.review.version=v;
+   for(const row of rows)row.review_version=v;
+ };
+ assert.deepEqual(await send(()=>{changeVersion("replacement");return bytes}),refused);
+ changeVersion(binding.reviewVersion);
+ const accepted=await send(()=>bytes);
+ assert.equal(accepted.status,200);
+ assert.equal(accepted.body.replayed,false);
+ assert.equal(JSON.stringify(accepted).includes("internal-root"),false);
+ rows[0].score++;
+ assert.deepEqual(await send(()=>bytes),refused);
+});

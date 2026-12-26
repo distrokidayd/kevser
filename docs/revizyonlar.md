@@ -1026,3 +1026,7 @@ Cdf43614 önizlemesi doğrulandı. Birim testleri ve 16 veritabanı senaryosu ge
 ## 26 Aralık 2026 · Baskı kaynağı denetimi
 
 D483d7c1 önizlemesi doğrulandı. Studio için çevrimdışı örneklerde seçim anındaki liste ile arşiv satırlarını karşılaştıran denetim eklendi. Asıl puan, sürüm, katkı kimliği, yanıt sırası ve önceki yanıt bağı karşılaştırılıyor. Tek başına seçilen devamın kök bağı sitede korunuyor. Bu kontrol aktarım veya yayın izni vermiyor. 443 test ve tam şemadaki yapay baskı denemesi geçti. Ortak günlük değişmedi. Sırada arşiv denetiminin olumsuz sonucunda taslak tesliminin durduğunu çevrimdışı doğrulamak var.
+
+## 26 Aralık 2026 · Arşiv uyuşmazlığında taslak teslimi
+
+Ccc62774 önizlemesi doğrulandı. Suda Kalan Gök yapay örneğinde eksik veya başka baskıya ait arşiv işi durduruyor. Dosya incelemesi sırasında yanıt bağı ya da değerlendirme sürümü değişirse makbuz oluşmuyor. Önceden alınmış makbuz da arşiv uyuşmazlığı sürerken geri verilmiyor. Mevcut inceleme engeli kendiliğinden kalkmıyor. 444 test geçti. Gerçek aktarım yapılmadı. Ortak günlük değişmedi. Sırada seçim sürümü değiştiğinde önceki kabul kaydının yeni sürümle karışmamasını denetlemek var.
