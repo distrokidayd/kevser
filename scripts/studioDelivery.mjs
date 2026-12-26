@@ -247,3 +247,29 @@ export function checkPublisherPlan({source,permit,approval,request}){
      !targets.every((lang,i)=>lang===approval.targetLanguages[i]))throw Error("PLAN_APPROVAL_REQUIRED");
   return true;
 }
+
+// K06 synthetic decisions only. IDs are opaque to Studio, never parsed or incremented by it.
+export function sampleDecisionHistory(){
+  const state=samplePublisherPlan();
+  let permitNumber=1,approvalNumber=1;
+  const nextId=(prefix,n)=>prefix+"-"+String(n).padStart(2,"0");
+  return {
+    request:()=>structuredClone(state.request),
+    check:request=>checkPublisherPlan({...state,request}),
+    revokeApproval(){state.approval.active=false},
+    revokePermit(){state.permit.active=false;state.approval.active=false},
+    grantPermit(){
+      state.permit={...state.permit,permitId:nextId("izin",++permitNumber),active:true};
+      state.approval.active=false;
+    },
+    approve(targetLanguages){
+      const request={...state.source,permitId:state.permit.permitId,
+        approvalId:nextId("plan",approvalNumber+1),targetLanguages:structuredClone(targetLanguages)};
+      const approval={...structuredClone(request),active:true};
+      checkPublisherPlan({...state,approval,request});
+      approvalNumber++;
+      Object.assign(state,{approval,request});
+      return structuredClone(request);
+    }
+  };
+}

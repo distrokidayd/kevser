@@ -467,3 +467,28 @@ test("K06 güncel kaynak, yetki ve onay aynı yayınevine ve sürüme bağlıdı
    assert.throws(()=>checkPublisherPlan(data),reason);
  }
 });
+
+import {sampleDecisionHistory} from "../scripts/studioDelivery.mjs";
+test("K06 aynı diller tekrar onaylansa bile eski izin ve onay geri dönmez",()=>{
+ const history=sampleDecisionHistory(),first=history.request();
+ assert.ok(history.check(first));
+ assert.ok(history.check(first));
+ history.revokeApproval();
+ assert.throws(()=>history.check(first),/PLAN_APPROVAL_REQUIRED/);
+ const second=history.approve(["en","fr"]);
+ assert.deepEqual(second,{...first,approvalId:"plan-02"});
+ assert.throws(()=>history.check(first),/PLAN_APPROVAL_REQUIRED/);
+ assert.ok(history.check(second));
+ history.revokePermit();
+ assert.throws(()=>history.approve(["en","fr"]),/PERMIT_REQUIRED/);
+ history.grantPermit();
+ assert.throws(()=>history.check(second),/PERMIT_REQUIRED/);
+ assert.throws(()=>history.check({...second,permitId:"izin-02"}),/PLAN_APPROVAL_REQUIRED/);
+ const third=history.approve(["en","fr"]);
+ assert.deepEqual(third,{...first,permitId:"izin-02",approvalId:"plan-03"});
+ assert.ok(history.check(third));
+ assert.throws(()=>history.check(first),/PERMIT_REQUIRED/);
+ assert.throws(()=>history.check({...third,approvalId:second.approvalId}),/PLAN_APPROVAL_REQUIRED/);
+ history.revokeApproval();
+ assert.throws(()=>history.check(third),/PLAN_APPROVAL_REQUIRED/);
+});

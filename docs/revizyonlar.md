@@ -1142,3 +1142,7 @@ aa320bbc önizlemesi doğrulandı. Yerel EPUB taslağı açılamadığında stü
 ## 26 Aralık 2026 · Çeviri önerilerinde baskı seçimi
 
 24e54a7f önizlemesi doğrulandı. Stüdyoda “Çalışma planını izle” seçiliyken arama yapmak veya sayfa değiştirmek artık önceki baskıyı sabitlemiyor. Elle seçilen baskı ise plan değişse de korunuyor. Raftan kaldırılmışsa başka bir baskının önerileri yerine uyarı çıkıyor. Aynı dilde iki baskıyla arama konumlarının ayrımı dahil 468 test geçti. Ortak günlük değişmedi. Sırada yayıncı oturumu değiştiğinde çeviri önerisi okuma yetkisinin yeniden denetlenmesi var.
+
+## 26 Aralık 2026 · K06 karar kimlikleri
+
+4f3050cc önizlemesi doğrulandı. Okura açık çeviri önerileri yalnız etkin, yerel olmayan ve seçilen baskıya ait metinlerden oluşuyor. Stüdyo oturumu değiştiğinde kişisel çalışma alanı kapanıyor. K06 çevrimdışı denemesinde yeniden izin verildiğinde hem izin hem ona bağlı plan onayı yeni kimlik alıyor. Yalnız onay yenilenirse izin kimliği korunuyor. Aynı kararın tekrar kontrolü kimlikleri değiştirmiyor. Kaynak sürümü içerik değişikliğine ayrıldı. 469 test geçti. Sırada okur çevirilerinin farklı baskılar arasında sayfalama denetimi var.
