@@ -1,7 +1,7 @@
 "use client";
 import {readerHeaders} from "../lib/readerReplies.mjs";
 import {useState} from "react";
-import {kinds,postInput,independentDraft} from "../lib/suhufPosts.mjs";
+import {kinds,postInput,quoteReview} from "../lib/suhufPosts.mjs";
 import SuhufMedia from "./SuhufMedia";
 import {accepted,mediaKind} from "../lib/localMedia.mjs";
 import s from "./suhuf.module.css";
@@ -9,10 +9,10 @@ export default function SuhufComposer({liveReference,scope,userId,sessionId,entr
  const [draft,set]=useState(entry);
  const [busy,lock]=useState(false),[error,warn]=useState("");
  const update=change=>{set(prev=>({...prev,...change}));warn("")};
- const reference=draft.reference===null?null:liveReference===undefined?draft.reference:liveReference;
- const rescue=independentDraft({...draft,reference});
+ const [rejected,reject]=useState(null);
+ const {reference,blocked,rescue}=quoteReview(draft,liveReference,rejected);
  async function submit(published,content=draft){
-   if(busy)return;
+   if(busy||blocked&&(published||content!==rescue))return;
    const {localFile,reference,...input}={...content,published};
    if(input.media&&!input.body.trim())input.body={image:"Fotoğraf",video:"Görüntü aktarımı",audio:"Ses kaydı"}[input.media];
    const fields=postInput(input);
@@ -26,7 +26,7 @@ export default function SuhufComposer({liveReference,scope,userId,sessionId,entr
        if(localFile)form.set("file",localFile);
        const res=await fetch("/api/suhuf-post",{method:"POST",headers:readerHeaders(userId,sessionId),body:form});
        result=await res.json();
-       if(!res.ok&&result.unavailable)update({reference:null});
+       if(!res.ok&&result.unavailable){reject(liveReference);return}
        if(!res.ok)throw Error(result.error||"Gönderi kaydedilemedi.");
      }
      done({...input,reference:offline?reference:null,...fields,...result,localFile:offline?localFile:null,removeMedia:false});
@@ -53,11 +53,11 @@ export default function SuhufComposer({liveReference,scope,userId,sessionId,entr
     <label><input type="checkbox" checked={draft.pinned} onChange={e=>update({pinned:e.target.checked})}/> Üste sabitle</label>
     <p role="status">{error||(offline?"Deneme · Bu paylaşım yalnızca bu sayfa açıkken görünür.":"Taslaklar ziyaretçilere gösterilmez.")}</p>
     {rescue&&<div>
-      <p>Kaynak gizlenmiş olabilir. Kendi yazınızı ve eklediğiniz dosyayı alıntı olmadan saklayabilirsiniz. Taslak yalnızca size görünür.</p>
+      <p>Kaynak doğrulanamadı. Kendi yazınızı ve eklediğiniz dosyayı alıntı olmadan saklayabilirsiniz. Taslak yalnızca size görünür.</p>
       <button type="button" onClick={()=>submit(false,rescue)}>Alıntı olmadan taslağa kaydet</button>
     </div>}
-    <button onClick={()=>submit(false)}>{draft.published?"Taslağa geri al":"Taslağı kaydet"}</button>
-    <button onClick={()=>submit(true)}>{offline?"Akışta dene":draft.published?"Güncelle":"Yayımla"}</button>
+    <button disabled={blocked} onClick={()=>submit(false)}>{draft.published?"Taslağa geri al":"Taslağı kaydet"}</button>
+    <button disabled={blocked} onClick={()=>submit(true)}>{offline?"Akışta dene":draft.published?"Güncelle":"Yayımla"}</button>
     <button onClick={cancel}>Vazgeç</button>
    </fieldset>
  </section>

@@ -1102,3 +1102,7 @@ Ad9c2945 korumalı önizlemesi doğrulandı. Yerel denemede 400 puanlı örnek �
 ## 26 Aralık 2026 · Suhuf bağlantılarında görünürlüğü yenileme
 
 0e5b5393 korumalı önizlemesi doğrulandı. Ziyaretçi sekmesi arka plana geçince açık gönderi ve paylaşım seçenekleri kaldırılıyor. Bu sırada oynayan medya durur. Dönüşte görünürlük yeniden doğrulanana kadar eski içerik gösterilmiyor. Arka planda açılmış bağlantı görünür olana kadar bekliyor. Sayfa sahibi düzenleme yaparken bu işlem uygulanmıyor. Gecikmiş yanıtlar, gizli sekme ve tekil gönderi dahil 460 test geçti. Ortak günlük değişmedi. Sırada Suhuf’taki alıntı taslağında kaynak gizlendiğinde kaydetme ve geri dönüş davranışını denetlemek var.
+
+## 26 Aralık 2026 · Yeni alıntıda kaynak doğrulaması
+
+7dde4309 korumalı önizlemesi doğrulandı. Kaynağı gizlenen veya doğrulanamayan yeni alıntının yayımlanması ve alıntılı taslak olarak kaydı duruyor. Yazar kendi metnini ve eklediği dosyayı alıntısız özel taslak olarak koruyabiliyor. Aynı kaynak tekrar açılır ve yeni önizleme doğrulanırsa alıntı düğmeleri kullanılabiliyor. 461 test ve yerel önizleme senaryosu geçti. Ortak günlük değişmedi. Sırada Suhuf dış kaynak tercihlerinin değiştirilmesi halinde mevcut taslakların görünürlüğünü denetlemek var.

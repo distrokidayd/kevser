@@ -127,3 +127,11 @@ export function liveQuote(page,quoteId){
  const chars=Array.from(item.body);
  return {handle:page.handle,excerpt:chars.slice(0,350).join(""),more:chars.length>350};
 }
+
+// A rejected source stays unavailable until a freshly loaded preview replaces it.
+export function quoteReview(draft,liveReference,rejected){
+ const reference=liveReference===undefined?draft.reference:
+   liveReference===rejected?null:liveReference;
+ const blocked=!!(draft.quoted&&draft.revision===0&&draft.quoteId&&!reference);
+ return {reference,blocked,rescue:blocked?independentDraft({...draft,reference:null}):null};
+}

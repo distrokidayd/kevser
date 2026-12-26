@@ -180,3 +180,21 @@ test("Arka planda açılan Suhuf bağlantısı doğrulanmadan eski gönderiyi g�
  assert.equal(shown,null);
  stop();
 });
+
+import {quoteReview} from "../app/lib/suhufPosts.mjs";
+test("Alıntı reddedilince eski önizleme kullanılamaz, yeni doğrulamada yazı korunur",()=>{
+ const draft={quoted:true,revision:0,quoteId:"initial",kind:"note",body:"Yazım",title:"",pinned:false};
+ const source={excerpt:"Alıntı"};
+ for(const ref of [null,source]){
+   const state=quoteReview(draft,ref,source);
+   assert.equal(state.blocked,true);
+   assert.equal(state.reference,null);
+   assert.equal(state.rescue.body,draft.body);
+   assert.equal(state.rescue.published,false);
+   assert.equal("quoteId" in state.rescue,false);
+ }
+ const refreshed={...source};
+ assert.deepEqual(quoteReview(draft,refreshed,source),{reference:refreshed,blocked:false,rescue:null});
+ assert.equal(quoteReview({...draft,revision:1},null,null).blocked,false);
+ assert.equal(quoteReview({quoted:false},undefined,null).blocked,false);
+});
