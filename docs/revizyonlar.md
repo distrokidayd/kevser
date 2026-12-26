@@ -1094,3 +1094,7 @@ D4b14191 korumalı önizlemesi doğrulandı. 90 yapay katkıda kitap kartların�
 ## 26 Aralık 2026 · Kitap sohbetinde misafir görünümü
 
 E0924f48 önizlemesi hazır. Yerel veritabanında 57 mesaj, önceki sayfa, kayıtlı konuma dönüş, görselli etkinlik ve etkinlik yanıtları denetlendi. Misafir görünümünde adlar *** olarak geliyor. Üye kimliği, profil bağlantısı ve puan gönderilmiyor. Etkinlik yanıtında oturum kapatılınca kişi menüsü açılamıyor. 459 test ve genişletilen yerel önizleme senaryosu geçti. Ortak günlük değişmedi. Sırada etkinlik hazırlarken profil puanı değiştiğinde taslağın ve yanıt hakkının korunmasını denetlemek var.
+
+## 26 Aralık 2026 · Etkinlik yazılırken değişen puan
+
+Ad9c2945 korumalı önizlemesi doğrulandı. Yerel denemede 400 puanlı örnek üye etkinlik hazırladı. Puanı 399 olunca kayıt reddedildi. Üye ayrı bir duyuruya yanıt verirken etkinlik metni ve görsel seçimi korundu. Puan yeniden 400 olduğunda otomatik kayıt oluşmadı. Açık gönderim ve aynı isteğin tekrarı tek kayıt üretti. Senaryo geri alındı. 459 test ve yerel önizleme denetimi geçti. Ortak günlük değişmedi. Sırada Suhuf sayfasında sekme gizleme ile tekil gönderi gizleme arasındaki ilişkiyi ve paylaşılan bağlantıların görünürlüğünü denetlemek var.

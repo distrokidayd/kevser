@@ -1,4 +1,5 @@
-import {roomFeed,roomPerson} from "../app/lib/roomPrivacy.mjs";
+import {roomDraftKey,updateRoomDraft} from "../app/lib/roomHistory.mjs";
+import {roomFeed,roomPerson,roomScoreWarning} from "../app/lib/roomPrivacy.mjs";
 // No connection strings. This test creates a disposable in-memory PostgreSQL database.
 import {readFileSync,readdirSync} from "node:fs";
 import {pathToFileURL} from "node:url";
@@ -451,6 +452,33 @@ const newEvent=await illustrated("speaker");
 const roomRequest=await one("select gen_random_uuid() v");
 const postOnce=(body="deneme",member="speaker",digit="a")=>one("select post_room_once($1,$2,'event',$3,$4,null,'test',null,null,null,gen_random_uuid(),repeat($5,64)) v",[member,slug,body,roomRequest,digit]);
 await assert.rejects(postOnce("deneme","listener"),{code:"P1402"});
+// A score change between opening the form and submitting must not consume
+// the request, lose the event photo, or prevent a separate answer.
+await db.exec("begin");
+const eventKey=roomDraftKey("speaker",slug,"event");
+const answerKey=roomDraftKey("speaker",slug,"answer",meetup);
+const heldDraft={title:"test",body:"deneme",photo:{name:"okuma.png"}};
+let localDrafts=updateRoomDraft(new Map(),eventKey,heldDraft);
+const beforeDrop=localDrafts.get(eventKey);
+await db.query("update discussion_replies set score=0 where thread_id=$1",[seriesId]);
+const afterDrop=await feed("speaker");
+assert.equal(afterDrop.score,399);
+assert.match(roomScoreWarning("event",afterDrop.score,true),/Eksik puan 1\./);
+await db.exec("savepoint score_drop");
+await assert.rejects(postOnce(beforeDrop.body),{code:"P1402"});
+await db.exec("rollback to savepoint score_drop");
+assert.equal(await one("select count(*)::int v from book_room_posts where request_id=$1",[roomRequest]),0);
+localDrafts=updateRoomDraft(localDrafts,answerKey,{body:"Buluşmaya katılacağım"});
+assert.equal(roomScoreWarning("answer",afterDrop.score), "");
+await one("select post_to_room('speaker',$1,'answer',$2,$3) v",[slug,localDrafts.get(answerKey).body,meetup]);
+localDrafts=updateRoomDraft(localDrafts,answerKey,null);
+assert.equal(localDrafts.get(eventKey),beforeDrop);
+await db.query("update discussion_replies set score=1 where thread_id=$1",[seriesId]);
+assert.equal(roomScoreWarning("event",(await feed("speaker")).score,true),"");
+assert.equal(await one("select count(*)::int v from book_room_posts where request_id=$1",[roomRequest]),0);
+assert.equal((await postOnce(beforeDrop.body)).duplicate,false);
+assert.equal((await postOnce(beforeDrop.body)).duplicate,true);
+await db.exec("rollback");
 const sentOnce=await postOnce();
 assert.equal(sentOnce.duplicate,false);
 const originalPhoto=()=>one("select image_object v from book_room_posts where id=$1",[sentOnce.id]);
