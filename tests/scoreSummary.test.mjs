@@ -49,3 +49,13 @@ test("İlk 50 adayın yanıt toplamı alınamazsa kalan liste korunur",async()=>
  }};
  assert.deepEqual(await candidateScores(db,selected),{"50":"--"});
 });
+
+test("Arşivde seçim puanı sabittir ve güncel eşikler uygulanmaz",()=>{
+ const note=delta=>scoreExplanation(1280,delta,{minimumMain:200,minimumOverall:300},2).join(" ");
+ assert.match(note(7),/2\. baskı.*1\.280.*1\.287/);
+ assert.doesNotMatch(note(7),/Adaylık|eşik/);
+ assert.match(note(-10),/--/);
+ assert.doesNotMatch(note(-10),/1\.270/);
+ assert.match(note(null),/alınamadı/);
+ assert.doesNotMatch(note(null),/--/);
+});

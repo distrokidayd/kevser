@@ -986,3 +986,7 @@ bd5722b2 önizlemesi doğrulandı. Stüdyoda 15 günlük plan geçtikten sonra 5
 ## 26 Aralık 2026 · Dil ve baskı arşivi
 
 A552eb41 önizlemesi doğrulandı. Yayımlanmış Katkılar filtresi artık kapaklarla aynı baskıları listeliyor. Her baskıda yalnızca seçili dilde görünür katkılar sayılıyor. Boş bir çeviri diğer dillerdeki baskılar hakkında yanlış bilgi vermiyor. Hesap ve baskı değiştiğinde önceki arama temizleniyor. Profilin baskı bağlantısı ilgili filtreleri yeniden seçiyor. 437 test geçti. Ortak günlük değişmedi. Sırada arşivdeki tarihsel puanların güncel yanıt oylarından ayrı gösterilmesini kontrol etmek var.
+
+## 26 Aralık 2026 · Arşivde seçim puanı
+
+6299a629 önizlemesi doğrulandı. Arşiv kartında ve ayrıntılarda baskı için kaydedilen seçim puanı ile bugün görünür yanıtları içeren genel puan ayrı etiketlendi. Güncel yanıtlar yayımlanan sıralamayı değiştirmiyor. Toplam alınamadığında ve yanıtlar puanı artırmadığında farklı açıklamalar gösteriliyor. 438 test geçti. Ortak günlük değişmedi. Sırada önizleme akışlarında kalan eksikleri ve çevrimdışı denemelerin kapsamını gözden geçirmek var.

@@ -32,10 +32,17 @@ export function linkedSummary(row){
  return {count:totals.count,display:scoreSummary(row.score,[{score:totals.delta}]).display};
 }
 
-export function scoreExplanation(main,delta,round){
+export function scoreExplanation(main,delta,round,edition){
  const ready=Number.isSafeInteger(delta);
  const total=ready?main+delta:null;
  const format=n=>n.toLocaleString("tr-TR");
+ if(edition)return [
+   edition+". baskı için kaydedilen asıl puan "+format(main)+".",
+   !ready?"Görünür yanıtların güncel toplamı alınamadı.":
+     delta>0?"Bugün görülebilen yanıtların net puanı "+format(delta)+". Seçim puanıyla toplamı "+format(total)+".":
+     "Görünür yanıtların net puanı "+format(delta)+". Puanı artırmadığı için genel puan yerine -- gösterilir.",
+   "Yanıtların güncel puanı bu baskının sıralamasını değiştirmez."
+ ];
  const lines=[ready?delta>0?
    "Asıl puan "+format(main)+" + yanıtların net puanı "+format(delta)+" = "+format(total)+" genel puan.":
    "Yanıtların net puanı "+format(delta)+". Yanıtlar puanı artırmadığında genel puan yerine -- gösterilir.":

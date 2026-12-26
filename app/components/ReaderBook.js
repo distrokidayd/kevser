@@ -105,8 +105,8 @@ export default function ReaderBook({refreshSelection,editionKey,discussionLink=(
   function scores(row){
     const {main,display}=scoreSummary(row.score,retryReplies?[]:rankedReplies(threads,row.id));
     return <span style={{display:"flex",flexWrap:"wrap",gap:5}}>
-      <strong style={{color:"#1c4681",background:"#e4eeff",padding:"4px 7px",borderRadius:5}}>Asıl puan {main}</strong>
-      <strong style={{color:"#075338",background:"#daf1e6",padding:"4px 7px",borderRadius:5}}>Genel puan {discussionLink(row)?(linkedSummary(row)?.display??"kaynak baskıda"):retryReplies?"…":display}</strong>
+      <strong style={{color:"#1c4681",background:"#e4eeff",padding:"4px 7px",borderRadius:5}}>{row.edition?"Seçim puanı":"Asıl puan"} {main}</strong>
+      <strong style={{color:"#075338",background:"#daf1e6",padding:"4px 7px",borderRadius:5}}>{row.edition?"Görünür yanıtlarla genel puan":"Genel puan"} {discussionLink(row)?(linkedSummary(row)?.display??"kaynak baskıda"):retryReplies?"…":display}</strong>
     </span>;
   }
   function explain(row){
@@ -115,7 +115,7 @@ export default function ReaderBook({refreshSelection,editionKey,discussionLink=(
       retryReplies?null:scoreSummary(main,rankedReplies(threads,row.id)).overall-main;
     return <details key={row.id} style={{marginBlock:12}}>
       <summary style={{cursor:"pointer",color:"#075338"}}>Puan nasıl hesaplandı?</summary>
-      {scoreExplanation(main,delta,row.edition||sample?null:progress).map((line,i)=><p key={i}>{line}</p>)}
+      {scoreExplanation(main,delta,sample?null:progress,row.edition).map((line,i)=><p key={i}>{line}</p>)}
     </details>;
   }
   function replyBadges(item){
