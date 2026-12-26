@@ -1174,3 +1174,7 @@ cf6410e5 önizlemesi doğrulandı. Profil ayarları kaydedildiğinde aynı taray
 ## 26 Aralık 2026 · Mobilde mühür ekledikten sonra taslağa dönüş
 
 bea028d5 önizlemesi doğrulandı. Açık mühür uyarısı artık sekme görünür olduğunda ve tarayıcı geçmişinden geri dönüldüğünde de doğrulama başlatıyor. Gizlenirken önceki sorgu iptal ediliyor. Odak ve görünürlük olayları birlikte gelirse devam eden kontrol tekrarlanmıyor. Taslak kendiliğinden gönderilmiyor. 475 yerel test geçti. Ortak günlük değişmedi. Sırada klasikler kitaplığının mobil sekmeye dönüşte durum ve fiyat yenilemesi var.
+
+## 26 Aralık 2026 · Klasikler kitaplığına mobil dönüş
+
+81396078 önizlemesi doğrulandı. Sekme gizlendiğinde kişisel kitaplık görünümü temizleniyor ve bekleyen sorgu iptal ediliyor. Görünürlük, odak ve geçmişten dönüş olayları çakıştığında aynı anda tek sorgu çalışıyor. Önceki sorgudan geç gelen fiyat yeni sonucun yerini alamıyor. 476 test geçti. Ortak günlük değişmedi. Sırada profil kitaplığında bekleyen baskılar ve güncel tutarların ayrı denetimi var.

@@ -100,3 +100,35 @@ export async function checkShelfOffer(db,edition,expected){
  if(data.id!==edition||!classicState(data).known)return 503;
  return data.price_kurus===expected?200:409;
 }
+
+export function watchClassicShelf(win,load,clear){
+ const doc=win.document;
+ let active,stopped=false;
+ function suspend(){
+   active?.abort();
+   active=null;
+   clear();
+ }
+ async function resume(){
+   if(stopped||doc.hidden||active)return;
+   const current=new AbortController();
+   active=current;
+   try{await load(current.signal)}
+   finally{if(active===current)active=null}
+ }
+ function visibility(){if(doc.hidden)suspend();else resume()}
+ function restore(event){if(event.persisted)resume()}
+ doc.addEventListener("visibilitychange",visibility);
+ win.addEventListener("focus",resume);
+ win.addEventListener("pagehide",suspend);
+ win.addEventListener("pageshow",restore);
+ visibility();
+ return ()=>{
+   stopped=true;
+   active?.abort();
+   doc.removeEventListener("visibilitychange",visibility);
+   win.removeEventListener("focus",resume);
+   win.removeEventListener("pagehide",suspend);
+   win.removeEventListener("pageshow",restore);
+ };
+}

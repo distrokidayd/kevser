@@ -75,3 +75,39 @@ test("Rafta henüz bulunmayan baskının değişen fiyatı yeniden seçim gerekt
  assert.equal(await checkShelfOffer(db(null),"1497-tr",0),404);
  assert.equal(await checkShelfOffer(db(null,true),"1497-tr",0),503);
 });
+
+import {watchClassicShelf} from "../app/lib/classicTrial.mjs";
+test("Mobil kitaplık dönüşünde eski fiyat sorgusu iptal olur ve yalnız bir yeni sorgu açılır",async()=>{
+ const doc=Object.assign(new EventTarget(),{hidden:true});
+ const win=Object.assign(new EventTarget(),{document:doc});
+ const pending=[];
+ let price=null;
+ const stop=watchClassicShelf(win,signal=>new Promise(resolve=>pending.push({signal,resolve})).then(value=>{
+   if(!signal.aborted)price=value;
+ }),()=>{price=null});
+ function visible(show){doc.hidden=!show;doc.dispatchEvent(new Event("visibilitychange"))}
+ function focus(){win.dispatchEvent(new Event("focus"))}
+ function back(){win.dispatchEvent(Object.assign(new Event("pageshow"),{persisted:true}))}
+ focus();back();
+ assert.equal(pending.length,0);
+ visible(true);focus();back();
+ assert.equal(pending.length,1);
+ visible(false);visible(true);
+ assert.ok(pending[0].signal.aborted);
+ pending[0].resolve(0);
+ await new Promise(resolve=>setImmediate(resolve));
+ focus();
+ assert.equal(pending.length,2);
+ pending[1].resolve(500);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(price,500);
+ win.dispatchEvent(new Event("pagehide"));
+ assert.equal(price,null);
+ back();focus();
+ assert.equal(pending.length,3);
+ stop();pending[2].resolve(10);
+ visible(false);visible(true);focus();back();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(price,null);
+ assert.equal(pending.length,3);
+});
