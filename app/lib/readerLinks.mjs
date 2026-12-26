@@ -44,3 +44,14 @@ export function originDiscussion(row,currentId,editions,lang,workUrl){
  const path=workUrl(lang,origin.work_id,origin.language,origin.id);
  return readerDestination(path,origin.id,{katki:row.id,yayin:String(row.edition)});
 }
+
+export function archiveContext(hash,search){
+ const issue=hash.slice("#yayinda-".length);
+ if(hash&&publicationHash(issue)===hash)return {yayin:issue};
+ const prefix="#okur-katkisi-";
+ if(!hash.startsWith(prefix))return null;
+ const katki=hash.slice(prefix.length);
+ const values=new URLSearchParams(search).getAll("yayin");
+ if(!validAnchor(katki)||values.length!==1||!publicationHash(values[0]))return null;
+ return {katki,yayin:values[0]};
+}

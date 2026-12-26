@@ -1215,4 +1215,8 @@ a75329f4 önizlemesi doğrulandı. Okur penceresinin gezinme geçmişi artık es
 
 ## 26 Aralık 2026 · Arşiv bağlantısında doğru çeviri ve baskı
 
-a75329f4 önizlemesi doğrulandı. Eser yönlendirmesi seçili çevirinin kodunu kaybediyor, bağlantılı katkının kaynak sayfasına dönüşü ise yayımlandığı baskının numarasını taşımıyordu. İki yol da artık çeviriyi, baskı numarasını ve katkı kimliğini birlikte koruyor. Aynı dilde ikinci çeviri, kapak bağlantısı ve farklı baskıya yanlış eşleşmeme dahil 485 test geçti. Ortak günlük değişmedi. Sırada kitap dili değiştirilirken arşivdeki konumun korunması var.
+5a0fadbd önizlemesi doğrulandı. Eser yönlendirmesi seçili çevirinin kodunu kaybediyor, bağlantılı katkının kaynak sayfasına dönüşü ise yayımlandığı baskının numarasını taşımıyordu. İki yol da artık çeviriyi, baskı numarasını ve katkı kimliğini birlikte koruyor. Aynı dilde ikinci çeviri, kapak bağlantısı ve farklı baskıya yanlış eşleşmeme dahil 485 test geçti. Ortak günlük değişmedi. Sırada kitap dili değiştirilirken arşivdeki konumun korunması var.
+
+## 26 Aralık 2026 · Dil değiştirilirken arşiv konumu
+
+843b0ca0 önizlemesi doğrulandı. Arşiv bağlantısından gelen okur kitap dilini değiştirince aynı baskı ve varsa katkı kimliği yeni çevirinin adresine ekleniyor. Kitaplık işlemi, kişisel taslak ve hatalı numaralar aktarılmıyor. 486 test geçti. Ortak günlük değişmedi. Sırada arşiv filtresinin oturumu kapalı okurlara gösterdiği sonuçların denetimi var.

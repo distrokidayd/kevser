@@ -30,3 +30,15 @@ test("Aynı dilde ikinci çeviri, arşiv numarası ve katkı adresi birlikte kor
  assert.equal(readerDestination(base,"246-en-b",{yayin:"3"}),base+"?baski=246-en-b#yayinda-3");
  assert.equal(readerDestination(base,"246-en-b",{}),base+"?baski=246-en-b");
 });
+
+import {archiveContext} from "../app/lib/readerLinks.mjs";
+test("Dil değişirken arşiv konumu korunur, kitaplık işlemi ve taslak bilgisi aktarılmaz",()=>{
+ const anchor="#okur-katkisi-"+id;
+ const ctx=archiveContext(anchor,"?baski=246-fa&islem=kitaplik&yayin=2");
+ assert.equal(readerDestination("/en","246-en-b",ctx),"/en?baski=246-en-b&yayin=2"+anchor);
+ assert.deepEqual(archiveContext("#yayinda-4","?yayin=5"),{yayin:"4"});
+ for(const hash of ["","#yayinda-1","#yayinda-03","#baski-secimi","#taslak-2",anchor+"x"])
+   assert.equal(archiveContext(hash,"?yayin=3"),null);
+ for(const query of ["","?yayin=3&yayin=4","?yayin=0"])
+   assert.equal(archiveContext(anchor,query),null);
+});
