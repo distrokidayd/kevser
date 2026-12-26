@@ -1022,3 +1022,7 @@ Cdf43614 önizlemesi doğrulandı. Birim testleri ve 16 veritabanı senaryosu ge
 ## 26 Aralık 2026 · 90 katkıdan 40 aday ve 20 arşiv kaydı
 
 31ac049f önizlemesi doğrulandı. Tam şemada 90 yapay katkıyla seçimden arşive kadar denendi. Asıl puanı 10 olan katkı genel puanı 299 iken sayılmadı, 300 olunca kırkıncı aday oldu. Genel puanı 400 olunca da ilk 20’ye girmedi ve sonraki tura kaldı. Mühürlü 70 oyun getirdiği 280 asıl puan arşivde aynen korundu. Üç önerilmiş yanıt aynı katkının baskı kaynağına girdi. Tüm örnek işlem geri alındı. Bellek içi yeni kurulum ve yükseltme denemeleri geçti. Ortak günlük değişmedi. Sırada arşivdeki baskı kaynaklarını yardımcı araç örnek paketiyle çevrimdışı karşılaştırmak var.
+
+## 26 Aralık 2026 · Baskı kaynağı denetimi
+
+D483d7c1 önizlemesi doğrulandı. Studio için çevrimdışı örneklerde seçim anındaki liste ile arşiv satırlarını karşılaştıran denetim eklendi. Asıl puan, sürüm, katkı kimliği, yanıt sırası ve önceki yanıt bağı karşılaştırılıyor. Tek başına seçilen devamın kök bağı sitede korunuyor. Bu kontrol aktarım veya yayın izni vermiyor. 443 test ve tam şemadaki yapay baskı denemesi geçti. Ortak günlük değişmedi. Sırada arşiv denetiminin olumsuz sonucunda taslak tesliminin durduğunu çevrimdışı doğrulamak var.

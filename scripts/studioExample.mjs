@@ -235,3 +235,28 @@ export function selectionNotice(scope,manifests,source,type,eventId){
    affectedSelectionIds:impact.notice.affectedSelectionIds,
    ...(type==="permission.revoked"?{contributionId:source}:{})};
 }
+
+// Internal offline gate only. Source identifiers never become a Studio payload.
+// SQL row order is unspecified. Reply order within each selected item is binding.
+export function matchesArchivedSelection(review,rows){
+ if(typeof review?.version!=="string"||!review.version.trim()||
+   !Array.isArray(review.selected)||!review.selected.length||
+   !Array.isArray(rows)||rows.length!==review.selected.length)return false;
+ const entries=new Map(rows.map(row=>[row?.contribution_id,row]));
+ const replies=new Set();
+ for(const item of review.selected){
+   const row=entries.get(item?.id);
+   if(!row||typeof item?.id!=="string"||!item.id.trim()||row.review_version!==review.version||
+     !Number.isSafeInteger(item.score)||row.score!==item.score||
+     !Array.isArray(item.recommendedReplies)||!Array.isArray(row.replies)||
+     row.replies.length!==item.recommendedReplies.length)return false;
+   entries.delete(item.id);
+   for(const [i,reply] of item.recommendedReplies.entries()){
+     if(typeof reply?.id!=="string"||!reply.id.trim()||replies.has(reply.id)||
+        !(reply.root===null||typeof reply.root==="string"&&reply.root.trim()&&reply.root!==reply.id)||
+        !isDeepStrictEqual(row.replies[i],{id:reply.id,root:reply.root}))return false;
+     replies.add(reply.id);
+   }
+ }
+ return entries.size===0;
+}

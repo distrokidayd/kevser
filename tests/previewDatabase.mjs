@@ -3,7 +3,7 @@ import {readFileSync,readdirSync} from "node:fs";
 import {pathToFileURL} from "node:url";
 import assert from "node:assert/strict";
 import {canConfirmRound} from "../app/lib/roundImpact.mjs";
-import {selectionImpact} from "../scripts/studioExample.mjs";
+import {selectionImpact,matchesArchivedSelection} from "../scripts/studioExample.mjs";
 import {searchClassics} from "../app/lib/classicSearch.mjs";
 import {previewUpgrade} from "../scripts/previewUpgrade.mjs";
 import {visibleContributions,authorAppeal} from "../app/lib/appealWindow.mjs";
@@ -239,6 +239,10 @@ try{
  assert.equal(await one("select record_book_round($1,$2,'admin') v",[slug,ready.version]),2);
  assert.equal(await one("select count(*)::int v from book_comment_sections($1) where edition=2",[slug]),20);
  assert.equal(await one("select score::int v from book_comment_sections($1) where edition=2 and id=$2",[slug,peer]),280);
+ const archived=(await db.query(`select e.contribution_id,e.score::int score,s.review_version,s.replies
+   from book_selection_entries e left join selection_sources s using(contribution_id)
+   where e.book_id=$1 and e.edition=2`,[ed.book_id])).rows;
+ assert.equal(matchesArchivedSelection(ready,archived),true);
  assert.equal(await one("select jsonb_array_length(replies) v from selection_sources where contribution_id=$1",[peer]),3);
  assert.equal(await one("select count(*)::int v from selection_sources where contribution_id=$1",[id]),0);
  assert.equal(await one("select exists(select 1 from qualified_entries($1) where id=$2) v",[slug,id]),true);
@@ -265,7 +269,9 @@ try{
  assert.equal(await affected(child),1);
  assert.equal(await affected(peer),0);
  const scope={publisherId:"fixture",workId:ed.book_id,translationId:"fixture-tr"};
- const rows=(await db.query("select e.contribution_id,s.review_version,s.replies from book_selection_entries e left join selection_sources s using(contribution_id) where e.book_id=$1 and e.edition=2",[ed.book_id])).rows;
+ const rows=(await db.query("select e.contribution_id,e.score::int score,s.review_version,s.replies from book_selection_entries e left join selection_sources s using(contribution_id) where e.book_id=$1 and e.edition=2",[ed.book_id])).rows;
+ assert.equal(matchesArchivedSelection(standalone,rows),true);
+ assert.equal(matchesArchivedSelection(full,rows),false);
  const job={...scope,eventId:"sample",reviewVersion:standalone.version,expectedCount:standalone.selected.length,rows};
  assert.deepEqual(selectionImpact(scope,[job],response,"permission.revoked"),
    {reviewRequired:[],notice:{type:"permission.revoked",affectedSelectionIds:["sample"]}});

@@ -341,3 +341,20 @@ test("K03 · Yeniden açılan yerel makbuz defteri ayırmayı değil iş ve eser
  assert.equal((await run({heldTargets:["kobo"]})).body.code,"SELECTION_BLOCKED");
  assert.deepEqual((await run()).body,{...first.body,replayed:true});
 });
+
+import {matchesArchivedSelection} from "../scripts/studioExample.mjs";
+test("Baskı denetimi satır sırasından bağımsızdır, seçilen yanıt sırasını ve kök bağını korur",()=>{
+ const replies=[{id:"one",root:"omitted"},{id:"two",root:null}];
+ const review={version:"v1",selected:[
+   {id:"a",score:280,recommendedReplies:replies},
+   {id:"b",score:200,recommendedReplies:[]}
+ ]};
+ const a={contribution_id:"a",score:280,review_version:"v1",replies};
+ const b={contribution_id:"b",score:200,review_version:"v1",replies:[]};
+ assert.equal(matchesArchivedSelection(review,[b,a]),true);
+ for(const patch of [{score:300},{review_version:"old"},{contribution_id:"b"},{replies:null},
+   {replies:[...replies].reverse()},{replies:[{id:"one",root:null},replies[1]]}]){
+   assert.equal(matchesArchivedSelection(review,[{...a,...patch},b]),false);
+ }
+ assert.equal(matchesArchivedSelection(review,[a]),false);
+});
