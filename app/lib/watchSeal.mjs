@@ -30,3 +30,7 @@ export function watchSeal({events,request,member,sessionId,slug,report}){
     active?.abort();
   }};
 }
+
+export function writtenSealRequired(status,result){
+ return status===403&&result?.ok===false&&result.code==="SEAL_REQUIRED";
+}

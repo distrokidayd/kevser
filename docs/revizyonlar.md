@@ -1078,3 +1078,7 @@ A2a783fd önizlemesi hazır. Studio örneklerinde ilk teslim ve tekrarında ayn�
 ## 26 Aralık 2026 · Mühür ekleme sekmesinden dönüş
 
 58a59175 korumalı önizlemesi doğrulandı. Hızlı yorum, çeviri ve medya editörlerinden mühür eklemeye gidip dönünce yalnız eserin mühür durumu okunuyor. Sunucu, veritabanına erişmeden önce üyeyi ve oturumu karşılaştırıyor. Kapatılan formdaki kontrol yeniden başlayamıyor. Taslak otomatik gönderilmiyor. 456 test ve iki yerel mühür senaryosu geçti. Ortak günlük değişmedi. Sırada ayrıntılı yazı formundaki mühür eksikliği uyarısını ve taslağa dönüşü denetlemek var.
+
+## 26 Aralık 2026 · Ayrıntılı yazı önizlemesinde mühür
+
+50543ac7 korumalı önizlemesi doğrulandı. Sunucu eksik mührü açıkça bildirince yazı önizlemesinden yeni sekmede mühür eklenebiliyor. Dönüşte yalnız mühür doğrulanıyor. Form, bağlantılı baskılar ve sayfa konumu korunuyor. Gönderimi okur yeniden onaylıyor. Hesap veya kitap değişince önceki isteğin sonucu yeni forma taşınmıyor. Liste yenileme hatası kaydedilen katkının durumunu değiştirmiyor. 457 test ve iki çevrimdışı mühür denetimi geçti. Ortak günlük değişmedi. Sırada kitap sayfasında seçim sayacının nitelikli katkıları ve ilk 20 sıralamasını doğru yansıttığını denetlemek var.

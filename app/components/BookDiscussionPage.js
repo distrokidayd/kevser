@@ -504,7 +504,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
 
         <div hidden={isFullscreen||showTranslations}>
           {sample&&<p style={{color:"#fff6e4"}}>Ayrıntılı taslak · Yazı sekmesinde kart görünümünü deneyebilirsiniz. Taslağınız örnek kartlar arasına eklenmez.</p>}
-          <ContributionDesk usageVersion={usageVersion} guestCopy={isLoaded&&!userId&&guestCopy?.edition===editionKey?guestCopy:null} clearCopy={setGuestCopy} hidden={isFullscreen||showTranslations} trial={trialVotes||!!sample} slug={bookSlug} onSaved={loadComments} key={JSON.stringify([editionKey,userId,sessionId])} {...{editionKey,editions,title,languageLabel}}/></div>
+          <ContributionDesk sealUrl={sealUrl} usageVersion={usageVersion} guestCopy={isLoaded&&!userId&&guestCopy?.edition===editionKey?guestCopy:null} clearCopy={setGuestCopy} hidden={isFullscreen||showTranslations} trial={trialVotes||!!sample} slug={bookSlug} onSaved={loadComments} key={JSON.stringify([editionKey,userId,sessionId,bookSlug,trialVotes,!!sample])} {...{editionKey,editions,title,languageLabel}}/></div>
         {!isFullscreen && <BookSections recording={mediaRecording} showTranslations={showTranslations}/>}
         {sample ? <div hidden={!showTranslations}>{localEditor(true)}</div> : (showTranslations||translationScope===viewScope)&&
           <div hidden={!showTranslations}><BookTranslationDraft key={viewScope} trial={trialVotes} edition={editionKey} storageKey={"kevser-ceviri-taslagi:"+editionKey} title={title} sealUrl={sealUrl} bookSlug={bookSlug}/></div>}

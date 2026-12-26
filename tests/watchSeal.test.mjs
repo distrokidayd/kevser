@@ -69,3 +69,12 @@ test("Oturumsuz mühür dönüşünde otomatik istek başlatılmaz",async()=>{
  assert.equal(calls,0);
  assert.deepEqual(states,["error"]);
 });
+
+import {writtenSealRequired} from "../app/lib/watchSeal.mjs";
+test("Yazı önizlemesinde yalnız açık mühür hatası mühür eklemeye yönlendirir",()=>{
+ const missing={ok:false,code:"SEAL_REQUIRED"};
+ assert.equal(writtenSealRequired(403,missing),true);
+ for(const status of [200,401,409,429,503])assert.equal(writtenSealRequired(status,missing),false);
+ for(const result of [null,{ok:false},{...missing,ok:true},{ok:false,code:"FORBIDDEN"}])
+   assert.equal(writtenSealRequired(403,result),false);
+});

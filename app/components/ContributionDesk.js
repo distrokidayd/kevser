@@ -1,4 +1,6 @@
 "use client";
+import SealReturn from "./SealReturn";
+import {writtenSealRequired} from "../lib/watchSeal.mjs";
 import {useLanguage} from "../context/LanguageContext";
 import {readerHeaders} from "../lib/readerReplies.mjs";
 import {useState,useEffect,useRef} from "react";
@@ -10,7 +12,7 @@ import {useAuth} from "@clerk/nextjs";
 import {watchWritten,draftAccess,canSendReview,exportWritten,importWritten,saveWritten,readWritten,writtenList,writtenSubmission,sectionLabel,writtenTarget} from "../lib/writtenDrafts.mjs";
 import {mediaSlot,mediaTarget} from "../lib/mediaSlot.mjs";
 import {languageNames} from "../lib/classicLabels";
-export default function ContributionDesk({usageVersion,guestCopy,clearCopy,hidden,editionKey,editions,title,languageLabel,trial,slug,onSaved}){
+export default function ContributionDesk({sealUrl,usageVersion,guestCopy,clearCopy,hidden,editionKey,editions,title,languageLabel,trial,slug,onSaved}){
  const {userId,sessionId,isLoaded}=useAuth();
  const [left,showLeft]=useState(null),[version,reload]=useState(0);
  const enabled=isLoaded&&userId&&sessionId&&!trial&&!hidden;
@@ -43,19 +45,26 @@ export default function ContributionDesk({usageVersion,guestCopy,clearCopy,hidde
  const [page,setPage]=useState(0);
  const dialog=useRef(null),[review,setReview]=useState(null);
  const [busy,setBusy]=useState(false),[message,notify]=useState("");
+ const [needsSeal,setNeedsSeal]=useState(false);
+ const pending=useRef(null);
+ useEffect(()=>()=>{pending.current?.abort()},[]);
  async function submit(){
-   if(busy||!isLoaded||!canSendReview(review,userId,editionKey,trial))return;
+   if(busy||!enabled||pending.current||!canSendReview(review,userId,editionKey,trial))return;
+   const request=new AbortController();
+   pending.current=request;
    setBusy(true);notify("");
    try{
-     const res=await fetch("/api/create-contribution",{method:"POST",headers:{...readerHeaders(userId,sessionId),"Content-Type":"application/json"},
+     const res=await fetch("/api/create-contribution",{method:"POST",signal:request.signal,headers:{...readerHeaders(userId,sessionId),"Content-Type":"application/json"},
        body:JSON.stringify({member:userId,type:"commentary",book_slug:slug,origin:editionKey,draft:review.draft})});
-     if(res.ok||res.status===429)reload(v=>v+1);
      const result=await res.json();
+     if(request.signal.aborted)return;
+     if(res.ok||res.status===429)reload(v=>v+1);
+     setNeedsSeal(writtenSealRequired(res.status,result));
      if(!res.ok||!result.ok)throw Error(result.error||"Gönderim doğrulanamadı.");
      setReview(null);notify("Katkınız kaydedildi.");
-     await onSaved();
-   }catch(err){notify(err.message||"Bağlantıyı kontrol edin.")}
-   finally{setBusy(false)}
+     try{await onSaved()}catch{notify("Katkınız kaydedildi. Listeyi yenilemek için sayfayı tekrar açın.")}
+   }catch(err){if(!request.signal.aborted)notify(err.message||"Bağlantıyı kontrol edin.")}
+   finally{pending.current=null;if(!request.signal.aborted)setBusy(false)}
  }
  const frame=useRef(null),[height,resize]=useState(1030);
  useEffect(()=>{
@@ -107,7 +116,7 @@ export default function ContributionDesk({usageVersion,guestCopy,clearCopy,hidde
          try{
            const fields=writtenSubmission(draft);
            if(fields.p_linked.some(id=>!allowed.includes(id)))throw Error("Bağlı baskıları kontrol edin.");
-           setCompact(access==="preview");setPage(0);setReview({member:userId,edition:editionKey,draft,fields,card:writtenCardPreview(fields),pages:replyPages(fields.p_content,180)});notify("");
+           setNeedsSeal(false);setCompact(access==="preview");setPage(0);setReview({member:userId,edition:editionKey,draft,fields,card:writtenCardPreview(fields),pages:replyPages(fields.p_content,180)});notify("");
            dialog.current.showModal();dialog.current.scrollTop=0;
          }catch(e){respond({guest:access==="preview",message:e.message})}
        }else if(action==="read"){
@@ -165,7 +174,7 @@ export default function ContributionDesk({usageVersion,guestCopy,clearCopy,hidde
  },[isLoaded,userId,editionKey,query]);
  return <>
  {allowance&&<div style={{color:"#fff6e4"}}>{allowance}</div>}
- <dialog ref={dialog} style={{margin:"auto",background:"#fffaf0",color:"#123343",padding:"clamp(16px,4vw,38px)",width:"min(94vw,780px)",maxHeight:"88dvh",overflow:"auto",borderRadius:14,overflowWrap:"anywhere"}} onCancel={e=>{if(busy)e.preventDefault()}}>
+ <dialog ref={dialog} style={{margin:"auto",background:"#fffaf0",color:"#123343",padding:"clamp(16px,4vw,38px)",width:"min(94vw,780px)",maxHeight:"88dvh",overflow:"auto",borderRadius:14,overflowWrap:"anywhere"}} onClose={()=>setNeedsSeal(false)} onCancel={e=>{if(busy)e.preventDefault()}}>
    <button disabled={busy} onClick={()=>dialog.current.close()}>Kapat ×</button>
    {review&&<>{allowance}
     <p>{title} · {languageLabel} · {sectionLabel(review.fields.p_section)}</p>
@@ -182,7 +191,11 @@ export default function ContributionDesk({usageVersion,guestCopy,clearCopy,hidde
     </nav>}
     <p>{review.fields.p_linked.length?"Bağlı baskılar · "+review.fields.p_linked.map(id=>choices.get(id)||"Baskı artık mevcut değil").join(" / "):"Yalnız bu baskı"}</p>
     {!userId?<p>Misafir önizlemesi · Yazınız kaydedilmedi. Giriş yapmadan önce “Metni indir” ile bir kopya saklayın.</p>:!canSendReview(review,userId,editionKey,trial)?<p>Önizlemede yayımlama kapalı. Taslağınızı bu cihazda saklayabilirsiniz.</p>:
-      <button disabled={busy} onClick={submit}>{busy?"Kaydediliyor…":"Onayla ve gönder"}</button>}
+      <>
+        {needsSeal&&enabled&&<SealReturn member={userId} sessionId={sessionId} slug={slug} url={sealUrl}
+          required={needsSeal} busy={busy} setRequired={setNeedsSeal} setMessage={notify}/>}
+        <button disabled={busy||!enabled} onClick={submit}>{busy?"Kaydediliyor…":needsSeal?"Gönderimi yeniden dene":"Onayla ve gönder"}</button>
+      </>}
     </>}
    </>}
    <p role="status">{message}</p>

@@ -46,5 +46,5 @@ export async function POST(req){
  if(!error)return Response.json({ok:true,id:data});
  const messages={22023:[400,"Baskı ve katkı bilgilerini kontrol edin."],P1003:[409,"Bu yazı daha önce farklı bilgilerle gönderilmiş."],P1001:[403,"Önce bu kitabı mühür koduyla kitaplığınıza ekleyin."],P1002:[429,"Günlük üç katkı hakkınızı kullandınız. Yeni gün Türkiye saatiyle başlar."]};
  const [status,message]=messages[error.code]||[503,"Katkı şu anda kaydedilemedi."];
- return Response.json({ok:false,error:message},{status});
+ return Response.json({ok:false,error:message,...(error.code==="P1001"?{code:"SEAL_REQUIRED"}:{})},{status});
 }
