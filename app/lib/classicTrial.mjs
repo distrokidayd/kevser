@@ -78,7 +78,7 @@ export function stalePrice(edition,prices){
 
 export function classicOffer(edition,library,format){
  const state=classicState(edition,library.statuses[edition.id]);
- const stale=stalePrice(edition,library.prices);
+ const stale=(library.trial===true&&!library.prices?.has(edition.id))||stalePrice(edition,library.prices);
  const changed=stale&&!state.owned;
  const label=stale?"Fiyatı yenileyin":!state.known?"Fiyat bilgisi alınamadı":
    state.paid?format(edition.price_kurus):"Ücretsiz";
@@ -113,6 +113,7 @@ export function watchClassicShelf(win,load,clear){
    if(stopped||doc.hidden||active)return;
    const current=new AbortController();
    active=current;
+   clear();
    try{await load(current.signal)}
    finally{if(active===current)active=null}
  }

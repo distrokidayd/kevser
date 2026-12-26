@@ -18,7 +18,7 @@ export default function useClassicLibrary(){
        try{merged=mergeTrial(merged,trialCatalog,trialIds(sessionStorage,id))}
        catch{storageError=true}
      }
-     if(!signal.aborted)setSnapshot({id,sessionId,items:merged,prices:shelfPrices(items,trialCatalog||[]),trial:!!trialCatalog,storageError});
+     if(!signal.aborted)setSnapshot({id,sessionId,items:merged,prices:shelfPrices(trialCatalog?[]:items,trialCatalog||[]),trial:!!trialCatalog,storageError});
    }).catch(()=>{if(!signal.aborted)setSnapshot({id,sessionId,error:true})}),()=>setSnapshot({}));
  },[id,sessionId,isLoaded,revision]);
  const current=isLoaded?currentShelf(snapshot,id,sessionId):null;

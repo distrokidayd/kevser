@@ -1230,3 +1230,7 @@ a75329f4 önizlemesi doğrulandı. Okur penceresinin gezinme geçmişi artık es
 cd53f867 önizlemesi doğrulandı. Katalog kontrolünden sonra fiyat değişirse kitaplık kaydının yanlış durumla açılmasını önlemek için add_classic_offer fiyatı aynı işlem içinde kilitleyip yeniden karşılaştırıyor. Uyuşmazlıkta kayıt yapılmadan 409 PRICE_CHANGED döner. Eski yönteme otomatik dönüş yok. Yeni SQL dosyası yalnız bellekteki test veritabanında çalıştırıldı. Kalıcı veritabanına uygulanmadı. Kitaplık yazımı açılmadan önce bu dosya gereklidir. Korumalı önizlemede seçimler sekmede kalır.
 
 Birim testleri ve 16 çevrimdışı senaryo geçti. Fiyatın iki yönde değişmesi, bekleyen kaydın korunması, geçersiz fiyat ve yetki denetimleri sınandı. Ortak günlük değişmedi. Sırada örnek kitaplıkta sekme değişiminden sonra eski fiyatla işlem yapılmamasının tarayıcıda denetlenmesi var.
+
+## 26 Aralık 2026 · Sekmeye dönüşte fiyat kontrolü
+
+c41326ba önizlemesi doğrulandı. Pencere odağı geri geldiğinde fiyat sorgusu tamamlanana kadar önceki seçim durumu temizleniyor. Örnek katalogdan kaldırılmış bir baskı eski kitaplık fiyatıyla seçilemiyor. Mühürlü kitaplar da aynı yenileme mekanizmasını kullanıyor. Chrome denemesinde ücretsiz baskının ücretli olması, eski fiyatın sorgu sırasında kullanılmaması ve geri dönüldüğünde katalogdan kalkan baskının indirme bağlantısının kapanması doğrulandı. 488 birim testi ve altı tarayıcı senaryosu geçti. Ortak günlük değişmedi. Sırada katalogdaki fiyat yenileme sırasında açık kalan okuma ve indirme bağlantılarının kontrolü var.

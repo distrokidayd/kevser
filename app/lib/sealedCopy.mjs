@@ -26,7 +26,6 @@ export function libraryHeaders(member,session){
 export function watchSealedCopies(win,member,session,report,request=fetch){
   const clear=()=>report([],true,false);
   return watchClassicShelf(win,async signal=>{
-    clear();
     try{
       const response=await request("/api/get-my-books",{
         signal,cache:"no-store",headers:libraryHeaders(member,session)

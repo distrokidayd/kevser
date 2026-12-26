@@ -8,10 +8,12 @@ import {promisify} from "node:util";
 import assert from "node:assert/strict";
 
 const moduleFile=readFileSync("app/lib/catalogDraft.mjs");
+const trial=readFileSync("app/lib/classicTrial.mjs");
 const library=readFileSync("app/lib/popularLibrary.mjs");
 const page=`<!doctype html><meta charset="utf-8"><body><output></output>
 <script async src="/hold"></script><script type="module">
 import {editionSearchPage,draftShelfPage,protectCatalogDraft,catalogBackup,restoreCatalogBackup,catalogDraft,draftKey,savedCatalogIds,watchCatalog,draftChanged,savedCard,previewShelf} from "/draft";
+import {watchClassicShelf,classicOffer,shelfPrices} from "/trial";
 function check(value,message){if(!value)throw Error(message)}
 async function conflict(operation){
  try{await operation}catch(err){if(err.message==="draft-conflict")return;throw err}
@@ -21,6 +23,31 @@ const member="test-admin", row={id:"246-en",language:"en",source_kind:"private",
 const read=()=>catalogDraft(member,row);
 const save=(price,file,version)=>catalogDraft(member,row,{price,file},version);
 try{
+ let offer=null;
+ const sample={id:"test-en",price_kurus:0,source_kind:"catalog"};
+ let available=[sample],queries=0;
+ const stopShelf=watchClassicShelf(window,async signal=>{
+   queries++;
+   const prices=shelfPrices([],available);
+   await Promise.resolve();
+   if(!signal.aborted)offer=classicOffer(sample,{trial:true,statuses:{},prices},String);
+ },()=>{offer=null});
+ await new Promise(resolve=>setTimeout(resolve,0));
+ check(offer?.download,"initial free copy");
+ available=[{...sample,price_kurus:100}];
+ window.dispatchEvent(new Event("focus"));
+ check(offer===null,"old offer during refresh");
+ await new Promise(resolve=>setTimeout(resolve,0));
+ check(offer?.changed&&!offer.download,"new price after focus");
+ window.dispatchEvent(new PageTransitionEvent("pagehide",{persisted:true}));
+ available=[];
+ window.dispatchEvent(new PageTransitionEvent("pageshow",{persisted:true}));
+ await new Promise(resolve=>setTimeout(resolve,0));
+ check(offer?.changed&&!offer.download,"missing edition after restore");
+ stopShelf();
+ const count=queries;
+ window.dispatchEvent(new Event("focus"));
+ check(queries===count,"closed shelf");
  let restored=0;
  const unsubscribe=watchCatalog(()=>restored++);
  window.dispatchEvent(new PageTransitionEvent("pageshow",{persisted:false}));
@@ -126,6 +153,7 @@ finally{await fetch("/finish")}
 </script>`;
 let release;
 const server=createServer(({url},res)=>{
+ if(url==="/trial"){res.setHeader("Content-Type","text/javascript");res.end(trial);return}
  if(url==="/hold"){release=()=>res.end("");return}
  if(url==="/finish")release?.();
  res.setHeader("Content-Type",url==="/draft"||url==="/popularLibrary.mjs"?"text/javascript":"text/html;charset=utf-8");
