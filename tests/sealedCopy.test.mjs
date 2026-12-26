@@ -38,3 +38,32 @@ test("Kitaplık ve mühür yalnız aynı üyeyle açılan aynı oturumda eşleş
  assert.throws(()=>libraryHeaders("member1",null));
  assert.throws(()=>libraryHeaders(null,"session1"));
 });
+
+import {watchSealedCopies} from "../app/lib/sealedCopy.mjs";
+test("Mühürlü raf eski oturumdan geç gelen arama kayıtlarını kullanmaz",async()=>{
+ const win=Object.assign(new EventTarget(),{document:new EventTarget()});
+ const seen=[],pending=[];
+ const start=session=>watchSealedCopies(win,"member",session,(...args)=>seen.push(args),
+   (url,opts)=>new Promise(resolve=>pending.push({url,opts,resolve})));
+ const finish=async(index,title)=>{
+   pending[index].resolve({ok:true,json:async()=>({success:true,books:[{title}]})});
+   await new Promise(resolve=>setImmediate(resolve));
+ };
+ const first=start("first");
+ first();
+ const second=start("next");
+ await finish(1,"Devlet");
+ await finish(0,"Önceki");
+ assert.deepEqual(seen.at(-1),[[{title:"Devlet"}],false,false]);
+ win.document.hidden=true;
+ win.document.dispatchEvent(new Event("visibilitychange"));
+ assert.deepEqual(seen.at(-1),[[],true,false]);
+ win.document.hidden=false;
+ win.document.dispatchEvent(new Event("visibilitychange"));
+ pending[2].resolve({ok:false,status:409});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(seen.at(-1),[[],false,true]);
+ assert.equal(pending[2].opts.headers["x-kevser-session"],"next");
+ assert.ok(pending.every(({url,opts})=>url==="/api/get-my-books"&&!opts.body&&!opts.method));
+ second();
+});

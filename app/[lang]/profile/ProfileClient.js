@@ -23,7 +23,7 @@ import {mediaIndex,watchMediaIndex,mediaDownload} from "../../lib/mediaSlot.mjs"
 import {writtenIndex,exportWrittenVersion} from "../../lib/writtenDrafts.mjs";
 import sampleCatalog from "../../lib/popularSamples.json";
 import {commentIndex,exportCommentVersion} from "../../lib/commentDrafts.mjs";
-import {libraryHeaders} from "../../lib/sealedCopy.mjs";
+import {libraryHeaders,watchSealedCopies} from "../../lib/sealedCopy.mjs";
 import useClassicLibrary from "../../components/useClassicLibrary";
 
 export default function ProfilePage(props) {
@@ -117,30 +117,15 @@ function MemberProfile({sessionId,activeTab,section,targetId,showDemo,trialSeals
     }).catch(()=>{if(!control.signal.aborted)setPublisherState("error")});
     return ()=>control.abort();
   },[activeTab,isSignedIn,publisherRevision,sessionId,user?.id,trialSeals]);
-  const booksRequest=useRef(null);
+  const [booksRevision,reloadBooks]=useState(0);
   useEffect(()=>{
-    if(!isSignedIn||activeTab!=="books")return;
-    loadBooks();
-    return ()=>booksRequest.current?.abort();
-  },[isSignedIn,activeTab]);
-  async function loadBooks() {
-    booksRequest.current?.abort();
-    const control=booksRequest.current=new AbortController();
-    try {
-      setBooksLoading(true);
-      setBooks([]);
-      setBooksError(false);
-      const res = await fetch("/api/get-my-books",{cache:"no-store",signal:control.signal,headers:libraryHeaders(user.id,sessionId)});
-      const data = await res.json();
-      if (!res.ok || !data.success || !Array.isArray(data.books)) throw Error();
-      if(!control.signal.aborted)setBooks(data.books);
-    } catch (err) {
-      if(!control.signal.aborted)setBooksError(true);
-    } finally {
-      if(!control.signal.aborted)setBooksLoading(false);
-    }
-  }
-
+    if(!isSignedIn||activeTab!=="books"||!user?.id||!sessionId)return;
+    return watchSealedCopies(window,user.id,sessionId,(rows,loading,error)=>{
+      setBooks(rows);
+      setBooksLoading(loading);
+      setBooksError(error);
+    });
+  },[isSignedIn,activeTab,user?.id,sessionId,booksRevision]);
 
   async function addBookBySeal() {
     if (claiming || !sealCode.trim()) return;
@@ -164,7 +149,7 @@ function MemberProfile({sessionId,activeTab,section,targetId,showDemo,trialSeals
       setSealMessage(data.message || "Kitap hesabınıza eklendi.");
       setSealCode("");
       clearFilters();
-      await loadBooks();
+      reloadBooks(n=>n+1);
     } catch {
       setSealMessage("Mühür doğrulanamadı. Tekrar deneyin.");
     } finally {setClaiming(false)}
@@ -247,7 +232,7 @@ function MemberProfile({sessionId,activeTab,section,targetId,showDemo,trialSeals
           {activeTab === "books" && (
             <>
               <div role="search" aria-label="Kitaplık" style={styles.actionRow}>
-                <input type="search" list="library-suggestions" aria-label="Kitaplığımda eser, yazar, baskı kodu veya taslak ara"
+                <input type="search" autoComplete="off" list="library-suggestions" aria-label="Kitaplığımda eser, yazar, baskı kodu veya taslak ara"
                   style={{...styles.input,maxWidth:350}} placeholder="Eser, yazar, baskı kodu veya taslak ara"
                   value={query} onChange={e=>setQuery(e.target.value)}/>
                 <datalist id="library-suggestions">{results.suggestions.map(name=><option key={name} value={name}/>)}</datalist>
@@ -297,7 +282,7 @@ function MemberProfile({sessionId,activeTab,section,targetId,showDemo,trialSeals
 
                   {booksLoading && <p style={styles.muted}>Yükleniyor...</p>}
 
-                  {booksError && <div role="alert">Mühürlü nüshalar yüklenemedi. <button onClick={loadBooks} style={styles.linkButton}>Tekrar dene</button></div>}
+                  {booksError && <div role="alert">Mühürlü nüshalar yüklenemedi. <button onClick={()=>reloadBooks(n=>n+1)} style={styles.linkButton}>Tekrar dene</button></div>}
                   {!booksLoading && !booksError && books.length === 0 && <p style={styles.muted}>Henüz mühürlü nüsha eklemediniz.</p>}
 
                   {!booksLoading && !booksError && books.length>0 && !results.copies.length && <p>Bu aramayla eşleşen mühürlü nüsha yok.</p>}

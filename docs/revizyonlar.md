@@ -1186,3 +1186,7 @@ c00adf30 önizlemesi doğrulandı. Deneme kataloğu kitaplıkla birlikte döndü
 ## 26 Aralık 2026 · Kitaplıkta arama sonuçlarına geçiş
 
 d61928e5 önizlemesi doğrulandı. Profilde arama veya dil seçimi yapıldığında eşleşen bölümlere doğrudan bağlantılar çıkıyor. Hesaptaki klasikler, deneme rafı, mühürlü nüshalar, popüler kitaplar ve iki taslak türü ayrı sayılıyor. Mühür kodları bağlantılarda yer almıyor. 478 test geçti. Ortak günlükte yeni kayıt yok. Sırada profil aramasının sekme ve hesap değişiklikleri sırasında korunması ile gizliliği var.
+
+## 26 Aralık 2026 · Mühürlü kitaplıkta oturum değişimi
+
+e2bd792f önizlemesi doğrulandı. Profil sekmesi gizlendiğinde mühürlü nüshalar arama sonuçlarından ve önerilerden çıkarılıyor. Dönüşte aynı sorgu ve dil seçimi korunarak nüshalar yeniden okunuyor. Hesap veya oturum değiştiğinde önceki sorgunun yanıtı kullanılmıyor. Bu denetim mühür ekleme isteği göndermiyor. 479 yerel test geçti. Ortak günlük değişmedi. Sırada profil sayfasındaki yerel medya taslaklarının sekme geçişleri var.

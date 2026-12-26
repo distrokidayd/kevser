@@ -1,3 +1,4 @@
+import {watchClassicShelf} from "./classicTrial.mjs";
 // Never send a claim code to the library view.
 export function sealedCopy(row,book,workId,seal,editions){
   const verified=Boolean(row.verified===true && row.book_id && seal?.book_id===row.book_id &&
@@ -20,4 +21,22 @@ export function sealedCopy(row,book,workId,seal,editions){
 export function libraryHeaders(member,session){
   if(!member||!session)throw Error("Oturum gerekli.");
   return {"x-kevser-member":member,"x-kevser-session":session};
+}
+
+export function watchSealedCopies(win,member,session,report,request=fetch){
+  const clear=()=>report([],true,false);
+  return watchClassicShelf(win,async signal=>{
+    clear();
+    try{
+      const response=await request("/api/get-my-books",{
+        signal,cache:"no-store",headers:libraryHeaders(member,session)
+      });
+      if(!response.ok)throw Error();
+      const data=await response.json();
+      if(!data?.success||!Array.isArray(data.books))throw Error();
+      if(!signal.aborted)report(data.books,false,false);
+    }catch{
+      if(!signal.aborted)report([],false,true);
+    }
+  },clear);
 }
