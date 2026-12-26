@@ -204,7 +204,8 @@ export function replyTranslationFixture(names,currentSource){
    const entry={jobId:job.jobId,version:source.sourceVersion,record};
    if(stored.has(key)&&!isDeepStrictEqual(stored.get(key),entry))return {status:409,code:"RESULT_CONFLICT"};
    stored.set(key,entry);
-   return {status:200,stored:true};
+   return {status:200,stored:true,jobId:job.jobId,contributionId:source.contributionId,
+     replyId:source.replyId,rootReplyId:source.rootReplyId,sourceVersion:source.sourceVersion,targetLanguage:to};
  }
  function read(ids,target,aliases){
    const rows=[];

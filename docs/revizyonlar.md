@@ -1058,3 +1058,7 @@ A501d677 önizlemesi doğrulandı. Sunucuda kayıtlı yanıt çevirisi kaynağı
 ## 26 Aralık 2026 · Katkı formunun dili
 
 D1bdba3c önizlemesi hazır. Ayrıntılı katkı formu ve kayıt denetimi katalogdaki 28 dili kullanıyor. Form açılışta profilin okuma dilini seçiyor. Elle seçilen veya taslaktan geri yüklenen dil korunuyor. 451 test ve beş Chrome denetimi geçti. Ortak günlük değişmedi. Sırada hızlı yorumdan ayrıntılı taslağa aktarılan yazının dilini denetlemek var.
+
+## 26 Aralık 2026 · K05 yanıt çevirisi teslim onayı
+
+A2a783fd önizlemesi hazır. Studio örneklerinde ilk teslim ve tekrarında aynı altı kimlik alanı ile stored=true dönüyor. İlk yanıtın rootReplyId alanı açıkça null. Çevrimdışı 25 test geçti. Canlı bağlantı kurulmadı.

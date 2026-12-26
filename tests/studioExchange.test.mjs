@@ -415,23 +415,24 @@ test("Aynı metinli yanıt ve devam ayrı çevrilir, eski veya başka diziye ait
  const sources=new Map();
  const cache=replyTranslationFixture(names,id=>sources.get(id));
  const replies=[];
- for(const [replyId,rootReplyId,text] of [["r1",null,"Rose"],["r2","r1","Smile"]]){
+ for(const [replyId,rootReplyId,text] of [["r1",null,"Rose"],["r2","r1","Smile!"]]){
    const ref={contributionId:"c",replyId,rootReplyId,sourceVersion:1};
    const source={...ref,language:"tr",content:"Gül",status:"active"};
    sources.set(replyId,source);
-   const job={...ref,jobId:"j-"+replyId,targetLanguage:"en",sourceLanguage:"Türkçe",original:"Gül"};
+   const job={...ref,jobId:`deneme-${replyId}-v1-en`,targetLanguage:"en",sourceLanguage:"Türkçe",original:"Gül"};
    const result={...ref,jobId:job.jobId,targetLanguage:"English",text};
    for(const patch of [{sourceVersion:2},{content:"Gün"},{status:"suspended"},{withdrawn:true},{media:"audio"}])
      assert.equal(cache.accept({...source,...patch},job,result).code,"STALE_SOURCE");
    for(const patch of [{rootReplyId:"wrong"},{targetLanguage:"fa"},{replyId:"other"}])
      assert.equal(cache.accept(source,job,{...result,...patch}).code,"INVALID_DELIVERY");
-   assert.equal(cache.accept(source,job,result).status,200);
-   assert.equal(cache.accept(source,job,{...result,targetLanguage:"EN"}).status,200);
+   const receipt={status:200,stored:true,...ref,jobId:job.jobId,targetLanguage:"en"};
+   assert.deepEqual(cache.accept(source,job,result),receipt);
+   assert.deepEqual(cache.accept(source,job,{...result,targetLanguage:"EN"}),receipt);
    assert.equal(cache.accept(source,job,{...result,text:"Changed"}).code,"RESULT_CONFLICT");
    replies.push({id:replyId,root_reply_id:rootReplyId,status:"active",language:"Türkçe",content:"Gül"});
  }
  const [thread]=await withReplyReadings([{contribution_id:"c",discussion_replies:replies}],"English",names,cache.read);
- assert.deepEqual(thread.discussion_replies.map(r=>replyReading(r,"c","EN",names).text),["Rose","Smile"]);
+ assert.deepEqual(thread.discussion_replies.map(r=>replyReading(r,"c","EN",names).text),["Rose","Smile!"]);
  sources.get("r2").sourceVersion++;
  assert.deepEqual(cache.read(["r1","r2"],"en",["en"]).map(r=>r.reply_id),["r1"]);
 });
