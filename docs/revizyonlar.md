@@ -1086,3 +1086,7 @@ A2a783fd önizlemesi hazır. Studio örneklerinde ilk teslim ve tekrarında ayn�
 ## 26 Aralık 2026 · Nitelikli katkı sayacı
 
 Bfa40efd korumalı önizlemesi doğrulandı. Kitap sayfası eksik veya tutarsız seçim verisinde eski baskıları koruyor ve yeni sayacı göstermiyor. Kılavuz, iki eşiği geçen katkının bir kez sayıldığını ve nitelikli katkıların asıl puanla sıralandığını açıklıyor. 90 katkıda 39 ve 40 nitelikli aday, eşik aşımı, 75 aday için 38 yer ve değişen yönetici puanları denetlendi. 459 test ve iki yerel seçim senaryosu geçti. Ortak günlük değişmedi. Sırada kitap sayfasındaki katkı sıralamasıyla eşit puanlı eserlerin seçim sırasını karşılaştırmak var.
+
+## 26 Aralık 2026 · Son sıradaki eşit puanlar
+
+D4b14191 korumalı önizlemesi doğrulandı. 90 yapay katkıda kitap kartlarının sırası ve seçim listesi karşılaştırıldı. Puan ve tarih aynı olduğunda 20. sıra iki sorguda da aynı kimliğe gitti. Tarihsiz katkı eşit puanlı grubun sonunda kaldı. Yayımdan sonra 20. katkıya verilen 900 ek puan arşiv sırasını ve baskıdaki puanı değiştirmedi. Senaryo yerel veritabanında geri alındı. 459 test ve üç yerel senaryo geçti. Ortak günlük değişmedi. Sırada kitap sohbetinde misafir adlarının mesaj, alıntı ve etkinliklerde gizlenmesini denetlemek var.

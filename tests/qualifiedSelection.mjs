@@ -48,6 +48,31 @@ try{
  assert.equal(ready.selected.length,20);
  assert.deepEqual(ready.selected.map(x=>x.content),Array.from({length:20},(_,i)=>String(39-i)));
  assert.equal(ready.flagged,1);
+ // Compare the reader's actual card query with the publication shortlist at the cutoff.
+ const cards=async()=> (await db.query(`select * from book_comment_sections('work')
+    order by score desc,created_at desc nulls last,id`)).rows;
+ const ids=rows=>rows.map(row=>row.id);
+ const initial=await cards();
+ assert.equal(initial.length,90);
+ assert.deepEqual(ids(initial.slice(0,20)),ids(ready.selected));
+ assert.equal(initial[39].content,"40");
+ await db.exec(`begin;
+   update contributions set created_at='2026-01-01' where content in ('19','20');
+   update contributions set created_at='2025-01-01' where content::int<19;
+   update contributions set created_at='2026-02-01' where content::int between 21 and 39;
+   update contributions set created_at=null where content='1';`);
+ const tied=await review(),visible=await cards();
+ const boundary=ids(visible.filter(row=>["19","20"].includes(row.content))).sort();
+ assert.equal(tied.selected.length,20);
+ assert.equal(tied.selected[19].id,boundary[0]);
+ assert.deepEqual(ids(visible.slice(0,20)),ids(tied.selected));
+ assert.equal(visible[38].content,"1");
+ await db.query("select record_book_round('work',$1,'admin')",[tied.version]);
+ await db.query("insert into contribution_votes values($1,900)",[boundary[0]]);
+ const archived=editionShelf(null,await cards()).archive[0].list;
+ assert.deepEqual(ids(archived),ids(tied.selected));
+ assert.ok(archived.every(row=>Number(row.score)===200));
+ await db.exec("rollback");
  const progress=async()=> (await db.query("select book_selection_progress('work') as p")).rows[0].p;
  await db.exec("begin; insert into discussion_threads select 2,id from contributions where content='41'; insert into discussion_replies values(2,400,'active')");
  const extra=await progress();
