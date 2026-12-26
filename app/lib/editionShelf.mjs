@@ -15,8 +15,8 @@ export function editionShelf(round,published){
  // The RPC already breaks score ties by newest timestamp, then UUID.
  for(const item of archive)item.list.sort((a,b)=>b.score-a.score);
  const latest=archive.at(-1)?.number??1;
- const progress=round&&round.edition>latest?round:null;
- return {archive,current:progress?.edition??latest+1,progress};
+ const progress=round&&!round.refreshState&&round.edition>latest?round:null;
+ return {archive,current:round?.edition>latest?round.edition:latest+1,progress};
 }
 
 export async function readSelectionProgress(bookSlug,signal,receive,request=fetch){
@@ -35,4 +35,11 @@ export function exampleSelection(qualified=39){
  const waiting=Number.isInteger(qualified)?Math.max(0,Math.min(90,qualified)):39;
  return {edition:2,total:90,waiting,threshold:40,remaining:Math.max(0,40-waiting),places:20,
    minimumMain:200,minimumOverall:300,archive:[]};
+}
+
+export function refreshSelection(previous,bookSlug,result){
+ const prior=previous?.bookSlug===bookSlug?previous:null;
+ const archive=prior?.archive??[];
+ if(!result)return {bookSlug,archive,edition:prior?.edition,refreshState:result===false?"failed":"loading"};
+ return {...result,bookSlug,archive:result.archive??archive};
 }

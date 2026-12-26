@@ -64,7 +64,7 @@ function ReplyPlayer({item}){
  const Player=item.media==="audio"?"audio":"video";
  return <Player controls playsInline preload="none" style={{width:"100%",maxHeight:480}} src={"/api/reply-media?id="+encodeURIComponent(item.id)}/>;
 }
-export default function ReaderBook({editionKey,discussionLink=()=>null,title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,mainVote,round,showTranslations,people,replyPeople,reportItem,removeItem,replyForm,authorForm,replyVote,retryReplies}){
+export default function ReaderBook({refreshSelection,editionKey,discussionLink=()=>null,title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,mainVote,round,showTranslations,people,replyPeople,reportItem,removeItem,replyForm,authorForm,replyVote,retryReplies}){
   const [windowState,move]=useState(null),[snapshot,setView]=useState(null);
   const view=sample?snapshot:currentReaderView(snapshot,rows,published);
   const dialog=useRef(null),start=useRef(null),anchor=useRef(null);
@@ -115,7 +115,7 @@ export default function ReaderBook({editionKey,discussionLink=()=>null,title,aut
       retryReplies?null:scoreSummary(main,rankedReplies(threads,row.id)).overall-main;
     return <details key={row.id} style={{marginBlock:12}}>
       <summary style={{cursor:"pointer",color:"#075338"}}>Puan nasıl hesaplandı?</summary>
-      {scoreExplanation(main,delta,row.edition?null:round).map((line,i)=><p key={i}>{line}</p>)}
+      {scoreExplanation(main,delta,row.edition||sample?null:progress).map((line,i)=><p key={i}>{line}</p>)}
     </details>;
   }
   function replyBadges(item){
@@ -187,7 +187,7 @@ export default function ReaderBook({editionKey,discussionLink=()=>null,title,aut
             <span>Yayımlandı{date&&<> · {new Date(date).toLocaleDateString("tr-TR",{timeZone:"Europe/Istanbul"})}</>}<br/>
               {list.length?<>{list.length} katkı<br/>Tümünü gör →</>:"Bu dilde katkı yok"}</span>
           </button>)}
-        <button className={s.next} onClick={()=>open({guide:true})}><Cover {...cover} number={current}/>
+        <button className={s.next} onClick={()=>{open({guide:true});refreshSelection?.()}}><Cover {...cover} number={current}/>
           <span><strong>{sample?"2. baskı · Seçim örneği":current+". baskı hazırlanıyor"}</strong>
           {progress&&<><progress aria-label={sample?"Örnek seçim ilerlemesi":"Baskı için toplanan katkılar"} value={Math.min(progress.waiting,progress.threshold)} max={progress.threshold}/>{progress.waiting} / {progress.threshold} {selection?.minimumMain!=null?"nitelikli":"özgün"} katkı<br/>
             {progress.remaining?progress.remaining+(selection?.minimumMain!=null?" nitelikli katkı daha gerekiyor":" katkı daha gerekiyor"):"Seçim eşiğine ulaşıldı"}<br/></>}
@@ -245,7 +245,11 @@ export default function ReaderBook({editionKey,discussionLink=()=>null,title,aut
           <button type="button" onClick={()=>changeQualified(39)}>39 katkıya dön</button>
         </section>}
         <p>Kitabını mühürle ekleyen üyeler günde üç özgün katkı sunabilir. Her 24 saatte 100 olumlu ve 100 olumsuz puan yenilenir. Kitabın mührüne sahip okurun asıl katkıya verdiği oy dört kat ağırlık taşır. Yanıt oyları bir kat sayılır.</p>
-        {selection?.minimumMain!=null&&<p>En az {selection.minimumMain} asıl puan veya {selection.minimumOverall} genel puan alan katkılar sayılır. Sıralamada yalnızca asıl puan kullanılır.</p>}
+        {refreshSelection&&<div aria-live="polite">{selection?.refreshState==="loading"?"Seçim bilgileri yenileniyor…":<>
+          {!progress&&<p>Güncel seçim bilgileri doğrulanamadı.</p>}
+          <button type="button" onClick={refreshSelection}>Seçim bilgilerini yenile</button>
+        </>}</div>}
+        {progress?.minimumMain!=null&&<p>En az {progress.minimumMain} asıl puan veya {progress.minimumOverall} genel puan alan katkılar sayılır. Sıralamada yalnızca asıl puan kullanılır.</p>}
         {!sample&&progress&&<p>Kitap genelinde {progress.waiting} / {progress.threshold} {selection?.minimumMain!=null?"nitelikli katkı":"katkı"} toplandı. {progress.remaining?"Seçim için "+progress.remaining+(selection?.minimumMain!=null?" nitelikli katkı daha gerekiyor.":" katkı daha gerekiyor."):"Seçim eşiğine ulaşıldı."} Asıl puan sırasındaki ilk {progress.places} katkı değerlendirmeye alınacak.</p>}
         <p>Değerlendirilecek katkı sayısı, baskı eşiğinin yarısıdır. Eşik tek sayıysa sonuç yukarı yuvarlanır. Örneğin eşik 40 iken 41 nitelikli katkı da olsa ilk 20 değerlendirilir. Baskı yayımlandığında kapağına dokunarak seçilen katkıları görebilirsiniz.</p></>}
       {view?.list&&(view.list.length?<div className={s.gallery}>{view.list.map(card)}</div>:<p>Bu baskıda seçtiğiniz dilde görüntülenebilen katkı yok.</p>)}

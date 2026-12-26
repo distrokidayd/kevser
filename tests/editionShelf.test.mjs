@@ -50,3 +50,20 @@ test("Örnek baskıda 90 katkıdan 40 nitelikli olunca 20 yer açılır, arşive
  assert.equal(exampleSelection(91).waiting,90);
  assert.equal(exampleSelection().waiting,39);
 });
+
+import {refreshSelection} from "../app/lib/editionShelf.mjs";
+test("Eşik yenilenirken arşiv kalır, eski koşullar yeni baskıya taşınmaz",()=>{
+ const initial=refreshSelection(null,"a",{edition:3,minimumMain:200,minimumOverall:300,archive:[{edition:2}]});
+ for(const result of [null,false]){
+   const state=refreshSelection(initial,"a",result);
+   const shelf=editionShelf(state,[]);
+   assert.equal(shelf.progress,null);
+   assert.equal(shelf.current,3);
+   assert.deepEqual(shelf.archive.map(item=>item.number),[2]);
+   assert.equal(state.minimumMain,undefined);
+ }
+ const updated=refreshSelection(initial,"a",{edition:3,minimumMain:250,minimumOverall:350,archive:null});
+ assert.equal(editionShelf(updated,[]).progress.minimumMain,250);
+ assert.equal(editionShelf(updated,[]).archive.length,1);
+ assert.deepEqual(refreshSelection(initial,"b",false).archive,[]);
+});

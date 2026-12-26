@@ -1,5 +1,5 @@
 "use client";
-import {readSelectionProgress} from "../lib/editionShelf.mjs";
+import {refreshSelection,readSelectionProgress} from "../lib/editionShelf.mjs";
 import {useEffect,useState} from "react";
 
 export default function SelectionProgress({bookSlug,revision,onRound}) {
@@ -7,9 +7,10 @@ export default function SelectionProgress({bookSlug,revision,onRound}) {
   const [retry,setRetry] = useState(0);
   useEffect(() => {
     const controller=new AbortController();
+    onRound?.(previous=>refreshSelection(previous,bookSlug,null));
     readSelectionProgress(bookSlug,controller.signal,data=>{
       setRound(data);
-      onRound?.(data||null);
+      onRound?.(previous=>refreshSelection(previous,bookSlug,data));
     });
     return ()=>controller.abort();
   }, [bookSlug,revision,retry,onRound]);

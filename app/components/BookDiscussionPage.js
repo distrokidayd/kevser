@@ -435,7 +435,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
       <section style={styles.container}>
         {!isFullscreen && (
           <>
-            <ReaderBook editionKey={editionKey} discussionLink={row=>originDiscussion(row,editionKey,editions,lang,workUrl)} key={JSON.stringify([bookSlug,editionKey,userId])} {...{title,author,bookSlug,languageLabel,editionPanel,sample,published,issues,threads,showTranslations,round}}
+            <ReaderBook refreshSelection={!sample&&!showTranslations&&commentState==="ready"?()=>refreshVotes(n=>n+1):null} editionKey={editionKey} discussionLink={row=>originDiscussion(row,editionKey,editions,lang,workUrl)} key={JSON.stringify([bookSlug,editionKey,userId])} {...{title,author,bookSlug,languageLabel,editionPanel,sample,published,issues,threads,showTranslations,round}}
               reportItem={(row,r)=>{
                 if(sample||trialVotes||switched||!isLoaded)return null;
                 const target=cardReportTarget(row,r,userId);

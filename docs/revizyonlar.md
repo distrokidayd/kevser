@@ -978,3 +978,7 @@ bd5722b2 önizlemesi doğrulandı. Stüdyoda 15 günlük plan geçtikten sonra 5
 ## 26 Aralık 2026 · Baskı onayında eşik tutarlılığı
 
 4ab3a5fc önizlemesi doğrulandı. Yönetici sekmeye dönünce eski onay temizleniyor, liste yeniden isteniyor. Eşik sürümü ya da puan değerleri uyuşmadığında liste yenilenene kadar onay kapalı. Tekrarlı veya kimliği eksik adaylar da onaylanamıyor. 435 test geçti. Bellek içi boş kurulum ve yükseltmede seçim sürümü kayıtlı ayarlarla karşılaştırıldı. Gerçek baskı kaydı yapılmadı. Ortak günlük değişmedi. Sırada seçim eşiği güncellendiğinde okurun gördüğü ilerleme ve puan açıklamalarının yenilenmesini doğrulamak var.
+
+## 26 Aralık 2026 · Okurun gördüğü seçim bilgileri
+
+280da04f önizlemesi doğrulandı. Okur sıradaki baskının kapağını açınca seçim bilgileri yeniden isteniyor. Pencereden tekrar yenilemek de mümkün. Güncelleme sırasında veya istek başarısız olursa eski eşikler ve sayaç güncelmiş gibi gösterilmiyor. Aynı kitaptaki kayıtlı baskı kapakları korunuyor. Başka kitaba geçilince arşiv taşınmıyor. 436 test geçti. Ortak günlük değişmedi. Sonraki iş, seçim geçmişi ve baskı arşivinde dil değişiminin etkisini incelemek.
