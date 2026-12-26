@@ -19,7 +19,7 @@ import {roomScope} from "../lib/roomHistory.mjs";
 import BookRoom from "./BookRoom";
 import DiscussionReply from "./DiscussionReply";
 import BookSections from "./BookSections";
-import {sampleKeyFor} from "../lib/sampleContributions.mjs";
+import {sampleEditorKey} from "../lib/sampleContributions.mjs";
 import SampleContributions from "./SampleContributions";
 import layout from "./discussionLayout.module.css";
 import VoteDialog from "./VoteDialog";
@@ -413,10 +413,12 @@ export default function BookPage({sample, credits, editions, relations=false, ti
   const noLocalEntries=issue?choices.some(choice=>choice.number===Number(issue)&&!choice.count):!published.length&&choices.length>0;
   const matches=published.filter(item=>publicationMatches(item,issue,phrase,onlyMine,userId));
   const [previewNotes,setPreviewNotes]=useState(null);
-  const allComments = sample ? (isLoaded && previewNotes?.key===sampleKeyFor(sample,userId,false) ? previewNotes.rows : []) :
+  const editorKey=translation=>sampleEditorKey(sample,{userId,sessionId,isLoaded,editionKey},translation);
+  const allComments = sample ? (isLoaded && previewNotes?.key===editorKey(false) ? previewNotes.rows : []) :
     comments.filter(item=>item.edition==null && item.status==="active");
-  const localEditor=sample&&<SampleContributions key={JSON.stringify([isLoaded,sampleKeyFor(sample,userId,showTranslations)])}
-    sample={sample} editionKey={editionKey} member={userId} ready={isLoaded} translation={showTranslations} onNotes={setPreviewNotes}/>;
+  const localEditor=translation=>sample&&<SampleContributions key={editorKey(translation)} editorKey={editorKey(translation)}
+    sample={sample} editionKey={editionKey} member={userId} ready={isLoaded} translation={translation}
+    visible={translation===showTranslations} onNotes={setPreviewNotes}/>;
   const heldReplies=isLoaded&&!switched&&!sample&&!trialVotes?suspendedReplies(threads,userId):[];
   function replyAppeal(reply){
     return <div role="status">
@@ -499,7 +501,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
           {sample&&<p style={{color:"#fff6e4"}}>Ayrıntılı taslak · Yazı sekmesinde kart görünümünü deneyebilirsiniz. Taslağınız örnek kartlar arasına eklenmez.</p>}
           <ContributionDesk usageVersion={usageVersion} guestCopy={isLoaded&&!userId&&guestCopy?.edition===editionKey?guestCopy:null} clearCopy={setGuestCopy} hidden={isFullscreen||showTranslations} trial={trialVotes||!!sample} slug={bookSlug} onSaved={loadComments} key={JSON.stringify([editionKey,userId,sessionId])} {...{editionKey,editions,title,languageLabel}}/></div>
         {!isFullscreen && <BookSections recording={mediaRecording} showTranslations={showTranslations}/>}
-        {sample ? showTranslations&&localEditor : (showTranslations||translationScope===viewScope)&&
+        {sample ? <div hidden={!showTranslations}>{localEditor(true)}</div> : (showTranslations||translationScope===viewScope)&&
           <div hidden={!showTranslations}><BookTranslationDraft key={viewScope} trial={trialVotes} edition={editionKey} storageKey={"kevser-ceviri-taslagi:"+editionKey} title={title} sealUrl={sealUrl} bookSlug={bookSlug}/></div>}
         {showMedia && !isFullscreen && !showTranslations && <p><a href="/tr/oy-denemesi" target="_blank" rel="noopener noreferrer">Örnek oylarla günlük puan hesabını dene ↗</a></p>}
         {showMedia && <MediaContribution onRecording={setMediaRecording} key={editionKey} edition={editionKey} title={title} language={languageLabel} hidden={isFullscreen||showTranslations}
@@ -537,8 +539,8 @@ export default function BookPage({sample, credits, editions, relations=false, ti
             </article>)}
           </details>
         </>}
-        {!showTranslations && (!expandedPanel || expandedPanel === "commentary") && (
-          <section
+        {(sample || (!showTranslations && (!expandedPanel || expandedPanel === "commentary"))) && (
+          <section hidden={showTranslations||expandedPanel==="discussion"}
             style={
               expandedPanel === "commentary"
                 ? styles.panelFullscreen
@@ -549,7 +551,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
               <div>
                 <h2>Katkılar ve oylama</h2>
                 <p style={styles.muted}>
-                  Bu alana yalnızca kitabı hesabına eklemiş üyeler yazabilir.
+                  {sample?"Bu denemede katkılar yalnızca bu sekmede saklanır.":"Bu alana yalnızca kitabı hesabına eklemiş üyeler yazabilir."}
                 </p>
               </div>
 
@@ -598,7 +600,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                   : styles.whiteAreaSmall
               }
             >
-              {localEditor || <>
+              {localEditor(false) || <>
               {commentState==="error" && <p>Katkılar yüklenemedi. <button onClick={loadComments}>Tekrar dene</button></p>}
               {!visibleComments.some(c=>c.id===receipt?.id)&&confirmation}
               {returnId&&isSignedIn&&commentState==="ready"&&!allComments.some(c=>c.id===returnId)&&

@@ -1010,3 +1010,7 @@ E8a03665 önizlemesi doğrulandı. Yorum veya tartışma alanını büyütüp k�
 ## 26 Aralık 2026 · Katkılar ile Çeviriler arasında geçiş
 
 F62728fb önizlemesi doğrulandı. Bölüm bağlantıları aynı kitapta uygulama içi geçiş kullanıyor. Medya formu ve açılmış çeviri düzenleyicisi sekme değişince gizleniyor. Ayrı sekmede karşılaştırma bağlantısı eklendi. Medya formunda kayıt sırasında diğer bölüm yeni sekmede açılıyor. Yenileme veya sayfadan ayrılma için taslakları ayrıca kaydetmek gerekiyor. 441 test ve Chrome’da yerel medya düzenleyicisi ile tarayıcı depolama denemesi geçti. Korumalı sitede sekme geçişi elle doğrulanmadı. Ortak günlük değişmedi. Sırada örnek kitapların yerel katkı ve çeviri taslaklarında bölüm geçişini denetlemek var.
+
+## 26 Aralık 2026 · Örnek kitaplarda iki ayrı taslak
+
+9b5e6539 önizlemesi doğrulandı. Popüler kitap örneklerinde hızlı kart ve çeviri düzenleyicileri aynı kitabın bölümleri arasında geçişte ayrı tutuluyor. Metin, başlık ve önizleme sayfası görünmeyen formda kalıyor. Hesap, oturum veya baskı değişiminde açık taslak kullanılmıyor. Kaydedilen örnekler yine yalnız sekme belleğinde. 442 test geçti. Korumalı sitede tarayıcı geçişi elle doğrulanmadı. Ortak günlük değişmedi. Sırada çevrimdışı kabul listesini güncel uygulamayla karşılaştırıp kalan işlerin kapsamını netleştirmek var.

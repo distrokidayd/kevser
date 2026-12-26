@@ -55,3 +55,13 @@ test("Örnek kart başlık, özet ve bölümü korur, eski kayıtta metni göste
  for(const extra of [{title:"a".repeat(61)},{summary:"a".repeat(141)}])
    assert.throws(()=>addEntry(storage,k,{...comment,...extra},false));
 });
+
+import {sampleEditorKey} from "../app/lib/sampleContributions.mjs";
+test("Hızlı örnek kart ve çeviri taslakları farklıdır, yeni oturumda yeniden açılmaz",()=>{
+ const scope={userId:"u",sessionId:"a",editionKey:"test",isLoaded:true};
+ const key=sampleEditorKey(samples[0],scope,false);
+ assert.equal(sampleEditorKey(samples[0],{...scope,showTranslations:true},false),key);
+ assert.notEqual(sampleEditorKey(samples[0],scope,true),key);
+ assert.notEqual(sampleEditorKey(samples[1],scope,false),key);
+ assert.notEqual(sampleEditorKey(samples[0],{...scope,sessionId:"b"},false),key);
+});

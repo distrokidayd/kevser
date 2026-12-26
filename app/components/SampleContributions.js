@@ -5,7 +5,7 @@ import {kinds} from "../lib/commentDrafts.mjs";
 import {sampleCard,sampleKeyFor,readEntries,addEntry} from "../lib/sampleContributions.mjs";
 import styles from "./popularSample.module.css";
 
-export default function SampleContributions({sample,editionKey,member,ready,translation,onNotes}){
+export default function SampleContributions({sample,editionKey,member,ready,translation,onNotes,editorKey,visible}){
   const key=sampleKeyFor(sample,member,translation);
   const [rows,setRows]=useState(null);
   const [kind,setKind]=useState(translation?"":"Yorum");
@@ -17,20 +17,20 @@ export default function SampleContributions({sample,editionKey,member,ready,tran
   const [text,setText]=useState("");
   const [message,notify]=useState("");
   useEffect(()=>{
-    if(!translation&&ready)onNotes({key,rows:(rows||[]).map(row=>sampleCard(row,editionKey))});
-  },[rows,key,editionKey,ready,translation,onNotes]);
+    if(!translation&&ready)onNotes({key:editorKey,rows:(rows||[]).map(row=>sampleCard(row,editionKey))});
+  },[rows,editorKey,editionKey,ready,translation,onNotes]);
   useEffect(()=>{
-    if(!ready)return;
+    if(!ready||!visible)return;
     function load(){
       try{setRows(readEntries(sessionStorage,key))}
       catch{setRows(null);notify("Bu sekmedeki kayıtlar okunamadı.")}
     }
     load();
     window.addEventListener("pageshow",load);
-    if(["#kitap-bolumleri","#katki-yaz"].includes(location.hash))
+    if(["#kitap-bolumleri","#katki-yaz","#ceviri-yaz"].includes(location.hash))
       document.getElementById(location.hash.slice(1))?.scrollIntoView();
     return ()=>window.removeEventListener("pageshow",load);
-  },[ready,key]);
+  },[ready,key,visible]);
   function save(event){
     event.preventDefault();
     if(!rows||!text.trim()||!kind.trim())return;

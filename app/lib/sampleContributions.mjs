@@ -6,6 +6,10 @@ export function sampleKeyFor(sample,member,translation){
     popularScope(member),sample[7],sample[8],sample[9]||"tr",translation?"translations":"comments"
   ]);
 }
+// Keep the two unsaved editors independent of the currently visible tab.
+export function sampleEditorKey(sample,scope,translation){
+  return JSON.stringify([scope.sessionId,scope.isLoaded,scope.editionKey,sampleKeyFor(sample,scope.userId,translation)]);
+}
 function valid(row){
   return row && typeof row.text==="string" && row.text.trim() &&
     (row.title===undefined||typeof row.title==="string"&&row.title.length<=60) &&
