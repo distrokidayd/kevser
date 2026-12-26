@@ -5,7 +5,7 @@ import {draftFile,importDraft,draftIndex} from "../app/lib/translationShelf.mjs"
 import {librarySearch} from "../app/lib/librarySearch.mjs";
 function fake(){
   const map=new Map();
-  return {get length(){return map.size},key:i=>[...map.keys()][i],getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};
+  return {get length(){return map.size},key:i=>[...map.keys()][i],getItem:k=>map.get(k)??null,removeItem:k=>map.delete(k),setItem:(k,v)=>map.set(k,v)};
 }
 const draft={...blank(),section:"VII",translation:"İlk çalışma"};
 test("Kitaplık yalnızca oturum sahibinin baskılarını ve doğru sürüm bağlantısını gösterir",()=>{
@@ -72,4 +72,34 @@ test("Hesaba geri dönülse bile eski dosya ve paylaşım yeni işlemi etkilemez
   assert.equal(next.aborted,false);
   ops.cancel();
   assert.equal(next.aborted,true);
+});
+
+import {watchTranslationShelf} from "../app/lib/translationShelf.mjs";
+test("Çeviri rafı yalnız aynı hesap ve baskıyı yeniler, kayıp sürümü ayırır",()=>{
+ const storage=fake(),key="kevser-ceviri-taslagi:1497-grc",user="a";
+ const mine=saveVersion(storage,key,user,draft);
+ const other=saveVersion(storage,key,"ab",draft);
+ const edition=saveVersion(storage,key+"-b",user,draft);
+ const win=Object.assign(new EventTarget(),{localStorage:storage});
+ const doc=Object.assign(new EventTarget(),{hidden:false});
+ const results=[];
+ const stop=watchTranslationShelf(win,doc,key,user,mine.id,(rows,lost)=>results.push([rows?.length,lost]));
+ function send(k,storageArea=storage){
+   win.dispatchEvent(Object.assign(new Event("storage"),{key:k,storageArea}));
+ }
+ send(other.id);send(edition.id);send(key);send(null,fake());
+ assert.deepEqual(results,[]);
+ send(mine.id);
+ storage.removeItem(mine.id);
+ send(mine.id);
+ send(null);
+ assert.deepEqual(results,[[1,false],[0,true],[0,true]]);
+ storage.setItem(mine.id,JSON.stringify(mine));
+ win.dispatchEvent(Object.assign(new Event("pageshow"),{persisted:true}));
+ assert.deepEqual(results.at(-1),[1,false]);
+ Object.defineProperty(win,"localStorage",{get(){throw Error("unavailable")}});
+ doc.dispatchEvent(new Event("visibilitychange"));
+ assert.deepEqual(results.at(-1),[undefined,false]);
+ stop();send(null);doc.dispatchEvent(new Event("visibilitychange"));
+ assert.equal(results.length,5);
 });

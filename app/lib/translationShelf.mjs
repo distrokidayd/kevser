@@ -77,3 +77,27 @@ export function draftOperations(){
     return active.signal;
   }};
 }
+
+export function watchTranslationShelf(win,doc,key,member,current,refresh){
+  const start=prefix(key,member);
+  function reload(){
+    let rows;
+    try{rows=readShelf(win.localStorage,key,member)}catch{refresh(null,false);return}
+    refresh(rows,!!current&&!rows.some(row=>row.id===current));
+  }
+  function changed(event){
+    if(event.key!==null&&!event.key.startsWith(start)&&(member||event.key!==key))return;
+    try{if(event.storageArea!==win.localStorage)return}catch{refresh(null,false);return}
+    reload();
+  }
+  function visible(){if(!doc.hidden)reload()}
+  function restored(event){if(event.persisted)visible()}
+  win.addEventListener("storage",changed);
+  win.addEventListener("pageshow",restored);
+  doc.addEventListener("visibilitychange",visible);
+  return ()=>{
+    win.removeEventListener("storage",changed);
+    win.removeEventListener("pageshow",restored);
+    doc.removeEventListener("visibilitychange",visible);
+  };
+}

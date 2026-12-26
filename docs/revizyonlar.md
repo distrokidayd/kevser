@@ -1154,3 +1154,7 @@ aa320bbc önizlemesi doğrulandı. Yerel EPUB taslağı açılamadığında stü
 ## 26 Aralık 2026 · Kayıtlı çeviriyi karşılaştırma
 
 94958d88 önizlemesi doğrulandı. Eksiksiz ve kayıtlı çeviride “Bu taslağı karşılaştır” aynı kaynağın bulunduğu sayfayı açıyor. Seçili kopya işaretleniyor ve “Taslağa dön” düzenleyiciye geri götürüyor. Kaydedilmemiş değişiklikler eski kopya gibi gösterilmiyor. Yinelenen kopyalarda görünür sürüm bulunuyor. 471 test geçti. Son görünürlük düzenlemesinden sonra 13 çeviri testi tekrar geçti. Ortak günlük değişmedi. Sırada çeviri taslaklarının hesap değişimi ve başka sekmeden silinmesi durumlarını denetlemek var.
+
+## 26 Aralık 2026 · Çeviri taslağının sekmeler arasında korunması
+
+7a6e8b91 önizlemesi doğrulandı. Diğer sekmede kaldırılan sürüm açık düzenleyicideki metni silmiyor. Kayıt seçimi ve paylaşım önizlemesi kapanıyor, okur metni yeniden kaydedebiliyor. Hesap ve baskı değişiklikleri ayrı izleniyor. Sayfaya dönünce yerel liste yenileniyor. 472 test geçti. Doğrudan silme senaryosuyla altı raf testi yeniden geçti. Ortak günlükte yeni kayıt yok. Sırada çevrimdışı toplu denetim ve kalan önizleme işlerinin önceliklendirilmesi var.

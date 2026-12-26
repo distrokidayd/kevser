@@ -2,7 +2,7 @@
 import {readerHeaders} from "../lib/readerReplies.mjs";
 import {useEffect,useState,useRef} from "react";
 import {takePassage,selectionSlot,translationStart} from "../lib/passageDraft.mjs";
-import {blank,readShelf,saveVersion,draftFile,importDraft,draftOperations} from "../lib/translationShelf.mjs";
+import {watchTranslationShelf,blank,readShelf,saveVersion,draftFile,importDraft,draftOperations} from "../lib/translationShelf.mjs";
 import {SignInButton,useAuth} from "@clerk/nextjs";
 import styles from "../[lang]/books/katalog.module.css";
 
@@ -107,13 +107,19 @@ function TranslationEditor({storageKey,title,edition,sealUrl,bookSlug,trial=fals
     setIncoming(start.incoming||null);
   },[storageKey,edition,isLoaded,member,sessionId]);
   useEffect(()=>{
-    function sync(event){
-      if(event.key&&!event.key.startsWith(storageKey))return;
-      try{setVersions(readShelf(localStorage,storageKey,member))}catch{}
-    }
-    window.addEventListener("storage",sync);
-    return ()=>window.removeEventListener("storage",sync);
-  },[storageKey,member]);
+    if(!isLoaded||owner!==member)return;
+    return watchTranslationShelf(window,document,storageKey,member,current,(rows,removed)=>{
+      if(!rows){
+        setMessage("Kayıtlı taslaklar okunamadı. Açık metninizi dosya olarak indirebilirsiniz.");
+        return;
+      }
+      setVersions(rows);
+      if(removed){
+        setCurrent("");setReview(false);setAnchor(null);
+        setMessage("Bu sürüm artık cihazda kayıtlı değil. Açık metin korundu. İsterseniz yeni bir kopya kaydedin.");
+      }
+    });
+  },[storageKey,member,owner,current,isLoaded]);
   function switchDraft(id){
     const selected=versions.find(r=>r.id===id);
     const original=versions.find(r=>r.id===current)?.draft||blank();
