@@ -43,3 +43,8 @@ export function refreshSelection(previous,bookSlug,result){
  if(!result)return {bookSlug,archive,edition:prior?.edition,refreshState:result===false?"failed":"loading"};
  return {...result,bookSlug,archive:result.archive??archive};
 }
+
+export function publicationChoices(round,published){
+ const {archive}=editionShelf(round,published);
+ return archive.reverse().map(({number,list})=>({number,count:list.length}));
+}

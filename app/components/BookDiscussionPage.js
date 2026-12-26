@@ -22,6 +22,7 @@ import {sampleKeyFor} from "../lib/sampleContributions.mjs";
 import SampleContributions from "./SampleContributions";
 import layout from "./discussionLayout.module.css";
 import VoteDialog from "./VoteDialog";
+import {publicationChoices} from "../lib/editionShelf.mjs";
 import SelectionProgress from "./SelectionProgress";
 import BookTranslationDraft from "./BookTranslationDraft";
 import SealReturn from "./SealReturn";
@@ -385,6 +386,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
   const [phrase,setPhrase]=useState("");
   const [onlyMine,setOnlyMine]=useState(false);
   const publications=useRef(null);
+  useEffect(()=>{setIssue("");setPhrase("");setOnlyMine(false)},[viewScope]);
   useEffect(()=>{
     if(!isLoaded||showTranslations)return;
     function reveal(){
@@ -400,9 +402,11 @@ export default function BookPage({sample, credits, editions, relations=false, ti
     reveal();
     window.addEventListener("hashchange",reveal);
     return ()=>window.removeEventListener("hashchange",reveal);
-  },[showTranslations,isLoaded,userId,editionKey]);
+  },[showTranslations,isLoaded,userId,editionKey,viewScope]);
   const published = comments.filter(item=>item.edition!=null && item.status==="active").sort((a,b)=>b.edition-a.edition);
-  const issues=[...new Set(published.map(item=>item.edition))];
+  const choices=publicationChoices(round,published);
+  const issues=choices.map(choice=>choice.number);
+  const noLocalEntries=issue?choices.some(choice=>choice.number===Number(issue)&&!choice.count):!published.length&&choices.length>0;
   const matches=published.filter(item=>publicationMatches(item,issue,phrase,onlyMine,userId));
   const [previewNotes,setPreviewNotes]=useState(null);
   const allComments = sample ? (isLoaded && previewNotes?.key===sampleKeyFor(sample,userId,false) ? previewNotes.rows : []) :
@@ -503,20 +507,20 @@ export default function BookPage({sample, credits, editions, relations=false, ti
             </summary>
             {commentState==="loading" && <p>Baskılar yükleniyor…</p>}
             {commentState==="error" && <button onClick={loadComments}>Yeniden yükle</button>}
-            {commentState==="ready" && !published.length && <p>Bu eserin baskılarına henüz okur katkısı eklenmedi.</p>}
+            {commentState==="ready" && !issues.length && !issue && <p>Bu dilde görüntülenebilen yayımlanmış katkı yok.</p>}
             {onlyMine&&isLoaded&&!isSignedIn&&<SignInButton mode="modal"><button>Katkılarınızı görmek için giriş yapın</button></SignInButton>}
-            {(published.length>0||issue||onlyMine) && <>
+            {(issues.length>0||issue||onlyMine) && <>
               <div style={{display:"flex",gap:10,flexWrap:"wrap",marginBlock:16}}>
                 <select aria-label="Yayımlanan baskı" value={issue} onChange={e=>setIssue(e.target.value)}>
                   <option value="">Tüm baskılar</option>
                   {issue&&!issues.includes(Number(issue))&&<option value={issue}>{issue}. baskı</option>}
-                  {issues.map(n=><option key={n} value={n}>{n}. baskı</option>)}
+                  {choices.map(({number,count})=><option key={number} value={number}>{number}. baskı · {count} katkı</option>)}
                 </select>
                 <input type="search" aria-label="Yayımlanmış katkılarda ara" placeholder="Katkı sahibi veya metin" value={phrase} onChange={e=>setPhrase(e.target.value)}/>
                 {isSignedIn&&<label><input type="checkbox" checked={onlyMine} onChange={e=>setOnlyMine(e.target.checked)}/> Yalnızca benim katkılarım</label>}
                 {(issue||phrase||onlyMine)&&<button onClick={()=>{setIssue("");setPhrase("");setOnlyMine(false)}}>Filtreleri temizle</button>}
               </div>
-              {commentState==="ready"&&<p role="status">{matches.length ? matches.length+" katkı gösteriliyor." : "Bu seçimle eşleşen görünür katkı yok."}</p>}
+              {commentState==="ready"&&<p role="status">{matches.length ? matches.length+" katkı gösteriliyor." : noLocalEntries?"Seçili dilde bu baskılara ait görünür katkı yok. Kitabın diğer dil seçeneklerine bakabilirsiniz.":"Bu seçimle eşleşen görünür katkı yok."}</p>}
             </>}
             {matches.map((item,index)=><article key={item.id}>
               {matches[index-1]?.edition!==item.edition && <h3>{item.edition}. baskı</h3>}

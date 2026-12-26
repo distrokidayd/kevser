@@ -67,3 +67,14 @@ test("Eşik yenilenirken arşiv kalır, eski koşullar yeni baskıya taşınmaz"
  assert.equal(editionShelf(updated,[]).archive.length,1);
  assert.deepEqual(refreshSelection(initial,"b",false).archive,[]);
 });
+
+import {publicationChoices} from "../app/lib/editionShelf.mjs";
+test("Baskı filtresi tüm yayımlanmış kapakları korur ve yalnız seçili dilin görünür katkılarını sayar",()=>{
+ const round={edition:4,archive:[{edition:2},{edition:3}]};
+ const tr=[{edition:2,status:"active"},{edition:3,status:"suspended"}];
+ const fa=[{edition:3,status:"active"},{edition:3,status:"active"}];
+ assert.deepEqual(publicationChoices(round,tr),[{number:3,count:0},{number:2,count:1}]);
+ assert.deepEqual(publicationChoices(round,fa),[{number:3,count:2},{number:2,count:0}]);
+ assert.deepEqual(publicationChoices(null,tr),[{number:2,count:1}]);
+ assert.deepEqual(round.archive,[{edition:2},{edition:3}]);
+});
