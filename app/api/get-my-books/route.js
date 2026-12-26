@@ -1,13 +1,13 @@
-import {databaseKey} from "../../lib/previewKey.mjs";
+import {databaseKey,profileReadMatches,profileReadFailure} from "../../lib/previewKey.mjs";
 import {sealedCopy} from "../../lib/sealedCopy.mjs";
 import { auth } from "@clerk/nextjs/server";
 import { createClient } from "@supabase/supabase-js";
 import {workPaths} from "../../lib/classicLabels";
 import {memberSeals} from "../../lib/memberSeals";
 
-export async function GET() {
+export async function GET(request) {
   try {
-    const { userId } = await auth();
+    const { userId,sessionId } = await auth();
 
     if (!userId) {
       return Response.json(
@@ -16,6 +16,7 @@ export async function GET() {
       );
     }
 
+    if(!profileReadMatches({userId,sessionId},request.headers))return profileReadFailure(409);
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL,
       databaseKey(process.env)

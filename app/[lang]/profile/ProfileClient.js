@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { SignInButton, useUser, useClerk } from "@clerk/nextjs";
+import { SignInButton, useAuth, useUser, useClerk } from "@clerk/nextjs";
 import PublisherForm from "../../components/PublisherForm";
 import SealPreview from "../../components/SealPreview";
 import CopyLinks from "../../components/CopyLinks";
@@ -23,14 +23,17 @@ import {mediaIndex,watchMediaIndex,mediaDownload} from "../../lib/mediaSlot.mjs"
 import {writtenIndex,exportWrittenVersion} from "../../lib/writtenDrafts.mjs";
 import sampleCatalog from "../../lib/popularSamples.json";
 import {commentIndex,exportCommentVersion} from "../../lib/commentDrafts.mjs";
+import {libraryHeaders} from "../../lib/sealedCopy.mjs";
 import useClassicLibrary from "../../components/useClassicLibrary";
 
 export default function ProfilePage(props) {
   const {user} = useUser();
-  return <MemberProfile key={JSON.stringify([user?.id,props.targetId])} {...props}/>;
+  const {isLoaded,userId,sessionId}=useAuth();
+  if(!isLoaded||(userId??null)!==(user?.id??null)||(userId&&!sessionId))return null;
+  return <MemberProfile key={JSON.stringify([userId,sessionId,props.targetId])} {...props} sessionId={sessionId}/>;
 }
 
-function MemberProfile({activeTab,section,targetId,showDemo,trialSeals,social}) {
+function MemberProfile({sessionId,activeTab,section,targetId,showDemo,trialSeals,social}) {
   const lang = useParams()?.lang || "tr";
   const { user, isSignedIn } = useUser();
   const router = useRouter();
@@ -113,19 +116,27 @@ function MemberProfile({activeTab,section,targetId,showDemo,trialSeals,social}) 
     }).catch(()=>{if(!control.signal.aborted)setPublisherState("error")});
     return ()=>control.abort();
   },[activeTab,isSignedIn,publisherRevision]);
-  useEffect(()=>{if(isSignedIn)loadBooks()},[isSignedIn]); 
+  const booksRequest=useRef(null);
+  useEffect(()=>{
+    if(!isSignedIn||activeTab!=="books")return;
+    loadBooks();
+    return ()=>booksRequest.current?.abort();
+  },[isSignedIn,activeTab]);
   async function loadBooks() {
+    booksRequest.current?.abort();
+    const control=booksRequest.current=new AbortController();
     try {
       setBooksLoading(true);
+      setBooks([]);
       setBooksError(false);
-      const res = await fetch("/api/get-my-books",{cache:"no-store"});
+      const res = await fetch("/api/get-my-books",{cache:"no-store",signal:control.signal,headers:libraryHeaders(user.id,sessionId)});
       const data = await res.json();
       if (!res.ok || !data.success || !Array.isArray(data.books)) throw Error();
-      setBooks(data.books);
+      if(!control.signal.aborted)setBooks(data.books);
     } catch (err) {
-      setBooksError(true);
+      if(!control.signal.aborted)setBooksError(true);
     } finally {
-      setBooksLoading(false);
+      if(!control.signal.aborted)setBooksLoading(false);
     }
   }
 
@@ -138,7 +149,7 @@ function MemberProfile({activeTab,section,targetId,showDemo,trialSeals,social}) 
       setSealMessage("");
       const res = await fetch("/api/add-book-by-seal", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { ...libraryHeaders(user.id,sessionId),"Content-Type": "application/json" },
         body: JSON.stringify({ seal_code: sealCode.trim(),target:target?workPaths[targetId].join("-"):undefined }),
       });
 

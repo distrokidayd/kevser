@@ -994,3 +994,7 @@ A552eb41 önizlemesi doğrulandı. Yayımlanmış Katkılar filtresi artık kapa
 ## 26 Aralık 2026 · Sistem mesajlarında oturum ayrımı
 
 00aebe00 önizlemesi doğrulandı. Çevrimdışı denetimde 16 bellek içi veritabanı senaryosu geçti. Sistem mesajlarında hesap veya oturum değişince liste ve bekleyen işlemler yeni görünüme taşınmıyor. Liste ve okundu istekleri oturumla eşleşmedikçe veritabanına gönderilmiyor. Değişiklik sonrası 439 test geçti. Gerçek oturum ve bildirim kullanılmadı. Ortak günlük değişmedi. Sıradaki kontrol, profil dil tercihlerinin ve kitaplık görünümünün hesap değişiminde ayrılması.
+
+## 26 Aralık 2026 · Kitaplık ve mühür oturumu
+
+6edf262b önizlemesi doğrulandı. Dil tercihleri zaten üye ve oturuma bağlı. Mühürlü kitap listesi artık yalnız Kitaplığım açılınca isteniyor. Aynı kullanıcı yeniden giriş yaptığında da profil görünümü sıfırlanıyor. Liste yenilenince eski istek iptal ediliyor. Listeleme ve mühür ekleme sırasında tarayıcıdaki üye ve oturum sunucuyla uyuşmazsa kayıt işleminden önce duruluyor. 440 test geçti. Gerçek hesap veya mühür kullanılmadı. Ortak günlük değişmedi. Sırada yayıncı başvuru durumu ve stüdyoya geçişte aynı oturum denetimi var.

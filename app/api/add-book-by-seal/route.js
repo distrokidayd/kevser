@@ -1,11 +1,13 @@
+import {profileReadMatches,profileReadFailure} from "../../lib/previewKey.mjs";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../lib/classicServer";
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 
 export async function POST(request) {
   if(previewSealsOnly(process.env))return Response.json({ok:false,error:"Önizlemede yalnızca örnek mühürlerle deneme yapabilirsiniz."},{status:403});
-  const {userId}=await auth();
+  const {userId,sessionId}=await auth();
   if(!userId)return Response.json({ok:false,error:"Mühür eklemek için giriş yapın."},{status:401});
+  if(!profileReadMatches({userId,sessionId},request.headers))return profileReadFailure(409);
   const body=await request.json().catch(()=>null);
   const code=typeof body?.seal_code==="string"?body.seal_code.trim():"";
   if(!code || code.length>512)return Response.json({ok:false,error:"Mühür kodunu kontrol edin."},{status:400});

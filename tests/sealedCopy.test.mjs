@@ -26,3 +26,15 @@ test("Mismatched or missing seals give no hint or edition, short codes stay hidd
   assert.equal(sealedCopy({...row,seal_code:"ABC"},{},"1497",{...seal,code:"ABC"},[edition]).sealHint,"••••");
   assert.equal(sealedCopy(row,{},"1497",null,[edition]).verified,false);
 });
+
+import {libraryHeaders} from "../app/lib/sealedCopy.mjs";
+import {profileReadMatches} from "../app/lib/previewKey.mjs";
+test("Kitaplık ve mühür yalnız aynı üyeyle açılan aynı oturumda eşleşir",()=>{
+ const headers=new Headers(libraryHeaders("member1","session1"));
+ const matches=(userId,sessionId)=>profileReadMatches({userId,sessionId},headers);
+ assert.equal(matches("member1","session1"),true);
+ assert.equal(matches("member2","session1"),false);
+ assert.equal(matches("member1","session2"),false);
+ assert.throws(()=>libraryHeaders("member1",null));
+ assert.throws(()=>libraryHeaders(null,"session1"));
+});

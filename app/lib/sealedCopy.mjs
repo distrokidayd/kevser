@@ -16,3 +16,8 @@ export function sealedCopy(row,book,workId,seal,editions){
     workId,editionId:edition?.id,language:edition?.language
   };
 }
+
+export function libraryHeaders(member,session){
+  if(!member||!session)throw Error("Oturum gerekli.");
+  return {"x-kevser-member":member,"x-kevser-session":session};
+}
