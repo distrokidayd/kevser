@@ -137,3 +137,46 @@ export async function mediaDownload(member,{edition,mediaTab,version}){
  const base=name.slice(0,-ext.length-1).replace(/[^\p{L}\p{N} _-]/gu,"_").trim().slice(0,100);
  return {blob,name:"Kevser-"+(base||"medya")+"."+ext};
 }
+
+export function watchProfileDrafts(win,readMedia,showMedia,readText,clearText,subscribe=watchMediaIndex){
+ const doc=win.document;
+ let suspended=false,closed=false,sequence=0;
+ function hide(){
+   suspended=true;
+   sequence++;
+   showMedia([]);
+   clearText();
+ }
+ async function media(){
+   if(closed||suspended||doc.hidden)return;
+   const id=++sequence;
+   let rows;
+   try{rows=await readMedia()}catch{rows=null}
+   if(id===sequence&&!closed&&!suspended&&!doc.hidden)showMedia(rows);
+ }
+ function text(){if(!closed&&!suspended&&!doc.hidden)readText()}
+ function resume(){
+   if(closed||doc.hidden)return;
+   suspended=false;
+   text();
+   media();
+ }
+ function visibility(){if(doc.hidden)hide();else resume()}
+ function restore(event){if(event.persisted)resume()}
+ const stop=subscribe(media);
+ win.addEventListener("storage",text);
+ win.addEventListener("focus",resume);
+ win.addEventListener("pageshow",restore);
+ win.addEventListener("pagehide",hide);
+ doc.addEventListener("visibilitychange",visibility);
+ visibility();
+ return ()=>{
+   closed=true;
+   stop();
+   win.removeEventListener("storage",text);
+   win.removeEventListener("focus",resume);
+   win.removeEventListener("pageshow",restore);
+   win.removeEventListener("pagehide",hide);
+   doc.removeEventListener("visibilitychange",visibility);
+ };
+}

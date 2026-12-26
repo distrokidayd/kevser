@@ -19,7 +19,7 @@ import {languageNames,workUrl,workPaths} from "../../lib/classicLabels";
 import catalog from "../../lib/klasikler.json";
 import {libraryDestinations,librarySearch,editionLabel} from "../../lib/librarySearch.mjs";
 import {draftIndex} from "../../lib/translationShelf.mjs";
-import {mediaIndex,watchMediaIndex,mediaDownload} from "../../lib/mediaSlot.mjs";
+import {mediaIndex,watchProfileDrafts,mediaDownload} from "../../lib/mediaSlot.mjs";
 import {writtenIndex,exportWrittenVersion} from "../../lib/writtenDrafts.mjs";
 import sampleCatalog from "../../lib/popularSamples.json";
 import {commentIndex,exportCommentVersion} from "../../lib/commentDrafts.mjs";
@@ -52,22 +52,6 @@ function MemberProfile({sessionId,activeTab,section,targetId,showDemo,trialSeals
   const filtered=!!(query.trim() || language);
   const [drafts,setDrafts]=useState([]);
   const [media,setMedia]=useState([]);
-  useEffect(()=>{
-    if(activeTab!=="books"||!user?.id)return;
-    let sequence=0;
-    async function refreshMedia(){
-      const current=++sequence;
-      try{
-        const rows=await mediaIndex(user.id,catalog,showDemo&&lang==="tr"?sampleCatalog:[]);
-        if(current===sequence)setMedia(rows);
-      }catch{if(current===sequence)setMedia(null)}
-    }
-    const unwatch=watchMediaIndex(refreshMedia);
-    refreshMedia();
-    window.addEventListener("focus",refreshMedia);
-    window.addEventListener("pageshow",refreshMedia);
-    return ()=>{sequence++;unwatch();window.removeEventListener("focus",refreshMedia);window.removeEventListener("pageshow",refreshMedia)};
-  },[activeTab,user?.id,lang,showDemo]);
   const [comments,setComments]=useState([]);
   useEffect(()=>{
     if(activeTab!=="books"||!user?.id)return;
@@ -78,10 +62,10 @@ function MemberProfile({sessionId,activeTab,section,targetId,showDemo,trialSeals
         ...writtenIndex(localStorage,user.id,catalog,showDemo&&lang==="tr"?sampleCatalog:[])
       ].sort((a,b)=>b.time-a.time))}catch{setComments(null)}
     }
-    reload();
-    window.addEventListener("storage",reload);
-    window.addEventListener("pageshow",reload);
-    return ()=>{window.removeEventListener("storage",reload);window.removeEventListener("pageshow",reload)};
+    return watchProfileDrafts(window,
+      ()=>mediaIndex(user.id,catalog,showDemo&&lang==="tr"?sampleCatalog:[]),
+      setMedia,reload,()=>{setDrafts([]);setComments([])});
+
   },[activeTab,user?.id,lang,showDemo]);
   const showPopular=showDemo&&lang==="tr"&&activeTab==="books"&&!target;
   const popular=usePopularLibrary(showPopular);

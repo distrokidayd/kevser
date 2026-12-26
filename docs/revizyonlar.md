@@ -1190,3 +1190,7 @@ d61928e5 önizlemesi doğrulandı. Profilde arama veya dil seçimi yapıldığı
 ## 26 Aralık 2026 · Mühürlü kitaplıkta oturum değişimi
 
 e2bd792f önizlemesi doğrulandı. Profil sekmesi gizlendiğinde mühürlü nüshalar arama sonuçlarından ve önerilerden çıkarılıyor. Dönüşte aynı sorgu ve dil seçimi korunarak nüshalar yeniden okunuyor. Hesap veya oturum değiştiğinde önceki sorgunun yanıtı kullanılmıyor. Bu denetim mühür ekleme isteği göndermiyor. 479 yerel test geçti. Ortak günlük değişmedi. Sırada profil sayfasındaki yerel medya taslaklarının sekme geçişleri var.
+
+## 26 Aralık 2026 · Profilde yerel taslakların gizlenmesi
+
+581dc067 önizlemesi doğrulandı. Profil sekmesi gizlenince yazı, çeviri ve medya taslakları arama görünümünden çıkarılıyor. Cihazdaki kayıtlar silinmiyor. Geri dönüldüğünde liste güncel hesap için tekrar okunuyor. Önceki hesapta başlamış medya sorgusunun sonradan gelen sonucu kullanılmıyor. 480 test ve altı Chrome denetimi geçti. Ortak günlük değişmedi. Sıradaki iş önizlemenin kalan gereksinimlerini kabul ölçütleriyle karşılaştırmak ve kullanıcı kararı gerektiren adımları ayırmak.
