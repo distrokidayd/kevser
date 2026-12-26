@@ -118,3 +118,13 @@ test("Yanıtlardan dönüşte 50. duyuru yeni paylaşımlar yüzünden kaybolmaz
  assert.equal(returningWindow({...back,cursors:["previous"]},latest),null);
  assert.equal(returningWindow(null,latest),null);
 });
+
+import {roomScope} from "../app/lib/roomHistory.mjs";
+test("Büyütme sohbeti korur, yeni oturum, hesap, kitap ve örnek görünüm taslakları ayırır",()=>{
+ const room={userId:"a",sessionId:"s1",bookSlug:"rubailer",sample:false};
+ const key=roomScope(room);
+ assert.equal(roomScope({...room,hidden:true}),key);
+ for(const change of [{userId:null},{userId:"b"},{sessionId:"s2"},{bookSlug:"devlet"},{sample:true}]){
+   assert.notEqual(roomScope({...room,...change}),key);
+ }
+});

@@ -68,7 +68,7 @@ function RoomContent({m,book}){
  </>;
 }
 
-export default function BookRoom({sample=false,bookSlug:book,title,author,userId,sessionId,relations}){
+export default function BookRoom({hidden=false,sample=false,bookSlug:book,title,author,userId,sessionId,relations}){
  const [visible,setVisible]=useState(false);
  const examples=useRef([]);
  const attempts=useRef(new WeakMap()),sending=useRef(false);
@@ -98,6 +98,9 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
    }
    warn("");edit({photo});
  }
+ useLayoutEffect(()=>{
+   if(hidden&&panel.current?.open)panel.current.close();
+ },[hidden]);
  const bookmark=useRef(null),origin=useRef(null),returning=useRef(null);
  const query=new URLSearchParams({book,kind,before:cursors.at(-1)||"",event:event?.id||""}).toString();
  useEffect(()=>{
@@ -211,7 +214,8 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
        }else warn(result.error||"Gönderilemedi.");
        return;
      }
-     panel.current.scrollTop=0;edit(null);setCursors([]);compose(false);refresh(n=>n+1);
+     if(panel.current)panel.current.scrollTop=0;
+     edit(null);setCursors([]);compose(false);refresh(n=>n+1);
    }catch{warn("Gönderim doğrulanamadı. Taslağınız burada duruyor. Tekrar göndermeden önce listeyi kontrol edin.")}
    finally{sending.current=false;lock(false)}
  }
@@ -242,10 +246,10 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
    return stop;
  },[open,current,kind,query]);
  return <>
-  <button type="button" className={s.bubble} onClick={()=>{toggle(true);panel.current.showModal()}} aria-label={title+" sohbetini aç"}>
+  {!hidden&&<button type="button" className={s.bubble} onClick={()=>{toggle(true);panel.current.showModal()}} aria-label={title+" sohbetini aç"}>
    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 17 2 22l6-2a10 9 0 1 0-4-3Z"/><path d="M7 11h2m2 0h2m2 0h2"/></svg>
    <span>{author}<br/>{title}</span>
-  </button>
+  </button>}
   <dialog ref={panel} className={s.panel} aria-label={title+" kitap grubu"} onClose={()=>{bookmark.current=null;generation.current++;toggle(false);setFeed(null);setVisible(false)}}>
    <header><div>{author} / {title}</div>
     {current?.held&&<button className={s.gold} type="button" disabled={busy} onClick={()=>{panel.current.scrollTop=0;refresh(n=>n+1)}}>↑ {kind==="event"?"Yeni duyurular":"Yeni mesajlar"}</button>}
@@ -254,10 +258,10 @@ export default function BookRoom({sample=false,bookSlug:book,title,author,userId
    {sample&&<p>Örnek sohbet · Mesajlar yalnızca size görünür ve sayfa yenilenince silinir.{userId?" Örnek profil puanı 0.":""}</p>}
    {event&&<>
      <button disabled={busy} onClick={()=>go("event")}>← Duyurulara dön</button>
-     <details key={event.id}>
+     {current&&<details key={event.id}>
        <summary style={{cursor:"pointer",paddingBlock:10,color:"#ffdc93"}}>Duyuruyu göster · {event.title}</summary>
        <article><RoomContent m={event} book={book}/></article>
-     </details>
+     </details>}
    </>}
    {error&&<p role="alert">{error} {!current&&<button type="button" onClick={()=>refresh(n=>n+1)}>Yeniden dene</button>}</p>}
    {current?.signed&&kind==="event"&&(writing||showScore)&&<div aria-live="polite">

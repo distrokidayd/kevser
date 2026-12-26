@@ -15,6 +15,7 @@ import ReaderPeople from "./ReaderPeople";
 import {copyToWritten,passageToWritten} from "../lib/legacyWritten.mjs";
 import ContributionDesk from "./ContributionDesk";
 import RemoveReaderItem from "./RemoveReaderItem";
+import {roomScope} from "../lib/roomHistory.mjs";
 import BookRoom from "./BookRoom";
 import DiscussionReply from "./DiscussionReply";
 import BookSections from "./BookSections";
@@ -435,7 +436,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
   if(!showTranslations&&loadedScope!==viewScope)return <p role="status">Okur alanı yenileniyor…</p>;
   return (
     <main style={styles.page}>
-      {!isFullscreen&&isLoaded&&<BookRoom sample={!!sample} key={JSON.stringify([userId,sessionId,bookSlug,!!sample])} {...{bookSlug,title,author,userId,sessionId,relations}}/>}
+      {isLoaded&&<BookRoom hidden={isFullscreen} sample={!!sample} key={roomScope({userId,sessionId,bookSlug,sample})} {...{bookSlug,title,author,userId,sessionId,relations}}/>}
       <section style={styles.container}>
         {!isFullscreen && (
           <>

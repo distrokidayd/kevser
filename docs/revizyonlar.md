@@ -1002,3 +1002,7 @@ A552eb41 önizlemesi doğrulandı. Yayımlanmış Katkılar filtresi artık kapa
 ## 26 Aralık 2026 · Yayıncı oturumu
 
 3a892467 önizlemesi doğrulandı. Başvuru durumu ve sesli başvuru gönderimi açık hesap ve oturumla eşleşiyor. Stüdyo, aynı hesap yeni oturum açtığında eski yetkilendirmeyle çalışma masasını göstermiyor. Tekrar açıldığında aynı üyenin yerel çalışma planı korunuyor. Ortak deneme ekranı başvuru durumu istemiyor. 440 test ve bellek içi başvuru ile yayıncı değerlendirme senaryoları geçti. Gerçek başvuru yapılmadı. Ortak günlük değişmedi. Sırada kitap sohbeti ve etkinliklerde oturum geçişini ve taslakların ayrımını doğrulamak var.
+
+## 26 Aralık 2026 · Kitap sohbetinin taslakları
+
+E8a03665 önizlemesi doğrulandı. Yorum veya tartışma alanını büyütüp küçültmek sohbet, etkinlik görseli ve yanıt taslaklarını artık silmiyor. Taslaklar yalnız açık sayfanın belleğinde kalıyor. Hesap, oturum, kitap veya örnek görünüm değişince ayrılıyor. Duyuru içeriği güncel oturum doğrulanana kadar gizli, listeye dönüş açık. 441 test geçti. Son görünüm değişikliğinden sonra 23 oda testi yeniden geçti. Ortak günlük değişmedi. Sırada katkı yazarken Çeviriler sekmesine geçişte kaydedilmemiş metin ve dosyaların durumunu incelemek var.

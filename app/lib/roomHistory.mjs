@@ -1,3 +1,8 @@
+// Changing the panel size must not reset unsent messages, answers or photos.
+export function roomScope({userId,sessionId,bookSlug,sample}){
+ return JSON.stringify([userId,sessionId,bookSlug,!!sample]);
+}
+
 export function eventPosition(panel,button,cursors,first){
  return {id:button.dataset.event,first,cursors:[...cursors],top:panel.scrollTop,
    offset:button.getBoundingClientRect().top-panel.getBoundingClientRect().top};
