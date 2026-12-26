@@ -19,12 +19,24 @@ export function editionShelf(round,published){
  return {archive,current:round?.edition>latest?round.edition:latest+1,progress};
 }
 
+// Do not present a missing or inconsistent count as an open selection.
+export function selectionCounter(data){
+ const count=n=>Number.isSafeInteger(n)&&n>=0;
+ if(!data||!count(data.edition)||data.edition<2||!count(data.threshold)||!data.threshold||
+    !count(data.waiting)||!count(data.minimumMain)||!count(data.minimumOverall)||
+    data.remaining!==Math.max(0,data.threshold-data.waiting)||
+    data.places!==Math.ceil(data.threshold/2))return false;
+ if(data.archive!=null&&(!Array.isArray(data.archive)||data.archive.some(issue=>
+   !count(issue?.edition)||issue.edition<2||issue.edition>=data.edition)))return false;
+ return data;
+}
+
 export async function readSelectionProgress(bookSlug,signal,receive,request=fetch){
   try{
     const response=await request("/api/book-selection?book="+encodeURIComponent(bookSlug),{signal,cache:"no-store"});
     if(!response.ok)throw Error();
     const data=await response.json();
-    if(!signal.aborted)receive(data);
+    if(!signal.aborted)receive(selectionCounter(data));
   }catch{
     if(!signal.aborted)receive(false);
   }

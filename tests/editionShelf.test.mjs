@@ -26,7 +26,7 @@ test("Katkı sayısı sabitken yeni nitelikli puan okunur, geciken eski yanıt y
  let finish;
  const delayed=readSelectionProgress("platon-devlet",first.signal,receive,()=>new Promise(resolve=>{finish=resolve}));
  first.abort();
- const response=waiting=>({ok:true,json:async()=>({edition:2,waiting,threshold:40,remaining:40-waiting,total:90})});
+ const response=waiting=>({ok:true,json:async()=>exampleSelection(waiting)});
  let options;
  await readSelectionProgress("platon-devlet",next.signal,receive,async(url,init)=>{options=init;return response(40)});
  finish(response(39));await delayed;
@@ -77,4 +77,27 @@ test("Baskı filtresi tüm yayımlanmış kapakları korur ve yalnız seçili di
  assert.deepEqual(publicationChoices(round,fa),[{number:3,count:2},{number:2,count:0}]);
  assert.deepEqual(publicationChoices(null,tr),[{number:2,count:1}]);
  assert.deepEqual(round.archive,[{edition:2},{edition:3}]);
+});
+
+import {selectionCounter} from "../app/lib/editionShelf.mjs";
+test("Seçim sayacı toplam katkıdan bağımsızdır ve yalnız tutarlı tur bilgisi gösterir",()=>{
+ const round=exampleSelection(39);
+ for(const patch of [{waiting:90},{remaining:0},{places:45},{minimumMain:null},{minimumOverall:-1},
+    {threshold:0},{waiting:"39"},{archive:[{edition:2}]},{archive:{}}])
+   assert.equal(selectionCounter({...round,...patch}),false);
+ assert.equal(selectionCounter(round).remaining,1);
+ assert.equal(selectionCounter(exampleSelection(41)).places,20);
+ const next={edition:4,threshold:75,waiting:80,places:38,remaining:0,
+   minimumMain:0,minimumOverall:500,archive:[{edition:3}]};
+ assert.deepEqual(selectionCounter(next),next);
+ assert.equal(selectionCounter({...next,places:37}),false);
+});
+test("Eksik sayaç cevabında arşiv korunur, eşik aşılmış gibi gösterilmez",async()=>{
+ const prev={edition:3,bookSlug:"x",archive:[{edition:2}]};
+ let state;
+ await readSelectionProgress("x",new AbortController().signal,result=>{state=refreshSelection(prev,"x",result)},
+   async()=>({ok:true,json:async()=>({edition:3,waiting:60})}));
+ assert.equal(state.refreshState,"failed");
+ assert.equal(editionShelf(state,[]).progress,null);
+ assert.deepEqual(state.archive,prev.archive);
 });

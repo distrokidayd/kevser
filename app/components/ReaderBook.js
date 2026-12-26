@@ -243,7 +243,7 @@ export default function ReaderBook({refreshSelection,editionKey,discussionLink=(
           <label>Nitelikli katkı sayısı · {qualified}
             <input style={{display:"block",width:"100%",accentColor:"#155d53"}} type="range" min="0" max="90" value={qualified} onChange={e=>changeQualified(Number(e.target.value))}/>
           </label>
-          <p aria-live="polite">{progress.remaining?progress.remaining+" nitelikli katkı daha gerekiyor.":"Eşiğe ulaşıldı. Asıl puanı en yüksek 20 katkı değerlendirmeye girer."}</p>
+          <p aria-live="polite">{progress.remaining?progress.remaining+" nitelikli katkı daha gerekiyor.":"Eşiğe ulaşıldı. Nitelikli katkılar arasından asıl puanı en yüksek 20 katkı değerlendirmeye girer."}</p>
           <button type="button" onClick={()=>changeQualified(39)}>39 katkıya dön</button>
         </section>}
         <p>Kitabını mühürle ekleyen üyeler günde üç özgün katkı sunabilir. Her 24 saatte 100 olumlu ve 100 olumsuz puan yenilenir. Kitabın mührüne sahip okurun asıl katkıya verdiği oy dört kat ağırlık taşır. Yanıt oyları bir kat sayılır.</p>
@@ -251,8 +251,8 @@ export default function ReaderBook({refreshSelection,editionKey,discussionLink=(
           {!progress&&<p>Güncel seçim bilgileri doğrulanamadı.</p>}
           <button type="button" onClick={refreshSelection}>Seçim bilgilerini yenile</button>
         </>}</div>}
-        {progress?.minimumMain!=null&&<p>En az {progress.minimumMain} asıl puan veya {progress.minimumOverall} genel puan alan katkılar sayılır. Sıralamada yalnızca asıl puan kullanılır.</p>}
-        {!sample&&progress&&<p>Kitap genelinde {progress.waiting} / {progress.threshold} {selection?.minimumMain!=null?"nitelikli katkı":"katkı"} toplandı. {progress.remaining?"Seçim için "+progress.remaining+(selection?.minimumMain!=null?" nitelikli katkı daha gerekiyor.":" katkı daha gerekiyor."):"Seçim eşiğine ulaşıldı."} Asıl puan sırasındaki ilk {progress.places} katkı değerlendirmeye alınacak.</p>}
+        {progress?.minimumMain!=null&&<p>En az {progress.minimumMain} asıl puan veya {progress.minimumOverall} genel puan alan katkılar sayılır. Bir katkı iki koşulu da sağlasa bile bir kez sayılır. Nitelikli katkılar yalnızca asıl puana göre sıralanır. Puanlar eşitse daha yeni katkı öne geçer.</p>}
+        {!sample&&progress&&<p>Kitap genelinde {progress.waiting} / {progress.threshold} {selection?.minimumMain!=null?"nitelikli katkı":"katkı"} toplandı. {progress.remaining?"Seçim için "+progress.remaining+(selection?.minimumMain!=null?" nitelikli katkı daha gerekiyor.":" katkı daha gerekiyor."):"Seçim eşiğine ulaşıldı."} Nitelikli katkılar arasından asıl puanı en yüksek {progress.places} katkı değerlendirmeye alınacak.</p>}
         <p>Değerlendirilecek katkı sayısı, baskı eşiğinin yarısıdır. Eşik tek sayıysa sonuç yukarı yuvarlanır. Örneğin eşik 40 iken 41 nitelikli katkı da olsa ilk 20 değerlendirilir. Baskı yayımlandığında kapağına dokunarak seçilen katkıları görebilirsiniz.</p></>}
       {view?.list&&(view.list.length?<div className={s.gallery}>{view.list.map(card)}</div>:<p>Bu baskıda seçtiğiniz dilde görüntülenebilen katkı yok.</p>)}
       {row&&<><div className={s.line}>{scores(row)}<h2>{info(row).heading}</h2><button onClick={()=>open({details:row,parent:view})}>Yazar ve Ayrıntılar</button></div>
