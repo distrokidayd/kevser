@@ -1,5 +1,4 @@
 import {matchesReader} from "../../lib/readerReplies.mjs";
-import {sameReviewMember} from "../../lib/reportReview.mjs";
 import {classicDb} from "../../lib/classicServer";
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 import {readerMedia,reportMedia} from "../../lib/readerMedia.mjs";
@@ -33,10 +32,10 @@ export async function GET(req){
     return new Response(null,{status:404,headers});
   try{
     const query=new URL(req.url).searchParams;
-    const reviewer=query.has("report")?(await auth()).userId:null;
-    if(query.has("report")&&!sameReviewMember(req,reviewer))return new Response(null,{status:404,headers});
+    const session=query.has("report")?await auth():null;
+    if(query.has("report")&&(!session?.userId||!matchesReader(req.headers,session)))return new Response(null,{status:404,headers});
     const file=query.has("report")
-      ?await reportMedia(classicDb(),query.get("report"),reviewer,process.env)
+      ?await reportMedia(classicDb(),query.get("report"),session.userId,process.env)
       :await readerMedia(classicDb(),query.get("book"),query.get("id"),query.get("edition"));
     return file?Response.json(file,{headers}):new Response(null,{status:404,headers});
   }catch{

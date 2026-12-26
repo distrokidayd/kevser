@@ -164,3 +164,24 @@ for(const route of ["report-content","create-appeal","get-reports","vote-report"
    assert.equal(reads,0);
  });
 }
+
+test("Şikâyet medyası yalnız güncel oturumda incelenir, kitap medyası ayrı kalır",async()=>{
+ const src=readFileSync(new URL("../app/api/contribution-media/route.js",import.meta.url),"utf8")
+   .replace(/^import .*$/gm,"").replaceAll("export async function","async function");
+ let active={userId:"test",sessionId:"current"},calls=0;
+ const get=Function("auth","previewSealsOnly","matchesReader","classicDb","reportMedia","readerMedia","process",src+"\nreturn GET")(
+   async()=>active,()=>false,matchesReader,()=>{calls++;return {}},
+   async(_,report,member)=>({report,member}),async()=>({public:true}),{env:{VERCEL_ENV:"preview"}});
+ const request=(headers={},query="report=demo")=>get(new Request("https://example.invalid/?"+query,{headers}));
+ for(const headers of [{},{"x-kevser-member":"test"},readerHeaders("test","old"),readerHeaders("other","current")]){
+   const res=await request(headers);
+   assert.equal(res.status,404);
+   assert.equal(res.headers.get("cache-control"),"private, no-store");
+ }
+ assert.equal(calls,0);
+ assert.deepEqual(await (await request(readerHeaders("test","current"))).json(),{report:"demo",member:"test"});
+ active={};
+ assert.equal((await request()).status,404);
+ assert.equal(calls,1);
+ assert.deepEqual(await (await request({},"book=demo&id=item")).json(),{public:true});
+});

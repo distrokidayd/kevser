@@ -78,7 +78,7 @@ function MemberReview({userId,sessionId,expanded,appealsOnly,publisherView}){
         <blockquote dir="auto" style={{whiteSpace:"pre-wrap"}}>{r.text||"İçeriğe ulaşılamadı."}</blockquote>
         {visible&&r.mediaType&&<div>
           <strong>{{video:"Şikâyete konu video",audio:"Şikâyete konu ses kaydı",image:"Şikâyete konu görsel"}[r.mediaType]}</strong>
-          <ReaderMedia reviewer={userId} reportId={r.id} entry={{id:r.content_id,type:r.mediaType}}/>
+          <ReaderMedia reviewer={userId} reviewSession={sessionId} reportId={r.id} entry={{id:r.content_id,type:r.mediaType}}/>
         </div>}
         <p><strong>Şikâyet gerekçesi</strong> · {r.reason||"Belirtilmemiş"}</p>
         {r.voted&&<p>Oyunuz kaydedildi.</p>}

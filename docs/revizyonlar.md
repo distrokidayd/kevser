@@ -1254,3 +1254,7 @@ f1147bc0 önizlemesi doğrulandı. Öneri formu hesap veya oturum değişince se
 ## 26 Aralık 2026 · Şikâyet ve itiraz oturumları
 
 6a7304e0 korumalı önizlemesi doğrulandı. Şikâyet ve itiraz gönderimi, inceleme listesi, yayıncı oyu ve yöneticinin itiraz kararı artık hem hesap hem oturum eşleşmesi gerektiriyor. Aynı üye tekrar giriş yaptığında eski inceleme formu ve seçili karar taşınmıyor. Beş işlemde eski oturum ve eksik başlık örnekleri reddedildi. 499 birim testi ve iki çevrimdışı yayıncı denemesi geçti. Ortak günlük değişmedi. Sırada inceleme ekranındaki görsel, ses ve video erişimi için aynı oturum kontrolü var.
+
+## 26 Aralık 2026 · Şikâyet medyası
+
+1cd84e79 korumalı önizlemesi doğrulandı. İnceleme ekranındaki görsel, ses ve video istekleri hesap ve oturum birlikte doğrulanmadan dosya sorgusuna geçmiyor. Üyelikten çıkıldığında inceleme bağlantısı kullanılamıyor. Kitapta görünür medya için ayrı okuma yolu korunuyor. 500 birim testi geçti. Gerçek dosya veya hesap kullanılmadı. Ortak günlük değişmedi. Sırada yayıncı başvurularını, kabul kayıtlarını ve sözleşme düzenleyicisini oturum değişiminde denetlemek var.
