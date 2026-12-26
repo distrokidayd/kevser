@@ -111,6 +111,17 @@ export function activeDiscussions(threads,comments){
   return threads.filter(thread=>visible.has(thread.contribution_id));
 }
 
+// Store navigation references only. Resolve content and scores against the current feed.
+export function readerSnapshot(view){
+  if(!view)return null;
+  const result={};
+  for(const key of ["title","guide","missing","offset"])if(view[key]!==undefined)result[key]=view[key];
+  for(const key of ["answer","row","details"])if(view[key])result[key]={id:view[key].id};
+  if(view.list)result.list=view.list.map(({id,edition})=>({id,edition}));
+  if(view.parent)result.parent=readerSnapshot(view.parent);
+  return result;
+}
+
 // A dialog can outlive the contribution it was opened from.
 export function currentReaderView(snapshot,rows,published=[]){
   if(!snapshot)return null;

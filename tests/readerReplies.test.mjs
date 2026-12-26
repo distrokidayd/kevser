@@ -124,3 +124,26 @@ for(const route of ["contribution-media","reply-media","book-translations","crea
    }
  });
 }
+
+import {readerSnapshot,visibleThread,groupSeries} from "../app/lib/readerReplies.mjs";
+test("Arşiv penceresi eski yanıtı saklamaz, silinen ve askıdaki diziler güncel kayıtla çözülür",()=>{
+ const row={id:"a",status:"active",edition:2,content:"eski katkı",score:280};
+ const root={id:"r",user_id:"eski yazar",content:"eski yanıt",score:10,status:"active"};
+ const child={id:"c",root_reply_id:"r",content:"devam",score:2,status:"active"};
+ const card={row,parent:{title:"2. baskı",list:[row]}};
+ const snapshot=readerSnapshot({title:"Yanıt",answer:{...root,series:[child]},parent:card});
+ assert.doesNotMatch(JSON.stringify(snapshot),/eski|devam|score/);
+ assert.doesNotMatch(JSON.stringify(readerSnapshot({details:row,parent:card})),/eski/);
+ const current=currentReaderView(snapshot,[],[{...row,content:"güncel"}]);
+ assert.equal(current.parent.parent.list[0].content,"güncel");
+ function resolve(status){
+   const thread=visibleThread({contribution_id:"a",started_by:root.user_id,discussion_replies:[{...root,status},child]},null);
+   return groupSeries(rankedReplies([thread],current.parent.row.id)).find(r=>r.id===current.answer.id);
+ }
+ assert.equal(resolve("active").overall,12);
+ assert.equal(resolve("suspended"),undefined);
+ const removed=resolve("withdrawn");
+ assert.equal(removed.overall,2);
+ assert.doesNotMatch(JSON.stringify(removed),/eski/);
+ assert.equal(currentReaderView(snapshot,[],[]).missing,true);
+});

@@ -1208,3 +1208,7 @@ fe3adce6 önizlemesi doğrulandı. “İki ayrı gök” şerhinin altına, çev
 ## 26 Aralık 2026 · Bağımsız devam iletisi
 
 8cf8393f önizlemesi doğrulandı. Örnek baskı incelemesinde yalnız devam iletisi seçildiğinde sunucu ilk yanıtın metnini ve yazarını sayfaya göndermiyor. Tam dizi farklı bir örnek olarak ayrı sekmede açılıyor. 483 test geçti. Studio izin ve onay kimliklerinin yenilenmesini, eski planın başlatılmamasını ve yeniden denemede iş sayısının sabit kalmasını doğruladı. Yanıt bekleyen soru yok. Sıradaki denetim örnek baskı ile seçim arşivinde kaldırılan ve askıya alınan yanıtların görünürlüğü.
+
+## 26 Aralık 2026 · Arşivde güncel yanıt görünürlüğü
+
+a75329f4 önizlemesi doğrulandı. Okur penceresinin gezinme geçmişi artık eski katkı ve yanıt metinleri yerine kayıt kimliklerini saklıyor. Güncel listede askıya alınan kök yanıt görünmüyor. Geri çekilen yanıtın adı ve metni gösterilmiyor, görünür devamların puanı korunuyor. Yapay örneklerde de askı ve geri çekme kontrolleri geçti. 484 test geçti. Ortak günlük değişmedi. Sırada arşivdeki baskı bağlantılarının aynı eserin farklı dil ve baskılarına dönüşünü kontrol etmek var.

@@ -5,7 +5,7 @@ import {editionShelf,exampleSelection} from "../lib/editionShelf.mjs";
 import {findContribution} from "../lib/readerLinks.mjs";
 import {useState,useRef,useEffect} from "react";
 import {sectionLabel} from "../lib/writtenDrafts.mjs";
-import {rankedReplies,groupSeries,currentReaderView} from "../lib/readerReplies.mjs";
+import {rankedReplies,groupSeries,currentReaderView,readerSnapshot} from "../lib/readerReplies.mjs";
 import {linkedSummary,scoreSummary,replyPoints,scoreExplanation} from "../lib/scoreSummary.mjs";
 import VoteHistory from "./VoteHistory";
 import ReaderMedia from "./ReaderMedia";
@@ -77,7 +77,7 @@ export default function ReaderBook({refreshSelection,editionKey,discussionLink=(
   function turn(dir){move(previous=>shiftCards(currentWindow(previous,total,current),dir))}
   function open(state){
     dialog.current.parentElement.querySelectorAll("audio,video").forEach(player=>player.pause());
-    setView(state);if(!dialog.current.open)dialog.current.showModal();dialog.current.scrollTop=0}
+    setView(sample?state:readerSnapshot(state));if(!dialog.current.open)dialog.current.showModal();dialog.current.scrollTop=0}
   function close(){dialog.current.close();setView(null)}
   const restored=useRef("");
   useEffect(()=>{
