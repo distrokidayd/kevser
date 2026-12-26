@@ -6,7 +6,7 @@ import {blank,readShelf,saveVersion,draftFile,importDraft,draftOperations} from 
 import {SignInButton,useAuth} from "@clerk/nextjs";
 import styles from "../[lang]/books/katalog.module.css";
 
-import {translationGroups,readTranslations} from "../lib/translationGroups.mjs";
+import {translationGroups,readTranslations,compareTranslations,comparisonPage} from "../lib/translationGroups.mjs";
 import SealReturn from "./SealReturn";
 
 export default function BookTranslationDraft(props){
@@ -15,6 +15,8 @@ export default function BookTranslationDraft(props){
 
 function TranslationEditor({storageKey,title,edition,sealUrl,bookSlug,trial=false}){
   const [compare,setCompare]=useState(false);
+  const [anchor,setAnchor]=useState(null);
+  const heading=useRef(null);
   const [filter,setFilter]=useState("");
   const {isLoaded,isSignedIn,userId,sessionId}=useAuth();
   const member=userId||null;
@@ -71,7 +73,7 @@ function TranslationEditor({storageKey,title,edition,sealUrl,bookSlug,trial=fals
     const fromGuest=initialized.current?.key===storageKey&&initialized.current.member===null&&member;
     initialized.current={key:storageKey,member};
     setOwner(member);
-    setCompare(false);setFilter("");
+    setCompare(false);setFilter("");setAnchor(null);
     let rows=[];
     try{rows=readShelf(localStorage,storageKey,member)}catch{}
     setVersions(rows);
@@ -153,17 +155,31 @@ function TranslationEditor({storageKey,title,edition,sealUrl,bookSlug,trial=fals
   const groups=translationGroups(edition,Array.isArray(items)?items:[],own&&compare?versions:[]);
   const languages=[...new Set(groups.flatMap(g=>g.rows.map(r=>r.language.trim())))];
   const active=languages.includes(filter)?filter:"";
+  const matches=active?compareTranslations(groups,active,""):groups;
+  const part=comparisonPage(matches,anchor);
+  function move(id){
+    setAnchor(id);
+    heading.current?.focus({preventScroll:true});
+    heading.current?.scrollIntoView({block:"start"});
+  }
+  const pages=part.pages>1&&<nav aria-label="Çeviri sayfaları" style={{display:"flex",alignItems:"center",gap:12,flexWrap:"wrap",marginBlock:16}}>
+    <button type="button" disabled={!part.previous} onClick={()=>move(part.previous)}>← Önceki</button>
+    <span aria-live="polite">{part.page+1} / {part.pages} · {matches.length} kaynak metin</span>
+    <button type="button" disabled={!part.next} onClick={()=>move(part.next)}>Sonraki →</button>
+  </nav>;
   return <section className={styles.paper} aria-labelledby="translation-title">
-    <h2 id="translation-title">{title} · Çeviriler</h2>
+    <h2 ref={heading} tabIndex={-1} style={{scrollMarginTop:120}} id="translation-title">{title} · Çeviriler</h2>
     {items===false && <button onClick={()=>setRevision(n=>n+1)}>Çevirileri yeniden yükle</button>}
-    {own && versions.length>0 && <label><input type="checkbox" checked={compare} onChange={e=>{setCompare(e.target.checked);setFilter("")}}/> Kayıtlı taslaklarımı karşılaştırmaya kat</label>}
+    {own && versions.length>0 && <label><input type="checkbox" checked={compare} onChange={e=>{setCompare(e.target.checked);setFilter("");setAnchor(null)}}/> Kayıtlı taslaklarımı karşılaştırmaya kat</label>}
     {own && compare && <p>Yalnızca bu cihazda görebileceğiniz, tüm alanları dolu taslaklar eklenir. Aynı bölüm ve kaynak metne ait çeviriler yan yana gösterilir.</p>}
-    {languages.length>1 && <label>Çeviri dili <select value={active} onChange={e=>setFilter(e.target.value)}>
+    {languages.length>1 && <label>Çeviri dili <select value={active} onChange={e=>{setFilter(e.target.value);setAnchor(null)}}>
       <option value="">Tüm diller</option>{languages.map(l=><option key={l}>{l}</option>)}
     </select></label>}
     {items?.length===0 && <p>Bu baskıda henüz yayımlanmış çeviri önerisi yok.</p>}
-    {groups.map(group=>{
-      const rows=group.rows.filter(item=>!active||item.language.trim()===active);
+    {items===null&&<p role="status">Çeviri önerileri yükleniyor…</p>}
+    {pages}
+    {part.rows.map(group=>{
+      const rows=group.rows;
       return rows.length>0 && <article key={group.key} style={{overflowWrap:"anywhere",marginBlock:"1.5rem"}}>
         <h3 dir="auto">{group.section}</h3>
         <details open={rows.length>1}><summary>Kaynak metin</summary><p dir="auto" style={{whiteSpace:"pre-wrap"}}>{group.source}</p></details>
@@ -175,6 +191,7 @@ function TranslationEditor({storageKey,title,edition,sealUrl,bookSlug,trial=fals
         </div>
       </article>;
     })}
+    {pages}
     <h3 id="ceviri-yaz" style={{scrollMarginTop:120}}>Çeviri öner</h3>
     {own && <>
     {incoming&&<aside style={{background:"#f6f0dd",padding:18,borderRadius:12,overflowWrap:"anywhere"}}>

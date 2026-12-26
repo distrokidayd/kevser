@@ -99,3 +99,16 @@ test("Yarım kalan veya tekrar eden sayfa tam sonuç gibi gösterilmez",async()=
    assert.equal(count,2);
  }
 });
+
+test("Okur sayfasında dil süzgeci sayfalamadan önce uygulanır ve aynı kaynak bölünmez",()=>{
+ const rows=Array.from({length:14},(_,i)=>({...base,id:"id"+i,section:String(i),language:i%2?"Türkçe":"English"}));
+ const local=[{id:"mine",draft:{...base,section:"1"}}];
+ const groups=translationGroups(edition,[...rows,{...base,id:"other",edition:"246-fa"}],local);
+ const matches=compareTranslations(groups,"Türkçe","");
+ const first=comparisonPage(matches,null),last=comparisonPage(matches,first.next);
+ assert.equal(first.pages,2);
+ assert.deepEqual(first.rows[0].rows.map(r=>r.id),["mine","id1"]);
+ assert.deepEqual(last.rows.map(g=>g.section),["13"]);
+ assert.equal(comparisonPage(matches,last.previous).page,0);
+ assert.deepEqual(comparisonPage(translationGroups(edition,rows),first.next).rows.at(-1).rows.map(r=>r.id),["id13"]);
+});

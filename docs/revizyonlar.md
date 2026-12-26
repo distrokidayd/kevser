@@ -1146,3 +1146,7 @@ aa320bbc önizlemesi doğrulandı. Yerel EPUB taslağı açılamadığında stü
 ## 26 Aralık 2026 · K06 karar kimlikleri
 
 4f3050cc önizlemesi doğrulandı. Okura açık çeviri önerileri yalnız etkin, yerel olmayan ve seçilen baskıya ait metinlerden oluşuyor. Stüdyo oturumu değiştiğinde kişisel çalışma alanı kapanıyor. K06 çevrimdışı denemesinde yeniden izin verildiğinde hem izin hem ona bağlı plan onayı yeni kimlik alıyor. Yalnız onay yenilenirse izin kimliği korunuyor. Aynı kararın tekrar kontrolü kimlikleri değiştirmiyor. Kaynak sürümü içerik değişikliğine ayrıldı. 469 test geçti. Sırada okur çevirilerinin farklı baskılar arasında sayfalama denetimi var.
+
+## 26 Aralık 2026 · Okurun çeviri karşılaştırması
+
+3c5ffd54 önizlemesi doğrulandı. Okur sayfasında çeviri önerileri altışar kaynak metin halinde gösteriliyor. Dil seçimi sayfalamadan önce uygulanıyor. Aynı kaynağın önerileri ve karşılaştırmaya katılan kişisel taslakları ayrılmıyor. Üstte ve altta gezinme var. Dil, hesap ya da taslak tercihi değişince ilk sayfaya dönülüyor. Bu değişiklik ekrana çizilen metin sayısını azaltıyor. Veriler yine tüm sayfalar alınarak gruplanıyor. 470 test geçti. Ortak günlük değişmedi. Sırada kitap sayfasında taslaktan çeviri karşılaştırmasına geçişin denetimi var.
