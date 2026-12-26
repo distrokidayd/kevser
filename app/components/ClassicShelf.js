@@ -48,7 +48,7 @@ export function ClassicLibrary({lang,library,filtered}){
  return <section>
  {library.trial&&<p role="status">{library.storageError?"Deneme seçimlerine erişilemedi.":"Deneme seçimleri yalnızca bu sekmede tutulur. Hesabınız ve ödeme durumunuz değişmez."}</p>}
  {!shelves.length&&<p>{filtered?"Aramanıza uygun klasik bulunamadı.":"Henüz klasik eser eklemediniz."}</p>}
- {shelves.map(({trial,groups,total})=><section key={String(trial)} style={{background:trial?"#fcf6e9":"#f2faf7",border:"1px solid "+(trial?"#ded0b2":"#c4ded4"),borderRadius:16,padding:20,marginBlock:16,color:"#153e3b"}}>
+ {shelves.map(({trial,groups,total})=><section key={String(trial)} id={trial?"deneme-klasikleri":"hesap-klasikleri"} tabIndex={-1} style={{scrollMarginTop:135,background:trial?"#fcf6e9":"#f2faf7",border:"1px solid "+(trial?"#ded0b2":"#c4ded4"),borderRadius:16,padding:20,marginBlock:16,color:"#153e3b"}}>
  <h2 style={{marginTop:0}}>{trial?"Klasikler · Deneme rafı":"Klasikler · Hesabım"}</h2>
  {Object.entries({owned:"Kitaplığım",pending:"Satın alınmayı bekleyenler",free:"Artık ücretsiz",unknown:"Baskı bilgisi bekleniyor"}).map(([status,label])=>{
  const rows=groups[status];

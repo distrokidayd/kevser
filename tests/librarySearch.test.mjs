@@ -68,3 +68,14 @@ test("Raf, mühür ve taslakta aranabilen ortak baskı etiketi",()=>{
   for(const row of [{seal_code:"secret"},{edition:"popular-demo-tr"},{editionId:"246-fa?a"}])
     assert.equal(editionLabel(row),"");
 });
+
+import {libraryDestinations} from "../app/lib/librarySearch.mjs";
+test("Profil araması deneme rafını ve mühürlü nüshayı ayrı sayar, bağlantıya mühür kodu girmez",()=>{
+ const results=librarySearch([...items,{...items[1],trial:true}],copies,catalog,{},"Devlet","grc");
+ const links=libraryDestinations(results);
+ assert.deepEqual(links.map(([id,,count])=>[id,count]),[["hesap-klasikleri",1],["deneme-klasikleri",1],["muhurlu-nushalar",1]]);
+ assert.ok(!JSON.stringify(links).includes("private-code"));
+ assert.deepEqual(libraryDestinations(results,{shelfReady:false}),links.slice(2));
+ assert.deepEqual(libraryDestinations(results,{booksReady:false}),links.slice(0,2));
+ assert.deepEqual(libraryDestinations(search("bulunmayan")),[]);
+});

@@ -17,7 +17,7 @@ import MemberInbox from "../../components/MemberInbox";
 import {pinEdition,editionSection} from "../../lib/editionReturn.mjs";
 import {languageNames,workUrl,workPaths} from "../../lib/classicLabels";
 import catalog from "../../lib/klasikler.json";
-import {librarySearch,editionLabel} from "../../lib/librarySearch.mjs";
+import {libraryDestinations,librarySearch,editionLabel} from "../../lib/librarySearch.mjs";
 import {draftIndex} from "../../lib/translationShelf.mjs";
 import {mediaIndex,watchMediaIndex,mediaDownload} from "../../lib/mediaSlot.mjs";
 import {writtenIndex,exportWrittenVersion} from "../../lib/writtenDrafts.mjs";
@@ -89,6 +89,7 @@ function MemberProfile({sessionId,activeTab,section,targetId,showDemo,trialSeals
   function clearFilters(){setQuery("");setLanguage("");}
   const [booksLoading, setBooksLoading] = useState(true);
   const [booksError, setBooksError] = useState(false);
+  const destinations=filtered?libraryDestinations(results,{shelfReady:!library.loading&&!library.error,booksReady:!booksLoading&&!booksError}).filter(([id])=>showPopular||id!=="populer-raf"):[];
   const [sealCode, setSealCode] = useState("");
   const [sealMessage, setSealMessage] = useState("");
   const [claiming,setClaiming]=useState(false);
@@ -256,9 +257,13 @@ function MemberProfile({sessionId,activeTab,section,targetId,showDemo,trialSeals
                 </select>
                 {filtered && <button style={styles.linkButton} onClick={clearFilters}>Filtreleri temizle</button>}
               </div>
+              {destinations.length>0&&<nav aria-label="Kitaplık arama sonuçlarına git" style={styles.actionRow}>
+                {destinations.map(([id,label,count])=>
+                  <a key={id} href={"#"+id} style={styles.linkButton}>{label} ({count})</a>)}
+              </nav>}
               <ClassicLibrary lang={lang} library={{...library,items:results.items}} filtered={filtered}/>
-              {showPopular&&<PopularLibrary shelf={popular} visible={results.popular}/>}
-              <section id="katki-taslaklari" style={styles.card}>
+              {showPopular&&<div id="populer-raf" tabIndex={-1} style={{scrollMarginTop:135}}><PopularLibrary shelf={popular} visible={results.popular}/></div>}
+              <section id="katki-taslaklari" tabIndex={-1} style={{...styles.card,scrollMarginTop:135}}>
                 <h2 style={styles.cardTitle}>Katkı taslaklarım ({results.comments.length})</h2>
                 <p style={styles.muted}>Bu tarayıcıda kaydettiğiniz sürümler. Yazı taslağına tıkladığınızda ilgili baskıda kayıtlı sürüm seçilir. Yazıda “Sürümü aç”, ses ve görüntüde “Taslağı aç” ile devam edebilirsiniz. Yazı ve kısa yorum yedeklerini baskıyı açmadan indirebilirsiniz. Alıntılar kısa yorum dosyasına dahildir. JSON dosyasını aynı baskının ilgili yazı veya kısa yorum alanında açabilirsiniz. Ses ve görüntü indirmelerinde yalnızca medya dosyası kaydedilir. Özel dosyalarınızı güvenli bir yerde saklayın.</p>
                 {!comments&&<p role="alert">Yazı taslakları okunamadı.</p>}
@@ -273,7 +278,7 @@ function MemberProfile({sessionId,activeTab,section,targetId,showDemo,trialSeals
                     {d.mediaTab&&<MediaBackup draft={d} member={user?.id}/>}
                   </li>)}</ul>}
               </section>
-              <section id="ceviri-taslaklari" style={styles.card}>
+              <section id="ceviri-taslaklari" tabIndex={-1} style={{...styles.card,scrollMarginTop:135}}>
                 <h2 style={styles.cardTitle}>Çeviri taslaklarım ({results.drafts.length})</h2>
                 <p style={styles.muted}>Bu tarayıcıda hesabınızla kaydettiğiniz sürümler. Bir sürümü açarak düzenleyebilir veya dosyaya kaydedebilirsiniz.</p>
                 {!drafts?<p role="alert">Tarayıcı depolamasına erişilemedi.</p>:!results.drafts.length?
@@ -288,7 +293,7 @@ function MemberProfile({sessionId,activeTab,section,targetId,showDemo,trialSeals
 
               <section style={styles.twoGrid}>
                 <div style={styles.card}>
-                  <h2 style={styles.cardTitle}>Mühürlü nüshalar {!booksLoading && !booksError && `(${results.copies.length})`}</h2>
+                  <h2 id="muhurlu-nushalar" tabIndex={-1} style={{...styles.cardTitle,scrollMarginTop:135}}>Mühürlü nüshalar {!booksLoading && !booksError && `(${results.copies.length})`}</h2>
 
                   {booksLoading && <p style={styles.muted}>Yükleniyor...</p>}
 

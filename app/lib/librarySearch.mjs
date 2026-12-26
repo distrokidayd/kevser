@@ -46,3 +46,15 @@ export function librarySearch(items, copies, catalog, names, query, language, dr
     comments:comments.filter(matches)
   };
 }
+
+export function libraryDestinations(results,{booksReady=true,shelfReady=true}={}){
+ const trial=results.items.filter(row=>row.trial).length;
+ return [
+   ["hesap-klasikleri","Hesaptaki klasikler",shelfReady?results.items.length-trial:0],
+   ["deneme-klasikleri","Deneme rafı",shelfReady?trial:0],
+   ["muhurlu-nushalar","Mühürlü nüshalar",booksReady?results.copies.length:0],
+   ["populer-raf","Popüler kitaplar",results.popular.length],
+   ["katki-taslaklari","Katkı taslakları",results.comments.length],
+   ["ceviri-taslaklari","Çeviri taslakları",results.drafts.length]
+ ].filter(([, ,count])=>count>0);
+}

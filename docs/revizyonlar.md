@@ -1182,3 +1182,7 @@ bea028d5 önizlemesi doğrulandı. Açık mühür uyarısı artık sekme görün
 ## 26 Aralık 2026 · Bekleyen baskıların tutarı
 
 c00adf30 önizlemesi doğrulandı. Deneme kataloğu kitaplıkla birlikte döndüğünde bekleyen baskıların toplamı son katalog fiyatıyla hesaplanıyor. Ücretsiz olan baskı kullanıcının onayına kadar bekliyor. Eksik veya başka eserle eşleşen baskı toplama katılmıyor. Edinilmiş nüshalar ve kalıcı kayıtlar değişmiyor. 477 test geçti. Ortak günlük değişmedi. Sırada profil aramasında deneme rafıyla mühürlü nüshaların ayrı gösterilmesi var.
+
+## 26 Aralık 2026 · Kitaplıkta arama sonuçlarına geçiş
+
+d61928e5 önizlemesi doğrulandı. Profilde arama veya dil seçimi yapıldığında eşleşen bölümlere doğrudan bağlantılar çıkıyor. Hesaptaki klasikler, deneme rafı, mühürlü nüshalar, popüler kitaplar ve iki taslak türü ayrı sayılıyor. Mühür kodları bağlantılarda yer almıyor. 478 test geçti. Ortak günlükte yeni kayıt yok. Sırada profil aramasının sekme ve hesap değişiklikleri sırasında korunması ile gizliliği var.
