@@ -220,3 +220,30 @@ export function replyTranslationFixture(names,currentSource){
  }
  return {accept,read};
 }
+
+// K06 offline fixture. In a live integration the site must supply current trusted records.
+export function samplePublisherPlan(){
+  const source={publisherId:"yayin-01",workId:"eser-01",translationId:"ceviri-tr-01",sourceVersion:1};
+  const permit={...source,permitId:"izin-01",active:true,allowedLanguages:["fr","en"]};
+  const request={...source,permitId:permit.permitId,approvalId:"plan-01",targetLanguages:["en","fr"]};
+  return {source,permit,approval:{...request,active:true,targetLanguages:[...request.targetLanguages]},request};
+}
+
+export function checkPublisherPlan({source,permit,approval,request}){
+  const id=value=>typeof value==="string"&&value.trim().length>0;
+  const sameSource=row=>["publisherId","workId","translationId","sourceVersion"].every(k=>row?.[k]===source[k]);
+  if(!id(source?.publisherId)||!id(source.workId)||!id(source.translationId)||
+     !Number.isSafeInteger(source.sourceVersion)||source.sourceVersion<1||!sameSource(request))
+    throw Error("STALE_SOURCE");
+  if(!sameSource(permit)||!id(permit.permitId)||permit.permitId!==request.permitId||
+     permit.active!==true||!Array.isArray(permit.allowedLanguages))throw Error("PERMIT_REQUIRED");
+  const targets=request.targetLanguages;
+  if(!Array.isArray(targets)||!targets.length||new Set(targets).size!==targets.length||
+     !Array.from(targets).every(lang=>id(lang)&&permit.allowedLanguages.includes(lang)))
+    throw Error("LANGUAGE_NOT_ALLOWED");
+  if(!sameSource(approval)||approval.active!==true||approval.permitId!==permit.permitId||
+     !id(approval.approvalId)||approval.approvalId!==request.approvalId||
+     !Array.isArray(approval.targetLanguages)||approval.targetLanguages.length!==targets.length||
+     !targets.every((lang,i)=>lang===approval.targetLanguages[i]))throw Error("PLAN_APPROVAL_REQUIRED");
+  return true;
+}

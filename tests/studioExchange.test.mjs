@@ -436,3 +436,34 @@ test("Aynı metinli yanıt ve devam ayrı çevrilir, eski veya başka diziye ait
  sources.get("r2").sourceVersion++;
  assert.deepEqual(cache.read(["r1","r2"],"en",["en"]).map(r=>r.reply_id),["r1"]);
 });
+
+import {samplePublisherPlan,checkPublisherPlan} from "../scripts/studioDelivery.mjs";
+test("K06 izin kümesi sırasız, onaylı dil planı sıralıdır",()=>{
+ const data=samplePublisherPlan();
+ assert.equal(checkPublisherPlan(data),true);
+ data.request.targetLanguages.reverse();
+ assert.throws(()=>checkPublisherPlan(data),/PLAN_APPROVAL_REQUIRED/);
+ data.approval.targetLanguages.reverse();
+ data.request.approvalId=data.approval.approvalId="plan-02";
+ assert.equal(checkPublisherPlan(data),true);
+ for(const languages of [[],["en","en"],["de"],["fr",null]]){
+   data.request.targetLanguages=languages;
+   assert.throws(()=>checkPublisherPlan(data),/LANGUAGE_NOT_ALLOWED/);
+ }
+});
+test("K06 güncel kaynak, yetki ve onay aynı yayınevine ve sürüme bağlıdır",()=>{
+ for(const [field,change,reason] of [
+   ["source",{sourceVersion:2},/STALE_SOURCE/],
+   ["request",{translationId:"other"},/STALE_SOURCE/],
+   ["permit",{publisherId:"other"},/PERMIT_REQUIRED/],
+   ["permit",{active:false},/PERMIT_REQUIRED/],
+   ["permit",{allowedLanguages:["fr"]},/LANGUAGE_NOT_ALLOWED/],
+   ["approval",{active:false},/PLAN_APPROVAL_REQUIRED/],
+   ["approval",{permitId:"old"},/PLAN_APPROVAL_REQUIRED/],
+   ["approval",{workId:"other"},/PLAN_APPROVAL_REQUIRED/]
+ ]){
+   const data=samplePublisherPlan();
+   Object.assign(data[field],change);
+   assert.throws(()=>checkPublisherPlan(data),reason);
+ }
+});

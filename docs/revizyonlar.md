@@ -1134,3 +1134,7 @@ E272521f önizlemesi doğrulandı. Üyenin henüz eklemediği baskıda da ekleme
 ## 26 Aralık 2026 · Önceki EPUB taslağına dönüş
 
 aa320bbc önizlemesi doğrulandı. Yerel EPUB taslağı açılamadığında stüdyo aynı üyenin aynı baskıya ait bir önceki kaydını sunuyor. Kullanıcı “Önceki sürümü dene” düğmesine basınca dosya yeniden denetleniyor. 465 test ve beş yerel Chrome denetimi geçti. Ortak günlük değişmedi. Sırada stüdyodaki 15 günlük çalışma süresi ve 5 günlük uzatma var.
+
+## 26 Aralık 2026 · Yayınevi çeviri planı için çevrimdışı izin denemesi
+
+53165f78 önizlemesi doğrulandı. Stüdyo takviminde 15 günlük süre ve ilk bitişten itibaren tek 5 günlük uzatma testleri geçti. K06 için scripts/studioDelivery.mjs içindeki samplePublisherPlan ve checkPublisherPlan, kaynak sürümünü, güncel yayınevi iznini ve sıralı onayı ayrı yapay kayıtlarla denetliyor. Dil sırası değişince yeni onay gerekiyor. İzin iptali onayı geçersiz kılıyor. Kuyruğa veya veritabanına yazılmıyor. 467 test geçti. Sırada stüdyo çalışma planında baskı değişimlerinin denetimi var.
