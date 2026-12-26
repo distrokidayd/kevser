@@ -11,3 +11,22 @@ test("No cross-work, unknown, unlinked or malformed target",()=>{
  for(const origin of [null,"246-fa","missing","1497-en"])assert.equal(link(origin),null);
  assert.equal(link("246-en-b","broken"),null);
 });
+
+import {readerDestination,findContribution,sourceLink} from "../app/lib/readerLinks.mjs";
+test("Aynı dilde ikinci çeviri, arşiv numarası ve katkı adresi birlikte korunur",()=>{
+ const row={id,origin:"246-en-b",edition:3,status:"active"};
+ const source=new URL(sourceLink("tr","246",row),"https://example.invalid");
+ const params=Object.fromEntries(source.searchParams);
+ const base="/tr/books/omerhayyam/rubailer/en";
+ const expected=base+"?baski=246-en-b&yayin=3#okur-katkisi-"+id;
+ for(const path of [base,base+"?baski=246-en-b"]){
+   const target=readerDestination(path,params.baski,params);
+   assert.equal(target,expected);
+   assert.equal(originDiscussion(row,"246-fa",editions,"tr",()=>path),target);
+   const url=new URL(target,source);
+   assert.equal(findContribution(url.hash,url.search,[],[row]).row,row);
+   assert.equal(findContribution(url.hash,url.search,[],[{...row,edition:2}]).missing,true);
+ }
+ assert.equal(readerDestination(base,"246-en-b",{yayin:"3"}),base+"?baski=246-en-b#yayinda-3");
+ assert.equal(readerDestination(base,"246-en-b",{}),base+"?baski=246-en-b");
+});

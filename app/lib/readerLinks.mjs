@@ -1,3 +1,4 @@
+import {pinEdition,editionSection} from "./editionReturn.mjs";
 import {publicationHash} from "./publication.mjs";
 
 export function validAnchor(id){
@@ -29,11 +30,17 @@ export function findContribution(hash,search,rows,published){
  return {row,parent:{list:published.filter(r=>r.edition===row.edition),title:row.edition+". baskı"}};
 }
 
+export function readerDestination(path,edition,params){
+ const target=pinEdition(path,edition);
+ const suffix=contributionSuffix(params);
+ return suffix.startsWith("?")?editionSection(target,suffix):target+suffix;
+}
+
 export function originDiscussion(row,currentId,editions,lang,workUrl){
  if(!row?.origin||row.origin===currentId||!validAnchor(row.id))return null;
  const current=editions?.find(e=>e.id===currentId);
  const origin=editions?.find(e=>e.id===row.origin);
  if(!current?.work_id||origin?.work_id!==current.work_id)return null;
  const path=workUrl(lang,origin.work_id,origin.language,origin.id);
- return path+contributionSuffix({katki:row.id});
+ return readerDestination(path,origin.id,{katki:row.id,yayin:String(row.edition)});
 }

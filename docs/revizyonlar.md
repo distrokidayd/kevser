@@ -1212,3 +1212,7 @@ fe3adce6 önizlemesi doğrulandı. “İki ayrı gök” şerhinin altına, çev
 ## 26 Aralık 2026 · Arşivde güncel yanıt görünürlüğü
 
 a75329f4 önizlemesi doğrulandı. Okur penceresinin gezinme geçmişi artık eski katkı ve yanıt metinleri yerine kayıt kimliklerini saklıyor. Güncel listede askıya alınan kök yanıt görünmüyor. Geri çekilen yanıtın adı ve metni gösterilmiyor, görünür devamların puanı korunuyor. Yapay örneklerde de askı ve geri çekme kontrolleri geçti. 484 test geçti. Ortak günlük değişmedi. Sırada arşivdeki baskı bağlantılarının aynı eserin farklı dil ve baskılarına dönüşünü kontrol etmek var.
+
+## 26 Aralık 2026 · Arşiv bağlantısında doğru çeviri ve baskı
+
+a75329f4 önizlemesi doğrulandı. Eser yönlendirmesi seçili çevirinin kodunu kaybediyor, bağlantılı katkının kaynak sayfasına dönüşü ise yayımlandığı baskının numarasını taşımıyordu. İki yol da artık çeviriyi, baskı numarasını ve katkı kimliğini birlikte koruyor. Aynı dilde ikinci çeviri, kapak bağlantısı ve farklı baskıya yanlış eşleşmeme dahil 485 test geçti. Ortak günlük değişmedi. Sırada kitap dili değiştirilirken arşivdeki konumun korunması var.
