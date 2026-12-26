@@ -52,19 +52,23 @@ export function watchSuhuf(handle,events,load,clear){
    controller=new AbortController();
    load(controller.signal);
  }
- function hide(event){
-   if(!event.persisted)return;
+ function suspend(){
+   if(controller.signal.aborted)return;
    controller.abort();
    clear();
  }
+ function hide(event){
+   if(event.persisted)suspend();
+ }
  function show(event){
-   if(event.persisted)refresh();
+   if(event.persisted&&!events.document?.hidden&&controller.signal.aborted)refresh();
  }
  function visibility(){
-   if(events.document.hidden)controller.abort();
+   if(events.document.hidden)suspend();
    else if(controller.signal.aborted)refresh();
  }
- refresh();
+ if(handle&&events.document?.hidden){controller=new AbortController();controller.abort()}
+ else refresh();
  if(handle){
    events.document?.addEventListener("visibilitychange",visibility);
    events.addEventListener("pagehide",hide);

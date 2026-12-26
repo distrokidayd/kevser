@@ -1098,3 +1098,7 @@ E0924f48 önizlemesi hazır. Yerel veritabanında 57 mesaj, önceki sayfa, kayı
 ## 26 Aralık 2026 · Etkinlik yazılırken değişen puan
 
 Ad9c2945 korumalı önizlemesi doğrulandı. Yerel denemede 400 puanlı örnek üye etkinlik hazırladı. Puanı 399 olunca kayıt reddedildi. Üye ayrı bir duyuruya yanıt verirken etkinlik metni ve görsel seçimi korundu. Puan yeniden 400 olduğunda otomatik kayıt oluşmadı. Açık gönderim ve aynı isteğin tekrarı tek kayıt üretti. Senaryo geri alındı. 459 test ve yerel önizleme denetimi geçti. Ortak günlük değişmedi. Sırada Suhuf sayfasında sekme gizleme ile tekil gönderi gizleme arasındaki ilişkiyi ve paylaşılan bağlantıların görünürlüğünü denetlemek var.
+
+## 26 Aralık 2026 · Suhuf bağlantılarında görünürlüğü yenileme
+
+0e5b5393 korumalı önizlemesi doğrulandı. Ziyaretçi sekmesi arka plana geçince açık gönderi ve paylaşım seçenekleri kaldırılıyor. Bu sırada oynayan medya durur. Dönüşte görünürlük yeniden doğrulanana kadar eski içerik gösterilmiyor. Arka planda açılmış bağlantı görünür olana kadar bekliyor. Sayfa sahibi düzenleme yaparken bu işlem uygulanmıyor. Gecikmiş yanıtlar, gizli sekme ve tekil gönderi dahil 460 test geçti. Ortak günlük değişmedi. Sırada Suhuf’taki alıntı taslağında kaynak gizlendiğinde kaydetme ve geri dönüş davranışını denetlemek var.

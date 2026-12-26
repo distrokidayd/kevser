@@ -87,8 +87,13 @@ test("Suhuf sekmesine dönünce gizlenen içerik yeniden denetlenir, sahibin dü
    }
    switchTab(true);
    assert.equal(requests[0].aborted,!!handle);
-   assert.equal(cleared,0);
+   assert.equal(cleared,handle?1:0);
+   events.dispatchEvent(Object.assign(new Event("pagehide"),{persisted:true}));
+   events.dispatchEvent(Object.assign(new Event("pageshow"),{persisted:true}));
+   assert.equal(cleared,handle?1:0);
+   assert.equal(requests.length,1);
    switchTab(false);switchTab(false);
+   events.dispatchEvent(Object.assign(new Event("pageshow"),{persisted:true}));
    assert.equal(requests.length,handle?2:1);
    assert.equal(requests.at(-1).aborted,false);
    stop();
@@ -149,4 +154,29 @@ test("Open quotes follow edits and lose withdrawn excerpts without copying them 
  }
  const excerpt="a".repeat(349)+"🌹";
  assert.deepEqual(liveQuote({...view,items:[{...row,body:excerpt+"!"}]},"original"),{handle:"ada",excerpt,more:true});
+});
+
+test("Arka planda açılan Suhuf bağlantısı doğrulanmadan eski gönderiyi göstermez",()=>{
+ const events=new EventTarget(),requests=[];
+ events.document=new EventTarget();
+ let shown=null;
+ function visibility(hidden){
+   events.document.hidden=hidden;
+   events.document.dispatchEvent(new Event("visibilitychange"));
+ }
+ visibility(true);
+ const stop=watchSuhuf("ada",events,signal=>requests.push(data=>{
+   if(!signal.aborted)shown=sharedTarget(data,"#posts-i-1");
+ }),()=>{shown=null});
+ assert.equal(requests.length,0);
+ visibility(false);
+ requests[0](page);
+ assert.equal(shown,post);
+ visibility(true);
+ visibility(false);
+ assert.equal(shown,null);
+ requests[1]({...page,hidden:["i-1"]});
+ requests[0](page);
+ assert.equal(shown,null);
+ stop();
 });

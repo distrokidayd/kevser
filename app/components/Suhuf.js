@@ -44,6 +44,7 @@ function Profile({handle,userId,sessionId}){
  const [quote,startQuote]=useState(null),[receipt,confirmQuote]=useState("");
  const [scope,setScope]=useState(null);
  const [destination,jump]=useState(null);
+ const [placeholderHeight,keepHeight]=useState(0);
  const edit=!handle&&!visitor;
  useEffect(()=>{
    const next=Object.fromEntries(Object.entries(pictures).map(([k,v])=>[k,URL.createObjectURL(v)]));
@@ -58,13 +59,13 @@ function Profile({handle,userId,sessionId}){
      const d=await r.json();
      if(!signal.aborted){
        if(!handle&&!d.offline&&d.viewer!==userId)throw Error("Oturum değişti. Sayfayı yenileyin.");
-       if(handle)tell("");
+       if(handle){tell("");keepHeight(0)}
        trial(!!d.offline);
        setScope(handle?null:d.scope);
        set(handle?d:{...initial,...d.page,items:d.items||[]});
      }
-   }).catch(e=>{if(!signal.aborted){if(handle)set(null);tell(e.message)}});
-   },()=>flushSync(()=>{set(null);tell("");jump(null)}));
+   }).catch(e=>{if(!signal.aborted){if(handle){set(null);keepHeight(0)}tell(e.message)}});
+   },()=>flushSync(()=>{keepHeight(document.documentElement.scrollHeight);set(null);tell("");jump(null)}));
  },[handle]);
  useEffect(()=>{
    if(!handle||!page)return;
@@ -84,7 +85,7 @@ function Profile({handle,userId,sessionId}){
  const dialog=quote&&userId?<QuoteDialog page={page} draft={quote} userId={userId} sessionId={sessionId}
    close={message=>{startQuote(null);confirmQuote(message)}}/>:null;
  const notice=receipt&&<p role="status">{receipt} <a href="/tr/suhuf">Suhuf sayfama git →</a></p>;
- if(!page)return <main className={s.page}>{dialog}<p>{status||"Suhuf hazırlanıyor…"}</p>{notice}</main>;
+ if(!page)return <main className={s.page} style={placeholderHeight?{minHeight:placeholderHeight}:undefined}>{dialog}<p>{status||"Suhuf hazırlanıyor…"}</p>{notice}</main>;
  const active=page.tabs.includes(tab)?tab:page.tabs[0];
  const items=postOrder(edit?page.items.filter(i=>i.section===active&&(!i.network||page.tabs.includes(i.network))):visitorItems(page,active));
  function update(change){set(prev=>({...prev,...change}));tell("")}
