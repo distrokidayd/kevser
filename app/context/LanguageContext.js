@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import {useAuth} from "@clerk/nextjs";
-import {trialLanguages,languageReader} from "../lib/languagePreferences.mjs";
+import {profileLanguages,trialLanguages,languageReader} from "../lib/languagePreferences.mjs";
 import {translations} from "../lib/translations";
 import {languageNames} from "../lib/classicLabels";
 
@@ -27,7 +27,7 @@ export function LanguageProvider({ children,trial=false,allowCreation=false }) {
       if(trial){
         const menus=Object.keys(translations);
         const local=trialLanguages(sessionStorage,userId,[...menus,...Object.values(languageNames)],menus);
-        return {nativeLanguage:local?.native_language,siteLanguage:local?.site_language};
+        return profileLanguages(local,languageNames,menus);
       }
       const res=await fetch("/api/get-site-language",{cache:"no-store",signal,
         headers:{"x-kevser-member":userId,"x-kevser-session":sessionId}});

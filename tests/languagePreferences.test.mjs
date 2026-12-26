@@ -55,3 +55,17 @@ test("Başarısız sorgu önceki üyenin dilini taşımaz",async()=>{
  await reader.reload();
  assert.deepEqual(value,{siteLanguage:"Türkçe",readingLanguage:"Türkçe"});
 });
+
+import {profileLanguages} from "../app/lib/languagePreferences.mjs";
+test("Profil dil kodları okuma dili ve menü seçenekleriyle ayrı eşleşir",()=>{
+ const labels={tr:"Türkçe",en:"English",ms:"Bahasa Melayu",la:"Latina"};
+ const menus=["Türkçe","English","Malay"];
+ const profile=fields=>profileLanguages(fields,labels,menus);
+ assert.deepEqual(profile({native_language:"LA",site_language:"en",known_languages:["tr","Türkçe","la","ms","Malay"]}),
+   {nativeLanguage:"Latina",siteLanguage:"English",knownLanguages:["Türkçe","Bahasa Melayu"]});
+ assert.equal(profile({native_language:"la"}).siteLanguage,"Türkçe");
+ assert.equal(profile({native_language:"Malay"}).nativeLanguage,"Bahasa Melayu");
+ assert.equal(profile({native_language:"ms"}).siteLanguage,"Malay");
+ assert.equal(profile({site_language:"English",native_language:"tr"}).nativeLanguage,"Türkçe");
+ assert.equal(profile(null).nativeLanguage,"");
+});

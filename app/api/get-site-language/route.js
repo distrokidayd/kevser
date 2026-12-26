@@ -1,3 +1,6 @@
+import {profileLanguages} from "../../lib/languagePreferences.mjs";
+import {languageNames} from "../../lib/classicLabels";
+import {translations} from "../../lib/translations";
 import {databaseKey,profileReadMatches,profileReadFailure,matchesTestAlias} from "../../lib/previewKey.mjs";
 import { auth } from "@clerk/nextjs/server";
 import { createClient } from "@supabase/supabase-js";
@@ -32,10 +35,11 @@ export async function GET(request) {
     if(error)return profileReadFailure();
     if(preview&&data&&!matchesTestAlias(data,userId))return profileReadFailure(409);
 
+    const {siteLanguage,nativeLanguage}=profileLanguages(data,languageNames,Object.keys(translations));
     return Response.json({
       success: true,
-      siteLanguage: data?.site_language || data?.native_language || "Türkçe",
-      nativeLanguage: data?.native_language || "Türkçe",
+      siteLanguage,
+      nativeLanguage: nativeLanguage||siteLanguage,
       source: data ? "profile" : "default",
     },options);
   }catch{return profileReadFailure()}

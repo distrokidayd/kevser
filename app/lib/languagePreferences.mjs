@@ -41,3 +41,20 @@ export function languageReader(read,apply){
    }
  };
 }
+
+// Stored profiles can contain language codes or the labels used by older menus.
+export function profileLanguages(profile,labels,menus){
+ const canonical=value=>{
+   if(typeof value!=="string")return "";
+   const name=value.trim(),code=name.toLowerCase();
+   if(name==="Malay"&&labels.ms)return labels.ms;
+   if(Object.hasOwn(labels,code))return labels[code];
+   return menus.includes(name)||Object.values(labels).includes(name)?name:"";
+ };
+ const nativeLanguage=canonical(profile?.native_language);
+ const menu=value=>value&&menus.find(label=>canonical(label)===value);
+ const siteLanguage=menu(canonical(profile?.site_language))||menu(nativeLanguage)||"Türkçe";
+ const known=Array.isArray(profile?.known_languages)?profile.known_languages:[];
+ const knownLanguages=[...new Set(known.map(canonical).filter(n=>n&&n!==nativeLanguage))];
+ return {nativeLanguage,siteLanguage,knownLanguages};
+}

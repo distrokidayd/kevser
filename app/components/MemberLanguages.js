@@ -2,19 +2,14 @@
 import {useEffect,useState} from "react";
 import {useLanguage} from "../context/LanguageContext";
 import {useAuth} from "@clerk/nextjs";
-import {trialLanguages,saveTrialLanguages} from "../lib/languagePreferences.mjs";
+import {profileLanguages,trialLanguages,saveTrialLanguages} from "../lib/languagePreferences.mjs";
 import {translations} from "../lib/translations";
 import {languageNames} from "../lib/classicLabels";
 import styles from "./memberInbox.module.css";
 
 const menus=Object.keys(translations);
-const names=[...new Set([...menus,...Object.values(languageNames)])];
-function values(profile){
-  const nativeLanguage=profile.native_language||"";
-  const known=Array.isArray(profile.known_languages)?profile.known_languages:[];
-  return {nativeLanguage,knownLanguages:known.filter(n=>n!==nativeLanguage),
-    siteLanguage:profile.site_language||(menus.includes(nativeLanguage)?nativeLanguage:"Türkçe")};
-}
+const values=profile=>profileLanguages(profile,languageNames,menus);
+const names=values({known_languages:[...menus,...Object.values(languageNames)]}).knownLanguages;
 export default function MemberLanguages(){
   const {isLoaded,userId,sessionId}=useAuth();
   if(!isLoaded||!userId||!sessionId)return null;
@@ -30,7 +25,7 @@ function LanguageForm({userId,sessionId}){
     tell("");
     if(trial){
       let local;
-      try{local=trialLanguages(sessionStorage,userId,names,menus)}catch{}
+      try{local=trialLanguages(sessionStorage,userId,[...names,...menus],menus)}catch{}
       const initial=values(local||{});
       setSaved(initial);setForm(initial);return;
     }

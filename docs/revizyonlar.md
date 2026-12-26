@@ -1050,3 +1050,7 @@ Dfdc306e önizlemesi doğrulandı. Kartlar ve katkı listeleri aynı anda en ço
 ## 26 Aralık 2026 · Yanıt çevirilerinin eşleştirilmesi
 
 A501d677 önizlemesi doğrulandı. Sunucuda kayıtlı yanıt çevirisi kaynağı henüz yok. Çevrimdışı denemede aynı metinli yanıt ve devam için farklı çeviriler, dil adları ve kodlarıyla doğru sırada gösterildi. Kök bağı yanlış, eski sürümlü veya askıdaki içerik reddediliyor. 450 test geçti. Ortak günlüğe Studio için sonuç alanları sorusu eklendi. Gerçek aktarım yapılmadı. Sırada profil okuma dilinin menü dilinden bağımsız olarak seçilebildiği dil listesini denetlemek var.
+
+## 26 Aralık 2026 · Menü ve okuma dilinin ayrılması
+
+7a0e5894 önizlemesi doğrulandı. Profil, kayıtlı dil kodlarını adlarıyla gösteriyor. Ana dil ve menü dili bağımsız eşleşiyor. Malay ve Bahasa Melayu okuma listesinde tek seçenek. Menü karşılığı bulunmayan bir okuma dili seçildiğinde geçerli menü korunuyor. 451 test ve son düzenlemenin ardından 19 dil testi geçti. Profil kayıtları değiştirilmedi. Ortak günlükte yeni kayıt yok. Sırada katkı ve yanıt yazma ekranlarının bu tercihi varsayılan dil olarak kullanmasını denetlemek var.
