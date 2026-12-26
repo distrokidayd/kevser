@@ -1,5 +1,5 @@
 import {pinEdition,editionSection} from "./editionReturn.mjs";
-import {publicationHash} from "./publication.mjs";
+import {publicationHash,archiveFilter} from "./publication.mjs";
 
 export function validAnchor(id){
  return typeof id==="string"&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id);
@@ -11,9 +11,9 @@ export function sourceLink(lang,workId,row){
  if(validAnchor(row.id))params.set("katki",row.id);
  return "/"+encodeURIComponent(lang)+"/books/eser/"+encodeURIComponent(workId)+"?"+params;
 }
-export function contributionSuffix({katki,yayin}){
+export function contributionSuffix({katki,yayin,filtre}){
  const published=publicationHash(yayin);
- if(!validAnchor(katki))return published;
+ if(!validAnchor(katki))return publicationHash(yayin,filtre==="benim");
  return (published?"?yayin="+yayin:"")+"#okur-katkisi-"+katki.toLowerCase();
 }
 export function findContribution(hash,search,rows,published){
@@ -46,8 +46,8 @@ export function originDiscussion(row,currentId,editions,lang,workUrl){
 }
 
 export function archiveContext(hash,search){
- const issue=hash.slice("#yayinda-".length);
- if(hash&&publicationHash(issue)===hash)return {yayin:issue};
+ const filter=archiveFilter(hash);
+ if(filter)return filter;
  const prefix="#okur-katkisi-";
  if(!hash.startsWith(prefix))return null;
  const katki=hash.slice(prefix.length);

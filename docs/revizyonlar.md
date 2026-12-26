@@ -1220,3 +1220,7 @@ a75329f4 önizlemesi doğrulandı. Okur penceresinin gezinme geçmişi artık es
 ## 26 Aralık 2026 · Dil değiştirilirken arşiv konumu
 
 843b0ca0 önizlemesi doğrulandı. Arşiv bağlantısından gelen okur kitap dilini değiştirince aynı baskı ve varsa katkı kimliği yeni çevirinin adresine ekleniyor. Kitaplık işlemi, kişisel taslak ve hatalı numaralar aktarılmıyor. 486 test geçti. Ortak günlük değişmedi. Sırada arşiv filtresinin oturumu kapalı okurlara gösterdiği sonuçların denetimi var.
+
+## 26 Aralık 2026 · Ortak arşiv ve kişisel baskı bildirimi
+
+6b79e3ef önizlemesi doğrulandı. Ortak baskı bağlantısı yanlışlıkla yalnız üyenin yazılarını süzüyor, misafir boş liste görüyordu. Artık ortak bağlantı o dildeki tüm görünür katkıları açar. Bildirimden gelen üye kendi katkılarını görür. Oturumu kapalıysa aynı baskının açık katkıları ve giriş seçeneği görünür. Dil değişiminde bu ayrım korunur. 488 test geçti. Ortak günlük değişmedi. Sırada katalogda değişen fiyat ile kitaplığa ekleme arasındaki tutarlılık kontrolü var.

@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import {voteReceipt} from "../lib/votePreview.mjs";
 import {voteTarget} from "../lib/voteReturn.mjs";
-import {publicationHash,publicationMatches} from "../lib/publication.mjs";
+import {archiveView,publicationMatches} from "../lib/publication.mjs";
 import {originDiscussion} from "../lib/readerLinks.mjs";
 import {workUrl} from "../lib/classicLabels";
 import {useParams} from "next/navigation";
@@ -394,15 +394,17 @@ export default function BookPage({sample, credits, editions, relations=false, ti
   const [issue,setIssue]=useState("");
   const [phrase,setPhrase]=useState("");
   const [onlyMine,setOnlyMine]=useState(false);
+  const [inviteSignIn,setInviteSignIn]=useState(false);
   const publications=useRef(null);
-  useEffect(()=>{setIssue("");setPhrase("");setOnlyMine(false)},[viewScope]);
+  useEffect(()=>{setIssue("");setPhrase("");setOnlyMine(false);setInviteSignIn(false)},[viewScope]);
   useEffect(()=>{
-    if(!isLoaded||showTranslations)return;
+    if(!isLoaded||showTranslations||loadedScope!==viewScope)return;
     function reveal(){
-      const number=location.hash.slice("#yayinda-".length);
-      if(!number||publicationHash(number)!==location.hash)return;
+      const filter=archiveView(location.hash,isSignedIn);
+      if(!filter)return;
       setExpandedPanel(null);
-      setIssue(number);setPhrase("");setOnlyMine(true);
+      setIssue(filter.issue);setPhrase("");setOnlyMine(filter.onlyMine);
+      setInviteSignIn(filter.inviteSignIn);
       if(publications.current){
         publications.current.open=true;
         publications.current.scrollIntoView({block:"start"});
@@ -411,7 +413,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
     reveal();
     window.addEventListener("hashchange",reveal);
     return ()=>window.removeEventListener("hashchange",reveal);
-  },[showTranslations,isLoaded,userId,editionKey,viewScope]);
+  },[showTranslations,isLoaded,isSignedIn,userId,editionKey,viewScope,loadedScope]);
   const published = comments.filter(item=>item.edition!=null && item.status==="active").sort((a,b)=>b.edition-a.edition);
   const choices=publicationChoices(round,published);
   const issues=choices.map(choice=>choice.number);
@@ -520,7 +522,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
             {commentState==="loading" && <p>Baskılar yükleniyor…</p>}
             {commentState==="error" && <button onClick={loadComments}>Yeniden yükle</button>}
             {commentState==="ready" && !issues.length && !issue && <p>Bu dilde görüntülenebilen yayımlanmış katkı yok.</p>}
-            {onlyMine&&isLoaded&&!isSignedIn&&<SignInButton mode="modal"><button>Katkılarınızı görmek için giriş yapın</button></SignInButton>}
+            {inviteSignIn&&isLoaded&&!isSignedIn&&<SignInButton mode="modal"><button>Katkılarınızı görmek için giriş yapın</button></SignInButton>}
             {(issues.length>0||issue||onlyMine) && <>
               <div style={{display:"flex",gap:10,flexWrap:"wrap",marginBlock:16}}>
                 <select aria-label="Yayımlanan baskı" value={issue} onChange={e=>setIssue(e.target.value)}>
@@ -530,7 +532,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                 </select>
                 <input type="search" aria-label="Yayımlanmış katkılarda ara" placeholder="Katkı sahibi veya metin" value={phrase} onChange={e=>setPhrase(e.target.value)}/>
                 {isSignedIn&&<label><input type="checkbox" checked={onlyMine} onChange={e=>setOnlyMine(e.target.checked)}/> Yalnızca benim katkılarım</label>}
-                {(issue||phrase||onlyMine)&&<button onClick={()=>{setIssue("");setPhrase("");setOnlyMine(false)}}>Filtreleri temizle</button>}
+                {(issue||phrase||onlyMine)&&<button onClick={()=>{setIssue("");setPhrase("");setOnlyMine(false);setInviteSignIn(false)}}>Filtreleri temizle</button>}
               </div>
               {commentState==="ready"&&<p role="status">{matches.length ? matches.length+" katkı gösteriliyor." : noLocalEntries?"Seçili dilde bu baskılara ait görünür katkı yok. Kitabın diğer dil seçeneklerine bakabilirsiniz.":"Bu seçimle eşleşen görünür katkı yok."}</p>}
             </>}
