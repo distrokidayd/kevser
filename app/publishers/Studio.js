@@ -1,4 +1,5 @@
 "use client";
+import {samplePages} from "../lib/studioSample.mjs";
 import {useRouter} from "next/navigation";
 import {useEffect,useRef,useState,useTransition} from "react";
 import {comparisonSource,rememberComparison,planTimeLeft,planTickDelay,watchPlan,studioPlanId,studioSession,readPlan,savePlan,deadline,extensionOffer} from "../lib/studioPlan.mjs";
@@ -9,7 +10,7 @@ import {useAuth} from "@clerk/nextjs";
 import EpubDesk from "./EpubDesk";
 import s from "./studio.module.css";
 
-const menus=[["desk","Çalışma masası"],["translations","Çeviri önerileri"],["pool","Havuz"],["earn","Gelirler"],["profile","Profil ve dosyalar"]];
+const menus=[["desk","Çalışma masası"],["sample","Baskı inceleme"],["translations","Çeviri önerileri"],["pool","Havuz"],["earn","Gelirler"],["profile","Profil ve dosyalar"]];
 function dateText(ms){return new Date(ms).toLocaleString("tr-TR",{dateStyle:"medium",timeStyle:"short"})}
 export default function Studio(props){
  const auth=useAuth();
@@ -77,7 +78,7 @@ function Workspace({planId,lang="tr",member,ownerLink=null,demo=false,shelf}){
  if(current&&studioPlanId(b)===job.id)return;
  if(job&&!confirm("Mevcut plan ("+job.id+") yerine "+b.title+" ("+studioPlanId(b)+") için yeni bir plan başlatılsın mı? Eski planın süresi sıfırlanacak. EPUB taslakları korunacak."))return;
  remember({id:studioPlanId(b),start:Date.now(),extended:false},"15 günlük çalışma planı başladı.")}
- return <main className={s.shell}><aside className={s.rail}><div className={s.brand}><b>K</b><span>Kevser<small>YAYIN EVİ</small></span></div><nav aria-label="Stüdyo">{menus.map(([id,name])=><button key={id} aria-current={tab===id?"page":undefined} onClick={()=>tabTo(id)}>{name}</button>)}</nav><a href={`/${lang}/profile?sekme=kitaplik`}>Kitaplığa dön ↗</a></aside>
+ return <main className={s.shell}><aside className={s.rail}><div className={s.brand}><b>K</b><span>Kevser<small>YAYIN EVİ</small></span></div><nav aria-label="Stüdyo">{menus.filter(([id])=>demo||id!=="sample").map(([id,name])=><button key={id} aria-current={tab===id?"page":undefined} onClick={()=>tabTo(id)}>{name}</button>)}</nav><a href={`/${lang}/profile?sekme=kitaplik`}>Kitaplığa dön ↗</a></aside>
  <div className={s.content}><header className={s.head}><div><p className={s.kicker}>Kevser Yayın Evi</p><h1>Yayıncı stüdyosu</h1></div>{ownerLink&&<a className={s.secondary} href={ownerLink} target="_blank" rel="noreferrer">Kitabımı düzenle ↗</a>}</header>
  {notice&&<p className={s.notice} role="status">{notice}</p>}
  <div hidden={tab!=="desk"}>
@@ -100,6 +101,7 @@ function Workspace({planId,lang="tr",member,ownerLink=null,demo=false,shelf}){
  <div className={s.shelf}>{filtered.map(b=><div key={studioPlanId(b)} className={s.book}><img src={"/eserler/"+b.cover} alt="" loading="lazy"/><div><strong>{b.title}</strong><small>{b.author} · {b.editionId||b.language.toUpperCase()}</small><div className={s.links}><button onClick={()=>choose({record:b})}>Aç</button><button disabled={!stored||current===b} onClick={()=>start(b)}>{current===b?"Planda":"Plana al"}</button></div></div></div>)}</div>{!filtered.length&&<p>Eşleşen eser bulunamadı.</p>}</section>
  <div ref={desk}><EpubDesk key={member||"guest"} member={member} request={request?.member===member?request:null} dirtyRef={dirty} choose={choose}/></div></div>
  {tab==="translations"&&<TranslationDesk memory={comparison} remember={setComparison} books={books} demo={demo} current={current}/>}
+ {demo&&tab==="sample"&&<SampleEdition/>}
  {tab==="pool"&&(demo?<section className={s.panel}><h2>Şikâyet havuzu</h2><a href="/tr/inceleme-denemesi">Örnek şikâyeti incele →</a></section>:<ReportReview expanded publisherView/>)}
  {tab==="earn"&&<section className={s.panel}><h2>Gelirler</h2><p>Hakediş hesabı henüz bağlı değil. Yorumlu baskılardan ayrılacak katkı paylarının burada izlenmesi planlanıyor.</p></section>}
  {tab==="profile"&&<section className={s.panel}><h2>Profil ve kalıcı dosyalar</h2><p>Başvuru durumunu profilinden takip edebilirsin.</p><a href={`/${lang}/profile?sekme=yayinci`}>Yayıncı profilini aç →</a></section>}
@@ -175,4 +177,28 @@ function TranslationList({view,update,edition,demo}){
      {navigation}
    </>}
  </>;
+}
+
+function SampleEdition(){
+ const [number,change]=useState(2);
+ const rows=samplePages(number);
+ const added=rows.filter(r=>r.added).length;
+ return <section className={s.panel}>
+   <p className={s.kicker}>Örnek baskı · Türkçe</p>
+   <h2>Suda Kalan Gök</h2>
+   <p>Bu küçük örnekte seçilmiş katkıların kitaba hangi sırayla eklendiğini inceleyebilirsiniz. Metinler ve adlar örnektir. Yayın veya dosya aktarımı yapılmaz.</p>
+   <div className={s.buttons}>{[2,3].map(n=><button key={n} type="button" className={number===n?s.gold:undefined} aria-pressed={number===n} onClick={()=>change(n)}>{n}. baskı</button>)}</div>
+   <p role="status">{rows.length} katkı · {rows.length-added} önceki baskıdan · {added} yeni</p>
+   <ol key={number} style={{paddingInlineStart:24}}>
+    {rows.map(row=><li key={row.id} style={{paddingBlock:12}}>
+     <details open={row.added}>
+      <summary style={{cursor:"pointer"}}><strong>{row.title}</strong> · {row.added?"Yeni":"Önceki baskıdan"}</summary>
+      <p>{row.byline} · {row.type} · {row.section}</p>
+      {row.quote&&<blockquote>{row.quote}</blockquote>}
+      {row.paragraphs.map((line,i)=><p key={i}>{line}</p>)}
+     </details>
+    </li>)}
+   </ol>
+   <a href="/tr/oy-denemesi#secim-kosullari">40 nitelikli katkıdan ilk 20 nasıl seçilir? →</a>
+ </section>
 }

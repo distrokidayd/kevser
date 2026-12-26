@@ -492,3 +492,12 @@ test("K06 aynı diller tekrar onaylansa bile eski izin ve onay geri dönmez",()=
  history.revokeApproval();
  assert.throws(()=>history.check(third),/PLAN_APPROVAL_REQUIRED/);
 });
+
+import {samplePages} from "../app/lib/studioSample.mjs";
+test("Stüdyo ikinci baskının sırasını korur ve üçüncü baskının yalnız yeni katkısını ayırır",()=>{
+ const previous=samplePages(2),next=samplePages(3);
+ assert.deepEqual(previous.map(r=>r.section),["Bütün kitap","12. rubai","11–13. rubai"]);
+ assert.deepEqual(next.filter(r=>!r.added).map(r=>r.id),previous.map(r=>r.id));
+ for(const n of [2,3])assert.deepEqual(samplePages(n).filter(r=>r.added).map(r=>r.id),example(n).contributions.map(r=>r.id));
+ assert.throws(()=>samplePages(4),/UNKNOWN_EDITION/);
+});

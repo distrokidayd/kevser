@@ -146,3 +146,7 @@ Node 24.4 veya üstü ve yerel Chrome ile `node scripts/checkOffline.mjs --brows
 | Stüdyo | Örnek EPUB ve yerel taslakların geri yüklenmesi |
 
 Gerçek kullanıcı bilgisi gerektirmeyen bu testler korumalı sitedeki gezinmeyi kapsamaz. Ayrı kabul adımında aynı kitapta Katkılar ve Çeviriler arasında gidip dönün. Yazı ve çeviri taslağı kendi bölümünde kalmalı. Kayıt sürerken diğer bölüm ayrı sekmede açılmalı. Başka üyeye geçince önceki üyenin taslakları görünmemeli. Korumalı önizlemenin derleme durumunu bu kontrollerin sonucu olarak kaydetmeyin.
+
+### Baskı inceleme örneği
+
+Korumalı önizlemede /tr/studyo-onizleme sayfasından “Baskı inceleme”yi açın. Suda Kalan Gök ikinci baskısında üç örnek metin sırasıyla bütün kitaba, 12. rubaiye ve 11–13. rubailere ait olmalı. Üçüncü baskıda önceki üç metin aynı sırada kapalı, yeni metin açık gelmeli. Sayfada çalışılan baskıyla yardımcı araca iletilecek yeni metinler böylece ayırt edilebilir. Örnek dosya göndermez ve seçim kaydı oluşturmaz.

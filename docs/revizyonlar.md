@@ -1194,3 +1194,9 @@ e2bd792f önizlemesi doğrulandı. Profil sekmesi gizlendiğinde mühürlü nüs
 ## 26 Aralık 2026 · Profilde yerel taslakların gizlenmesi
 
 581dc067 önizlemesi doğrulandı. Profil sekmesi gizlenince yazı, çeviri ve medya taslakları arama görünümünden çıkarılıyor. Cihazdaki kayıtlar silinmiyor. Geri dönüldüğünde liste güncel hesap için tekrar okunuyor. Önceki hesapta başlamış medya sorgusunun sonradan gelen sonucu kullanılmıyor. 480 test ve altı Chrome denetimi geçti. Ortak günlük değişmedi. Sıradaki iş önizlemenin kalan gereksinimlerini kabul ölçütleriyle karşılaştırmak ve kullanıcı kararı gerektiren adımları ayırmak.
+
+## 26 Aralık 2026 · Stüdyoda örnek baskı incelemesi
+
+f4bf2ab1 önizlemesi doğrulandı. Korumalı deneme stüdyosunda önceki ve yeni katkıları karşılaştıracak bir ekran eksikti. Suda Kalan Gök ikinci ve üçüncü baskıları aynı çevrimdışı örnek kayıtlarından görüntüleniyor. 481 test geçti. Ortak günlük değişmedi.
+
+Oturumlu iki ayrı test hesabıyla hizmet üzerinde doğrulama henüz yapılmadı. Gerçek sözleşme, başvuru kararı, ödeme, mağaza ve dış aktarım bu denemenin dışında kalıyor. Örnek baskı incelemesinde sırada izinli yanıt dizisini ana katkının altında, izinsiz yanıtı göstermeden sınamak var.
