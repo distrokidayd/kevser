@@ -1018,3 +1018,7 @@ F62728fb önizlemesi doğrulandı. Bölüm bağlantıları aynı kitapta uygulam
 ## 26 Aralık 2026 · Çevrimdışı kabul kapsamı
 
 Cdf43614 önizlemesi doğrulandı. Birim testleri ve 16 veritabanı senaryosu geçti. Kartlar, katalog, medya, sunum ve stüdyo için beş Chrome denetimi tek komutta toplandı. JSZip yerel yolu verilince beşi de geçti. Kart geometrisi artık arşivdeki iki puan etiketini kapsıyor. Tarayıcı denetimi bu çalıştırmada oluşturduğu geçici profilleri sonunda temizliyor. Korumalı sitedeki oturumlu gezinme ayrı kabul adımı. Ortak günlük değişmedi. Sırada adaylıktan arşive kadar genel puanla eşiği geçen düşük asıl puanlı katkının ve baskıya önerilmiş yanıtların aynı senaryoda denetlenmesi var.
+
+## 26 Aralık 2026 · 90 katkıdan 40 aday ve 20 arşiv kaydı
+
+31ac049f önizlemesi doğrulandı. Tam şemada 90 yapay katkıyla seçimden arşive kadar denendi. Asıl puanı 10 olan katkı genel puanı 299 iken sayılmadı, 300 olunca kırkıncı aday oldu. Genel puanı 400 olunca da ilk 20’ye girmedi ve sonraki tura kaldı. Mühürlü 70 oyun getirdiği 280 asıl puan arşivde aynen korundu. Üç önerilmiş yanıt aynı katkının baskı kaynağına girdi. Tüm örnek işlem geri alındı. Bellek içi yeni kurulum ve yükseltme denemeleri geçti. Ortak günlük değişmedi. Sırada arşivdeki baskı kaynaklarını yardımcı araç örnek paketiyle çevrimdışı karşılaştırmak var.

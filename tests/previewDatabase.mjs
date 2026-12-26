@@ -203,6 +203,47 @@ await assert.rejects(nominate("writer",all),{code:"P1002"});
 assert.equal(await nominate("writer",await choices()),0);
 assert.equal(await notices(),1);
 await db.query("update discussion_replies set reply_title='Gül',reply_summary='Kısa not',reply_language='tr',media_kind='audio',media_object=gen_random_uuid(),media_digest=repeat('a',64) where id=$1",[child]);
+// Exercise the default policy on the full schema, independently of the legacy round below.
+await db.exec("begin");
+try{
+ await db.exec(`update selection_policy set minimum_main=200,minimum_overall=300;
+   insert into profiles(id) select 'fixture-'||n from generate_series(1,81) n;`);
+ await db.query(`insert into contributions(user_id,book_id,type,content)
+   select 'writer',$1,'commentary','extra-'||n from generate_series(1,50) n`,[ed.book_id]);
+ await db.query(`insert into contribution_votes(contribution_id,user_id,value)
+   select c.id,'fixture-'||(2*n+k),100 from generate_series(1,38) n cross join generate_series(0,1) k
+   cross join contributions c where c.book_id=$1 and c.content=case when n<=35 then n::text else 'extra-'||(n-35) end`,[ed.book_id]);
+ const progress=()=>one("select book_selection_progress($1) v",[slug]);
+ assert.equal(await one("select count(*)::int v from book_comment_sections($1) where edition is null",[slug]),90);
+ assert.equal((await progress()).waiting,39);
+ assert.equal((await one("select book_vote('fixture-1',$1,10,book_vote('fixture-1',$1)) v",[id])).score,10);
+ await one("select join_book_discussion('writer',$1,null,'Düşük asıl puan',gen_random_uuid()) v",[id]);
+ const reply=await one("select r.id v from discussion_replies r join discussion_threads t on t.id=r.thread_id where t.contribution_id=$1",[id]);
+ for(const n of [78,79,80,81]){
+   const voter="fixture-"+n;
+   if(n===80){
+     await one("select reply_vote($1,$2,89,reply_vote($1,$2)) v",[voter,reply]);
+     assert.equal((await progress()).waiting,39);
+     await one("select reply_vote($1,$2,90,reply_vote($1,$2)) v",[voter,reply]);
+     assert.equal((await progress()).waiting,40);
+   }
+   const ballot=await one("select reply_vote($1,$2,$3,reply_vote($1,$2)) v",[voter,reply,n===81?90:100]);
+   assert.equal(ballot.score,n===81?90:100);
+ }
+ assert.equal(await one("select reply_delta::int v from linked_reply_totals where contribution_id=$1",[id]),390);
+ const ready=await one("select review_book_round($1) v",[slug]);
+ assert.equal(ready.waiting,40);
+ assert.equal(ready.selected.length,20);
+ assert.equal(ready.selected[0].id,peer);
+ assert.equal(ready.selected.some(row=>row.id===id),false);
+ assert.equal(await one("select record_book_round($1,$2,'admin') v",[slug,ready.version]),2);
+ assert.equal(await one("select count(*)::int v from book_comment_sections($1) where edition=2",[slug]),20);
+ assert.equal(await one("select score::int v from book_comment_sections($1) where edition=2 and id=$2",[slug,peer]),280);
+ assert.equal(await one("select jsonb_array_length(replies) v from selection_sources where contribution_id=$1",[peer]),3);
+ assert.equal(await one("select count(*)::int v from selection_sources where contribution_id=$1",[id]),0);
+ assert.equal(await one("select exists(select 1 from qualified_entries($1) where id=$2) v",[slug,id]),true);
+ assert.equal((await progress()).waiting,20);
+}finally{await db.exec("rollback")}
 const full=await one("select review_book_round($1) v",[slug]);
 assert.equal(full.selected[0].recommendedReplies.length,3);
 await db.exec("begin");
