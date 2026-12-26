@@ -34,7 +34,7 @@ import TranslatedContent from "./TranslatedContent";
 import {contributionText,takePassage,selectionSlot} from "../lib/passageDraft.mjs";
 import CommentDrafts from "./CommentDrafts";
 import CommentFile from "./CommentFile";
-import {kinds,commentLanguages,validCommentLanguage} from "../lib/commentDrafts.mjs";
+import {quickCommentScope,kinds,commentLanguages,validCommentLanguage} from "../lib/commentDrafts.mjs";
 const mediaLabels={video:"Video anlatısı",audio:"Sesli açıklama",image:"Görsel katkı"};
 
 import {cardReportTarget} from "../lib/appealWindow.mjs";
@@ -104,12 +104,13 @@ export default function BookPage({sample, credits, editions, relations=false, ti
   const [passage,setPassage]=useState(null);
   const [kind,setKind]=useState("Yorum");
   const content=contributionText(passage,kind,commentText);
-  const [owner,setOwner]=useState(null);
   const {isLoaded,isSignedIn,userId,sessionId}=useAuth();
-  const viewScope=JSON.stringify([userId,sessionId,isLoaded,editionKey,bookSlug]);
+  const draftScope=quickCommentScope({isLoaded,userId,sessionId,editionKey,bookSlug,trialVotes,sample});
+  const [owner,setOwner]=useState(draftScope);
+  const viewScope=JSON.stringify([userId,sessionId,isLoaded,editionKey,bookSlug,trialVotes,!!sample]);
   useEffect(()=>{if(showTranslations)visitTranslation(viewScope)},[showTranslations,viewScope]);
   const [loadedScope,markScope]=useState(viewScope);
-  const switched=owner&&owner!==userId;
+  const switched=!draftScope||owner!==draftScope;
   useEffect(()=>{
     setReceipt(null);
     setLastVote(null);
@@ -130,23 +131,22 @@ export default function BookPage({sample, credits, editions, relations=false, ti
     target?.scrollIntoView({block:"center"});
   },[returnId,expandedPanel,commentState]);
   useEffect(()=>{
-    if(!isLoaded)return;
-    if(switched){
-      setCommentText("");setPassage(null);setKind("Yorum");setSendStatus("");setNeedsSeal(false);
-    }
-    setOwner(userId||null);
-  },[isLoaded,userId,switched]);
+    if(!draftScope||!switched)return;
+    setCommentText("");setPassage(null);setKind("Yorum");setSendStatus("");setNeedsSeal(false);
+    chooseLanguage(null);
+    setOwner(draftScope);
+  },[draftScope,switched]);
   useEffect(()=>{
     if(!showTranslations&&location.hash.startsWith("#katki-taslak-")){
       setExpandedPanel("commentary");return;
     }
-    if(!isLoaded || showTranslations || location.hash!=="#katki-yaz")return;
+    if(!draftScope || showTranslations || location.hash!=="#katki-yaz")return;
     try{
       const saved=takePassage(sessionStorage,editionKey,selectionSlot(editionKey,false,userId,sessionId));
       if(saved)setPassage(saved);
     }catch{setSendStatus("Alıntı açılamadı. Okuma sayfasından yeniden seçin.")}
     setExpandedPanel("commentary");
-  },[editionKey,showTranslations,isLoaded,userId,sessionId]);
+  },[editionKey,showTranslations,isLoaded,userId,sessionId,draftScope]);
   useEffect(()=>{
     if(expandedPanel==="commentary" && (location.hash==="#katki-yaz"||location.hash.startsWith("#katki-taslak-"))){
       document.getElementById("katki-yaz")?.scrollIntoView({block:"center"});
@@ -269,9 +269,9 @@ export default function BookPage({sample, credits, editions, relations=false, ti
   useEffect(()=>{
     setSending(false);
     return ()=>{submissionVersion.current++};
-  },[userId,sessionId,editionKey,isLoaded]);
+  },[draftScope]);
   async function sendComment() {
-    if (!isLoaded || loadingLanguage || switched || sending || !commentText.trim() || !isSignedIn || content.length>maxChars) return;
+    if (!isLoaded || loadingLanguage || switched || trialVotes || sample || sending || !commentText.trim() || !isSignedIn || content.length>maxChars) return;
     const version=++submissionVersion.current;
     setSending(true);
     setSendStatus("");
@@ -678,7 +678,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                 </article>
               ))}
 
-              <div id="katki-yaz" hidden={!!switched||!!owner&&!isLoaded} style={styles.writeBox}>
+              {!switched&&<div key={draftScope} id="katki-yaz" style={styles.writeBox}>
                 <div style={styles.writeTop}>
                   <strong>Kısa yorum ve eski taslaklar</strong>
                   <span>{content.length} / {maxChars}</span>
@@ -713,10 +713,10 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                 />
 
                 {(passage||kind!=="Yorum")&&<details><summary>Gönderilecek metni gör</summary><p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{content}</p></details>}
-                {isLoaded&&!switched&&<CommentFile key={(userId||"guest")+":"+editionKey} busy={sending}
+                {isLoaded&&!switched&&<CommentFile busy={sending}
                   draft={{edition:editionKey,text:commentText,passage,kind,language:loadingLanguage?undefined:commentLanguage}}
                   restore={row=>{chooseLanguage(row.language?{scope:viewScope,value:row.language}:null);setCommentText(row.text);setPassage(row.passage);setKind(row.kind);setSendStatus("");setNeedsSeal(false)}}/>}
-                {isLoaded&&userId&&!switched&&<CommentDrafts key={userId+":"+editionKey} member={userId} busy={sending}
+                {isLoaded&&userId&&!switched&&<CommentDrafts member={userId} busy={sending}
                   draft={{edition:editionKey,text:commentText,passage,kind,language:loadingLanguage?undefined:commentLanguage}}
                   restore={row=>{chooseLanguage(row.language?{scope:viewScope,value:row.language}:null);setCommentText(row.text);setPassage(row.passage);setKind(row.kind);setSendStatus("");setNeedsSeal(false)}}/>}
                 {isLoaded&&!switched&&<>
@@ -735,7 +735,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                     {sending?"Gönderiliyor…":needsSeal?"Gönderimi yeniden dene":"Gönder"}
                   </button>
                 </>}
-              </div>
+              </div>}
               </>}
             </div>
           </section>

@@ -73,3 +73,8 @@ export function exportCommentVersion(storage,member,edition,version){
    throw Error("Bu baskıda kayıtlı sürüm bulunamadı.");
  return commentFile(saved);
 }
+
+export function quickCommentScope({isLoaded,userId,sessionId,editionKey,bookSlug,trialVotes,sample}){
+ if(!isLoaded||!!userId!==!!sessionId||!editionKey||!bookSlug)return null;
+ return JSON.stringify([userId||null,sessionId||null,editionKey,bookSlug,!!trialVotes,!!sample]);
+}

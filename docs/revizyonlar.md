@@ -1070,3 +1070,7 @@ A2a783fd önizlemesi hazır. Studio örneklerinde ilk teslim ve tekrarında ayn�
 ## 26 Aralık 2026 · Hızlı yorumun kaynak dili
 
 05660d6c korumalı önizlemesi doğrulandı. Hızlı yorumların dili otomatik kaldığında okurun aynı dildeki yazısı için de çeviri aranabiliyordu. Form profil dilini öneriyor, okur yazının dilini değiştirebiliyor. Seçim taslakta, indirilen dosyada ve ayrıntılı forma geçişte korunuyor. Dil belirtmeyen eski dosyalar açılıyor. Sunucu korumalı önizlemede seçilen dili doğruluyor. 453 test ile iki çevrimdışı veritabanı denetimi geçti. Studio, K05 onayını ve kayıp onay sonrası tekrar teslimi doğruladı. Sırada hızlı yorumda oturum ve baskı değişince taslak ve gönderim durumunun ayrımını denetlemek var.
+
+## 26 Aralık 2026 · Hızlı yorum oturum ayrımı
+
+1ad98900 korumalı önizlemesi doğrulandı. Üye kimliği tek başına aynı hesabın yeni oturumunu ve farklı baskıları ayırmıyordu. Artık kitap, baskı, oturum veya deneme modu değişince hızlı yorum alanı, bekleyen dosya ve gönderim durumu sıfırlanıyor. Kimlik yüklenirken form açılmıyor. Aynı oturumda çeviri sekmesine geçmek metni silmiyor. Cihaza kaydedilen sürümler korunuyor. 454 test geçti. Ortak günlük değişmedi. Sırada hızlı yorumdan mühür eklemeye gidip dönerken doğru baskı ve üyenin taslağını koruma denetimi var.

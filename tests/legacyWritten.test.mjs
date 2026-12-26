@@ -63,3 +63,16 @@ test("Hızlı yorum dili dosyada ve sürümlerde korunur, aynı dile çeviri ara
  assert.deepEqual(readingPlan(row,"la",languageNames),{source:"la",to:"la",lookup:false});
  assert.equal(readingPlan(row,"Türkçe",languageNames).lookup,true);
 });
+
+import {quickCommentScope} from "../app/lib/commentDrafts.mjs";
+test("Hızlı yorum oturum, baskı, kitap ve deneme değişiminde ayrılır",()=>{
+ const base={isLoaded:true,userId:"a",sessionId:"s",bookSlug:"rubailer",editionKey:"246-fa"};
+ const key=patch=>quickCommentScope({...base,...patch});
+ for(const patch of [{isLoaded:false},{userId:null},{sessionId:null},{editionKey:""},{bookSlug:""}])
+   assert.equal(key(patch),null);
+ const guest=key({userId:null,sessionId:null});
+ assert.ok(guest);
+ assert.equal(key({showTranslations:true}),key({}));
+ assert.equal(new Set([guest,key({}),key({sessionId:"s2"}),key({userId:"b"}),key({editionKey:"246-en"}),
+    key({bookSlug:"other"}),key({sample:true}),key({trialVotes:true})]).size,8);
+});
