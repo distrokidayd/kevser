@@ -1,10 +1,13 @@
+import {languageNames} from "./languageNames.mjs";
+export const commentLanguages=Object.values(languageNames);
+export const validCommentLanguage=value=>commentLanguages.includes(value);
 const prefix=member=>"kevser:katki:v1:"+encodeURIComponent(member)+":";
 export const kinds=["Yorum","Şerh","Tahlil","Makale"];
 export const maxDraftBytes=128*1024;
 export function commentFile(draft){
  if(!valid(draft)||(!draft.text.trim()&&!draft.passage))throw Error("Önce bir metin veya alıntı ekleyin.");
  const {edition,kind,text,passage}=draft;
- const data=JSON.stringify({format:"kevser-katki-1",edition,kind,text,
+ const data=JSON.stringify({format:"kevser-katki-1",edition,kind,text,language:draft.language,
    passage:passage?{edition,section:passage.section,quote:passage.quote}:null},null,2);
  if(new TextEncoder().encode(data).length>maxDraftBytes)throw Error("Taslak dosyası çok büyük.");
  return data;
@@ -15,12 +18,12 @@ export function readCommentFile(data,edition){
  if(row?.format!=="kevser-katki-1"||typeof row.edition!=="string"||!valid(row))
    throw Error("Geçerli bir Kevser katkı taslağı seçin.");
  if(row.edition!==edition)throw Error("Bu dosya başka bir baskıya ait ("+row.edition+"). İlgili kitabı ve dili açın.");
- const {kind,text,passage}=JSON.parse(commentFile(row));
- return {edition,kind,text,passage};
+ const {format,...draft}=JSON.parse(commentFile(row));
+ return draft;
 }
 function valid(d){
  return /^\d+-[a-z]{2,3}(?:-[a-z0-9]{1,32})*$/.test(d?.edition)&&kinds.includes(d.kind)&&
-   typeof d.text==="string"&&d.text.length<=5000&&
+   (d.language===undefined||validCommentLanguage(d.language))&&typeof d.text==="string"&&d.text.length<=5000&&
    (d.passage===null||d.passage?.edition===d.edition&&typeof d.passage.section==="string"&&
     typeof d.passage.quote==="string"&&d.passage.quote.length<=4000);
 }
@@ -40,10 +43,10 @@ export function commentDrafts(storage,member,edition){
  }
  return rows.sort((a,b)=>b.time-a.time);
 }
-export function saveComment(storage,member,{edition,kind,text,passage}){
- const draft={edition,kind,text,passage};
+export function saveComment(storage,member,{edition,kind,text,passage,language}){
+ const draft={edition,kind,text,passage,language};
  if(!member||!valid(draft)||(!text.trim()&&!passage))throw Error("Invalid draft");
- const same=commentDrafts(storage,member,edition).find(row=>row.text===text&&row.kind===kind&&
+ const same=commentDrafts(storage,member,edition).find(row=>row.language===language&&row.text===text&&row.kind===kind&&
    row.passage?.quote===passage?.quote&&row.passage?.section===passage?.section);
  if(same)return same.version;
  const version=crypto.randomUUID();

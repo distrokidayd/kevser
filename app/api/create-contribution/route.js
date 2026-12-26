@@ -1,3 +1,4 @@
+import {validCommentLanguage} from "../../lib/commentDrafts.mjs";
 import {matchesReader} from "../../lib/readerReplies.mjs";
 import {contributionAllowance} from "../../lib/publishMedia.mjs";
 import {writtenSubmission,submissionMatches} from "../../lib/writtenDrafts.mjs";
@@ -35,6 +36,10 @@ export async function POST(req){
  }else{
    if(typeof body.content!=="string"||!body.content.trim()||(!enabled&&body.content.length>5000))
      return Response.json({ok:false,error:"Katkı metnini kontrol edin."},{status:400});
+   if(enabled&&process.env.VERCEL_ENV==="preview"&&body.language!==undefined){
+     if(!validCommentLanguage(body.language))return Response.json({ok:false,error:"Katkının dilini kontrol edin."},{status:400});
+     args.p_language=body.language;
+   }
    args.p_content=body.content;
  }
  const {data,error}=await classicDb().rpc(rpc,args);

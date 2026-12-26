@@ -44,3 +44,22 @@ test("Alıntılı hızlı yazıda okuma dili korunur ve başka hesabın taslağ�
  assert.equal(passageToWritten(passage.edition,{...entry,readingLanguage:"فارسی"}).language,"فارسی");
  assert.equal(passageToWritten(passage.edition,{...entry,readingLanguage:"?"}).language,"Türkçe");
 });
+
+import {commentFile,readCommentFile,saveComment,commentDrafts,validCommentLanguage} from "../app/lib/commentDrafts.mjs";
+import {readingPlan} from "../app/lib/readingLanguage.mjs";
+import {languageNames} from "../app/lib/languageNames.mjs";
+test("Hızlı yorum dili dosyada ve sürümlerde korunur, aynı dile çeviri aranmaz",()=>{
+ const entry={edition:passage.edition,kind:"Yorum",text:"Rosa",passage};
+ const latin={...entry,language:"Latina"};
+ for(const draft of [entry,latin])assert.deepEqual(readCommentFile(commentFile(draft),entry.edition),draft);
+ const first=saveComment(storage,"reader",latin);
+ assert.notEqual(first,saveComment(storage,"reader",{...entry,language:"Italiano"}));
+ assert.equal(commentDrafts(storage,"reader",entry.edition).find(r=>r.version===first).language,"Latina");
+ for(const language of ["auto",null,"",{},["English"]]){
+   assert.equal(validCommentLanguage(language),false);
+   assert.throws(()=>commentFile({...entry,language}));
+ }
+ const row={type:"commentary",id:"demo",content:entry.text,source_language:latin.language};
+ assert.deepEqual(readingPlan(row,"la",languageNames),{source:"la",to:"la",lookup:false});
+ assert.equal(readingPlan(row,"Türkçe",languageNames).lookup,true);
+});

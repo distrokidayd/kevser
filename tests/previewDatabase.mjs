@@ -103,7 +103,8 @@ if(upgrade){
  assert.equal((await one("select book_selection_progress('platon-devlet') v")).threshold,60);
  assert.equal(await one("select claim_target_seal('existing','second','platon-devlet') v"),'claimed');
  assert.deepEqual((await db.query("select product_number from active_book_seals where user_id='existing' order by product_number")).rows.map(r=>r.product_number),["1497-en","1497-grc"]);
- const testId=await one("select submit_book_comment('existing','platon-devlet','Test') v");
+ const testId=await one("select submit_book_comment('existing','platon-devlet','Test','Latina') v");
+ assert.equal(await one("select source_language v from contributions where id=$1",[testId]),"Latina");
  assert.equal((await one("select book_vote('existing',$1) v",[testId])).factor,4);
 }
 assert.equal(await one("select add_classic_edition('reader',$1) v",[ed.id]),"owned");

@@ -34,7 +34,7 @@ import TranslatedContent from "./TranslatedContent";
 import {contributionText,takePassage,selectionSlot} from "../lib/passageDraft.mjs";
 import CommentDrafts from "./CommentDrafts";
 import CommentFile from "./CommentFile";
-import {kinds} from "../lib/commentDrafts.mjs";
+import {kinds,commentLanguages,validCommentLanguage} from "../lib/commentDrafts.mjs";
 const mediaLabels={video:"Video anlatısı",audio:"Sesli açıklama",image:"Görsel katkı"};
 
 import {cardReportTarget} from "../lib/appealWindow.mjs";
@@ -163,17 +163,20 @@ export default function BookPage({sample, credits, editions, relations=false, ti
 
   const [sending,setSending]=useState(false), [sendStatus,setSendStatus]=useState("");
   const {readingLanguage,loadingLanguage}=useLanguage();
+  const [languageChoice,chooseLanguage]=useState(null);
+  const commentLanguage=languageChoice?.scope===viewScope?languageChoice.value:
+    validCommentLanguage(readingLanguage)?readingLanguage:"Türkçe";
   const [guestCopy,setGuestCopy]=useState(null);
   useEffect(()=>{setGuestCopy(null)},[isLoaded,userId,editionKey,sessionId]);
   function transferDraft(){
     if(!isLoaded||loadingLanguage||switched||sending)return;
     try{
       if(!userId){
-        setGuestCopy({edition:editionKey,draft:passageToWritten(editionKey,{kind,text:commentText,passage,readingLanguage})});
+        setGuestCopy({edition:editionKey,draft:passageToWritten(editionKey,{kind,text:commentText,passage,readingLanguage:commentLanguage})});
         setExpandedPanel(null);
         return;
       }
-      const version=copyToWritten(localStorage,userId,editionKey,{kind,text:commentText,passage,readingLanguage});
+      const version=copyToWritten(localStorage,userId,editionKey,{kind,text:commentText,passage,readingLanguage:commentLanguage});
       setExpandedPanel(null);
       setSendStatus("Yazı ayrı bir sürüme kopyalandı. Asıl taslak korunuyor.");
       location.hash="yazi-surumu-"+version;
@@ -268,14 +271,14 @@ export default function BookPage({sample, credits, editions, relations=false, ti
     return ()=>{submissionVersion.current++};
   },[userId,sessionId,editionKey,isLoaded]);
   async function sendComment() {
-    if (!isLoaded || switched || sending || !commentText.trim() || !isSignedIn || content.length>maxChars) return;
+    if (!isLoaded || loadingLanguage || switched || sending || !commentText.trim() || !isSignedIn || content.length>maxChars) return;
     const version=++submissionVersion.current;
     setSending(true);
     setSendStatus("");
     try {
       const response=await fetch("/api/create-contribution",{
         method:"POST",headers:{...readerHeaders(userId,sessionId),"Content-Type":"application/json"},
-        body:JSON.stringify({member:userId,content,type:"commentary",book_slug:bookSlug})
+        body:JSON.stringify({member:userId,content,language:commentLanguage,type:"commentary",book_slug:bookSlug})
       });
       const result=await response.json();
       if(version!==submissionVersion.current)return;
@@ -683,6 +686,10 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                   <label>{passage?"Katkı türü":"Taslak türü"} <select disabled={sending} value={kind} onChange={e=>setKind(e.target.value)}>
                     {kinds.map(k=><option key={k}>{k}</option>)}
                   </select></label>
+                  <label> Katkının dili <select disabled={sending||loadingLanguage} value={commentLanguage}
+                    onChange={e=>chooseLanguage({scope:viewScope,value:e.target.value})}>
+                    {commentLanguages.map(name=><option key={name}>{name}</option>)}
+                  </select></label>
                   {!passage&&kind!=="Yorum"&&<p>Tür taslağa kaydedilir. Gönderide yalnızca yazdığınız metin görünür.</p>}
                 {passage&&<fieldset disabled={sending} style={{minWidth:0,border:"1px solid #d7cebb",borderRadius:12,marginBlock:12}}>
                   <legend>Okuma sayfasından · {title}</legend>
@@ -707,11 +714,11 @@ export default function BookPage({sample, credits, editions, relations=false, ti
 
                 {(passage||kind!=="Yorum")&&<details><summary>Gönderilecek metni gör</summary><p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{content}</p></details>}
                 {isLoaded&&!switched&&<CommentFile key={(userId||"guest")+":"+editionKey} busy={sending}
-                  draft={{edition:editionKey,text:commentText,passage,kind}}
-                  restore={row=>{setCommentText(row.text);setPassage(row.passage);setKind(row.kind);setSendStatus("");setNeedsSeal(false)}}/>}
+                  draft={{edition:editionKey,text:commentText,passage,kind,language:loadingLanguage?undefined:commentLanguage}}
+                  restore={row=>{chooseLanguage(row.language?{scope:viewScope,value:row.language}:null);setCommentText(row.text);setPassage(row.passage);setKind(row.kind);setSendStatus("");setNeedsSeal(false)}}/>}
                 {isLoaded&&userId&&!switched&&<CommentDrafts key={userId+":"+editionKey} member={userId} busy={sending}
-                  draft={{edition:editionKey,text:commentText,passage,kind}}
-                  restore={row=>{setCommentText(row.text);setPassage(row.passage);setKind(row.kind);setSendStatus("");setNeedsSeal(false)}}/>}
+                  draft={{edition:editionKey,text:commentText,passage,kind,language:loadingLanguage?undefined:commentLanguage}}
+                  restore={row=>{chooseLanguage(row.language?{scope:viewScope,value:row.language}:null);setCommentText(row.text);setPassage(row.passage);setKind(row.kind);setSendStatus("");setNeedsSeal(false)}}/>}
                 {isLoaded&&!switched&&<>
                   <p>{userId?"Uzun yazılar için metninizi ve varsa alıntıyı sayfalı yazı formuna kopyalayabilirsiniz. Mevcut taslak değişmez.":"Misafir olarak alıntınızı ve yazınızı sayfalı formda deneyebilirsiniz. Kopya kaydedilmez. Giriş yapmadan önce metninizi indirin."}</p>
                   <button type="button" style={styles.blackButton} disabled={loadingLanguage||sending||(!commentText.trim()&&!passage?.quote?.trim())} onClick={transferDraft}>Yazı formuna kopyala</button>
@@ -724,7 +731,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                   <p>Katkı için bu eserin mührü gerekir.</p>
                   <SealReturn member={userId} slug={bookSlug} url={sealUrl} required={needsSeal}
                     busy={sending} setRequired={setNeedsSeal} setMessage={setSendStatus}/>
-                  <button disabled={!isLoaded || sending || !commentText.trim() || content.length>maxChars} onClick={sendComment} style={styles.blackButton}>
+                  <button disabled={!isLoaded || loadingLanguage || sending || !commentText.trim() || content.length>maxChars} onClick={sendComment} style={styles.blackButton}>
                     {sending?"Gönderiliyor…":needsSeal?"Gönderimi yeniden dene":"Gönder"}
                   </button>
                 </>}

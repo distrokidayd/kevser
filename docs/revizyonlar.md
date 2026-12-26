@@ -1066,3 +1066,7 @@ A2a783fd önizlemesi hazır. Studio örneklerinde ilk teslim ve tekrarında ayn�
 ## 26 Aralık 2026 · Hızlı yazıyı ayrıntılı forma taşıma
 
 069023dd korumalı önizlemesi hazır. Yazı formuna kopyalama işlemi oturumun dil tercihi yüklenince açılıyor. Alıntı ve metinle birlikte okuma dili yeni taslağa aktarılıyor. Önceki taslak değişmiyor. Latince, Farsça, geçersiz dil ve başka hesapla okuma denetimleri dahil 452 test geçti. Ortak günlükte yeni kayıt yok. Sırada doğrudan gönderilen hızlı yorumlarda otomatik dil bilgisinin çeviri hazırlığına nasıl yansıdığını denetlemek var.
+
+## 26 Aralık 2026 · Hızlı yorumun kaynak dili
+
+05660d6c korumalı önizlemesi doğrulandı. Hızlı yorumların dili otomatik kaldığında okurun aynı dildeki yazısı için de çeviri aranabiliyordu. Form profil dilini öneriyor, okur yazının dilini değiştirebiliyor. Seçim taslakta, indirilen dosyada ve ayrıntılı forma geçişte korunuyor. Dil belirtmeyen eski dosyalar açılıyor. Sunucu korumalı önizlemede seçilen dili doğruluyor. 453 test ile iki çevrimdışı veritabanı denetimi geçti. Studio, K05 onayını ve kayıp onay sonrası tekrar teslimi doğruladı. Sırada hızlı yorumda oturum ve baskı değişince taslak ve gönderim durumunun ayrımını denetlemek var.
