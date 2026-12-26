@@ -58,7 +58,19 @@ export function sharedTarget(page,hash){
 }
 
 // A restored browser snapshot may predate a visibility change.
+// Only invalidate public views. A page can also quote a now hidden source.
+function visibilityChannel(win){
+ try{return win.BroadcastChannel?new win.BroadcastChannel("kevser-suhuf-visibility"):null}
+ catch{return null}
+}
+export function invalidateSuhuf(win){
+ const channel=visibilityChannel(win);
+ if(!channel)return;
+ try{channel.postMessage("refresh")}catch{}finally{channel.close()}
+}
+
 export function watchSuhuf(handle,events,load,clear){
+ const channel=handle?visibilityChannel(events):null;
  let controller;
  function refresh(){
    controller?.abort();
@@ -80,6 +92,11 @@ export function watchSuhuf(handle,events,load,clear){
    if(events.document.hidden)suspend();
    else if(controller.signal.aborted)refresh();
  }
+ if(channel)channel.onmessage=event=>{
+   if(event.data!=="refresh"||controller.signal.aborted)return;
+   suspend();
+   if(!events.document?.hidden)refresh();
+ };
  if(handle&&events.document?.hidden){controller=new AbortController();controller.abort()}
  else refresh();
  if(handle){
@@ -88,6 +105,7 @@ export function watchSuhuf(handle,events,load,clear){
    events.addEventListener("pageshow",show);
  }
  return ()=>{
+   if(channel){channel.onmessage=null;channel.close()}
    controller.abort();
    events.document?.removeEventListener("visibilitychange",visibility);
    events.removeEventListener("pagehide",hide);

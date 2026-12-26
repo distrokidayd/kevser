@@ -1166,3 +1166,7 @@ aa320bbc önizlemesi doğrulandı. Yerel EPUB taslağı açılamadığında stü
 ## 26 Aralık 2026 · Kitap sohbetinde geç gelen yanıtlar
 
 9575a033 önizlemesi doğrulandı. Gönderim sırasında oturumun değiştiği ya da etkinlik puanının yetersiz kaldığı anlaşılırsa daha önce başlamış bir liste sorgusu eski adları veya puanı geri getiremiyor. Başarılı gönderimde de önceki sorgu geçersiz kalıyor. Olağan gönderim hatalarında liste yenilenmeye devam ediyor. Taslaklar kitap, hesap ve yanıt verilen etkinlik kapsamında kalıyor. 473 test geçti. Ortak günlük değişmedi. Sırada Suhuf görünürlük değişiklikleri ve mühürlü kitaplığa dönüş var.
+
+## 26 Aralık 2026 · Suhuf gizlilik değişiklikleri
+
+cf6410e5 önizlemesi doğrulandı. Profil ayarları kaydedildiğinde aynı tarayıcıda ve aynı site adresinde açık ziyaretçi sayfaları, alıntılardaki değişiklikleri de alabilmek için görünürlüğü yeniden denetliyor. Sekmeler arasında yalnızca yenileme sinyali taşınıyor. Gizli sekmeler görünür olmayı bekliyor, açık düzenleyici korunuyor. Sekmeler arası iletişimi desteklemeyen tarayıcılarda önceki sekmeye dönüş denetimi sürüyor. Bu özellik başka cihazlara bildirim göndermiyor. 474 test geçti. Ortak günlük değişmedi. Sırada mühürlü kitaplığa dönüş akışı var.

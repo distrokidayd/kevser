@@ -11,7 +11,7 @@ import {videoId} from "../lib/suhufSources.mjs";
 import SuhufMedia from "./SuhufMedia";
 import SuhufSources from "./SuhufSources";
 import SuhufComposer from "./SuhufComposer";
-import {kinds,postOrder,visitorItems,sharedTarget,watchSuhuf} from "../lib/suhufPosts.mjs";
+import {kinds,postOrder,visitorItems,sharedTarget,watchSuhuf,invalidateSuhuf} from "../lib/suhufPosts.mjs";
 import s from "./suhuf.module.css";
 const initial={font:"serif",motion:false,tint:null,handle:"",name:"",bio:"",two:true,theme:"paper",visible:false,tabs:["posts"],hidden:[],revision:0};
 const slots={avatar:"Profil fotoğrafı",cover:"Kapak görseli",wallpaper:"Arka plan"};
@@ -116,6 +116,7 @@ function Profile({handle,userId,sessionId}){
      const res=await fetch("/api/suhuf",{method:"POST",headers:readerHeaders(userId,sessionId),body:form});
      const data=await res.json();
      if(!res.ok)throw Error(data.error||"Kaydedilemedi.");
+     invalidateSuhuf(window);
      put({});update({revision:data.revision});tell("Kaydedildi.");
    }catch(e){tell(e.message)}finally{lock(false)}
  }

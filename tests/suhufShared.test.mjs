@@ -212,3 +212,34 @@ test("Kitaplık kartı yalnız eseri gösterir, nüsha ve mühür alanları bağ
    assert.equal(sharedTarget(publicSuhufPage({...data,...patch},"ada"),hash),null);
  }
 });
+
+import {invalidateSuhuf} from "../app/lib/suhufPosts.mjs";
+test("Suhuf görünürlüğü kaydedilince açık ziyaretçi sayfası yenilenir, düzenleyici korunur",()=>{
+ const channels=new Set(),sent=[];
+ class Channel{
+   constructor(){channels.add(this)}
+   postMessage(data){sent.push(data);for(const c of channels)if(c!==this)c.onmessage?.({data})}
+   close(){channels.delete(this)}
+ }
+ const win=Object.assign(new EventTarget(),{document:new EventTarget(),BroadcastChannel:Channel});
+ const seen=[],owner=[];
+ let cleared=0;
+ const stopOwner=watchSuhuf(null,win,s=>owner.push(s),()=>assert.fail());
+ const stop=watchSuhuf("ada",win,s=>seen.push(s),()=>cleared++);
+ invalidateSuhuf(win);
+ assert.deepEqual(sent,["refresh"]);
+ assert.equal(cleared,1);
+ assert.ok(seen[0].aborted&&!seen[1].aborted);
+ win.document.hidden=true;
+ win.document.dispatchEvent(new Event("visibilitychange"));
+ invalidateSuhuf(win);
+ assert.equal(seen.length,2);
+ win.document.hidden=false;
+ win.document.dispatchEvent(new Event("visibilitychange"));
+ assert.equal(seen.length,3);
+ assert.equal(owner.length,1);
+ assert.equal(owner[0].aborted,false);
+ stop();stopOwner();
+ assert.equal(channels.size,0);
+ assert.doesNotThrow(()=>invalidateSuhuf({get BroadcastChannel(){throw Error()}}));
+});
