@@ -108,3 +108,12 @@ test("Özgün baskı yedeği ücretsiz kalır ve katalog kapağını kullanabili
  assert.deepEqual(await restoreCatalogBackup(original,catalogBackup(original,draft)),draft);
  assert.throws(()=>catalogBackup(original,{price:10,file:null}));
 });
+
+import {editionSearchPage} from "../app/lib/catalogDraft.mjs";
+test("Baskı aramasında tüm sonuçlara ulaşılır, daralan arama boş sayfada kalmaz",()=>{
+ const list=Array.from({length:13},(_,i)=>({id:"edition-"+i,title:"Deneme "+i,language:"tr",author:"Örnek"}));
+ const find=(q,n)=>editionSearchPage(list,q,{tr:"Türkçe"},n);
+ assert.deepEqual([0,1,2].flatMap(n=>find("örnek",n).rows),list);
+ assert.deepEqual(find("edition-12",2).rows,[list[12]]);
+ assert.equal(find("absent",1).total,0);
+});

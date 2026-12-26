@@ -958,3 +958,7 @@ c4a8b1b8 önizlemesi hazır. Özel profil bilgileri, profil düzenleme ve kaynak
 ## 26 Aralık 2026 · Çevrimdışı kabul kontrolü
 
 0b922fa8 önizlemesi doğrulandı. Birim testleri ile 16 ayrı bellek içi veritabanı denemesi aynı komutla geçti. Kapsamda boş kurulum, yükseltme, seçim turları, mühür hakları, ana ve yanıt oyları, kitap edinme, yayıncı incelemesi ve katkı kayıtları var. Bu sonuç iki ayrı tarayıcı hesabıyla kabul yerine geçmez. Gerçek veri, ödeme veya yayın işlemi yok. Ortak günlük değişmedi. Sıradaki iş katalog fiyat ve kapak taslaklarını yöneticiye özel liste görünümünde doğrulamak, ardından stüdyodaki baskı aktarımını gözden geçirmek.
+
+## 26 Aralık 2026 · Yönetici baskı araması
+
+451aa6a4 önizlemesi doğrulandı. Yönetici artık aramayı daraltmadan altıncı sonuçtan sonraki baskılara geçebiliyor. Yeni arama ilk sayfadan başlıyor. Geçici Chrome profilinde dokuz yapay taslak ile ikinci sayfadaki popüler baskının kapağı ve fiyatı, klasikler filtresi, başka hesapta boş liste ve eşzamanlı kayıt koruması doğrulandı. 430 test geçti. Gerçek fiyat ve kapaklar değişmedi. Ortak günlük değişmedi. Sonraki iş, stüdyoda baskı taslağına aktarım ve geri yükleme adımlarını denetlemek.

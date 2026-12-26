@@ -11,7 +11,7 @@ const moduleFile=readFileSync("app/lib/catalogDraft.mjs");
 const library=readFileSync("app/lib/popularLibrary.mjs");
 const page=`<!doctype html><meta charset="utf-8"><body><output></output>
 <script async src="/hold"></script><script type="module">
-import {protectCatalogDraft,catalogBackup,restoreCatalogBackup,catalogDraft,draftKey,savedCatalogIds,watchCatalog,draftChanged,savedCard,previewShelf} from "/draft";
+import {editionSearchPage,draftShelfPage,protectCatalogDraft,catalogBackup,restoreCatalogBackup,catalogDraft,draftKey,savedCatalogIds,watchCatalog,draftChanged,savedCard,previewShelf} from "/draft";
 function check(value,message){if(!value)throw Error(message)}
 async function conflict(operation){
  try{await operation}catch(err){if(err.message==="draft-conflict")return;throw err}
@@ -60,6 +60,16 @@ try{
  const shelf=previewShelf([original],original,{price:card.price,url:"blob:example"});
  check(shelf[0].price===950&&original.price_kurus===0,"only preview price");
  check(previewShelf([original],original,null)[0].url===null,"original cover");
+ const extra=Array.from({length:9},(_,n)=>({...row,id:"demo-"+n,title:"Deneme "+n,author:"Örnek",sample:n===8}));
+ for(const [n,edition] of extra.entries())await catalogDraft(member,edition,{price:100+n,file:n===8?file:null});
+ const index=await savedCatalogIds(member,extra);
+ const last=draftShelfPage(extra,index,"all",1,"örnek",{});
+ check(last.pages===2&&last.rows.length===1&&last.rows[0].sample,"last saved page");
+ const popular=await savedCard(member,last.rows[0]);
+ check(popular.price===108&&popular.file.size===file.size,"sample cover and price");
+ check(draftShelfPage(extra,index,"classic",0).total===8,"classic filter");
+ check(editionSearchPage(extra,"deneme",{},1).rows[2].id==="demo-8","second search page");
+ check(!(await savedCatalogIds("other",extra)).size,"no cross-account results");
  const copy=await read();
  const bitmap=await createImageBitmap(copy.file);
  check(bitmap.width===48&&bitmap.height===72&&copy.price===950&&copy.version===first.version,"restore");

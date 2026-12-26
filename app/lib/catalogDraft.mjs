@@ -154,6 +154,13 @@ export function catalogMatches(rows,query="",names={},group="all"){
  });
 }
 
+export function editionSearchPage(rows,query,names,index){
+ const matches=catalogMatches(rows,query,names);
+ const pages=Math.ceil(matches.length/6);
+ const page=Math.max(0,Math.min(index,pages-1));
+ return {page,pages,total:matches.length,rows:matches.slice(page*6,page*6+6)};
+}
+
 export function draftShelfPage(rows,ids,group,index,query="",names={}){
  const matches=catalogMatches(rows.filter(row=>ids.has(row.id)),query,names,group);
  const pages=Math.ceil(matches.length/8);

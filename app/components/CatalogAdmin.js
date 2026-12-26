@@ -5,7 +5,7 @@ import books from "../lib/klasikler.json";
 import samples from "../lib/popularSamples.json";
 import {languageNames,priceText} from "../lib/classicLabels";
 import shelf from "./illustrated.module.css";
-import {protectCatalogDraft,catalogBackup,restoreCatalogBackup,catalogMatches,draftShelfPage,savedCard,watchCatalog,draftChanged,savedCatalogIds,previewShelf,adminEditionLabel,catalogRows,editablePrice,amount,catalogDraft,checkDraft} from "../lib/catalogDraft.mjs";
+import {editionSearchPage,protectCatalogDraft,catalogBackup,restoreCatalogBackup,draftShelfPage,savedCard,watchCatalog,draftChanged,savedCatalogIds,previewShelf,adminEditionLabel,catalogRows,editablePrice,amount,catalogDraft,checkDraft} from "../lib/catalogDraft.mjs";
 import {Cover} from "./IllustratedCatalog";
 
 const field={padding:10,maxWidth:"100%",borderRadius:8,color:"#0f3641",background:"#fff",border:"1px solid #9fafa9"};
@@ -250,7 +250,9 @@ function CatalogSession({userId,sessionId}){
  const [retry,reload]=useState(0);
  const [busy,lock]=useState(false);
  const [index,updateIndex]=useState(null);
- const [lookup,searchBooks]=useState("");
+ const [lookup,setLookup]=useState("");
+ const [searchPage,moveSearch]=useState(0);
+ function searchBooks(value){setLookup(value);moveSearch(0)}
  const [result,set]=useState(null),[id,pick]=useState(""),[dirty,change]=useState(false);
  useEffect(()=>{
    if(!userId)return;
@@ -285,7 +287,7 @@ function CatalogSession({userId,sessionId}){
    if(dirty&&!confirm("Kaydedilmemiş değişikliklerden vazgeçilsin mi?"))return;
    pick(next);change(false);searchBooks("");return true;
  }
- const matches=catalogMatches(result.rows,lookup,languageNames);
+ const matches=editionSearchPage(result.rows,lookup,languageNames,searchPage);
  const row=result.rows.find(r=>r.id===id)||result.rows[0];
  return <section style={{padding:20,borderRadius:14,background:"#fff8e9",color:"#113547"}}>
    <h2>Kapak ve fiyat taslakları</h2>
@@ -309,13 +311,17 @@ function CatalogSession({userId,sessionId}){
      </label>
      {lookup.trim()&&<>
        <button type="button" style={field} onClick={()=>searchBooks("")}>Temizle</button>
-       <p role="status">{matches.length?matches.length+" baskı bulundu."+(matches.length>6?" İlk 6 sonuç aşağıda. Daha fazlası için aramayı daraltın.":""):"Eşleşen baskı bulunamadı."}</p>
+       <p role="status">{matches.total?matches.total+" baskı bulundu."+(matches.pages>1?" Sayfa "+(matches.page+1)+" / "+matches.pages:""):"Eşleşen baskı bulunamadı."}</p>
        <div style={{display:"grid",gap:6}}>
-         {matches.slice(0,6).map(r=><button type="button" key={r.id} disabled={busy} style={{...(row===r?button:field),textAlign:"left",overflowWrap:"anywhere"}}
+         {matches.rows.map(r=><button type="button" key={r.id} disabled={busy} style={{...(row===r?button:field),textAlign:"left",overflowWrap:"anywhere"}}
            onClick={()=>{if(chooseEdition(r.id))document.getElementById("catalog-edition")?.focus()}}>
            {row===r?"Düzenlenen · ":""}{saved?.ids?.has(r.id)?"★ Taslak · ":""}{adminEditionLabel(r,languageNames)}
          </button>)}
        </div>
+       {matches.pages>1&&<nav aria-label="Baskı arama sonuçları" style={{marginTop:10}}>
+         <button type="button" style={field} disabled={busy||!matches.page} onClick={()=>moveSearch(matches.page-1)}>← Önceki</button>{" "}
+         <button type="button" style={field} disabled={busy||matches.page+1>=matches.pages} onClick={()=>moveSearch(matches.page+1)}>Sonraki →</button>
+       </nav>}
      </>}
    </div>
    <label>Baskı <select id="catalog-edition" disabled={busy} style={field} value={row?.id} onChange={e=>chooseEdition(e.target.value)}>
