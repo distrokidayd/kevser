@@ -88,7 +88,7 @@ export async function withReplyReadings(visible,target,names,readLocal){
    const batch=ids.slice(start,start+75);
    const byId=new Map(batch.map(id=>[id,[]]));
    let records;
-   try{records=await readLocal(batch,to)}catch{continue}
+   try{records=await readLocal(batch,to,readingAliases(to,names))}catch{continue}
    if(!Array.isArray(records))continue;
    for(const item of records)byId.get(item?.reply_id)?.push(item);
    for(const [id,readings] of byId){

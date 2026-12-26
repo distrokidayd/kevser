@@ -1,6 +1,7 @@
 import {createHash} from "node:crypto";
 // Offline only. Site-owned fixtures stand in for locked records, never remote input.
 import {isDeepStrictEqual} from "node:util";
+import {languageCode} from "../app/lib/readingLanguage.mjs";
 import {example,matchesArchivedSelection} from "./studioExample.mjs";
 
 export function previousApproval(selection,previous){
@@ -178,4 +179,43 @@ export function receiptInbox(record=memoryLedger()){
      return {status:200,body:{receiptId:entry.receiptId,...structuredClone(receipt),replayed:entry.replayed}};
    }catch(error){return leaseFailure(error)}
  };
+}
+
+// Synthetic reply fixtures only. Bind the job to its original body and thread.
+// Nothing here is registered as a route or written to the site database.
+export function replyTranslationFixture(names,currentSource){
+ const stored=new Map();
+ function accept(source,job,result){
+   const identity=["contributionId","replyId","rootReplyId","sourceVersion"];
+   const id=v=>typeof v==="string"&&!!v.trim();
+   const from=languageCode(source?.language,names),to=languageCode(job?.targetLanguage,names);
+   if(!source||!job||!from||source.status!=="active"||source.media||source.withdrawn||
+      !id(source.contributionId)||!id(source.replyId)||!id(source.content)||
+      !(source.rootReplyId===null||id(source.rootReplyId)&&source.rootReplyId!==source.replyId)||
+      !Number.isSafeInteger(source.sourceVersion)||source.sourceVersion<1||
+      identity.some(k=>source[k]!==job[k])||source.content!==job.original||
+      from!==languageCode(job.sourceLanguage,names))return {status:409,code:"STALE_SOURCE"};
+   if(!to||to===from||!id(job.jobId)||!result||!id(result.text)||job.jobId!==result.jobId||
+      to!==languageCode(result.targetLanguage,names)||identity.some(k=>result[k]!==job[k]))
+     return {status:400,code:"INVALID_DELIVERY"};
+   const key=JSON.stringify([...identity.map(k=>source[k]),to]);
+   const record={reply_id:source.replyId,root_reply_id:source.rootReplyId,contribution_id:source.contributionId,
+     source_language:from,target_language:to,original_content:source.content,translated_content:result.text};
+   const entry={jobId:job.jobId,version:source.sourceVersion,record};
+   if(stored.has(key)&&!isDeepStrictEqual(stored.get(key),entry))return {status:409,code:"RESULT_CONFLICT"};
+   stored.set(key,entry);
+   return {status:200,stored:true};
+ }
+ function read(ids,target,aliases){
+   const rows=[];
+   for(const {record:r,version} of stored.values()){
+     if(!ids.includes(r.reply_id)||r.target_language!==target||!aliases.includes(target))continue;
+     const live=currentSource(r.reply_id);
+     if(live?.status==="active"&&!live.withdrawn&&!live.media&&live.sourceVersion===version&&
+        live.replyId===r.reply_id&&live.contributionId===r.contribution_id&&live.rootReplyId===r.root_reply_id&&
+        live.content===r.original_content&&languageCode(live.language,names)===r.source_language)rows.push({...r});
+   }
+   return rows;
+ }
+ return {accept,read};
 }

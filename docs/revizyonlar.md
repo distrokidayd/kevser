@@ -1046,3 +1046,7 @@ Dfdc306e önizlemesi doğrulandı. Kartlar ve katkı listeleri aynı anda en ço
 ## 26 Aralık 2026 · Çevirilerde dil adı ve kodu
 
 37a0cd2d önizlemesi doğrulandı. Kayıtlı katkı çevirileri hedef dilin adı ve koduyla birlikte aranıyor. Örneğin English, en ve EN aynı dil kabul ediliyor. Kaynağı değişen kayıtlar eleniyor. İki geçerli kayıt farklı metinler içeriyorsa önizlemede özgün metin korunuyor. 449 test geçti. Harici çeviri çağrısı yapılmadı. Ortak günlük değişmedi. Sırada yanıt ve devam çevirilerinin veri kaynağında aynı dil eşlemesini denetlemek var.
+
+## 26 Aralık 2026 · Yanıt çevirilerinin eşleştirilmesi
+
+A501d677 önizlemesi doğrulandı. Sunucuda kayıtlı yanıt çevirisi kaynağı henüz yok. Çevrimdışı denemede aynı metinli yanıt ve devam için farklı çeviriler, dil adları ve kodlarıyla doğru sırada gösterildi. Kök bağı yanlış, eski sürümlü veya askıdaki içerik reddediliyor. 450 test geçti. Ortak günlüğe Studio için sonuç alanları sorusu eklendi. Gerçek aktarım yapılmadı. Sırada profil okuma dilinin menü dilinden bağımsız olarak seçilebildiği dil listesini denetlemek var.
