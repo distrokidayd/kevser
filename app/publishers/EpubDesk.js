@@ -193,7 +193,7 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
    <p>Bu baskının önceki kaydı · <strong>{fallback.title}</strong> · Bölüm {fallback.chapter+1} · {new Date(fallback.time).toLocaleString("tr-TR")}</p>
    <button className={s.primary} disabled={busy||selected!==null} onClick={()=>choose({draft:fallback})}>Önceki sürümü dene</button>{" "}
    <button className={s.secondary} disabled={busy} onClick={()=>offerPrevious(null)}>Vazgeç</button>
- </section>
+ </section>}
  {!book?<p>Katalogdan bir eser seçebilir veya bilgisayarından EPUB açabilirsin. Özgün dosya korunur. Giriş yaptıysan ayrıca bu tarayıcıda sürüm saklayabilirsin.</p>:<>
  {dirtyRef.current&&<p role="status">{selected!==null&&paragraphChanged(blocks[selected].parts,values)?"Paragraf düzenlemesini kaydetmeden önce uygula.":member?"Kaydedilmemiş değişiklikler var. Yeni sürüm kaydet veya EPUB kopyasını indir.":"Değişikliklerini saklamak için EPUB kopyasını indir."}</p>}
  {!title.trim()&&<p role="alert">Kitap adı boş olamaz.</p>}
