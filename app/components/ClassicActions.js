@@ -1,4 +1,5 @@
 "use client";
+import {readerHeaders} from "../lib/readerReplies.mjs";
 import {classicOffer} from "../lib/classicTrial.mjs";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
@@ -10,17 +11,17 @@ import s from "./classicShelf.module.css";
 
 export default function ClassicActions({edition,lang,library,detail=false,resume=false,priceShown=false}){
   const router=useRouter();
-  const {isSignedIn,isLoaded,userId}=useAuth();
+  const {isSignedIn,isLoaded,userId,sessionId}=useAuth();
   const path=workUrl(lang,edition.work_id,edition.language,edition.id);
   const back=editionReturn(pinEdition(path,edition.id));
   const [busy,setBusy]=useState(false),[error,setError]=useState("");
   const {paid,owned,pending,newlyFree,readable,known,changed,stale}=classicOffer(edition,library,priceText);
   async function add(){
-    if(!isSignedIn||!userId||busy||changed||!known||owned||pending)return;
+    if(!isLoaded||!isSignedIn||!userId||!sessionId||library.loading||library.error||busy||changed||!known||owned||pending)return;
     if(library.trial){library.select(edition.id,true);return}
     setBusy(true);setError("");
     try{
-      const r=await fetch("/api/classic-library",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({edition:edition.id,member:userId})});
+      const r=await fetch("/api/classic-library",{method:"POST",headers:{...readerHeaders(userId,sessionId),"Content-Type":"application/json"},body:JSON.stringify({edition:edition.id,member:userId})});
       const data=await r.json();
       if(!r.ok)throw Error(data.error);
       library.reload();

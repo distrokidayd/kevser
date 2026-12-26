@@ -45,3 +45,13 @@ test("Fiyat değişikliği yalnız ilgili baskıda görünür",()=>{
  assert.equal(stalePrice({...b,price_kurus:0},shelfPrices([], [b])),true);
  assert.equal(stalePrice(a,undefined),false);
 });
+
+import {currentShelf} from "../app/lib/classicTrial.mjs";
+test("Ücretsiz ve bekleyen baskıların durumu yalnız açık kitaplık oturumuna aittir",()=>{
+ const items=mergeTrial([],catalog,["1497-grc","1497-tr"]);
+ assert.deepEqual(items.map(i=>i.status),["owned","pending"]);
+ const snapshot={id:"a",sessionId:"first",items,trial:true};
+ assert.equal(currentShelf(snapshot,"a","first"),snapshot);
+ for(const pair of [["a","second"],["b","first"],["a",null],[null,null]])
+   assert.equal(currentShelf(snapshot,...pair),null);
+});

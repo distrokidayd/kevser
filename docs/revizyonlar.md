@@ -1114,3 +1114,7 @@ F08a4476 korumalı önizlemesi doğrulandı. Yeni kaynak tercihi önceki taslakl
 ## 26 Aralık 2026 · Mühürlü kitapların Suhuf görünürlüğü
 
 7e98d9f3 korumalı önizlemesi doğrulandı. Kitaplık kartlarında yalnızca eser kimliği, başlık ve yazar gösteriliyor. Aynı esere ilişkin birden fazla mühür tek kartta temsil ediliyor. Örnek bir mühürle yapılan yerel denemede kart gizlenince, kitaplık sekmesi kapatılınca veya mühür doğrulaması kalkınca önceden paylaşılan bağlantı artık o kartı göstermedi. 463 test ve yerel önizleme senaryosu geçti. Ortak günlük değişmedi. Sırada katalogdan kitaplığa eklenen ücretsiz baskılarla satın alma bekleyen baskıların ayrımı var.
+
+## 26 Aralık 2026 · Klasik kitaplığında oturum ve baskı durumu
+
+7e98d9f3 önizlemesi doğrulandı. Kitaplık okunurken ve baskı eklenirken üye ve oturum birlikte doğrulanıyor. Hesap veya oturum değiştiğinde eski fiyatlar ve kitaplık durumları yeni sorguya kadar gösterilmiyor. Yerel denemede ücretsiz baskı kitaplığa girdi, ücretli baskı beklemede kaldı. Sonradan ücretsiz olan baskı onayla eklendi, fiyat tekrar yükseldiğinde edinilmiş baskı korundu. 464 test ve yerel edinim senaryosu geçti. Ödeme yapılmadı. Ortak günlük değişmedi. Sırada katalogda fiyat değiştiğinde açık kalan ekleme düğmesinin davranışı var.

@@ -1,10 +1,13 @@
+import {matchesReader} from "../../lib/readerReplies.mjs";
 import { auth } from "@clerk/nextjs/server";
 import { classicDb } from "../../lib/classicServer";
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 
-export async function GET() {
-  const {userId}=await auth();
+export async function GET(request) {
+  const session=await auth();
+  const {userId}=session;
   if (!userId) return Response.json({error:"Giriş gerekli."},{status:401});
+  if(!matchesReader(request.headers,session))return Response.json({error:"Oturum değişti. Kitaplığınızı yeniden yükleyin."},{status:409});
   const {data,error}=await classicDb().from("classic_library")
     .select("edition_id,status,classic_editions(work_id,language,price_kurus)")
     .eq("member_id",userId).order("added_at",{ascending:false});
@@ -19,8 +22,10 @@ export async function GET() {
 }
 
 export async function POST(request) {
-  const {userId}=await auth();
+  const session=await auth();
+  const {userId}=session;
   if (!userId) return Response.json({error:"Kitaplığına eklemek için giriş yap."},{status:401});
+  if(!matchesReader(request.headers,session))return Response.json({error:"Oturum değişti. Kitaplığınızı yeniden yükleyin."},{status:409});
   const body=await request.json().catch(()=>null);
   if(body?.member!==userId)return Response.json({error:"Oturum değişti. Kitaplığınızı yeniden yükleyin."},{status:409});
   if(typeof body?.edition!=="string" || body.edition.length>100)

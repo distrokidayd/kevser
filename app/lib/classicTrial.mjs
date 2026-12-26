@@ -85,3 +85,7 @@ export function classicOffer(edition,library,format){
  return {...state,stale,changed,label,download:edition.source_kind==="catalog"&&
    state.known&&!state.paid&&!stale};
 }
+
+export function currentShelf(snapshot,member,sessionId){
+ return member&&sessionId&&snapshot?.id===member&&snapshot.sessionId===sessionId?snapshot:null;
+}
