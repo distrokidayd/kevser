@@ -43,13 +43,28 @@ export function saveStudioDraft(member,{edition,title,filename,chapter,page},blo
 export function newestStudioFirst(a,b){
  return (b.sequence??0)-(a.sequence??0)||b.time-a.time;
 }
-export async function studioIndex(member){
- if(!member)return [];
- const rows=await transaction(false,index=>{
-   const req=index.getAll(IDBKeyRange.bound([member],[member,[]]));
-   return ()=>req.result;
+function validSnapshot(meta,key){
+ return key.length===3&&meta?.edition===key[1]&&meta?.version===key[2]&&
+   [meta.edition,meta.version,meta.filename,meta.title].every(v=>typeof v==="string"&&v.trim())&&
+   [meta.chapter,meta.page,meta.time,meta.size,meta.sequence??0].every(n=>Number.isSafeInteger(n)&&n>=0)&&meta.size>0;
+}
+export async function studioSnapshot(member){
+ if(!member)return {rows:[],skipped:0};
+ return transaction(false,(index,books)=>{
+   const range=IDBKeyRange.bound([member],[member,[]]);
+   const metadata=index.getAll(range),keys=index.getAllKeys(range),files=books.getAllKeys(range);
+   return ()=>{
+     const available=new Set(files.result.map(key=>JSON.stringify(key)));
+     const rows=metadata.result.filter((row,i)=>{
+       const key=keys.result[i];
+       return validSnapshot(row,key)&&available.has(JSON.stringify(key));
+     });
+     return {rows:rows.sort(newestStudioFirst),skipped:metadata.result.length-rows.length};
+   };
  });
- return rows.sort(newestStudioFirst);
+}
+export async function studioIndex(member){
+ return (await studioSnapshot(member)).rows;
 }
 export async function readStudioDraft(member,{edition,version}){
  const key=studioKey(member,edition,version);
@@ -57,7 +72,7 @@ export async function readStudioDraft(member,{edition,version}){
    const row=index.get(key),file=books.get(key);
    return ()=>({meta:row.result,blob:file.result});
  });
- if(!meta||!(blob instanceof Blob)||meta.size!==blob.size)throw Error("Bu taslak silinmiş veya okunamıyor.");
+ if(!validSnapshot(meta,key)||!(blob instanceof Blob)||meta.size!==blob.size)throw Error("Bu taslak silinmiş veya okunamıyor.");
  return {meta,file:new File([blob],meta.filename,{type:"application/epub+zip"})};
 }
 export function deleteStudioDraft(member,{edition,version}){

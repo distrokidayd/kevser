@@ -12,7 +12,7 @@ const jszip=readFileSync(process.argv[2]||"node_modules/jszip/dist/jszip.min.js"
 const epub=readFileSync("app/lib/studioEpub.js","utf8").replace('import JSZip from "jszip";','const JSZip=window.JSZip;');
 const page=`<!doctype html><meta charset="utf-8"><body><output></output>
 <script src="/zip"></script><script async src="/hold"></script><script type="module">
-import {localStudioEdition,latestLocalDraft,exportStudioDraft,latestStudioDraft,studioIndex,saveStudioDraft,readStudioDraft,deleteStudioDraft} from "/draft";
+import {studioSnapshot,localStudioEdition,latestLocalDraft,exportStudioDraft,latestStudioDraft,studioIndex,saveStudioDraft,readStudioDraft,deleteStudioDraft} from "/draft";
 import {openEpub} from "/epub";
 function check(value,message){if(!value)throw Error(message)}
 const owner="publisher",edition="246-en";
@@ -152,6 +152,25 @@ try{
  const before=await openEpub(original);
  check((await copy.chapter(0))[24].links[0]==="Çiçek","saved links");
  check(before.title==="Deneme"&&(await before.chapter(0))[0].parts[1].value==="gül","original book");
+ const missing=await save("missing");
+ const mismatch=await save("wrong-edition");
+ const db=await new Promise((ok,no)=>{
+   const req=indexedDB.open("kevser-studio-epub",1);
+   req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error);
+ });
+ await new Promise((ok,no)=>{
+   const tx=db.transaction(["books","index"],"readwrite");
+   tx.objectStore("books").delete([owner,edition,missing.version]);
+   tx.objectStore("index").put({...mismatch,edition:"246-fa"},[owner,edition,mismatch.version]);
+   tx.oncomplete=ok;tx.onabort=()=>no(tx.error);
+ });
+ db.close();
+ const snapshot=await studioSnapshot(owner);
+ check(snapshot.skipped===2&&snapshot.rows.every(r=>r.version!==missing.version&&r.version!==mismatch.version),"skip broken records");
+ check((await latestStudioDraft(owner,record)).version===row.version,"restore previous intact version");
+ let wrong=false;
+ try{await readStudioDraft(owner,mismatch)}catch{wrong=true}
+ check(wrong,"edition mismatch");
  document.querySelector("output").textContent="PASS"
 }catch(err){document.querySelector("output").textContent=err.message}
 finally{await fetch("/finish")}

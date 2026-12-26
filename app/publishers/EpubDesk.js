@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {localStudioEdition,latestLocalDraft,studioEdition,studioFilename,downloadStudioFile,exportStudioDraft,latestStudioDraft,saveStudioDraft,readStudioDraft,deleteStudioDraft,studioIndex} from "../lib/studioDrafts.mjs";
+import {localStudioEdition,latestLocalDraft,studioEdition,studioFilename,downloadStudioFile,exportStudioDraft,latestStudioDraft,saveStudioDraft,readStudioDraft,deleteStudioDraft,studioSnapshot} from "../lib/studioDrafts.mjs";
 import {paragraphChanged,discardParagraph,hasStudioChanges} from "../lib/studioEdit.mjs";
 import {prepareStudioBook} from "../lib/studioOpen.mjs";
 import {studioVersions,watchStudioVersions} from "../lib/studioVersions.mjs";
@@ -44,11 +44,12 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
  const savedTitle=useRef(''),opened=useRef(null),applied=useRef(false);
  const [search,setSearch]=useState(""),[scope,setScope]=useState("all"),[limit,setLimit]=useState(10);
  const versions=studioVersions(list,search,scope,edition,limit);
+ const [skipped,setSkipped]=useState(0);
  const [listError,failed]=useState(false);
  useEffect(()=>{
    if(!member){show([]);failed(false);return}
-   return watchStudioVersions(window,()=>studioIndex(member),opened,(rows,missing)=>{
-     show(rows);failed(false);
+   return watchStudioVersions(window,()=>studioSnapshot(member),opened,(rows,missing,count)=>{
+     setSkipped(count);show(rows);failed(false);
      if(missing){
        opened.current=null;
        dirtyRef.current=applied.current=true;
@@ -156,6 +157,7 @@ export default function EpubDesk({member,request,choose,dirtyRef}){
  <div hidden={!!choice}>
  {member&&<details><summary>Bu tarayıcıdaki EPUB taslaklarım ({list.length})</summary>
    <p>Her kayıt ayrı bir kopyadır. Tarayıcı verilerini temizlemeden önce saklamak istediğiniz sürümleri indirin.</p>
+   {skipped>0&&<p role="status">{skipped} sürümün dosyası eksik veya baskı bilgisi tutarsız. Bu sürümler listede gösterilmiyor. Kayıtlarınız silinmedi.</p>}
    {listError&&<button onClick={()=>reload(n=>n+1)}>Listeyi yeniden yükle</button>}
    {list.length>0&&<>
      <div className={s.controls}>

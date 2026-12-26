@@ -25,10 +25,11 @@ export function watchStudioVersions(events,read,opened,receive,fail){
  async function sync(){
    const request=++generation,version=opened.current;
    try{
-     const rows=await read();
+     const snapshot=await read();
+     const rows=Array.isArray(snapshot)?snapshot:snapshot.rows;
      if(request!==generation)return;
      const missing=!!version&&version===opened.current&&!rows.some(row=>row.version===version);
-     receive(rows,missing);
+     receive(rows,missing,snapshot.skipped||0);
    }catch{if(request===generation)fail()}
  }
  events.addEventListener("focus",sync);

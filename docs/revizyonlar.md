@@ -962,3 +962,7 @@ c4a8b1b8 önizlemesi hazır. Özel profil bilgileri, profil düzenleme ve kaynak
 ## 26 Aralık 2026 · Yönetici baskı araması
 
 451aa6a4 önizlemesi doğrulandı. Yönetici artık aramayı daraltmadan altıncı sonuçtan sonraki baskılara geçebiliyor. Yeni arama ilk sayfadan başlıyor. Geçici Chrome profilinde dokuz yapay taslak ile ikinci sayfadaki popüler baskının kapağı ve fiyatı, klasikler filtresi, başka hesapta boş liste ve eşzamanlı kayıt koruması doğrulandı. 430 test geçti. Gerçek fiyat ve kapaklar değişmedi. Ortak günlük değişmedi. Sonraki iş, stüdyoda baskı taslağına aktarım ve geri yükleme adımlarını denetlemek.
+
+## 26 Aralık 2026 · Stüdyo sürümlerini geri yükleme
+
+8d2e5d6a önizlemesi doğrulandı. Stüdyo rafı artık EPUB dosyasının kayıt anahtarını ve sürüm bilgilerini birlikte kontrol ediyor. Eksik dosyalar ve baskı kimliği tutarsız kayıtlar silinmeden listeden ayrılıyor, sayıları gösteriliyor. Son taslak önerisi önceki uygun sürüme dönebiliyor. Dosyanın içeriği açılışta doğrulanıyor. Geçici Chrome profilinde iki bozuk örnek ve sağlam EPUB kopyasıyla geri dönüş geçti. 430 test geçti. Ortak günlük değişmedi. Sırada stüdyo çalışma planının hesap ve deneme ayrımı ile süresi dolmuş planın devam akışı var.
