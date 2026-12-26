@@ -28,7 +28,7 @@ if(browserOnly){
    for(const key of Object.keys(env))if(/^(tmp|temp|tmpdir)$/i.test(key))delete env[key];
    env.TEMP=env.TMP=env.TMPDIR=scratch.path;
    if(process.env.CHROME_PATH)env.CHROME_PATH=process.env.CHROME_PATH;
-   for(const name of ["cardLayout","catalogBrowser","mediaBrowser","slideBrowser","studioDraftBrowser"])
+   for(const name of ["cardLayout","catalogBrowser","mediaBrowser","translationBrowser","slideBrowser","studioDraftBrowser"])
      run(name,["tests/"+name+".mjs",...(["slideBrowser","studioDraftBrowser"].includes(name)&&process.argv[3]?[resolve(process.argv[3])]:[])]);
  }finally{scratch.remove()}
 }else{

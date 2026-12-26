@@ -141,6 +141,7 @@ Node 24.4 veya üstü ve yerel Chrome ile `node scripts/checkOffline.mjs --brows
 | Okur kartları | 360, 768 ve 1366 pencere genişliği, iki puan etiketi, medya ve büyütme düğmesi |
 | Katalog | Kapak, ücret, taslakların ayrımı ve eşzamanlı kaydetme |
 | Katkılar | Örnek form, medya dosyası ve tarayıcı depolaması |
+| Çeviri taslakları | İki tarayıcı belgesinde misafir, üye ve baskı ayrımı, kayıt silme, karşılaştırma ve dinleyicinin kaldırılması |
 | Sunum | Yerel örnek sunumun slayt metni |
 | Stüdyo | Örnek EPUB ve yerel taslakların geri yüklenmesi |
 

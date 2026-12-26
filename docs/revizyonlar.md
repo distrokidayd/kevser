@@ -1158,3 +1158,7 @@ aa320bbc önizlemesi doğrulandı. Yerel EPUB taslağı açılamadığında stü
 ## 26 Aralık 2026 · Çeviri taslağının sekmeler arasında korunması
 
 7a6e8b91 önizlemesi doğrulandı. Diğer sekmede kaldırılan sürüm açık düzenleyicideki metni silmiyor. Kayıt seçimi ve paylaşım önizlemesi kapanıyor, okur metni yeniden kaydedebiliyor. Hesap ve baskı değişiklikleri ayrı izleniyor. Sayfaya dönünce yerel liste yenileniyor. 472 test geçti. Doğrudan silme senaryosuyla altı raf testi yeniden geçti. Ortak günlükte yeni kayıt yok. Sırada çevrimdışı toplu denetim ve kalan önizleme işlerinin önceliklendirilmesi var.
+
+## 26 Aralık 2026 · Çevrimdışı toplu denetim
+
+51cf6a28 önizlemesi doğrulandı. Birim paketi, 16 geçici veritabanı senaryosu ve altı Chrome denetimi geçti. Çeviri taslakları artık iki ayrı tarayıcı belgesi arasında gerçek yerel depolama olaylarıyla da sınanıyor. Bu denetimlerin kapsamı dışında kalan canlı oturumlar ve dış servisler kullanılmadı. Ortak günlük değişmedi. Öncelik kitap sohbetinde oturum değişirken görünen adların ve etkinlik taslaklarının ayrımında. Ardından Suhuf görünürlük değişiklikleri ve mühürlü kitaplığa dönüş akışı denetlenecek.
