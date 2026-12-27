@@ -1262,3 +1262,7 @@ f1147bc0 önizlemesi doğrulandı. Öneri formu hesap veya oturum değişince se
 ## 27 Aralık 2026 · Yayıncı başvurusu ve sözleşme denetimi
 
 5463cf74 korumalı önizlemesi doğrulandı. Başvuru listesi, sesli kabul, yönetici kararı, itiraz listesi ve sözleşme işlemleri artık aynı hesapla açılmış eski oturumu da reddediyor. Her iki yönetim ekranında oturum değişince inceleme sıfırlanıyor. Örnek sözleşme ayrı kaldı. 500 birim testi ve üç çevrimdışı yayıncı senaryosu geçti. Gerçek kayıt, bildirim ve bağlantı kullanılmadı. Ortak günlük değişmedi. Sırada yayıncı adayının sözleşmeyi görüntüleme, sesli kabul ve başvuru gönderme adımlarının kontrolü var.
+
+## 27 Aralık 2026 · Sesli kabulde çok satırlı sözleşme
+
+4d621db3 önizlemesi doğrulandı. Ses dosyasıyla birlikte düz metin gönderildiğinde satır sonları değişiyor, aynı sözleşme yanlışlıkla güncellenmiş sayılabiliyordu. Form artık sözleşmeyi JSON metniyle aynen iletiyor. Sunucudaki kesin metin karşılaştırması korunuyor. Oturum değişince eski form ve ses seçimi kapanıyor. Yapay sesle farklı satır sonları, geçersiz metin ve eski oturum denendi. 501 birim testi ve iki çevrimdışı başvuru senaryosu geçti. Ortak günlük değişmedi. Sırada sözleşme gerçekten değiştiğinde adayın yazdığı başvuru bilgilerini kaybetmeden yeni metni inceleyebilmesi var.

@@ -5,10 +5,13 @@ import PublisherReview from "./PublisherReview";
 const box={display:"block",width:"100%",boxSizing:"border-box",padding:10,border:"1px solid #b5c8be",borderRadius:8,font:"inherit",background:"#fff",color:"#173e36"};
 const button={background:"#145546",border:0,color:"white",borderRadius:8,padding:12,fontWeight:600};
 const fields=[["fullName","Ad soyad",true],["email","E-posta",true],["phone","Telefon"],["website","İnternet sitesi"],["socialLinks","Sosyal medya hesapları"],["experience","Yayıncılık deneyimi"],["reason","Başvuru sebebi",true]];
-export default function PublisherForm({demo=false,user,sessionId,onSent,demoAgreement}){
+export default function PublisherForm(props){
+ return <Application key={JSON.stringify([props.demo,props.user?.id,props.sessionId,props.demoAgreement])} {...props}/>;
+}
+function Application({demo=false,user,sessionId,onSent,demoAgreement}){
  const [agreement,setAgreement]=useState(demo?(demoAgreement||"Bu örnek metni yalnızca başvuru adımlarını denemek için okuyorum. Bu işlem bir sözleşme oluşturmaz."):null);
  const [message,tell]=useState(""),[url,play]=useState(""),[busy,wait]=useState(false),[ready,allow]=useState(false),[done,finish]=useState(false);
- const version=useRef(0);
+ const version=useRef(0),sending=useRef(null);
  useEffect(()=>{
    if(demo)return;
    const c=new AbortController();
@@ -18,7 +21,7 @@ export default function PublisherForm({demo=false,user,sessionId,onSent,demoAgre
    return ()=>c.abort();
  },[demo]);
  useEffect(()=>()=>{if(url)URL.revokeObjectURL(url)},[url]);
- useEffect(()=>()=>{version.current++},[]);
+ useEffect(()=>()=>{version.current++;sending.current?.abort()},[]);
  async function choose(file){
    const n=++version.current;
    allow(false);play("");tell("");
@@ -30,7 +33,7 @@ export default function PublisherForm({demo=false,user,sessionId,onSent,demoAgre
  }
  async function submit(e){
    e.preventDefault();
-   if(!ready||busy||!agreement)return;
+   if(!ready||busy||sending.current||!agreement)return;
    if(demo){
      const values=new FormData(e.currentTarget);
      finish({name:values.get("fullName"),reason:values.get("reason"),agreement,url,acceptedAt:new Date().toISOString()});
@@ -38,15 +41,19 @@ export default function PublisherForm({demo=false,user,sessionId,onSent,demoAgre
    }
    if(!user?.id||!sessionId){tell("Oturum değişti. Sayfayı yenileyin.");return}
    const body=new FormData(e.currentTarget);
-   body.set("agreement",agreement);
+   // Multipart text fields normalize line endings. Preserve the exact accepted text.
+   body.set("agreementJson",JSON.stringify(agreement));
+   const controller=new AbortController();
+   sending.current=controller;
    wait(true);tell("");
    try{
-     const r=await fetch("/api/publisher/apply",{method:"POST",headers:{"x-kevser-member":user.id,"x-kevser-session":sessionId},body});
+     const r=await fetch("/api/publisher/apply",{method:"POST",signal:controller.signal,headers:{"x-kevser-member":user.id,"x-kevser-session":sessionId},body});
      const result=await r.json();
+     if(controller.signal.aborted)return;
      if(!r.ok||!result.success){tell(result.error||"Başvuru kaydedilemedi.");return}
      onSent();
    }catch{tell("Bağlantı kesildi. Tekrar göndermeden önce başvuru durumunu kontrol edin.")}
-   finally{wait(false)}
+   finally{sending.current=null;wait(false)}
  }
  if(done)return <section style={{overflowWrap:"anywhere"}}>
  {done.action?<div role="status"><h2>Üyeye gösterilecek örnek mesaj</h2>

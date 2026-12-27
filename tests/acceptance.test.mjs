@@ -26,3 +26,26 @@ test("Yayıncı listesi, sesli kabul ve karar eski hesapla ya da ortak önizleme
  assert.equal(publisherReviewAccess(request("b"),"a","a",false,"new"),409);
  assert.equal(publisherReviewAccess(request(),"a","a",false,"new"),409);
 });
+
+import {readFileSync} from "node:fs";
+import {voiceType,maxVoice} from "../app/lib/voice.mjs";
+import {profileReadMatches} from "../app/lib/previewKey.mjs";
+test("Sesli başvuruda çok satırlı sözleşme aynen korunur ve eski oturum kaydedilmez",async()=>{
+ const source=readFileSync(new URL("../app/api/publisher/apply/route.js",import.meta.url),"utf8")
+   .replace(/^import .*$/gm,"").replace("export async function","async function");
+ const saved=[];
+ const post=Function("auth","previewSealsOnly","profileReadMatches","classicDb","voiceType","maxVoice","process",source+"\nreturn POST")(
+   async()=>({userId:"reader",sessionId:"current"}),()=>false,profileReadMatches,
+   ()=>({rpc:async(_,args)=>{saved.push(args.form.agreement);return {data:"submitted"}}}),voiceType,maxVoice,{env:{KEVSER_PUBLISHER_APPLY:"enabled"}});
+ async function send(encoded,session="current"){
+   const form=new FormData();
+   for(const [key,value] of Object.entries({fullName:"Test",email:"a@example.invalid",reason:"Test",accepted:"yes",agreementJson:encoded}))form.set(key,value);
+   form.set("voice",new Blob([bytes],{type:"audio/wav"}),"test.wav");
+   return post(new Request("https://example.invalid",{method:"POST",headers:{"x-kevser-member":"reader","x-kevser-session":session},body:form}));
+ }
+ const contract="İlk madde\n\nİkinci madde\r\nSon satır ";
+ assert.equal((await send(JSON.stringify(contract),"old")).status,409);
+ for(const invalid of ["{","null","[]",JSON.stringify("x".repeat(60001))])assert.equal((await send(invalid)).status,400);
+ assert.equal((await send(JSON.stringify(contract))).status,200);
+ assert.deepEqual(saved,[contract]);
+});

@@ -15,7 +15,12 @@ export async function POST(req){
  if(parts?.get("accepted")!=="yes")return fail(400,"Sözleşmeyi inceleyin.");
  const form={};
  for(const key of ["fullName","email","phone","website","experience","socialLinks","reason","agreement"]){
-   const value=parts.get(key)??"";
+   let value=parts.get(key)??"";
+   if(key==="agreement"&&parts.has("agreementJson")){
+     const encoded=parts.get("agreementJson");
+     if(typeof encoded!=="string")return fail(400,"Sözleşme metnini kontrol edin.");
+     try{value=JSON.parse(encoded)}catch{return fail(400,"Sözleşme metnini kontrol edin.")}
+   }
    if(typeof value!=="string"||value.length>(key==="agreement"?60000:3000))return fail(400,"Form alanlarını kontrol edin.");
    form[key]=key==="agreement"?value:value.trim();
  }
