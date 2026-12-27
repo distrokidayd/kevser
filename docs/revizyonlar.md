@@ -1346,3 +1346,9 @@ Sonraki iş katalog gezintisi ve yayıncı stüdyosu denemeleri.
 Chrome’da masaüstü ve mobil boyutlarda örnek baskılarla Klasikler ve Popüler Kitaplar bileşenleri sınandı. Devlet’in özgün ve İngilizce baskı bağlantıları, Ctrl ile iki dil, yazar araması, Kıyıda Bir Ev bağlantısı, tür filtresi, boş sonuç, çoklu seçim düğmesi ve filtreleri temizleme geçti. Bağlantı hedefleri yerel olarak kontrol edildi. 17 ilgili birim testi geçti.
 
 Sonraki iş yayıncı stüdyosunda tek yanıt ve tüm dizi önizlemesini karşılaştırmak.
+
+## 27 Aralık 2026 · Suda Kalan Gök yanıt denemesi
+
+Stüdyoda seçilen devam iletisinde yalnız Okur B, tam dizide Okur A ve ardından Okur B göründü. İzinsiz örnek ikisinde de görünmedi. Üçüncü baskıda eski şerhi açıp ikinci baskıya dönünce aynı ayrım korundu. İki Chrome ekran boyutu ve 42 birim testi geçti. Yerel örneklerle çalışıldı, EPUB açılmadı ve dışarı veri gönderilmedi.
+
+Sonraki iş stüdyo çalışma planının süre uzatma ve yeniden açma davranışını daha önceki testlerle karşılaştırmak. Yalnız eksik senaryoları ekle.

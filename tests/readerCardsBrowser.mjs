@@ -1,5 +1,6 @@
 // node tests/readerCardsBrowser.mjs ../kevser-form-test/node_modules
 // Isolated dependencies: react and react-dom 19.2.4, esbuild-wasm 0.25.12.
+import {sampleReplyView} from "../app/lib/studioSampleReplies.mjs";
 import {createRequire} from "node:module";
 import {readFileSync,mkdtempDisposableSync} from "node:fs";
 import {resolve,join} from "node:path";
@@ -17,10 +18,11 @@ assert.ok(replySlot?.includes("<DiscussionReply"));
 const bundle=await build({plugins:[{name:"sessions",setup(build){
  build.onResolve({filter:/^(?:next\/(?:navigation|link)|@clerk\/nextjs|.*\/LanguageContext)$/},()=>({path:"fake",namespace:"fixture"}));
  build.onLoad({filter:/.*/,namespace:"fixture"},()=>({contents:'export default "a";export const useRouter=()=>({}),useParams=()=>({lang:"tr"}),SignInButton=({children})=>children,useAuth=()=>window.auth,useClerk=()=>({}),useLanguage=()=>({readingLanguage:"Türkçe",loadingLanguage:false})'}));
-}}],outdir:"memory",external:["/kevser/*"],bundle:true,write:false,nodePaths:[deps],jsx:"automatic",loader:{".js":"jsx",".module.css":"local-css"},
+}}],outdir:"memory",external:["/kevser/*","jszip"],bundle:true,write:false,nodePaths:[deps],jsx:"automatic",loader:{".js":"jsx",".module.css":"local-css"},
  define:{"process.env.NODE_ENV":'"production"'},stdin:{resolveDir:process.cwd(),loader:"jsx",contents:`
 import {createRoot} from "react-dom/client";
 import {checkSources} from "./tests/readerSources.jsx";
+import {checkStudio} from "./tests/readerStudio.jsx";
 import {checkCatalog} from "./tests/readerCatalog.jsx";
 import {checkSeal} from "./tests/readerSeal.jsx";
 import {checkVisitor} from "./tests/readerVisitor.jsx";
@@ -157,6 +159,7 @@ async function run(){
  await checkVisitor({root,button,until,check,q});
  await checkSeal({root,button,until,check,q});
  await checkCatalog({root,button,until,check,q});
+ await checkStudio({root,button,until,check,q},${JSON.stringify([sampleReplyView("devam"),sampleReplyView("dizi")])});
 }
 const finish=msg=>{q("output").textContent=msg;navigator.sendBeacon("/finish")};
 run().then(()=>finish("PASS"),e=>finish(e.message));
@@ -176,5 +179,5 @@ try{
  const {stdout}=await promisify(execFile)(process.env.CHROME_PATH||"C:/Program Files/Google/Chrome/Application/chrome.exe",
  ["--headless","--disable-features=OverscrollHistoryNavigation","--window-size="+(process.argv[3]||"1366,768"),"--no-first-run","--disable-background-networking","--disable-extensions","--disable-gpu","--user-data-dir="+profile.path,"--dump-dom","http://127.0.0.1:"+server.address().port],{windowsHide:true,timeout:25000});
  assert.equal(stdout.match(/<output>(.*?)<\/output>/s)?.[1],"PASS");
- console.log("PASS: carousel, touch, expanded text gallery, reply roles, votes, removal, editions, book room, sources, visitor privacy, seals and catalogs");
+ console.log("PASS: carousel, touch, expanded text gallery, reply roles, votes, removal, editions, book room, sources, visitor privacy, seals, catalogs and studio");
 }finally{server.close();server.closeAllConnections();profile.remove()}
