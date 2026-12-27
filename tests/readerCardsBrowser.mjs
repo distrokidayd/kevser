@@ -20,6 +20,7 @@ const bundle=await build({plugins:[{name:"sessions",setup(build){
 }}],outdir:"memory",external:["/kevser/*"],bundle:true,write:false,nodePaths:[deps],jsx:"automatic",loader:{".js":"jsx",".module.css":"local-css"},
  define:{"process.env.NODE_ENV":'"production"'},stdin:{resolveDir:process.cwd(),loader:"jsx",contents:`
 import {createRoot} from "react-dom/client";
+import {checkSources} from "./tests/readerSources.jsx";
 import {checkRoom} from "./tests/readerRoom.jsx";
 import {checkActions} from "./tests/readerActions.jsx";
 import Reader from "./app/components/ReaderBook.js";
@@ -149,6 +150,7 @@ async function run(){
  await checkActions({root,button,until,check,q});
  await editions();
  await checkRoom({root,button,until,check,q});
+ await checkSources({root,until,check,q});
 }
 const finish=msg=>{q("output").textContent=msg;navigator.sendBeacon("/finish")};
 run().then(()=>finish("PASS"),e=>finish(e.message));
@@ -168,5 +170,5 @@ try{
  const {stdout}=await promisify(execFile)(process.env.CHROME_PATH||"C:/Program Files/Google/Chrome/Application/chrome.exe",
  ["--headless","--disable-features=OverscrollHistoryNavigation","--window-size="+(process.argv[3]||"1366,768"),"--no-first-run","--disable-background-networking","--disable-extensions","--disable-gpu","--user-data-dir="+profile.path,"--dump-dom","http://127.0.0.1:"+server.address().port],{windowsHide:true,timeout:25000});
  assert.equal(stdout.match(/<output>(.*?)<\/output>/s)?.[1],"PASS");
- console.log("PASS: carousel, touch, expanded text gallery, reply roles, votes, removal, editions and book room");
+ console.log("PASS: carousel, touch, expanded text gallery, reply roles, votes, removal, editions, book room and sources");
 }finally{server.close();server.closeAllConnections();profile.remove()}

@@ -1322,3 +1322,9 @@ Sohbet kapatılıp hemen açıldığında önceki kapanışın mesajları temizl
 readerCardsBrowser.mjs ve readerRoom.jsx ile iki pencere boyutunda misafire gizlenen adlar, üyeye görünen adlar, 0 puanla etkinliğe yanıt, 399 puanda eksik puan uyarısı, 400 puanda etkinlik oluşturma ve bağlantı doğrulaması geçti. 26 ilgili birim testi geçti. Gönderimler yalnızca tarayıcı belleğinde sınandı.
 
 Sonraki iş Suhuf sekme gizliliği ve üç sosyal aktarım seçeneğini yapay verilerle denemek.
+
+## 27 Aralık 2026 · Suhuf sosyal kaynak önizlemesi
+
+a90456c7 ile sohbet düzeltmesi korumalı önizlemede hazır. SuhufSources çevrimdışı olarak X, YouTube, Reddit ve Facebook için yalnız kaynak sekmesi, kaynakla birlikte ana akış ve taslak seçeneklerinde sınandı. Kaynak herkese açık değilse taslakta kaldı. Kaynak sekmesi, ana akış ve tüm sayfa ayrı ayrı gizlendiğinde gösterilen hedefler doğrulandı. readerCardsBrowser.mjs iki Chrome boyutunda ve 56 ilgili birim testi geçti. Dış hizmete istek çıkmadı.
+
+Sıradaki iş Suhuf profilinin ziyaretçi görünümünde sekme sırası ve tekil içerik gizliliği, ardından mühürlü kitaplık.
