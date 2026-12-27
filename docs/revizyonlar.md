@@ -1284,3 +1284,9 @@ b799cb24 hazır. Tüm birim testleri, 16 geçici veritabanı senaryosu ve 7 Chro
 ## Özel kitap yönetimi · İlk revizyon
 
 Yönetim konsoluna /tr/admin/kitabim eklendi. Kitap sahibi ve yönetici kontrolünden sonra dört bölüm VDS üzerinde çalışan yerel düzenleyiciye ayrı sekmede geçiş sağlıyor. Kişisel dosyalar sunucuya taşınmadı. Ön söz ve ad düzenleme, arşiv birleştirme, renkler, notlar, HTML ve EPUB işlemleri yereldir. Yapay arşivde yeni gönderi ile ikinci sayfanın oluşması, eski işaret ve düzeltmelerin korunması, iki ön sözün EPUB ve HTML çıktısı ve Chrome üzerinde ön söz sıralaması denendi. Oturum gerektiren yönetim ekranı gerçek hesapla denenmedi. Sonraki adım yazarın tasarım revizyonu.
+
+## 27 Aralık 2026 · Yazılı katkıda üye değişimi
+
+Gerçek ContributionDesk ve katki.html, kitap sayfasındaki oturum anahtarıyla geçici Chrome profilinde sınandı. İki yapay üye sırayla giriş yaptığında kaydedilmemiş metin temizlendi. Üyeler kendi kayıtlı sürümlerini açabildi ve kalan günlük hakları ayrı gösterildi. 1366×768 ve 390×844 pencere boyutları geçti. Kimlik ve sunucu yanıtları yapaydır. Gerçek hesap kullanılmadı.
+
+Komut: `node tests/memberDraftBrowser.mjs ../kevser-form-test/node_modules`. Dar pencere için sonuna `390,844` eklenir. Sonraki iş Rubailer kartlarında yön tuşlarını, dokunmatik kaydırmayı ve büyütülmüş görünümden dönüşü sınamak.
