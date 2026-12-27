@@ -1302,3 +1302,9 @@ Gerçek ReaderBook ve stil dosyasıyla 68 yapay katkıda ilk ve son üçlü aras
 readerCardsBrowser.mjs artık kitap sayfasının yanıt koşulunu ReaderBook ve DiscussionReply ile birlikte çalıştırıyor. Asıl katkı ve ilk yanıt sahibi için yanıta yanıt alanı açıldı, tür ile ilgili bölüm sabit kaldı. Üçüncü üye uyarıyı gördü. Asıl metnin artı ile açılması ve dizi kapatılınca katkıya dönüş doğrulandı. 1280 asıl puan, 5 yanıt ve 2 devam puanıyla 1287 genel puan, 7 yanıt genel puanı görüldü.
 
 İki Chrome boyutu ve 29 birim testi geçti. Yalnız arayüzde yapay oturum kullanıldı, sunucuya yanıt gönderilmedi. Sırada oy ve silme pencerelerinde onay, iptal ve tekrar deneme var.
+
+## 27 Aralık 2026 · Oy ve silme pencereleri
+
+readerCardsBrowser.mjs içinde VoteDialog ve RemoveReaderItem iki pencere boyutunda yapay yanıtlarla çalıştırıldı. Kalan 80 olumlu puanın mühürlü katkıda +320, yanıtta +80 olarak önizlenmesi ve doğru hedefe yalnızca 80 puanın gönderilmesi doğrulandı. Kayıp onay yanıtında ikinci bir oy gönderilmeden güncel bakiye okundu. İptal, ana katkı ve tek yanıt için farklı silme uyarıları, başarısız işlemden sonra yeniden onay da geçti. Gerçek oy, silme veya bildirim yok. İlgili 18 birim testi geçti.
+
+Sonraki adım baskı seçimi penceresindeki eşik, yayımlanmış katkı arşivi ve geri dönüş.
