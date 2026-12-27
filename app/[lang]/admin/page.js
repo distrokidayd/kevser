@@ -44,7 +44,7 @@ function AdminWorkspace({userId,sessionId,trial=false}) {
     try {
       setLoading(true);
       setError("");
-      const res=await fetch("/api/admin/publisher-applications",{cache:"no-store",headers:{"x-kevser-member":userId}});
+      const res=await fetch("/api/admin/publisher-applications",{cache:"no-store",headers:{"x-kevser-session":sessionId,"x-kevser-member":userId}});
       const data=await res.json();
       if(!res.ok||!data.success)throw Error();
       setApplications(data.applications||[]);
@@ -56,7 +56,7 @@ function AdminWorkspace({userId,sessionId,trial=false}) {
   async function reviewApplication(applicationId,decision,adminNote){
     tell("");
     const response=await fetch("/api/admin/review-publisher",{
-      method:"POST",headers:{"x-kevser-member":userId,"Content-Type":"application/json"},
+      method:"POST",headers:{"x-kevser-session":sessionId,"x-kevser-member":userId,"Content-Type":"application/json"},
       body:JSON.stringify({applicationId,decision,adminNote,reviewed:true})
     });
     const data=await response.json();
@@ -81,7 +81,7 @@ function AdminWorkspace({userId,sessionId,trial=false}) {
           <h1 style={styles.title}>Yayıncı Başvuruları</h1>
           <details style={{marginBlock:18}}>
             <summary style={{cursor:"pointer"}}>Yayıncı sözleşmesini düzenle</summary>
-            <AgreementEditor member={userId}/>
+            <AgreementEditor member={userId} sessionId={sessionId}/>
           </details>
           <SelectionAdmin/>
           <ReportReview/>
@@ -143,7 +143,7 @@ function AdminWorkspace({userId,sessionId,trial=false}) {
                 <p>{app.reason || "Belirtilmemiş"}</p>
               </div>
 
-              {app.status==="pending"&&<PublisherReview member={userId} name={app.full_name} id={app.id}
+              {app.status==="pending"&&<PublisherReview member={userId} sessionId={sessionId} name={app.full_name} id={app.id}
                 onDecision={(decision,note)=>reviewApplication(app.id,decision,note)}/>}
             </article>
           ))}

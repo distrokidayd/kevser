@@ -3,8 +3,8 @@ import {classicDb} from "../../../lib/classicServer";
 const fail=(status,error)=>Response.json({success:false,error},{status});
 import {publisherReviewAccess} from "../../../lib/reportReview.mjs";
 async function access(req){
- const {userId}=await auth();
- const status=publisherReviewAccess(req,userId,process.env.ADMIN_USER_ID,previewSealsOnly(process.env));
+ const {userId,sessionId}=await auth();
+ const status=publisherReviewAccess(req,userId,process.env.ADMIN_USER_ID,previewSealsOnly(process.env),sessionId);
  return status===200?null:fail(status,status===409?"Oturum değişti. Sayfayı yenileyin.":"Yönetici erişimi gerekiyor.");
 }
 export async function GET(req){

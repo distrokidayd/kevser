@@ -14,11 +14,15 @@ test("Eksik sözleşme, hatalı tür ve bozuk kayıt reddedilir",()=>{
 
 import {publisherReviewAccess} from "../app/lib/reportReview.mjs";
 test("Yayıncı listesi, sesli kabul ve karar eski hesapla ya da ortak önizlemede açılmaz",()=>{
- const request=id=>new Request("https://example.invalid",{headers:id?{"x-kevser-member":id}:{}});
- assert.equal(publisherReviewAccess(request("a"),"a","a",false),200);
- assert.equal(publisherReviewAccess(request("a"),"a","a",true),403);
- assert.equal(publisherReviewAccess(request("a"),"b","a",false),403);
- assert.equal(publisherReviewAccess(request("a"),null,null,false),403);
- assert.equal(publisherReviewAccess(request("b"),"a","a",false),409);
- assert.equal(publisherReviewAccess(request(),"a","a",false),409);
+ const request=(id,session="new")=>new Request("https://example.invalid",{headers:id?{"x-kevser-member":id,"x-kevser-session":session}:{}});
+ assert.equal(publisherReviewAccess(request("a"),"a","a",false,"new"),200);
+ assert.equal(publisherReviewAccess(request("a","old"),"a","a",false,"new"),409);
+ assert.equal(publisherReviewAccess(request("a"),"a","a",false,null),409);
+ const partial=new Request("https://example.invalid",{headers:{"x-kevser-member":"a"}});
+ assert.equal(publisherReviewAccess(partial,"a","a",false,"new"),409);
+ assert.equal(publisherReviewAccess(request("a"),"a","a",true,"new"),403);
+ assert.equal(publisherReviewAccess(request("a"),"b","a",false,"new"),403);
+ assert.equal(publisherReviewAccess(request("a"),null,null,false,"new"),403);
+ assert.equal(publisherReviewAccess(request("b"),"a","a",false,"new"),409);
+ assert.equal(publisherReviewAccess(request(),"a","a",false,"new"),409);
 });

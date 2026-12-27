@@ -6,8 +6,8 @@ function fail(status,error){return Response.json({success:false,error},{status})
 import {previewSealsOnly} from "../../../lib/sealPreview.mjs";
 export async function POST(req){
   if(previewSealsOnly(process.env))return Response.json({ok:false,success:false,error:"Ortak önizlemede kayıt değiştirilemez."},{status:409});
-  const {userId}=await auth();
-  const status=publisherReviewAccess(req,userId,process.env.ADMIN_USER_ID,previewSealsOnly(process.env));
+  const {userId,sessionId}=await auth();
+  const status=publisherReviewAccess(req,userId,process.env.ADMIN_USER_ID,previewSealsOnly(process.env),sessionId);
   if(status!==200)return Response.json({success:false,error:status===409?"Oturum değişti. Sayfayı yenileyin.":"Yönetici erişimi gerekiyor."},{status,headers:{"Cache-Control":"private, no-store"}});
   const body=await req.json().catch(()=>null);
   const action=body?.action??body?.decision;

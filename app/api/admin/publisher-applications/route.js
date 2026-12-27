@@ -6,8 +6,8 @@ import {auth} from "@clerk/nextjs/server";
 
 export async function GET(request) {
   try {
-    const {userId}=await auth();
-  const status=publisherReviewAccess(request,userId,process.env.ADMIN_USER_ID,previewSealsOnly(process.env));
+    const {userId,sessionId}=await auth();
+  const status=publisherReviewAccess(request,userId,process.env.ADMIN_USER_ID,previewSealsOnly(process.env),sessionId);
   if(status!==200)return Response.json({success:false,error:status===409?"Oturum değişti. Sayfayı yenileyin.":"Yönetici erişimi gerekiyor."},{status,headers:{"Cache-Control":"private, no-store"}});
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL,

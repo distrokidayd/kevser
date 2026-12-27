@@ -10,12 +10,12 @@ import ReportReview from "../components/ReportReview";
 import { useState } from "react";
 
 export default function AdminPanel() {
-  const {isLoaded,userId}=useAuth();
+  const {isLoaded,userId,sessionId}=useAuth();
   if(!isLoaded)return <p role="status">Oturum doğrulanıyor…</p>;
-  if(!userId)return <p>Panele erişmek için giriş yapın.</p>;
-  return <MemberPanel key={userId} userId={userId}/>;
+  if(!userId||!sessionId)return <p>Panele erişmek için giriş yapın.</p>;
+  return <MemberPanel key={JSON.stringify([userId,sessionId])} sessionId={sessionId} userId={userId}/>;
 }
-function MemberPanel({userId}) {
+function MemberPanel({userId,sessionId}) {
   const [activeTab, setActiveTab] = useState("dashboard");
 
   const [applications, setApplications] = useState([]);
@@ -29,7 +29,7 @@ function MemberPanel({userId}) {
     setApplicationsLoading(true);
     setApplicationError("");
     try {
-      const res=await fetch("/api/admin/get-publisher-applications",{cache:"no-store",headers:{"x-kevser-member":userId}});
+      const res=await fetch("/api/admin/get-publisher-applications",{cache:"no-store",headers:{"x-kevser-session":sessionId,"x-kevser-member":userId}});
       const data=await res.json();
       if(!data.success)throw Error();
       setApplications(data.applications||[]);
@@ -41,7 +41,7 @@ function MemberPanel({userId}) {
 
   async function resolveApplication(applicationId,action,adminNote){
     const res=await fetch("/api/admin/resolve-publisher-application",{
-      method:"POST",headers:{"x-kevser-member":userId,"Content-Type":"application/json"},
+      method:"POST",headers:{"x-kevser-session":sessionId,"x-kevser-member":userId,"Content-Type":"application/json"},
       body:JSON.stringify({applicationId,action,adminNote,reviewed:true})
     });
     const data=await res.json();
@@ -155,7 +155,7 @@ function MemberPanel({userId}) {
                 <pre style={styles.preBox}>{application.experience || "Belirtilmemiş"}</pre>
                 <p><strong>Başvuru Sebebi:</strong> {application.reason}</p>
 
-                {application.status==="pending"&&<PublisherReview member={userId} id={application.id} name={application.full_name} onDecision={(action,note)=>resolveApplication(application.id,action,note)}/>}
+                {application.status==="pending"&&<PublisherReview member={userId} sessionId={sessionId} id={application.id} name={application.full_name} onDecision={(action,note)=>resolveApplication(application.id,action,note)}/>}
               </div>
             ))}
           </div>
@@ -175,7 +175,7 @@ function MemberPanel({userId}) {
       {activeTab === "seal" && <SealIssuer/>}
       {editorOpened&&<section hidden={activeTab!=="settings"} style={styles.card}>
         <h2 style={styles.sectionTitle}>Yayıncı sözleşmesi</h2>
-        <AgreementEditor member={userId}/>
+        <AgreementEditor member={userId} sessionId={sessionId}/>
       </section>}
     </main>
   );

@@ -7,8 +7,8 @@ import {acceptance} from "../../../lib/acceptance.mjs";
 const headers={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"};
 function fail(status,error){return Response.json({error},{status,headers})}
 export async function GET(request){
- const {userId}=await auth();
-  const status=publisherReviewAccess(request,userId,process.env.ADMIN_USER_ID,previewSealsOnly(process.env));
+ const {userId,sessionId}=await auth();
+  const status=publisherReviewAccess(request,userId,process.env.ADMIN_USER_ID,previewSealsOnly(process.env),sessionId);
   if(status!==200)return Response.json({success:false,error:status===409?"Oturum değişti. Sayfayı yenileyin.":"Yönetici erişimi gerekiyor."},{status,headers:{"Cache-Control":"private, no-store"}});
  if(process.env.KEVSER_PUBLISHER_REVIEW!=="enabled")return fail(503,"Gerçek başvuruları inceleme henüz açılmadı.");
  const id=new URL(request.url).searchParams.get("id");

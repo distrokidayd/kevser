@@ -6,7 +6,7 @@ import { createClient } from "@supabase/supabase-js";
 
 export async function GET(req) {
   try {
-    const { userId } = await auth();
+    const {userId,sessionId}=await auth();
 
     if (!userId) {
       return Response.json(
@@ -15,7 +15,7 @@ export async function GET(req) {
       );
     }
 
-    const status=publisherReviewAccess(req,userId,process.env.ADMIN_USER_ID,previewSealsOnly(process.env));
+    const status=publisherReviewAccess(req,userId,process.env.ADMIN_USER_ID,previewSealsOnly(process.env),sessionId);
     if(status!==200)return Response.json({success:false,error:"Yönetici oturumunu yenileyin."},{status});
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL,

@@ -1258,3 +1258,7 @@ f1147bc0 önizlemesi doğrulandı. Öneri formu hesap veya oturum değişince se
 ## 26 Aralık 2026 · Şikâyet medyası
 
 1cd84e79 korumalı önizlemesi doğrulandı. İnceleme ekranındaki görsel, ses ve video istekleri hesap ve oturum birlikte doğrulanmadan dosya sorgusuna geçmiyor. Üyelikten çıkıldığında inceleme bağlantısı kullanılamıyor. Kitapta görünür medya için ayrı okuma yolu korunuyor. 500 birim testi geçti. Gerçek dosya veya hesap kullanılmadı. Ortak günlük değişmedi. Sırada yayıncı başvurularını, kabul kayıtlarını ve sözleşme düzenleyicisini oturum değişiminde denetlemek var.
+
+## 27 Aralık 2026 · Yayıncı başvurusu ve sözleşme denetimi
+
+5463cf74 korumalı önizlemesi doğrulandı. Başvuru listesi, sesli kabul, yönetici kararı, itiraz listesi ve sözleşme işlemleri artık aynı hesapla açılmış eski oturumu da reddediyor. Her iki yönetim ekranında oturum değişince inceleme sıfırlanıyor. Örnek sözleşme ayrı kaldı. 500 birim testi ve üç çevrimdışı yayıncı senaryosu geçti. Gerçek kayıt, bildirim ve bağlantı kullanılmadı. Ortak günlük değişmedi. Sırada yayıncı adayının sözleşmeyi görüntüleme, sesli kabul ve başvuru gönderme adımlarının kontrolü var.

@@ -57,9 +57,9 @@ export function sameReviewMember(request,userId){
   return !!userId&&request.headers.get("x-kevser-member")===userId;
 }
 
-export function publisherReviewAccess(request,userId,adminId,sharedPreview){
+export function publisherReviewAccess(request,userId,adminId,sharedPreview,sessionId){
  if(!userId||userId!==adminId||sharedPreview)return 403;
- return sameReviewMember(request,userId)?200:409;
+ return sameReviewMember(request,userId)&&sessionId&&request.headers.get("x-kevser-session")===sessionId?200:409;
 }
 
 export function reviewList(rows,appealsOnly){
