@@ -36,7 +36,7 @@ test("Sesli başvuruda çok satırlı sözleşme aynen korunur ve eski oturum ka
  const saved=[];
  const post=Function("auth","previewSealsOnly","profileReadMatches","classicDb","voiceType","maxVoice","process",source+"\nreturn POST")(
    async()=>({userId:"reader",sessionId:"current"}),()=>false,profileReadMatches,
-   ()=>({rpc:async(_,args)=>{saved.push(args.form.agreement);return {data:"submitted"}}}),voiceType,maxVoice,{env:{KEVSER_PUBLISHER_APPLY:"enabled"}});
+   ()=>({rpc:async(_,args)=>{if(args.form.agreement==="v1")return {data:"changed"};saved.push(args.form.agreement);return {data:"submitted"}}}),voiceType,maxVoice,{env:{KEVSER_PUBLISHER_APPLY:"enabled"}});
  async function send(encoded,session="current"){
    const form=new FormData();
    for(const [key,value] of Object.entries({fullName:"Test",email:"a@example.invalid",reason:"Test",accepted:"yes",agreementJson:encoded}))form.set(key,value);
@@ -46,6 +46,10 @@ test("Sesli başvuruda çok satırlı sözleşme aynen korunur ve eski oturum ka
  const contract="İlk madde\n\nİkinci madde\r\nSon satır ";
  assert.equal((await send(JSON.stringify(contract),"old")).status,409);
  for(const invalid of ["{","null","[]",JSON.stringify("x".repeat(60001))])assert.equal((await send(invalid)).status,400);
+ const stale=await send(JSON.stringify("v1"));
+ assert.equal(stale.status,409);
+ assert.equal((await stale.json()).code,"AGREEMENT_CHANGED");
+ assert.equal(saved.length,0);
  assert.equal((await send(JSON.stringify(contract))).status,200);
  assert.deepEqual(saved,[contract]);
 });

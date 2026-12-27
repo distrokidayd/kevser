@@ -32,7 +32,7 @@ export async function POST(req){
  if(!mime)return fail(400,"Ses dosyası tanınamadı.");
  const {data,error}=await classicDb().rpc("kevser_submit_publisher",{member:userId,form,audio:bytes.toString("base64"),mime});
  if(error||!data)return fail(503,"Başvuru kaydedilemedi. Lütfen yeniden deneyin.");
- if(data==="changed")return fail(409,"Sözleşme değişti. Formu yeniden açıp yeni metni inceleyin.");
+ if(data==="changed")return Response.json({success:false,code:"AGREEMENT_CHANGED",error:"Sözleşme değişti. Güncel metni inceleyin."},{status:409});
  if(data!=="submitted")return fail(409,"Profilinizi ve başvuru durumunu yenileyin.");
  return Response.json({success:true});
 }

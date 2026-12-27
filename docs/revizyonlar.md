@@ -1266,3 +1266,7 @@ f1147bc0 önizlemesi doğrulandı. Öneri formu hesap veya oturum değişince se
 ## 27 Aralık 2026 · Sesli kabulde çok satırlı sözleşme
 
 4d621db3 önizlemesi doğrulandı. Ses dosyasıyla birlikte düz metin gönderildiğinde satır sonları değişiyor, aynı sözleşme yanlışlıkla güncellenmiş sayılabiliyordu. Form artık sözleşmeyi JSON metniyle aynen iletiyor. Sunucudaki kesin metin karşılaştırması korunuyor. Oturum değişince eski form ve ses seçimi kapanıyor. Yapay sesle farklı satır sonları, geçersiz metin ve eski oturum denendi. 501 birim testi ve iki çevrimdışı başvuru senaryosu geçti. Ortak günlük değişmedi. Sırada sözleşme gerçekten değiştiğinde adayın yazdığı başvuru bilgilerini kaybetmeden yeni metni inceleyebilmesi var.
+
+## 27 Aralık 2026 · Başvuru sırasında değişen sözleşme
+
+28802af5 korumalı önizlemesi doğrulandı. Sözleşme başvuru sırasında değişirse sunucu 409 AGREEMENT_CHANGED döndürüyor. Başvuru formunda yazılı alanlar yerinde kalıyor. Önceki onay ve ses seçimi kaldırılıyor, yeni metin yükleniyor. Yeniden onay ve ses seçimi olmadan gönderim yapılmıyor. Bağlantı hatasında formu kapatmadan tekrar deneme olanağı var. 501 birim testi ve çevrimdışı submitPublisher senaryosu geçti. Yeni form davranışı için etkileşimli tarayıcı denemesi henüz yapılmadı. Ortak günlük değişmedi. Sonraki iş bu geçişi yapay verilerle tarayıcıda denemek.
