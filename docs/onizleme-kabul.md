@@ -1,5 +1,22 @@
 # Kevser önizlemesini doğrulama
 
+## 27 Aralık 2026 · Korumalı önizlemede doğrulama özeti
+
+Bu aşamanın kapsamı `codex/secim-usulu-parsomen` dalıdır. Aşağıdaki kontroller yerel örneklerle çalıştı. Vercel üzerinde dalın derleme durumu ayrıca kontrol edildi. Gerçek hesaplarla uçtan uca kabul yapılmadı.
+
+| Alan | Denenen davranış |
+| --- | --- |
+| Seçim | 90 katkıdan 40 nitelikli aday, 200 asıl veya 300 genel puan, yalnız asıl puanla ilk 20. Genel puanı 300, asıl puanı 10 olan adayın sıralama değeri 10 kalıyor. |
+| Okur | Mühür çarpanı yalnız ana oyda. Yanıt dizisi, baskıya önerme, geri çekme, yetki, arşiv ve çeviriler arasında geçiş. |
+| Sohbet ve Suhuf | Duyuru açmak için 400 profil puanı, yanıt için sıfır yeterli. Gizlilik, mühürlü kitaplık, takip ve arkadaşlık, paylaşım ve üç aktarım tercihi yapay örneklerle denendi. |
+| Katalog | Fiyat güncelleme, kapak taslağı, eksik baskı ve sekme değişimi. Yönetim taslakları cihazda. Gerçek kitaplık yazımı açılmadan önce 20261226_classic_offer.sql gerekli. Bu dosya yalnız geçici veritabanında çalıştı. |
+| Yayıncı | Değişen sözleşme, sesli onay, oturum değişimi ve yerel EPUB taslağı. Gerçek başvuru ve karar kayıtları açılmadı. |
+| Studio | Suda Kalan Gök için çevrimdışı baskı paketleri, tekrarlı teslim, sürüm uyuşmazlığı, geri çekme ve izin değişimi. Gerçek aktarım yok. |
+
+Son toplu denetimde 501 birim testi, geçici PostgreSQL üzerinde 16 senaryo ve Chrome'da yedi deneme geçti. İlk altı tarayıcı denemesi için `scripts/checkOffline.mjs --browser`, yayıncı başvurusu için `tests/publisherFormBrowser.mjs` kullanıldı. Bağımlılık yolları test ortamına göre verilir.
+
+Sonraki aşamada yalnız ayrı deneme üyeleriyle oturum ve kalıcı kayıt geçişleri doğrulanmalı. Ödeme, mağaza, gerçek bildirim, sosyal ağ, çeviri hizmeti ve canlı yayın kapsam dışında. Aşağıdaki adımlar elle kabul için kılavuzdur.
+
 ## Ayrı test veritabanı
 
 `node scripts/previewFresh.mjs` yalnızca SQL metni üretir. Supabase rollerinin ve storage şemasının hazır olduğu, public şeması boş, ayrı bir test projesi içindir. Mevcut tablo veya görünüm bulursa işlem durur. Ortak projede çalıştırmayın. Önceden kurulmuş bir test ortamını güncellemek için önce `scripts/previewUpgrade.mjs` içindeki başlangıç koşullarını kontrol edin.

@@ -1276,3 +1276,7 @@ f1147bc0 önizlemesi doğrulandı. Öneri formu hesap veya oturum değişince se
 40ae8789 önizlemesi doğrulandı. Gerçek başvuru bileşeni geçici Chrome profilinde, yapay ses dosyaları ve yerel yanıtlarla çalıştırıldı. Sözleşme değişiminden sonra ilk yenileme başarısız oldu. Yeniden denendiğinde yazılı bilgiler korundu, eski ses ve kabul kaldırıldı. Yeni metin onaylanmadan ikinci gönderim yapılmadı. Aynı hesapla yeni oturumda alanlar temizlendi. 501 birim testi geçti. Ortak günlük değişmedi.
 
 Tekrar denemek için React ve React DOM 19.2.4 ile esbuild-wasm 0.25.12 ayrı test klasöründe tutuluyor. Komut `node tests/publisherFormBrowser.mjs ../kevser-form-test/node_modules`. Sonraki adım önizleme kapsamındaki kalan işleri son kullanıcı kararlarıyla karşılaştırmak ve bitiş denetimi yapmak.
+
+## 27 Aralık 2026 · Korumalı önizleme denetimi tamamlandı
+
+b799cb24 hazır. Tüm birim testleri, 16 geçici veritabanı senaryosu ve 7 Chrome denemesi yeniden geçti. Kapsam ve açık sınırlar [kabul belgesinde](onizleme-kabul.md). Ortak günlükte son kontrol edilen konum t.0 / 49521, değişiklik zamanı 2026-12-26T20:16:34.703Z. Bekleyen teknik soru görülmedi. Sonraki aşama ayrı deneme hesaplarıyla kabul ve kullanıcı kararıyla planlanacak hizmet bağlantılarıdır. Üretim, alan adı ve gerçek kayıtlar değiştirilmedi.
