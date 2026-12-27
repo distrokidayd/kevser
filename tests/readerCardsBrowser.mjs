@@ -88,6 +88,42 @@ async function replies(userId){
  button(modal(),"Sayfayı küçült").click();
  await until(()=>!modal(),"exit");
 }
+async function editions(){
+ const modal=()=>q("main dialog[open]");
+ const dismiss=async()=>{button(modal(),"Sayfayı küçült").click();await until(()=>!modal(),"close edition")};
+ const props={title:"Rubailer",author:"Ömer Hayyam",editionKey:"1-fa",threads:[],rows:[],published:[]};
+ root.render(<Reader {...props} key="guide" sample={[]}/>);
+ await until(()=>button(q("main"),"Seçim örneği"),"example");
+ button(q("main"),"Seçim örneği").click();
+ await until(()=>modal()?.innerText.includes("1 nitelikli katkı daha gerekiyor"),"39 of 40");
+ const range=modal().querySelector("input[type=range]");
+ Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(range,"40");
+ range.dispatchEvent(new Event("input",{bubbles:true}));
+ await until(()=>modal().innerText.includes("asıl puanı en yüksek 20"),"20 candidates");
+ button(modal(),"39 katkıya dön").click();
+ await until(()=>range.value==="39","reset sample");
+ await dismiss();
+ const published=rows.slice(0,4).map((r,i)=>({...r,source_language:"tr",status:i===1?"withdrawn":"active",edition:i===3?3:2,score:[200,700,650,550][i]}));
+ const round={edition:5,threshold:75,waiting:75,remaining:0,places:38,minimumMain:200,minimumOverall:300,archive:[2,3,4].map(edition=>({edition}))};
+ root.render(<Reader {...props} key="real-layout" round={round} published={published}/>);
+ await until(()=>button(q("main"),"5. baskı hazırlanıyor"),"fifth edition");
+ const archive=[...q("main").querySelectorAll("button")].filter(b=>b.textContent.includes("Yayımlandı"));
+ check(archive.length===3,"covers");
+ archive[0].click();
+ await until(()=>modal()?.querySelectorAll("article").length===2,"active published");
+ check(modal().querySelector("article").innerText.includes("Kart 3")&&!modal().innerText.includes("Kart 2"),"published order");
+ button(modal(),"Sayfayı büyüt").click();
+ await until(()=>modal()?.innerText.includes("Son 3"),"published full");
+ button(modal(),"Sayfayı küçült").click();
+ await until(()=>modal()?.querySelectorAll("article").length===2,"back to edition");
+ await dismiss();
+ archive[2].click();
+ await until(()=>modal()?.innerText.includes("görüntülenebilen katkı yok"),"empty language");
+ await dismiss();
+ button(q("main"),"5. baskı hazırlanıyor").click();
+ await until(()=>modal()?.innerText.includes("en yüksek 38 katkı"),"rounded places");
+ await dismiss();
+}
 async function run(){
  root.render(<Reader sample={[]} rows={rows} title="Rubailer" author="Ömer Hayyam" threads={[]} published={[]} editionKey="1-fa"/>);
  await expect(1,3);
@@ -110,6 +146,7 @@ async function run(){
  await until(()=>q("dialog[open]")?.querySelectorAll("article").length===68,"gallery");
  for(const member of ["third","writer","reader"])await replies(member);
  await checkActions({root,button,until,check,q});
+ await editions();
 }
 const finish=msg=>{q("output").textContent=msg;navigator.sendBeacon("/finish")};
 run().then(()=>finish("PASS"),e=>finish(e.message));
@@ -129,5 +166,5 @@ try{
  const {stdout}=await promisify(execFile)(process.env.CHROME_PATH||"C:/Program Files/Google/Chrome/Application/chrome.exe",
  ["--headless","--disable-features=OverscrollHistoryNavigation","--window-size="+(process.argv[3]||"1366,768"),"--no-first-run","--disable-background-networking","--disable-extensions","--disable-gpu","--user-data-dir="+profile.path,"--dump-dom","http://127.0.0.1:"+server.address().port],{windowsHide:true,timeout:25000});
  assert.equal(stdout.match(/<output>(.*?)<\/output>/s)?.[1],"PASS");
- console.log("PASS: carousel, touch, expanded text gallery, reply roles, votes and removal");
+ console.log("PASS: carousel, touch, expanded text gallery, reply roles, votes, removal and editions");
 }finally{server.close();server.closeAllConnections();profile.remove()}

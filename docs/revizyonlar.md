@@ -1308,3 +1308,9 @@ readerCardsBrowser.mjs artık kitap sayfasının yanıt koşulunu ReaderBook ve 
 readerCardsBrowser.mjs içinde VoteDialog ve RemoveReaderItem iki pencere boyutunda yapay yanıtlarla çalıştırıldı. Kalan 80 olumlu puanın mühürlü katkıda +320, yanıtta +80 olarak önizlenmesi ve doğru hedefe yalnızca 80 puanın gönderilmesi doğrulandı. Kayıp onay yanıtında ikinci bir oy gönderilmeden güncel bakiye okundu. İptal, ana katkı ve tek yanıt için farklı silme uyarıları, başarısız işlemden sonra yeniden onay da geçti. Gerçek oy, silme veya bildirim yok. İlgili 18 birim testi geçti.
 
 Sonraki adım baskı seçimi penceresindeki eşik, yayımlanmış katkı arşivi ve geri dönüş.
+
+## 27 Aralık 2026 · Baskı seçimi ve arşiv
+
+readerCardsBrowser.mjs iki Chrome pencere boyutunda 39 nitelikli katkıdan 40'a geçişi, ilk 20 açıklamasını ve örneğin sıfırlanmasını doğruladı. Yapay kayıtlarda 2–4. baskı kapakları, geri çekilen katkının gizlenmesi, seçim puanına göre sıralama, katkıdan aynı baskıya dönüş ve seçilen dilde boş baskı denendi. 5. baskı için 75 eşiğinde 38 yer gösterildi. 24 ilgili birim testi geçti. Gerçek baskı oluşturulmadı.
+
+Sonraki iş kitap sohbetinde misafir ve üye ayrımı, etkinlik oluşturma eşiği ve duyuruya yanıt.
