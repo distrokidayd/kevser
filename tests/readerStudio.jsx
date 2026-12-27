@@ -26,4 +26,32 @@ export async function checkStudio({root,button,until,check,q},examples){
   await until(()=>button(panel,"2. baskı").ariaPressed==="true","restore edition");
   verify();
  }
+
+ const show=id=>{
+  window.auth={isLoaded:true,isSignedIn:true,userId:id,sessionId:"preview-"+id};
+  root.render(<Studio account="tasarim-onizlemesi" lang="tr" demo/>);
+ };
+ const action=label=>button(document,label);
+ const ready=()=>action("Plana al")?.disabled===false;
+ show("studio-a");
+ await until(()=>!q("ol details aside")&&ready(),"studio desk");
+ action("Plana al").click();
+ await until(()=>action("5 gün uzat")&&document.body.innerText.includes("15 günlük plan"),"start plan");
+ action("5 gün uzat").click();
+ const extended=()=>document.body.innerText.includes("20 günlük plan")&&!action("5 gün uzat");
+ await until(extended,"one extension");
+ show("studio-b");
+ await until(()=>ready()&&!action("Planı tamamla"),"separate plan");
+ show("studio-a");
+ await until(extended,"restore extended plan");
+ const confirmBefore=window.confirm;
+ try{
+  let asked=false;
+  window.confirm=()=>{asked=true;return false};
+  action("Planı tamamla").click();
+  check(asked&&extended(),"cancel finish");
+  window.confirm=()=>true;
+  action("Planı tamamla").click();
+  await until(()=>!action("Planı tamamla")&&document.body.innerText.includes("Plan tamamlandı"),"finish plan");
+ }finally{window.confirm=confirmBefore}
 }

@@ -1352,3 +1352,9 @@ Sonraki iş yayıncı stüdyosunda tek yanıt ve tüm dizi önizlemesini karşı
 Stüdyoda seçilen devam iletisinde yalnız Okur B, tam dizide Okur A ve ardından Okur B göründü. İzinsiz örnek ikisinde de görünmedi. Üçüncü baskıda eski şerhi açıp ikinci baskıya dönünce aynı ayrım korundu. İki Chrome ekran boyutu ve 42 birim testi geçti. Yerel örneklerle çalışıldı, EPUB açılmadı ve dışarı veri gönderilmedi.
 
 Sonraki iş stüdyo çalışma planının süre uzatma ve yeniden açma davranışını daha önceki testlerle karşılaştırmak. Yalnız eksik senaryoları ekle.
+
+## 27 Aralık 2026 · Stüdyo planı ve hesap geçişi
+
+İki yapay üyeyle stüdyoda 15 günlük plan başlatıldı. Tek uzatmayla 20 güne çıkınca uzatma düğmesi kalktı. Plan diğer üyede görünmedi, ilk üyeye dönünce uzatılmış hali açıldı. Tamamlama iptal edilince plan korundu, onaylanınca kapandı. Masaüstü ve mobil Chrome testleri ile ilgili 13 birim testi geçti.
+
+Planlanan temel tarayıcı denetimleri tamamlandı. Sonraki turda yeni talep, önizleme hatası veya ortak günlükte yeni soru yoksa var olan testleri yineleme ve sırf kayıt için değişiklik yapma. Editör revizyonu ve koordinasyon takibi sürüyor.
