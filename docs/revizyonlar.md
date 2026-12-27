@@ -1290,3 +1290,9 @@ Yönetim konsoluna /tr/admin/kitabim eklendi. Kitap sahibi ve yönetici kontrol�
 Gerçek ContributionDesk ve katki.html, kitap sayfasındaki oturum anahtarıyla geçici Chrome profilinde sınandı. İki yapay üye sırayla giriş yaptığında kaydedilmemiş metin temizlendi. Üyeler kendi kayıtlı sürümlerini açabildi ve kalan günlük hakları ayrı gösterildi. 1366×768 ve 390×844 pencere boyutları geçti. Kimlik ve sunucu yanıtları yapaydır. Gerçek hesap kullanılmadı.
 
 Komut: `node tests/memberDraftBrowser.mjs ../kevser-form-test/node_modules`. Dar pencere için sonuna `390,844` eklenir. Sonraki iş Rubailer kartlarında yön tuşlarını, dokunmatik kaydırmayı ve büyütülmüş görünümden dönüşü sınamak.
+
+## 27 Aralık 2026 · Okur kartlarında hızlı geçiş
+
+Büyütülen katkıyı kapatıp hemen Tümünü gör seçildiğinde önceki pencerenin gecikmiş kapanma olayı yeni galeriyi boşaltabiliyordu. Artık pencere tekrar açıldıysa bu olay dikkate alınmıyor.
+
+Gerçek ReaderBook ve stil dosyasıyla 68 yapay katkıda ilk ve son üçlü arasında dönüş, ileri ve geri kaydırma, dikey hareket, iptal, düğme üzerindeki hareket, metni büyütme, küçültme ve 68 kartı açma geçti. Chrome komutu `node tests/readerCardsBrowser.mjs ../kevser-form-test/node_modules`. İkinci denemede sonuna `390,844` eklendi. Dokunma olayları yapaydır. Kart ve yanıtlarla ilgili 32 birim testi de geçti. Sonraki adım yanıt dizisinde yazar yetkisi, yanıt puanı ve geri dönüş.

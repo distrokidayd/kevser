@@ -196,7 +196,7 @@ export default function ReaderBook({refreshSelection,editionKey,discussionLink=(
           Bu baskı nasıl hazırlanır? →</span></button>
       </div>
     </>}
-    <dialog className={s.popup} ref={dialog} onClose={event=>{if(event.target===event.currentTarget)setView(null)}}>
+    <dialog className={s.popup} ref={dialog} onClose={event=>{if(event.target===event.currentTarget&&!event.currentTarget.open)setView(null)}}>
       <div className={s.line}><b>{title} · {view?.title||author}</b>
         <button onClick={()=>{
           if(!view?.parent)return close();
