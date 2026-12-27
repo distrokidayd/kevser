@@ -1328,3 +1328,9 @@ Sonraki iş Suhuf sekme gizliliği ve üç sosyal aktarım seçeneğini yapay ve
 a90456c7 ile sohbet düzeltmesi korumalı önizlemede hazır. SuhufSources çevrimdışı olarak X, YouTube, Reddit ve Facebook için yalnız kaynak sekmesi, kaynakla birlikte ana akış ve taslak seçeneklerinde sınandı. Kaynak herkese açık değilse taslakta kaldı. Kaynak sekmesi, ana akış ve tüm sayfa ayrı ayrı gizlendiğinde gösterilen hedefler doğrulandı. readerCardsBrowser.mjs iki Chrome boyutunda ve 56 ilgili birim testi geçti. Dış hizmete istek çıkmadı.
 
 Sıradaki iş Suhuf profilinin ziyaretçi görünümünde sekme sırası ve tekil içerik gizliliği, ardından mühürlü kitaplık.
+
+## 27 Aralık 2026 · Suhuf ziyaretçi önizlemesi
+
+readerVisitor.jsx gerçek Suhuf bileşeninde yapay bir üyenin Katkılar sekmesini başa taşımasını, Yanıtlar sekmesini gizlemesini ve sekiz katkıdan birini kapatmasını deniyor. Ziyaretçi önizlemesinde Tümünü göster seçilince yalnız yedi katkı görünür kaldı. Taslak görünmedi, yayımlanmış yazı göründü. Profil kapatılınca sekmeler ve yazılar kaldırıldı. İki Chrome pencere boyutu ile 18 birim testi geçti. Deneme cihazdaki önizlemeyle sınırlıydı, gerçek hesap ayarı değişmedi.
+
+Sonraki iş mühürle kitap ekleme, kitaplıktan okur alanına dönüş ve katalog denetimleri.
