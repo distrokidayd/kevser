@@ -1334,3 +1334,9 @@ Sıradaki iş Suhuf profilinin ziyaretçi görünümünde sekme sırası ve teki
 readerVisitor.jsx gerçek Suhuf bileşeninde yapay bir üyenin Katkılar sekmesini başa taşımasını, Yanıtlar sekmesini gizlemesini ve sekiz katkıdan birini kapatmasını deniyor. Ziyaretçi önizlemesinde Tümünü göster seçilince yalnız yedi katkı görünür kaldı. Taslak görünmedi, yayımlanmış yazı göründü. Profil kapatılınca sekmeler ve yazılar kaldırıldı. İki Chrome pencere boyutu ile 18 birim testi geçti. Deneme cihazdaki önizlemeyle sınırlıydı, gerçek hesap ayarı değişmedi.
 
 Sonraki iş mühürle kitap ekleme, kitaplıktan okur alanına dönüş ve katalog denetimleri.
+
+## 27 Aralık 2026 · Mühür ve okur alanına dönüş
+
+Devlet denemesinde Rubailer mührü ve tekrarlanan nüsha eklenmedi. Yunanca ve İngilizce nüshaların bağlantıları doğru baskılara yöneldi, iki nüshada oy gücü ×4 kaldı. Okur sekmesine dönülünce yapay mühür yeniden doğrulandı ve gönderim için ayrıca onay istendi. Masaüstü ve mobil boyutta Chrome denemesi ile 16 birim testi geçti. Gerçek hesap kullanılmadı.
+
+Sonraki iş katalog gezintisi ve yayıncı stüdyosu denemeleri.
