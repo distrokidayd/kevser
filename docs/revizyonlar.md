@@ -1296,3 +1296,9 @@ Komut: `node tests/memberDraftBrowser.mjs ../kevser-form-test/node_modules`. Dar
 Büyütülen katkıyı kapatıp hemen Tümünü gör seçildiğinde önceki pencerenin gecikmiş kapanma olayı yeni galeriyi boşaltabiliyordu. Artık pencere tekrar açıldıysa bu olay dikkate alınmıyor.
 
 Gerçek ReaderBook ve stil dosyasıyla 68 yapay katkıda ilk ve son üçlü arasında dönüş, ileri ve geri kaydırma, dikey hareket, iptal, düğme üzerindeki hareket, metni büyütme, küçültme ve 68 kartı açma geçti. Chrome komutu `node tests/readerCardsBrowser.mjs ../kevser-form-test/node_modules`. İkinci denemede sonuna `390,844` eklendi. Dokunma olayları yapaydır. Kart ve yanıtlarla ilgili 32 birim testi de geçti. Sonraki adım yanıt dizisinde yazar yetkisi, yanıt puanı ve geri dönüş.
+
+## 27 Aralık 2026 · Yanıt dizisinde üç ayrı üye
+
+readerCardsBrowser.mjs artık kitap sayfasının yanıt koşulunu ReaderBook ve DiscussionReply ile birlikte çalıştırıyor. Asıl katkı ve ilk yanıt sahibi için yanıta yanıt alanı açıldı, tür ile ilgili bölüm sabit kaldı. Üçüncü üye uyarıyı gördü. Asıl metnin artı ile açılması ve dizi kapatılınca katkıya dönüş doğrulandı. 1280 asıl puan, 5 yanıt ve 2 devam puanıyla 1287 genel puan, 7 yanıt genel puanı görüldü.
+
+İki Chrome boyutu ve 29 birim testi geçti. Yalnız arayüzde yapay oturum kullanıldı, sunucuya yanıt gönderilmedi. Sırada oy ve silme pencerelerinde onay, iptal ve tekrar deneme var.
