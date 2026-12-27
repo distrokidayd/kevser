@@ -1340,3 +1340,9 @@ Sonraki iş mühürle kitap ekleme, kitaplıktan okur alanına dönüş ve katal
 Devlet denemesinde Rubailer mührü ve tekrarlanan nüsha eklenmedi. Yunanca ve İngilizce nüshaların bağlantıları doğru baskılara yöneldi, iki nüshada oy gücü ×4 kaldı. Okur sekmesine dönülünce yapay mühür yeniden doğrulandı ve gönderim için ayrıca onay istendi. Masaüstü ve mobil boyutta Chrome denemesi ile 16 birim testi geçti. Gerçek hesap kullanılmadı.
 
 Sonraki iş katalog gezintisi ve yayıncı stüdyosu denemeleri.
+
+## 27 Aralık 2026 · Katalog gezintisi
+
+Chrome’da masaüstü ve mobil boyutlarda örnek baskılarla Klasikler ve Popüler Kitaplar bileşenleri sınandı. Devlet’in özgün ve İngilizce baskı bağlantıları, Ctrl ile iki dil, yazar araması, Kıyıda Bir Ev bağlantısı, tür filtresi, boş sonuç, çoklu seçim düğmesi ve filtreleri temizleme geçti. Bağlantı hedefleri yerel olarak kontrol edildi. 17 ilgili birim testi geçti.
+
+Sonraki iş yayıncı stüdyosunda tek yanıt ve tüm dizi önizlemesini karşılaştırmak.
