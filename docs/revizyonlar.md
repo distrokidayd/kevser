@@ -1280,3 +1280,7 @@ Tekrar denemek için React ve React DOM 19.2.4 ile esbuild-wasm 0.25.12 ayrı te
 ## 27 Aralık 2026 · Korumalı önizleme denetimi tamamlandı
 
 b799cb24 hazır. Tüm birim testleri, 16 geçici veritabanı senaryosu ve 7 Chrome denemesi yeniden geçti. Kapsam ve açık sınırlar [kabul belgesinde](onizleme-kabul.md). Ortak günlükte son kontrol edilen konum t.0 / 49521, değişiklik zamanı 2026-12-26T20:16:34.703Z. Bekleyen teknik soru görülmedi. Sonraki aşama ayrı deneme hesaplarıyla kabul ve kullanıcı kararıyla planlanacak hizmet bağlantılarıdır. Üretim, alan adı ve gerçek kayıtlar değiştirilmedi.
+
+## Özel kitap yönetimi · İlk revizyon
+
+Yönetim konsoluna /tr/admin/kitabim eklendi. Kitap sahibi ve yönetici kontrolünden sonra dört bölüm VDS üzerinde çalışan yerel düzenleyiciye ayrı sekmede geçiş sağlıyor. Kişisel dosyalar sunucuya taşınmadı. Ön söz ve ad düzenleme, arşiv birleştirme, renkler, notlar, HTML ve EPUB işlemleri yereldir. Yapay arşivde yeni gönderi ile ikinci sayfanın oluşması, eski işaret ve düzeltmelerin korunması, iki ön sözün EPUB ve HTML çıktısı ve Chrome üzerinde ön söz sıralaması denendi. Oturum gerektiren yönetim ekranı gerçek hesapla denenmedi. Sonraki adım yazarın tasarım revizyonu.

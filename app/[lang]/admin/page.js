@@ -96,6 +96,12 @@ function AdminWorkspace({userId,sessionId,trial=false}) {
         </button>
       </section>
 
+      {catalog===true&&<a href="/tr/admin/kitabim" style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:16,padding:"24px 28px",background:"linear-gradient(115deg,#102b38,#164e50)",border:"1px solid #be9852",borderRadius:16,color:"#fff9e9",textDecoration:"none"}}>
+        <div><small style={{letterSpacing:2,color:"#f2c478"}}>İBRAHİM MİLLETİ SUHUFLARI</small>
+          <h2 style={{font:"32px Georgia",margin:"8px 0"}}>Kitabımı düzenle</h2>
+          <span>Gönderiler · Ön sözler · Kitap adları · X arşivi · EPUB</span>
+        </div><strong style={{color:"#ffda94"}}>Çalışma masam →</strong>
+      </a>}
       {catalog==="error"&&<button type="button" style={styles.refreshButton} onClick={()=>{enableCatalog(false);retry(n=>n+1)}}>Kitap yönetimi erişimini yeniden kontrol et</button>}
       {catalog===true&&<details style={{marginBlock:18}} onToggle={event=>{if(event.currentTarget.open)openCatalog(true)}}>
         <summary style={{cursor:"pointer",padding:14,color:"#153931",background:"#fff5dd",borderRadius:10}}>Kitap yönetimi · Kapak ve fiyat taslakları</summary>
