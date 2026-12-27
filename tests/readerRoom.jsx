@@ -1,0 +1,79 @@
+import BookRoom from "../app/components/BookRoom.js";
+import {roomFeed} from "../app/lib/roomPrivacy.mjs";
+
+export async function checkRoom({root,button,until,check,q}){
+ const panel=()=>q("main dialog[open]");
+ const messages=[];
+ let score=0;
+ window.fetch=async(path,options)=>{
+  if(!path.startsWith("/api/book-room"))throw Error("unexpected request");
+  if(options.method==="POST"){
+   messages.push(Object.fromEntries(options.body));
+   return Response.json({ok:true});
+  }
+  const kind=new URL(path,location.href).searchParams.get("kind");
+  const item={id:"book-event",name:"Örnek Üye",member:"poster",body:"Örnek ileti",created_at:"2026-01-02T12:00:00Z",replies:0};
+  const items=kind==="answer"?[]:[kind==="event"?{...item,title:"Söyleşi"}:item];
+  const data=await roomFeed({items,signed:true,more:false,score},window.auth.userId,null);
+  return Response.json(data);
+ };
+ async function enter(userId,points){
+  score=points;
+  window.auth={userId,sessionId:userId?"test-"+userId:null,isLoaded:true,isSignedIn:!!userId};
+  const old=q("main button");
+  root.render(<BookRoom key={userId||"guest"} {...window.auth} bookSlug="rubailer" author="Ömer Hayyam" title="Rubailer"/>);
+  await until(()=>q("main button")&&q("main button")!==old,"room mount");
+  q("main button").click();
+  await until(()=>panel()?.innerText.includes("Örnek ileti"),"room open");
+ }
+ function fill(field,value){
+  const input=panel().querySelector("[name="+field+"]");
+  Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input),"value").set.call(input,value);
+  input.dispatchEvent(new Event("input",{bubbles:true}));
+ }
+ async function events(){
+  button(panel(),"Etkinlik / Duyuru").click();
+  await until(()=>panel().querySelector("[data-event]"),"events");
+ }
+ await enter(null,0);
+ check(panel().innerText.includes("***")&&!panel().innerText.includes("Örnek Üye")&&!q("form"),"guest chat");
+ const dismissed=new Promise(resolve=>panel().addEventListener("close",resolve,{once:true}));
+ panel().querySelector('[aria-label="Kapat"]').click();
+ q("main button").click();
+ await dismissed;
+ await until(()=>panel()?.innerText.includes("Örnek ileti"),"quick reopen");
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ check(panel()?.innerText.includes("Örnek ileti"),"stale close");
+ await events();
+ check(!button(panel(),"Etkinlik oluştur"),"guest event");
+ await enter("new",0);
+ check(panel().innerText.includes("Örnek Üye"),"signed member");
+ await events();
+ button(panel(),"Etkinlik oluştur").click();
+ await until(()=>panel().innerText.includes("Eksik puan 400"),"zero score");
+ check(!panel().querySelector("form"),"zero event");
+ panel().querySelector("[data-event]").click();
+ await until(()=>q("textarea"),"answer form");
+ fill("body","Kitap sorusu");
+ button(panel(),"Gönder").click();
+ await until(()=>messages.length===1&&!q("textarea").value,"answer");
+ check(messages[0].kind==="answer"&&messages[0].event==="book-event"&&messages[0].body==="Kitap sorusu","answer payload");
+ await enter("reader",399);
+ await events();
+ button(panel(),"Etkinlik oluştur").click();
+ await until(()=>panel().innerText.includes("Eksik puan 1."),"399");
+ score=400;
+ button(panel(),"Puanı yenile").click();
+ await until(()=>panel().innerText.includes("Etkinlik oluşturabilirsiniz"),"400");
+ button(panel(),"Etkinlik oluştur").click();
+ await until(()=>q("[name=title]"),"event form");
+ fill("title","Haftalık okuma");
+ fill("body","Pazartesi buluşalım.");
+ fill("link","http://example.invalid/");
+ await until(()=>button(panel(),"Gönder").disabled,"invalid link");
+ fill("link","https://example.invalid/");
+ await until(()=>!button(panel(),"Gönder").disabled,"valid link");
+ button(panel(),"Gönder").click();
+ await until(()=>messages.length===2&&!q("[name=title]"),"event");
+ check(messages[1].kind==="event"&&messages[1].title==="Haftalık okuma"&&messages[1].book==="rubailer","event payload");
+}

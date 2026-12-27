@@ -251,7 +251,7 @@ export default function BookRoom({hidden=false,sample=false,bookSlug:book,title,
    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 17 2 22l6-2a10 9 0 1 0-4-3Z"/><path d="M7 11h2m2 0h2m2 0h2"/></svg>
    <span>{author}<br/>{title}</span>
   </button>}
-  <dialog ref={panel} className={s.panel} aria-label={title+" kitap grubu"} onClose={()=>{bookmark.current=null;generation.current++;toggle(false);setFeed(null);setVisible(false)}}>
+  <dialog ref={panel} className={s.panel} aria-label={title+" kitap grubu"} onClose={e=>{if(e.target!==e.currentTarget||e.currentTarget.open)return;bookmark.current=null;generation.current++;toggle(false);setFeed(null);setVisible(false)}}>
    <header><div>{author} / {title}</div>
     {current?.held&&<button className={s.gold} type="button" disabled={busy} onClick={()=>{panel.current.scrollTop=0;refresh(n=>n+1)}}>↑ {kind==="event"?"Yeni duyurular":"Yeni mesajlar"}</button>}
     <button aria-label="Kapat" onClick={()=>panel.current.close()}>×</button></header>

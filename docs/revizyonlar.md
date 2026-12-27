@@ -1314,3 +1314,11 @@ Sonraki adım baskı seçimi penceresindeki eşik, yayımlanmış katkı arşivi
 readerCardsBrowser.mjs iki Chrome pencere boyutunda 39 nitelikli katkıdan 40'a geçişi, ilk 20 açıklamasını ve örneğin sıfırlanmasını doğruladı. Yapay kayıtlarda 2–4. baskı kapakları, geri çekilen katkının gizlenmesi, seçim puanına göre sıralama, katkıdan aynı baskıya dönüş ve seçilen dilde boş baskı denendi. 5. baskı için 75 eşiğinde 38 yer gösterildi. 24 ilgili birim testi geçti. Gerçek baskı oluşturulmadı.
 
 Sonraki iş kitap sohbetinde misafir ve üye ayrımı, etkinlik oluşturma eşiği ve duyuruya yanıt.
+
+## 27 Aralık 2026 · Kitap grubu ve etkinlikler
+
+Sohbet kapatılıp hemen açıldığında önceki kapanışın mesajları temizleyip ekranı yükleniyor durumunda bırakabildiğini Chrome'da doğruladık. Kapanış artık yalnız pencere gerçekten kapalıysa işleniyor.
+
+readerCardsBrowser.mjs ve readerRoom.jsx ile iki pencere boyutunda misafire gizlenen adlar, üyeye görünen adlar, 0 puanla etkinliğe yanıt, 399 puanda eksik puan uyarısı, 400 puanda etkinlik oluşturma ve bağlantı doğrulaması geçti. 26 ilgili birim testi geçti. Gönderimler yalnızca tarayıcı belleğinde sınandı.
+
+Sonraki iş Suhuf sekme gizliliği ve üç sosyal aktarım seçeneğini yapay verilerle denemek.
