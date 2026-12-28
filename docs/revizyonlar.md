@@ -1362,3 +1362,7 @@ Planlanan temel tarayıcı denetimleri tamamlandı. Sonraki turda yeni talep, ö
 ## 28 Aralık 2026 · Yeni dilde ilk taslak
 
 Studio sorusu üzerine scripts/firstTranslationDraft.mjs içinde çevrimdışı örnek hazırlandı. K06 kaynak izni ve dil planı ayrı tutuluyor. Site tek hedef dil için çeviri ve ilk baskı kimliklerini atıyor. Taslak kimliğine özel teslim onayı gerekiyor. K03 sonraki baskı seçimi değişmedi. Gerçek dosya aktarımı, yayın veya uç nokta açılmadı. Sonraki adım Studio örneğiyle uyumu kontrol etmek.
+
+## 28 Aralık 2026 · K09 yayın adresi örneği
+
+Studio’ya iletilen kurmaca İngilizce baskı için scripts/publicationExample.mjs güncel site kaydını olayla karşılaştırır. Geri çekilen veya hakkı biten yayının eski olayından adres üretilmez. Örnek yalnızca example.invalid üzerinde tanımlı tek baskıyı kapsar. Gerçek yayın kaydı ve dış bağlantı yok. Sonraki adım Studio geri bildirimini kontrol etmek. Yeni talep veya hata yoksa denemeleri tekrarlama.
