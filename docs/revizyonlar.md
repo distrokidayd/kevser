@@ -1358,3 +1358,7 @@ Sonraki iş stüdyo çalışma planının süre uzatma ve yeniden açma davranı
 İki yapay üyeyle stüdyoda 15 günlük plan başlatıldı. Tek uzatmayla 20 güne çıkınca uzatma düğmesi kalktı. Plan diğer üyede görünmedi, ilk üyeye dönünce uzatılmış hali açıldı. Tamamlama iptal edilince plan korundu, onaylanınca kapandı. Masaüstü ve mobil Chrome testleri ile ilgili 13 birim testi geçti.
 
 Planlanan temel tarayıcı denetimleri tamamlandı. Sonraki turda yeni talep, önizleme hatası veya ortak günlükte yeni soru yoksa var olan testleri yineleme ve sırf kayıt için değişiklik yapma. Editör revizyonu ve koordinasyon takibi sürüyor.
+
+## 28 Aralık 2026 · Yeni dilde ilk taslak
+
+Studio sorusu üzerine scripts/firstTranslationDraft.mjs içinde çevrimdışı örnek hazırlandı. K06 kaynak izni ve dil planı ayrı tutuluyor. Site tek hedef dil için çeviri ve ilk baskı kimliklerini atıyor. Taslak kimliğine özel teslim onayı gerekiyor. K03 sonraki baskı seçimi değişmedi. Gerçek dosya aktarımı, yayın veya uç nokta açılmadı. Sonraki adım Studio örneğiyle uyumu kontrol etmek.
