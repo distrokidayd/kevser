@@ -476,7 +476,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
               threadsReady={threadsReady}
               replyVote={(row,r)=>replyVotes&&Number.isSafeInteger(r.score)&&(
                 !sample&&!trialVotes&&isLoaded&&!isSignedIn&&!row.edition&&(!row.origin||row.origin===editionKey)?
-                <GuestReaderAction vote id={row.id} edition={editionKey} root={r.root_reply_id||r.id}/>:
+                <GuestReaderAction vote id={row.id} edition={editionKey} root={r.id}/>:
                 canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
                 readerVote(r,true):null)}
               authorForm={(row,r)=>authorReplies&&userId===row.user_id&&Number.isSafeInteger(r.author_revision)&&

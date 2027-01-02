@@ -158,7 +158,15 @@ export default function ReaderBook({refreshSelection,editionKey,discussionLink=(
     </article>
   }
   const row=view?.row;
-  const answer=view?.answer&&replies(view.parent.row).find(r=>r.id===view.answer.id);
+  const requestedReply=view?.answer?.id;
+  const answer=requestedReply&&replies(view.parent.row).find(r=>
+    r.id===requestedReply||r.series.some(child=>child.id===requestedReply));
+  const childTarget=useRef(null);
+  useLayoutEffect(()=>{
+    if(!dialog.current?.open||!childTarget.current)return;
+    childTarget.current.focus({preventScroll:true});
+    childTarget.current.scrollIntoView({block:"center"});
+  },[requestedReply,answer?.id]);
   return <div className={s.root}>
     <div className={s.hero}>
       <div><small>OKUR ALANI　 /　 KEVSER</small><h1>{title}</h1><em>{author}</em><p>{languageLabel}</p></div>
@@ -214,7 +222,7 @@ export default function ReaderBook({refreshSelection,editionKey,discussionLink=(
       <div className={s.line} style={{position:"sticky",top:0,zIndex:3,background:"#fffaf0",paddingBlock:8}}><b>{title} · {view?.title||author}</b>
         <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
         {view?.parent&&<button type="button" onClick={()=>{
-          returnTarget.current=view.details?"details":view.answer?"reply-"+view.answer.id:"row-"+view.row?.id;
+          returnTarget.current=view.details?"details":view.answer?"reply-"+(answer?.id||view.answer.id):"row-"+view.row?.id;
           open(view.parent);
         }}>{view.details||view.answer?"← Yoruma dön":"← Listeye dön"}</button>}
         <button type="button" onClick={close}>Sayfayı küçült　×</button></div></div>
@@ -240,7 +248,9 @@ export default function ReaderBook({refreshSelection,editionKey,discussionLink=(
         {retryReplies&&<p role="alert">Güncel puan yüklenemedi. <button onClick={retryReplies}>Tekrar dene</button></p>}
         {authorForm?.(view.parent.row,answer)}
         {answer.series.length>0&&<section><h3>Yanıt dizisi ({answer.series.length})</h3>
-          {answer.series.map((child,index)=><article key={child.id} style={{borderLeft:"2px solid #d5af6b",paddingLeft:18,marginBlock:20}}>
+          {answer.series.map((child,index)=><article key={child.id} tabIndex={-1}
+            ref={child.id===requestedReply?childTarget:null}
+            style={{borderLeft:"2px solid #d5af6b",paddingLeft:18,marginBlock:20}}>
             {replyPeople?.(child)}
             <small>Yanıt {index+1} · {child.user_id===view.parent.row.user_id?"Yorum sahibi":"Yanıt sahibi"} · {new Date(child.created_at).toLocaleString("tr-TR")} · Yanıt puanı {replyPoints(child,!!retryReplies).direct}</small>
             {child.title&&<h4 dir="auto">{child.title}</h4>}{child.summary&&<em dir="auto">{child.summary}</em>}

@@ -49,15 +49,18 @@ export async function checkActions({root,until,check,q}){
   click("Sayfayı küçült");
  }
  const replyId="00000000-0000-4000-a000-000000000022";
- const thread={contribution_id:id,discussion_replies:[{id:replyId,user_id:"member",score:3,content:"İlgili yanıt",created_at:"2027-01-01"}]};
+ const childId="00000000-0000-4000-a000-000000000023";
+ const thread={contribution_id:id,discussion_replies:[{id:replyId,user_id:"member",score:3,content:"İlgili yanıt",created_at:"2027-01-01"},
+  {id:childId,root_reply_id:replyId,user_id:"member",score:2,content:"Dizideki karşılık",created_at:"2027-01-02"}]};
  const props={rows:[post],threads:[thread],published:[],title:"Rubailer",author:"Ömer Hayyam",editionKey,loading:"ready"};
- for(const vote of [false,true]){
+ for(const vote of [false,"root","child"]){
   history.replaceState(null,"",path);
   let redirect;
   window.mockLogin=options=>{if(!modal())redirect=options};
   window.auth={isLoaded:true,isSignedIn:false};
   root.render(<ReaderBook key={"reply"+vote} {...props}
-   replyForm={(_,root)=>root&&<GuestReaderAction vote={vote} id={id} edition={props.editionKey} root={root.id}/>}/>);
+   replyVote={(_,r)=>vote&&!!r.root_reply_id===(vote==="child")&&<GuestReaderAction vote id={id} edition={editionKey} root={r.id}/>}
+   replyForm={(_,root)=>!vote&&root&&<GuestReaderAction id={id} edition={props.editionKey} root={root.id}/>}/>);
   await until(()=>!modal()&&q("main").innerText.includes("1 yanıt"),"guest reply card");
   click("Sayfayı büyüt");
   await until(()=>modal()?.innerText.includes("Yanıtı büyüt"),"reply listed");
@@ -65,13 +68,14 @@ export async function checkActions({root,until,check,q}){
   await until(()=>modal()?.innerText.includes("Asıl yorumu göster"),"reply open");
   click(vote?"Oyla":"Yanıtla");
   await until(()=>redirect,"guest reply login");
-  check(redirect.forceRedirectUrl===path+query+"&yanit="+replyId+"#okur-katkisi-"+id,"pin reply");
+  check(redirect.forceRedirectUrl===path+query+"&yanit="+(vote==="child"?childId:replyId)+"#okur-katkisi-"+id,"pin reply");
   history.replaceState(null,"",redirect.forceRedirectUrl);
   window.auth={userId:"reader",sessionId:"test",isSignedIn:true,isLoaded:true};
   root.render(<ReaderBook key={"back"+vote} {...props} threads={[]} threadsReady={false}/>);
   await until(()=>modal()?.innerText.includes("Yanıt yükleniyor"),"wait for thread");
   root.render(<ReaderBook key={"back"+vote} {...props}/>);
   await until(()=>modal()?.innerText.includes("İlgili yanıt"),"reply restored");
+  if(vote==="child")check(document.activeElement.matches("article")&&document.activeElement.innerText.includes("Dizideki karşılık")&&!document.activeElement.innerText.includes("İlgili yanıt"),"focus exact child");
   click("Yoruma dön");
   await until(()=>modal()?.innerText.includes("Yanıtı büyüt"),"parent restored");
   click("Sayfayı küçült");
