@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 11.44 UTC · İki kişilik yazışma denetimi
+
+Arkadaşlığın kabulünü her okumada ve gönderimde doğrulayan SQL ve yalnız önizleme için kapalı API eklendi. Bellek içi PostgreSQL’de 52 örnek iletiyle iki yönlü okuma, bekleyen ve kaldırılmış arkadaşlık, üçüncü kişi, anonim erişim, yinelenen gönderim ve sayfalama sınandı. Telefon ve masaüstü Chrome testleri ayrı örnek ekranla geçti. Kalıcı tablo kurulmadı. KEVSER_READER_MESSAGES etkinleştirilmedi. Sonraki adım sunucu oturumu ve API gövdesini yapay isteklerle sınamak ve arkadaş düğmesine bağlanacak pencereyi örnek yanıtlarla denemek.
+
 ## 2 Ocak 2027 11.29 UTC · Okur değişimi ve mesaj denemesi
 
 Takip isteğinin geciken sonucu başka okurun arkadaşlık düğmelerini değiştiremiyor. /tr/mesaj-denemesi yalnız önizlemede üç kurmaca okurla çalışıyor. İlk taslakta karşılıklı arkadaşlar seçilebiliyor. Gerçek iletişim ve kalıcı kayıt yok. Telefon 390×844 ve masaüstü 1366×768 Chrome testlerinde alıcı değişiminde taslak temizliği, iki yönlü yanıt, üçüncü okurun başka yazışmayı görmemesi ve geciken takip yanıtı geçti. Sonraki adım sunucu tarafında arkadaşlık doğrulaması ve yalnız iki katılımcının okuyabildiği ileti modelini bellek içi PostgreSQL üzerinde sınamak. Önizleme örneği gerçek erişim kontrolü sağlamaz.
