@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 10.59 UTC · Kitap sohbetinde eksik profil
+
+Oturumu açık olup Kevser profili bulunmayan okur artık tekrar girişe gönderilmiyor. Profil ayrı sekmede açılıyor. Okur sohbet veya etkinlik penceresinden ayrılmadan üyeliğini yeniden kontrol edebiliyor. Doğrulamadan önce adlar gizli ve gönderim kapalı kalıyor. Yapay üyeyle yerel Chrome testleri 390×844 ve 1366×768 ölçülerinde geçti. Yalnız önizleme. Sırada kitap değiştirirken sohbet odası ve taslak ayrımını kontrol et. Canlı yayın ve canlı veritabanı onayları hâlâ bekleniyor.
+
 ## 2 Ocak 2027 · Okur Alanı
 
 Canlıda e9071dc ile Rubailer sayfasında misafir oyu denendi. Clerk giriş ekranı ve yerel dialog aynı anda açıktı. Tek başına ayrıntılar ve küçültme çalıştı. Kitap kapakları ilk fare tıklamasını iptal ediyordu. Sohbet canlıda kapalıydı.

@@ -2,6 +2,7 @@
 import {useState,useRef,useEffect,useLayoutEffect} from "react";
 import {localEventTimes,eventLabel} from "../lib/eventTime.mjs";
 import {SignInButton} from "@clerk/nextjs";
+import {useParams} from "next/navigation";
 import {returningWindow,eventPreview,roomBookmark,restoreRoomPost,eventContext,answerLabel,readingWindow,eventPosition,restoreEvent,roomDraftKey,updateRoomDraft} from "../lib/roomHistory.mjs";
 import {roomPollExpired,roomPostOutcome,currentRoomProfile,watchRoomVisibility,visibleRoom,exampleRoom,roomPerson,roomSessionMatches,roomScoreWarning} from "../lib/roomPrivacy.mjs";
 import {readerHeaders} from "../lib/readerReplies.mjs";
@@ -69,6 +70,7 @@ function RoomContent({m,book}){
 }
 
 export default function BookRoom({hidden=false,sample=false,bookSlug:book,title,author,userId,sessionId,relations}){
+ const {lang}=useParams();
  const [visible,setVisible]=useState(false);
  const examples=useRef([]);
  const attempts=useRef(new WeakMap()),sending=useRef(false);
@@ -271,6 +273,11 @@ export default function BookRoom({hidden=false,sample=false,bookSlug:book,title,
    </div>}
    {!current?!error&&<p>Yükleniyor…</p>:<>
     {current.offline?<p>Önizleme · {tab==="chat"?"Bu kitap için sohbet henüz açılmadı.":"Etkinlik oluşturmak için 400 profil puanı gerekir. Tüm üyeler etkinliklere yanıt verebilir."}</p>:
+     !current.signed&&userId?<div role="status">
+       <p>Oturumun açık. Sohbete katılmak için Kevser profilini tamamla. Ardından bu pencereye dönüp tekrar kontrol et.</p>
+       <a href={"/"+encodeURIComponent(lang||"tr")+"/profile"} target="_blank" rel="noopener noreferrer" style={{color:"#ffdc93"}}>Profilimi aç ↗</a>{" "}
+       <button type="button" onClick={()=>refresh(n=>n+1)}>Profili tekrar kontrol et</button>
+     </div>:
      !current.signed?<SignInButton mode="modal"><button onClick={()=>panel.current?.close()}>Sohbete katılmak için giriş yap</button></SignInButton>:
      kind==="event"&&!writing?<button className={s.gold} onClick={()=>{warn("");explainScore(true);if(!scoreWarning||drafts.has(draftKey))compose(true)}}>{drafts.has(draftKey)?"Etkinlik taslağına dön":"＋ Etkinlik oluştur"}</button>:
      <form onSubmit={send} key={query}>

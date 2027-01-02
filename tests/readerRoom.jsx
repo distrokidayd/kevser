@@ -4,7 +4,7 @@ import {roomFeed} from "../app/lib/roomPrivacy.mjs";
 export async function checkRoom({root,button,until,check,q}){
  const panel=()=>q("main dialog[open]");
  const messages=[];
- let score=0;
+ let score=0,profileReady=true;
  window.fetch=async(path,options)=>{
   if(!path.startsWith("/api/book-room"))throw Error("unexpected request");
   if(options.method==="POST"){
@@ -14,7 +14,7 @@ export async function checkRoom({root,button,until,check,q}){
   const kind=new URL(path,location.href).searchParams.get("kind");
   const item={id:"book-event",name:"Örnek Üye",member:"poster",body:"Örnek ileti",created_at:"2026-01-02T12:00:00Z",replies:0};
   const items=kind==="answer"?[]:[kind==="event"?{...item,title:"Söyleşi"}:item];
-  const data=await roomFeed({items,signed:true,more:false,score},window.auth.userId,null);
+  const data=await roomFeed({items,signed:profileReady,more:false,score},window.auth.userId,null);
   return Response.json(data);
  };
  async function enter(userId,points){
@@ -46,6 +46,15 @@ export async function checkRoom({root,button,until,check,q}){
  check(panel()?.innerText.includes("Örnek ileti"),"stale close");
  await events();
  check(!button(panel(),"Etkinlik oluştur"),"guest event");
+ profileReady=false;
+ await enter("incomplete",0);
+ check(!button(panel(),"giriş yap")&&!q("form")&&panel().innerText.includes("***")&&!panel().innerText.includes("Örnek Üye"),"missing profile privacy");
+ check(panel().querySelector('a[href="/tr/profile"][target="_blank"]'),"profile shortcut");
+ await events();
+ check(!button(panel(),"Etkinlik oluştur"),"no event without profile");
+ profileReady=true;
+ button(panel(),"Profili tekrar kontrol et").click();
+ await until(()=>panel()?.innerText.includes("Örnek Üye")&&button(panel(),"Etkinlik oluştur"),"profile refresh without signing in again");
  await enter("new",0);
  check(panel().innerText.includes("Örnek Üye"),"signed member");
  await events();
