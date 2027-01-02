@@ -1,7 +1,8 @@
 "use client";
 import {useState,useRef,useEffect,useLayoutEffect} from "react";
 import {localEventTimes,eventLabel} from "../lib/eventTime.mjs";
-import {SignInButton} from "@clerk/nextjs";
+import {useClerk} from "@clerk/nextjs";
+import {validAnchor} from "../lib/readerLinks.mjs";
 import {useParams} from "next/navigation";
 import {roomScope} from "../lib/roomHistory.mjs";
 import {returningWindow,eventPreview,roomBookmark,restoreRoomPost,eventContext,answerLabel,readingWindow,eventPosition,restoreEvent,roomDraftKey,updateRoomDraft} from "../lib/roomHistory.mjs";
@@ -109,6 +110,28 @@ function RoomSession({hidden=false,sample=false,bookSlug:book,title,author,userI
    if(hidden&&panel.current?.open)panel.current.close();
  },[hidden]);
  const bookmark=useRef(null),origin=useRef(null),returning=useRef(null);
+ const {openSignIn}=useClerk();
+ const resumeEvent=useRef(null);
+ function login(){
+   const back=new URL(window.location.href);
+   back.hash="kitap-sohbeti-"+tab+(validAnchor(event?.id)?"-"+event.id:"");
+   panel.current.close();
+   openSignIn({forceRedirectUrl:back.href,signUpForceRedirectUrl:back.href});
+ }
+ useEffect(()=>{
+   if(!userId||hidden)return;
+   function resumeRoom(){
+     const match=location.hash.match(/^#kitap-sohbeti-(chat|event)(?:-(.+))?$/);
+     if(!match||match[2]&&(match[1]!=="event"||!validAnchor(match[2])))return;
+     history.replaceState(history.state,"",location.pathname+location.search);
+     resumeEvent.current=match[2]||null;
+     change(match[1]);toggle(true);
+     if(!panel.current.open)panel.current.showModal();
+   }
+   resumeRoom();
+   window.addEventListener("hashchange",resumeRoom);
+   return ()=>window.removeEventListener("hashchange",resumeRoom);
+ },[userId,hidden]);
  const query=new URLSearchParams({book,kind,before:cursors.at(-1)||"",event:event?.id||""}).toString();
  useEffect(()=>{
    if(!open)return;
@@ -149,8 +172,19 @@ function RoomSession({hidden=false,sample=false,bookSlug:book,title,author,userI
      if(pending||stale())return;
      pending=true;
      try{
-       let data=await page(held);
+       const target=kind==="event"&&resumeEvent.current;
+       let data=await page(held,target||undefined);
        if(stale())return;
+       if(target){
+         resumeEvent.current=null;
+         const item=data.items.find(m=>m.id===target);
+         if(item){
+           change("event");select(eventContext(item));setFeed(null);return;
+         }
+         warn("Duyuru bulunamadı. Güncel duyurular gösteriliyor.");
+         data=await page();
+         if(stale())return;
+       }
        if(!held&&!cursors.length){
          // Even at the top a reader may be using a member menu or its private dialog.
          const reading=panel.current?.querySelector("article[data-post] details[open]");
@@ -182,6 +216,7 @@ function RoomSession({hidden=false,sample=false,bookSlug:book,title,author,userI
    return ()=>{clearInterval(timer);ctrl.abort()};
  },[sample,open,visible,query,tick,userId,sessionId,kind,cursors.length]);
  function go(next,item=null,button=null){
+   resumeEvent.current=null;
    if(!item&&!event&&next===tab)return;
    if(item)origin.current=eventPosition(panel.current,button,current?.held?[...cursors,current.held]:cursors,current?.items[0]?.id);
    const back=event&&next==="event"&&!item?origin.current:null;
@@ -293,7 +328,7 @@ function RoomSession({hidden=false,sample=false,bookSlug:book,title,author,userI
        <a href={"/"+encodeURIComponent(lang||"tr")+"/profile"} target="_blank" rel="noopener noreferrer" style={{color:"#ffdc93"}}>Profilimi aç ↗</a>{" "}
        <button type="button" onClick={()=>refresh(n=>n+1)}>Profili tekrar kontrol et</button>
      </div>:
-     !current.signed?<SignInButton mode="modal"><button onClick={()=>panel.current?.close()}>Sohbete katılmak için giriş yap</button></SignInButton>:
+     !current.signed?<button onClick={login}>Sohbete katılmak için giriş yap</button>:
      kind==="event"&&!writing?<button className={s.gold} onClick={()=>{warn("");explainScore(true);if(!scoreWarning||drafts.has(draftKey))compose(true)}}>{drafts.has(draftKey)?"Etkinlik taslağına dön":"＋ Etkinlik oluştur"}</button>:
      <form onSubmit={send} key={query}>
        {kind==="event"&&<>

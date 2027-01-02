@@ -4,6 +4,9 @@ import {roomFeed} from "../app/lib/roomPrivacy.mjs";
 export async function checkRoom({root,button,until,check,q}){
  const panel=()=>q("main dialog[open]");
  const messages=[];
+ const eventId="10000000-0000-4000-a000-000000000002";
+ let anchored=false,login;
+ window.mockLogin=options=>{if(!panel())login=options};
  let score=0,profileReady=true;
  let repeated=false,following=false,relation="friend",reads=0;
  let history=false,fresh=false,outage=false;
@@ -27,7 +30,8 @@ export async function checkRoom({root,button,until,check,q}){
   if(outage)return Response.json({},{status:503});
   const kind=new URL(path,location.href).searchParams.get("kind");
   const item={id:"book-event",name:"Örnek Üye",member:"poster",body:"Örnek ileti",created_at:"2026-01-02T12:00:00Z",replies:0};
-  const items=kind==="answer"?[]:[kind==="event"?{...item,title:"Söyleşi"}:item];
+  if(kind==="event"&&new URL(path,location.href).searchParams.get("anchor")===eventId)anchored=true;
+  const items=kind==="answer"?[]:[kind==="event"?{...item,id:eventId,title:"Söyleşi"}:item];
   if(repeated&&kind==="chat")items.push({...item,id:"second-post"});
   if(history){
    for(let i=0;i<18;i++)items.push({...item,id:"older-"+i});
@@ -70,6 +74,24 @@ export async function checkRoom({root,button,until,check,q}){
  check(!panel(),"guest sign-in clears native dialog");
  q("main button").click();
  await until(()=>panel()?.innerText.includes("***"),"guest privacy after cancelled sign-in");
+ check(login.forceRedirectUrl.endsWith("#kitap-sohbeti-event"),"guest events return");
+ const original=location.href;
+ window.history.replaceState(null,"","/tr/books/omerhayyam/rubailer/tr?baski=246-tr-b");
+ panel().querySelector("[data-event]").click();
+ await until(()=>button(panel(),"giriş yap")&&panel().innerText.includes("Duyuruyu göster"),"guest answer");
+ button(panel(),"giriş yap").click();
+ check(login.forceRedirectUrl.endsWith("?baski=246-tr-b#kitap-sohbeti-event-"+eventId)&&login.signUpForceRedirectUrl===login.forceRedirectUrl,"guest answer destination");
+ window.history.replaceState(null,"",login.forceRedirectUrl);
+ window.auth={userId:"returning",sessionId:"test-returning",isLoaded:true,isSignedIn:true};
+ root.render(<BookRoom relations {...window.auth} bookSlug="rubailer" author="Örnek" title="rubailer"/>);
+ await until(()=>panel()?.innerText.includes("Duyuruyu göster")&&q("textarea"),"resume event answer");
+ check(anchored&&!location.hash&&!messages.length,"verify event before answer");
+ window.history.replaceState(null,"",login.forceRedirectUrl.slice(0,-1)+"3");
+ root.render(<BookRoom key="missing" relations {...window.auth} bookSlug="rubailer" author="Örnek" title="rubailer"/>);
+ await until(()=>panel()?.innerText.includes("Duyuru bulunamadı")&&panel().querySelector("[data-event]"),"missing event fallback");
+ check(!q("textarea")&&!messages.length,"no reply to unrelated event");
+ window.history.replaceState(null,"",original);
+ delete window.mockLogin;
  profileReady=false;
  await enter("incomplete",0);
  check(!button(panel(),"giriş yap")&&!q("form")&&panel().innerText.includes("***")&&!panel().innerText.includes("Örnek Üye"),"missing profile privacy");
@@ -90,7 +112,7 @@ export async function checkRoom({root,button,until,check,q}){
  fill("body","Kitap sorusu");
  button(panel(),"Gönder").click();
  await until(()=>messages.length===1&&!q("textarea").value,"answer");
- check(messages[0].kind==="answer"&&messages[0].event==="book-event"&&messages[0].body==="Kitap sorusu","answer payload");
+ check(messages[0].kind==="answer"&&messages[0].event===eventId&&messages[0].body==="Kitap sorusu","answer payload");
  await enter("reader",399);
  await events();
  button(panel(),"Etkinlik oluştur").click();

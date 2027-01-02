@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 18.00 UTC · Girişten sonra kitap sohbetine dönüş
+
+Misafir giriş veya kayıt sonrası aynı baskı ve sohbet sekmesine dönebiliyor. Duyuru yanıtı için seçilen kayıt o kitaptan yeniden alınıyor. Kayıt bulunamazsa uyarı ve güncel duyurular açılıyor. Chrome 390×844 ve 1366×768 üzerinde yapay oturumla giriş iptali, dönüş, kayıp duyuru ve istemsiz gönderim olmaması sınandı. 21 oda testi geçti. Yalnız korumalı önizleme. Sırada duyurunun yanıtları açıkken silinmesi veya erişimin kalkması durumunda eski metnin ve yanıt formunun kontrolü var.
+
 ## 2 Ocak 2027 17.45 UTC · Oylamada dizideki yanıta dönüş
 
 Misafir alt yanıtta Oyla dediğinde giriş dönüşü dizinin başına gidiyordu. Artık aynı baskıdaki ilgili yanıt yüklenince odak ona taşınıyor. Yoruma dön düğmesi dizinin başlangıcına dönüyor. Chrome 390×844 ve 1366×768 üzerinde yapay oturumla ikinci Türkçe baskı ve yayınevi kitabında ana yanıt, alt yanıt ve gecikmeli yükleme sınandı. 30 birim testi geçti. Yalnız korumalı önizleme. Sırada kitap sohbetinde girişten sonra etkinlik sekmesine ve seçilen duyuruya dönüş var.
