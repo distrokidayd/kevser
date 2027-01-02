@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 15.29 UTC · Yayınevi kitabında girişten dönüş
+
+Giriş dönüşü yalnız klasik kitap adreslerini tanıdığı için yayınevi kitaplarında seçili katkı kayboluyordu. Yayınevi ve kitap kimlikleri baskıyla eşleştiğinde Oyla ve Yanıtla işlemleri aynı yoruma veya yanıt dizisine dönüyor. Chrome 390×844 ve 1366×768 üzerinde yapay girişle iki kitap rotası ve iki işlem denendi. 33 test geçti. Yalnız korumalı önizleme. Sırada yayınevi kitaplarında katkı yazma, baskı kimliği ve kitaplık izinlerinin uyumunu sınamak var.
+
 ## 2 Ocak 2027 15.14 UTC · Önizlemede sohbet bağımlılıkları
 
 checkReaderSetup.sql yalnız sistem kataloglarını okuyarak beş işlevin ve yazışma tablosunun varlığını ve izinlerini denetliyor. Önizleme yönetiminde sonuçların anlamları açıklandı. Derleme kontrolüne sohbetin tekrar gönderim sütunları ve özellik açıksa özel mesaj tablosu eklendi. Bellek içi yeni kurulum ve yükseltmede salt okunur sorgu, eksik tablo, işlev, sütun ve hatalı izin örnekleri geçti. Chrome 390×844 ve 1366×768 üzerinde açıklamalar açıldı. Yalnız korumalı önizleme. Uzak veritabanında tanı sorgusu çalıştırılmadı. Sırada yayınevi kitaplarından girişe geçerken aynı yorum ve yanıta dönüşü sınamak var.

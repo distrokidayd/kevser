@@ -22,12 +22,17 @@ export async function checkActions({root,until,check,q}){
  const original=location.href;
  const id="00000000-0000-4000-a000-000000000021";
  const post={id,status:"active",type:"commentary",score:10,title:"Giriş dönüşü",content:"Seçilen yorum"};
+ const house="00000000-0000-4000-a000-000000000099",book="b".repeat(32);
+ for(const [path,editionKey,query] of [
+  ["/tr/books/omerhayyam/rubailer/tr","246-tr-b","?baski=246-tr-b&sekme=katkilar"],
+  ["/tr/publishers/"+house+"/"+book,"pub-"+house+"-"+book,"?sekme=katkilar"]
+ ]){
  for(const action of ["Yanıtla","Oyla"]){
-  history.replaceState(null,"","/tr/books/omerhayyam/rubailer/tr");
+  history.replaceState(null,"",path);
   let redirect;
   window.mockLogin=options=>{if(!modal())redirect=options};
   window.auth={isLoaded:true,isSignedIn:false};
-  const props={rows:[post],threads:[],published:[],title:"Rubailer",author:"Ömer Hayyam",editionKey:"246-tr-b",loading:"ready"};
+  const props={rows:[post],threads:[],published:[],title:"Rubailer",author:"Ömer Hayyam",editionKey,loading:"ready"};
   root.render(<ReaderBook key={action} {...props}
    mainVote={()=> <VoteDialog compact id={id} edition={props.editionKey}/>}
    replyForm={()=> <GuestReaderAction id={id} edition={props.editionKey}/>}/>);
@@ -36,7 +41,7 @@ export async function checkActions({root,until,check,q}){
   await until(()=>modal()?.innerText.includes(action),"guest "+action);
   [...modal().querySelectorAll("button")].find(b=>b.textContent.trim()===action).click();
   await until(()=>redirect,"login return "+action);
-  check(redirect.forceRedirectUrl===location.pathname+"?baski=246-tr-b&sekme=katkilar#okur-katkisi-"+id&&redirect.signUpForceRedirectUrl===redirect.forceRedirectUrl,"pin contribution");
+  check(redirect.forceRedirectUrl===path+query+"#okur-katkisi-"+id&&redirect.signUpForceRedirectUrl===redirect.forceRedirectUrl,"pin contribution");
   history.replaceState(null,"",redirect.forceRedirectUrl);
   window.auth={userId:"reader",sessionId:"test",isSignedIn:true,isLoaded:true};
   root.render(<ReaderBook key={"signed"+action} {...props}/>);
@@ -45,9 +50,9 @@ export async function checkActions({root,until,check,q}){
  }
  const replyId="00000000-0000-4000-a000-000000000022";
  const thread={contribution_id:id,discussion_replies:[{id:replyId,user_id:"member",score:3,content:"İlgili yanıt",created_at:"2027-01-01"}]};
- const props={rows:[post],threads:[thread],published:[],title:"Rubailer",author:"Ömer Hayyam",editionKey:"246-tr-b",loading:"ready"};
+ const props={rows:[post],threads:[thread],published:[],title:"Rubailer",author:"Ömer Hayyam",editionKey,loading:"ready"};
  for(const vote of [false,true]){
-  history.replaceState(null,"","/tr/books/omerhayyam/rubailer/tr");
+  history.replaceState(null,"",path);
   let redirect;
   window.mockLogin=options=>{if(!modal())redirect=options};
   window.auth={isLoaded:true,isSignedIn:false};
@@ -60,6 +65,7 @@ export async function checkActions({root,until,check,q}){
   await until(()=>modal()?.innerText.includes("Asıl yorumu göster"),"reply open");
   click(vote?"Oyla":"Yanıtla");
   await until(()=>redirect,"guest reply login");
+  check(redirect.forceRedirectUrl===path+query+"&yanit="+replyId+"#okur-katkisi-"+id,"pin reply");
   history.replaceState(null,"",redirect.forceRedirectUrl);
   window.auth={userId:"reader",sessionId:"test",isSignedIn:true,isLoaded:true};
   root.render(<ReaderBook key={"back"+vote} {...props} threads={[]} threadsReady={false}/>);
@@ -69,6 +75,7 @@ export async function checkActions({root,until,check,q}){
   click("Yoruma dön");
   await until(()=>modal()?.innerText.includes("Yanıtı büyüt"),"parent restored");
   click("Sayfayı küçült");
+ }
  }
  history.replaceState(null,"",original);
  delete window.mockLogin;

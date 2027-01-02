@@ -1,8 +1,16 @@
+import {publisherBookRef} from "./publication.mjs";
 const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 
 // Keep the direction, points and account out of the return URL.
 export function voteReturnPath(path,id,edition){
-  if(!uuid.test(id)||!/^\/(?:[a-z]{2}\/)?books\/[a-z0-9-]+\/[a-z0-9-]+(?:\/[a-z-]+)?\/?$/.test(path))return null;
+  if(typeof id!=="string"||!uuid.test(id)||typeof path!=="string")return null;
+  const publisher=publisherBookRef(edition);
+  if(publisher){
+    const route=path.match(/^\/[a-z]{2}\/publishers\/([^/]+)\/([^/]+)\/?$/);
+    if(!route||route[1]!==publisher.house||route[2]!==publisher.book)return null;
+    return path+"?sekme=katkilar#oy-"+id;
+  }
+  if(!/^\/(?:[a-z]{2}\/)?books\/[a-z0-9-]+\/[a-z0-9-]+(?:\/[a-z-]+)?\/?$/.test(path))return null;
   const query=new URLSearchParams();
   if(edition!=null){
     if(typeof edition!=="string"||!/^\d+-[a-z]{2,3}(?:-[a-z0-9]{1,32})*$/.test(edition))return null;

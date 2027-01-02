@@ -3,6 +3,14 @@ import assert from "node:assert/strict";
 import {voteReturnPath,voteTarget,sameVoter} from "../app/lib/voteReturn.mjs";
 
 const id="00000000-0000-4000-a000-000000000001";
+test("Yayınevi adresi yalnız aynı yayınevi ve kitap için giriş dönüşü olur",()=>{
+ const book="b".repeat(32),edition="pub-"+id+"-"+book;
+ const path="/tr/publishers/"+id+"/"+book;
+ assert.equal(voteReturnPath(path,id,edition),path+"?sekme=katkilar#oy-"+id);
+ for(const other of [path.replace(id,id.replace(/1$/,"2")),path.replace(book,"a".repeat(32)),path+"?a=b","/"+path,path+"/other"])
+  assert.equal(voteReturnPath(other,id,edition),null);
+ for(const invalid of [null,"246-tr",edition+"x",[edition]])assert.equal(voteReturnPath(path,id,invalid),null);
+});
 test("Giriş dönüşü aynı baskıdaki katkıyı işaretler ve oy tercihini taşımaz",()=>{
   for(const path of ["/tr/books/platon/devlet/en","/en/books/platon/devlet/grc","/books/omerhayyam/rubailer"]){
     const back=voteReturnPath(path,id);
