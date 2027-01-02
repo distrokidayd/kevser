@@ -35,6 +35,13 @@ export async function GET(req){
  const args=params(input,session.userId);
  if(input.before&&!validId(input.before))return json({},400);
  if(!args||input.anchor&&(!validId(input.anchor)||input.before))return json({},400);
+ if(args.p_kind==="answer"){
+   // An empty reply page alone cannot distinguish a deleted event from a new one.
+   const parent=await classicDb().from("book_room_posts").select("id,books!inner(slug)")
+     .eq("id",args.p_event).eq("kind","event").eq("books.slug",args.p_slug).maybeSingle();
+   if(parent.error)return json({},503);
+   if(!parent.data)return json({},404);
+ }
  const {data,error}=input.anchor?await classicDb().rpc("room_at_post",{...args,p_anchor:input.anchor}):await classicDb().rpc("room_page",{...args,p_before:input.before||null});
  if(error)return json({},503);
  const feed=await roomFeed(data,args.p_member,process.env.KEVSER_SUHUF==="enabled"?classicDb():null);

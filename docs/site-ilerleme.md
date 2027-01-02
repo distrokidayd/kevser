@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 18.15 UTC · Erişilemeyen duyurunun yanıtları
+
+Yanıtları getirmeden önce sunucu duyurunun aynı kitapta bulunduğunu kontrol ediyor. Duyuru erişilemezse eski metin ve gönderme formu kapanıyor. Okur taslağını kopyalayabiliyor, erişim düzelince yeniden deneyerek sürdürebiliyor. Yerel Chrome 390×844 ve 1366×768 üzerinde yapay 404 ve yeniden deneme senaryosu ile 24 oda testi geçti. Yalnız korumalı önizleme. Sırada özel mesaj penceresi açıkken arkadaşlık sona erdiğinde geçmiş ve gönderme yetkisinin kontrolü var.
+
 ## 2 Ocak 2027 18.00 UTC · Girişten sonra kitap sohbetine dönüş
 
 Misafir giriş veya kayıt sonrası aynı baskı ve sohbet sekmesine dönebiliyor. Duyuru yanıtı için seçilen kayıt o kitaptan yeniden alınıyor. Kayıt bulunamazsa uyarı ve güncel duyurular açılıyor. Chrome 390×844 ve 1366×768 üzerinde yapay oturumla giriş iptali, dönüş, kayıp duyuru ve istemsiz gönderim olmaması sınandı. 21 oda testi geçti. Yalnız korumalı önizleme. Sırada duyurunun yanıtları açıkken silinmesi veya erişimin kalkması durumunda eski metnin ve yanıt formunun kontrolü var.

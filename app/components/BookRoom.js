@@ -10,6 +10,7 @@ import {roomPollExpired,roomPostOutcome,currentRoomProfile,watchRoomVisibility,v
 import {readerHeaders} from "../lib/readerReplies.mjs";
 import {Controls} from "./ReaderPeople";
 import s from "./bookRoom.module.css";
+const missingEvent="Bu duyuru artık görüntülenemiyor.";
 
 function RoomMember({feed,item,userId,sessionId,relations}){
  const [expanded,setExpanded]=useState(false);
@@ -163,6 +164,7 @@ function RoomSession({hidden=false,sample=false,bookSlug:book,title,author,userI
        .catch(()=>{throw Error("temporary")});
      if(res.status>=500)throw Error("temporary");
      if(res.status===409)throw Error("session");
+     if(kind==="answer"&&[403,404,410].includes(res.status))throw Error("eventUnavailable");
      if(!res.ok)throw Error();
      const data=await res.json();
      if(!roomSessionMatches(data,userId))throw Error("session");
@@ -199,10 +201,12 @@ function RoomSession({hidden=false,sample=false,bookSlug:book,title,author,userI
        }
        first=data.items[0]?.id;
        setFeed({...data,query,held});
-       warn(old=>old==="Sohbet yüklenemedi."||old==="Oturum değişti. Sayfayı yenileyin."?"":old);
+       warn(old=>old===missingEvent||old==="Sohbet yüklenemedi."||old==="Oturum değişti. Sayfayı yenileyin."?"":old);
       }catch(err){
        if(stale())return;
-       if(err.message==="session"){
+       if(err.message==="eventUnavailable"){
+         setFeed(null);warn(missingEvent);
+       }else if(err.message==="session"){
          setFeed(null);warn("Oturum değişti. Sayfayı yenileyin.");
        }else{
          if(err.message!=="temporary")setFeed(null);
@@ -311,11 +315,15 @@ function RoomSession({hidden=false,sample=false,bookSlug:book,title,author,userI
    {sample&&<p>Örnek sohbet · Mesajlar yalnızca size görünür ve sayfa yenilenince silinir.{userId?" Örnek profil puanı 0.":""}</p>}
    {event&&<>
      <button disabled={busy} onClick={()=>go("event")}>← Duyurulara dön</button>
-     {current&&<details key={event.id}>
+     {current&&!current.offline&&<details key={event.id}>
        <summary style={{cursor:"pointer",paddingBlock:10,color:"#ffdc93"}}>Duyuruyu göster · {event.title}</summary>
        <article><RoomContent m={event} book={book}/></article>
      </details>}
    </>}
+   {event&&!current&&error===missingEvent&&draft.body&&
+     <label>Yanıt taslağınızı sayfadan ayrılmadan önce kopyalayabilirsiniz.
+       <textarea readOnly aria-label="Yanıt taslağı" value={draft.body}/>
+     </label>}
    {error&&<p role="alert">{current&&error==="Sohbet yüklenemedi."?"Sohbet yenilenemedi. Son yüklenen iletiler gösteriliyor.":error} {(!current||error==="Sohbet yüklenemedi.")&&<button type="button" onClick={()=>refresh(n=>n+1)}>Yeniden dene</button>}</p>}
    {current?.signed&&kind==="event"&&(writing||showScore)&&<div aria-live="polite">
      {scoreWarning?<p role="alert">{scoreWarning} {!sample&&<button type="button" onClick={()=>refresh(n=>n+1)}>Puanı yenile</button>}</p>:

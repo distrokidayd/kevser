@@ -6,6 +6,7 @@ export async function checkRoom({root,button,until,check,q}){
  const messages=[];
  const eventId="10000000-0000-4000-a000-000000000002";
  let anchored=false,login;
+ let unavailable=false;
  window.mockLogin=options=>{if(!panel())login=options};
  let score=0,profileReady=true;
  let repeated=false,following=false,relation="friend",reads=0;
@@ -29,6 +30,7 @@ export async function checkRoom({root,button,until,check,q}){
   }
   if(outage)return Response.json({},{status:503});
   const kind=new URL(path,location.href).searchParams.get("kind");
+  if(kind==="answer"&&unavailable)return Response.json({},{status:404});
   const item={id:"book-event",name:"Örnek Üye",member:"poster",body:"Örnek ileti",created_at:"2026-01-02T12:00:00Z",replies:0};
   if(kind==="event"&&new URL(path,location.href).searchParams.get("anchor")===eventId)anchored=true;
   const items=kind==="answer"?[]:[kind==="event"?{...item,id:eventId,title:"Söyleşi"}:item];
@@ -86,6 +88,18 @@ export async function checkRoom({root,button,until,check,q}){
  root.render(<BookRoom relations {...window.auth} bookSlug="rubailer" author="Örnek" title="rubailer"/>);
  await until(()=>panel()?.innerText.includes("Duyuruyu göster")&&q("textarea"),"resume event answer");
  check(anchored&&!location.hash&&!messages.length,"verify event before answer");
+ fill("body","Yarım kalan yanıt");
+ await until(()=>panel().innerText.includes("taslak"),"answer draft");
+ unavailable=true;
+ const closed=new Promise(resolve=>panel().addEventListener("close",resolve,{once:true}));
+ panel().querySelector('[aria-label="Kapat"]').click();
+ await closed;
+ q("main button").click();
+ await until(()=>panel()?.innerText.includes("artık görüntülenemiyor"),"removed event");
+ check(!q("form")&&!panel().innerText.includes("Söyleşi")&&q("textarea")?.readOnly&&q("textarea").value==="Yarım kalan yanıt","no stale event or submission");
+ unavailable=false;
+ button(panel(),"Yeniden dene").click();
+ await until(()=>q("form textarea")?.value==="Yarım kalan yanıt"&&!panel().innerText.includes("artık görüntülenemiyor"),"draft after retry");
  window.history.replaceState(null,"",login.forceRedirectUrl.slice(0,-1)+"3");
  root.render(<BookRoom key="missing" relations {...window.auth} bookSlug="rubailer" author="Örnek" title="rubailer"/>);
  await until(()=>panel()?.innerText.includes("Duyuru bulunamadı")&&panel().querySelector("[data-event]"),"missing event fallback");
