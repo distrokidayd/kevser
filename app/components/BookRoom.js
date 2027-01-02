@@ -136,7 +136,9 @@ function RoomSession({hidden=false,sample=false,bookSlug:book,title,author,userI
      const params=new URLSearchParams(query);
      if(anchor)params.set("anchor",anchor);
      if(before)params.set("before",before);
-     const res=await fetch("/api/book-room?"+params,{signal:ctrl.signal,cache:"no-store",headers:readerHeaders(userId,sessionId)});
+     const res=await fetch("/api/book-room?"+params,{signal:ctrl.signal,cache:"no-store",headers:readerHeaders(userId,sessionId)})
+       .catch(()=>{throw Error("temporary")});
+     if(res.status>=500)throw Error("temporary");
      if(res.status===409)throw Error("session");
      if(!res.ok)throw Error();
      const data=await res.json();
@@ -169,7 +171,7 @@ function RoomSession({hidden=false,sample=false,bookSlug:book,title,author,userI
        if(err.message==="session"){
          setFeed(null);warn("Oturum değişti. Sayfayı yenileyin.");
        }else{
-         setFeed(null);
+         if(err.message!=="temporary")setFeed(null);
          warn("Sohbet yüklenemedi.");
        }
      }
@@ -279,7 +281,7 @@ function RoomSession({hidden=false,sample=false,bookSlug:book,title,author,userI
        <article><RoomContent m={event} book={book}/></article>
      </details>}
    </>}
-   {error&&<p role="alert">{error} {!current&&<button type="button" onClick={()=>refresh(n=>n+1)}>Yeniden dene</button>}</p>}
+   {error&&<p role="alert">{current&&error==="Sohbet yüklenemedi."?"Sohbet yenilenemedi. Son yüklenen iletiler gösteriliyor.":error} {(!current||error==="Sohbet yüklenemedi.")&&<button type="button" onClick={()=>refresh(n=>n+1)}>Yeniden dene</button>}</p>}
    {current?.signed&&kind==="event"&&(writing||showScore)&&<div aria-live="polite">
      {scoreWarning?<p role="alert">{scoreWarning} {!sample&&<button type="button" onClick={()=>refresh(n=>n+1)}>Puanı yenile</button>}</p>:
        <p>Profil puanınız {current.score} · Etkinlik oluşturabilirsiniz.</p>}

@@ -7,11 +7,12 @@ export async function checkMessages({root,button,until,check,q}){
  const previous=window.fetch;
  try{
   window.auth={userId:"a",sessionId:"session",isSignedIn:true,isLoaded:true};
-  let access=true,lost=false,release;
+  let access=true,lost=false,release,offline=false;
   const requests=[];
   const posted=[];
   window.fetch=async(path,opts)=>{
    if(path==="/api/reader-messages"){
+    if(offline)throw TypeError("offline");
     const data=JSON.parse(opts.body);
     check(data.peer==="b"&&opts.headers["x-kevser-session"]==="session"&&opts.headers["x-kevser-member"]==="a","private session");
     if(!access)return Response.json({},{status:403});
@@ -46,6 +47,14 @@ export async function checkMessages({root,button,until,check,q}){
   Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set.call(input,"Kitap üzerine");
   input.dispatchEvent(new Event("input",{bubbles:true}));
   await until(()=>!button(main,"Mesajı gönder").disabled,"ready");
+  input.focus();
+  offline=true;
+  await poll();
+  await until(()=>main.innerText.includes("yenilenemedi"),"private outage");
+  check(document.activeElement===input&&input.value==="Kitap üzerine","private draft and focus");
+  offline=false;
+  await poll();
+  await until(()=>!main.innerText.includes("yenilenemedi"),"private recovery");
   button(main,"Mesajı gönder").click();
   await until(()=>q("dialog[open]").innerText.includes("Kitap üzerine"),"sent");
   check(posted.length===1&&!input.value,"single send");

@@ -4,6 +4,8 @@ import {readerHeaders} from "../lib/readerReplies.mjs";
 import {watchRoomVisibility} from "../lib/roomPrivacy.mjs";
 import s from "./readerMessages.module.css";
 
+const refreshWarning="Yazışma yenilenemedi. Son yüklenen iletiler gösteriliyor.";
+
 export default function ReaderMessages({userId,sessionId,name,peer}){
  const dialog=useRef(null),pending=useRef(null),key=useRef(null);
  const [items,show]=useState([]),[more,older]=useState(false),[draft,edit]=useState("");
@@ -46,7 +48,8 @@ export default function ReaderMessages({userId,sessionId,name,peer}){
   async function request(payload){
    const res=await fetch("/api/reader-messages",{method:"POST",cache:"no-store",signal:ctrl.signal,
     headers:{"Content-Type":"application/json",...readerHeaders(userId,sessionId)},
-    body:JSON.stringify({...payload,peer})});
+    body:JSON.stringify({...payload,peer})}).catch(()=>{throw Error("temporary")});
+   if(res.status>=500)throw Error("temporary");
    if(!res.ok)throw Error(String(res.status));
    return res.json();
   }
@@ -65,6 +68,7 @@ export default function ReaderMessages({userId,sessionId,name,peer}){
    if(!Array.isArray(page?.items))throw Error();
    const newest=page.items.at(-1)?.id??null;
    if(background){
+    tell(old=>old===refreshWarning?"":old);
     announce(newest!==latest.current);
     return;
    }
@@ -76,6 +80,10 @@ export default function ReaderMessages({userId,sessionId,name,peer}){
    older(page.more===true);allow(true);
   }catch(error){
    if(ctrl.signal.aborted)return;
+   if(background&&error.message==="temporary"){
+    tell(old=>old||refreshWarning);
+    return;
+   }
    show([]);older(false);allow(false);announce(false);
    tell(error.message==="403"?"Yazışmaya erişilemiyor. Arkadaşlık durumunu kontrol et.":
     sent?"Mesaj gönderildi. Listeyi yenile.":send?"Gönderim doğrulanamadı. Tekrar denemeden önce listeyi yenile.":"Mesajlar yüklenemedi. Tekrar dene.");

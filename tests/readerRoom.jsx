@@ -6,7 +6,7 @@ export async function checkRoom({root,button,until,check,q}){
  const messages=[];
  let score=0,profileReady=true;
  let repeated=false,following=false,relation="friend",reads=0;
- let history=false,fresh=false;
+ let history=false,fresh=false,outage=false;
  window.fetch=async(path,options)=>{
   if(path==="/api/reader-relations"){
    const {operation}=JSON.parse(options.body);
@@ -24,6 +24,7 @@ export async function checkRoom({root,button,until,check,q}){
    messages.push(Object.fromEntries(options.body));
    return Response.json({ok:true});
   }
+  if(outage)return Response.json({},{status:503});
   const kind=new URL(path,location.href).searchParams.get("kind");
   const item={id:"book-event",name:"Örnek Üye",member:"poster",body:"Örnek ileti",created_at:"2026-01-02T12:00:00Z",replies:0};
   const items=kind==="answer"?[]:[kind==="event"?{...item,title:"Söyleşi"}:item];
@@ -175,10 +176,16 @@ export async function checkRoom({root,button,until,check,q}){
  const menu=panel().querySelector("article details");
  menu.querySelector("summary").click();
  await until(()=>button(menu,"Takip et"),"reading member menu");
+ outage=true;
+ await poll();
+ await until(()=>panel().innerText.includes("yenilenemedi"),"room outage");
+ check(menu.isConnected&&menu.open&&panel().querySelector("textarea").value==="Okurken yazdığım","outage keeps draft and menu");
+ outage=false;
  panel().scrollTop=0;
  fresh=true;
  await poll();
  await until(()=>button(panel(),"Yeni mesajlar"),"hold new posts with a menu open");
+ check(!panel().innerText.includes("yenilenemedi"),"room recovered");
  check(menu.open&&menu.isConnected&&!panel().innerText.includes("Yeni sohbet iletisi"),"menu held at top");
  button(panel(),"Yeni mesajlar").click();
  await until(()=>panel().innerText.includes("Yeni sohbet iletisi"),"read new posts");

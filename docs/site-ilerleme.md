@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 13.59 UTC · Bağlantı kesildiğinde yazışmalar
+
+Kitap grubu ve özel yazışma arka planda yenilenirken geçici bağlantı veya sunucu hatası son iletileri ve yazma alanını kapatmıyor. Uyarı bağlantı düzelince kalkıyor. Oturum ve izin hatalarında içerik gizleniyor. Chrome 390×844 ve 1366×768 üzerinde yapay 503 ve ağ kesintisiyle taslak, menü, odak ve toparlanma doğrulandı. İlgili 22 test geçti. Yalnız korumalı önizleme. Sonraki iş Okur Alanı kitap kartlarından oy ve yanıta geçişte oturum açıldıktan sonra aynı katkıya dönüşü sınamak.
+
 ## 2 Ocak 2027 13.44 UTC · Kitap grubunda yeni iletiler
 
 Üye menüsü açıkken sohbet en üstte olsa bile yeni iletiler okurun isteğiyle gösteriliyor. Geçmişte beklerken görünen ileti konumu kaydediliyor. Chrome 390×844 ve 1366×768 üzerinde 20 örnek iletiyle yenileme sırasında iki pikselden az kayma, açık menü ve Yeni mesajlar düğmesine basınca taslağın korunması doğrulandı. Yalnız korumalı önizleme. Sonraki iş geçici ağ hatasında sohbet ve özel yazışma taslaklarının kurtarılmasını sınamak.
