@@ -6,6 +6,11 @@ export async function checkRoom({root,button,until,check,q}){
  const messages=[];
  let score=0,profileReady=true;
  window.fetch=async(path,options)=>{
+  if(path==="/api/reader-relations")return Response.json({following:false,relation:"friend",messages:true});
+  if(path==="/api/reader-messages"){
+   check(JSON.parse(options.body).peer==="poster","room private recipient");
+   return Response.json({items:[{id:"private",body:"Yalnız arkadaş",mine:false,created_at:"2026-01-02T12:03:00Z"}],more:false});
+  }
   if(!path.startsWith("/api/book-room"))throw Error("unexpected request");
   if(options.method==="POST"){
    messages.push(Object.fromEntries(options.body));
@@ -21,7 +26,7 @@ export async function checkRoom({root,button,until,check,q}){
   score=points;
   window.auth={userId,sessionId:userId?sessionId:null,isLoaded:true,isSignedIn:!!userId};
   const old=q("main button");
-  root.render(<BookRoom {...window.auth} bookSlug={bookSlug} author="Örnek" title={bookSlug}/>);
+  root.render(<BookRoom relations {...window.auth} bookSlug={bookSlug} author="Örnek" title={bookSlug}/>);
   await until(()=>q("main button")&&q("main button")!==old,"room mount");
   q("main button").click();
   await until(()=>panel()?.innerText.includes("Örnek ileti"),"room open");
@@ -106,4 +111,17 @@ export async function checkRoom({root,button,until,check,q}){
  button(panel(),"Gönder").click();
  await until(()=>messages.length===3&&!q("textarea").value,"new room post");
  check(messages[2].book==="rubailer"&&messages[2].body==="Yeni ileti"&&!q("main button").textContent.includes("taslak"),"correct room and cleared badge");
+ panel().querySelector("article summary").click();
+ await until(()=>button(panel(),"Özel mesaj"),"friend actions from room");
+ const trigger=button(panel(),"Özel mesaj");
+ const nested=()=>panel()?.querySelector("dialog[open]");
+ trigger.focus();trigger.click();
+ await until(()=>nested()?.innerText.includes("Yalnız arkadaş"),"private message in room");
+ check(getComputedStyle(nested().querySelector("strong")).color===getComputedStyle(nested()).color,"private header contrast");
+ button(nested(),"Kapat").click();
+ check(panel()?.open&&!nested()&&document.activeElement===trigger,"back to friend");
+ trigger.click();
+ await until(()=>nested()?.querySelector("textarea"),"private reopen");
+ await enter("next-reader",0);
+ check(!nested()&&!panel().innerText.includes("Yalnız arkadaş")&&!panel().querySelector("details[open]"),"room private session boundary");
 }

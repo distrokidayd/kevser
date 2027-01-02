@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 13.14 UTC · Kitap grubundan özel yazışmaya geçiş
+
+Sohbetin koyu tema kuralları içteki açık renkli özel yazışma başlığını, düğmelerini ve metin alanını artık etkilemiyor. Chrome 390×844 ve 1366×768 üzerinde yapay arkadaşın adına tıklama, doğru alıcıya ait yazışmayı açma, başlık rengi, kapatınca gruptaki düğmeye dönüş ve başka üyeye geçince özel içeriğin kaldırılması geçti. Yalnız korumalı önizleme. Canlı mesajlaşma açılmadı. Sırada gruptaki aynı arkadaş birden fazla ileti yazdığında arkadaşlık ve takip işlemlerinin diğer kartlara yansımasını sınamak var.
+
 ## 2 Ocak 2027 12.59 UTC · Yorum penceresinde klavye odağı
 
 Yazar ayrıntıları ve büyütülmüş yanıt açılınca geri dönüş düğmesi odaklanıyor. Geri dönünce ilgili düğme görünür oluyor ve klavye odağını geri alıyor. Chrome 390×844 ve 1366×768 üzerinde yanıt, yazar ve kart odağı ile misafir sohbetinden girişe geçerken pencerenin kapanması ve tekrar açıldığında isimlerin gizlenmesi geçti. Clerk taklit edildi. Yalnız korumalı önizleme. Sırada kitap sohbetinde üye ayrıntılarından özel yazışmaya geçiş ve oturum değişirken açık pencerelerin kapanması var.
