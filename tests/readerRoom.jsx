@@ -17,11 +17,11 @@ export async function checkRoom({root,button,until,check,q}){
   const data=await roomFeed({items,signed:profileReady,more:false,score},window.auth.userId,null);
   return Response.json(data);
  };
- async function enter(userId,points){
+ async function enter(userId,points,bookSlug="rubailer",sessionId="test-"+userId){
   score=points;
-  window.auth={userId,sessionId:userId?"test-"+userId:null,isLoaded:true,isSignedIn:!!userId};
+  window.auth={userId,sessionId:userId?sessionId:null,isLoaded:true,isSignedIn:!!userId};
   const old=q("main button");
-  root.render(<BookRoom key={userId||"guest"} {...window.auth} bookSlug="rubailer" author="Ömer Hayyam" title="Rubailer"/>);
+  root.render(<BookRoom {...window.auth} bookSlug={bookSlug} author="Örnek" title={bookSlug}/>);
   await until(()=>q("main button")&&q("main button")!==old,"room mount");
   q("main button").click();
   await until(()=>panel()?.innerText.includes("Örnek ileti"),"room open");
@@ -85,4 +85,21 @@ export async function checkRoom({root,button,until,check,q}){
  button(panel(),"Gönder").click();
  await until(()=>messages.length===2&&!q("[name=title]"),"event");
  check(messages[1].kind==="event"&&messages[1].title==="Haftalık okuma"&&messages[1].book==="rubailer","event payload");
+ await enter("reader",400,"devlet");
+ fill("body","Devlet taslağı");
+ await until(()=>q("main button").textContent.includes("1 taslak"),"draft badge");
+ await events();
+ check(button(panel(),"Kitap Grubu").textContent.includes("1 taslak"),"chat draft tab");
+ button(panel(),"Kitap Grubu").click();
+ await until(()=>q("textarea")?.value==="Devlet taslağı","same room draft");
+ await enter("reader",400,"rubailer");
+ check(!q("textarea").value&&!q("main button").textContent.includes("taslak"),"book boundary");
+ fill("body","Rubailer taslağı");
+ await until(()=>q("main button").textContent.includes("1 taslak"),"draft before session change");
+ await enter("reader",400,"rubailer","second");
+ check(!q("textarea").value&&!q("main button").textContent.includes("taslak"),"session boundary");
+ fill("body","Yeni ileti");
+ button(panel(),"Gönder").click();
+ await until(()=>messages.length===3&&!q("textarea").value,"new room post");
+ check(messages[2].book==="rubailer"&&messages[2].body==="Yeni ileti"&&!q("main button").textContent.includes("taslak"),"correct room and cleared badge");
 }

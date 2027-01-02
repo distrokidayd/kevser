@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 11.14 UTC · Sohbet taslakları
+
+Oda artık kitap, üye veya oturum değiştiğinde kendi durumunu sıfırlıyor. Balonda toplam taslak sayısı, iki sekmede kendi taslak sayıları gösteriliyor. Devlet ile Rubailer arasında ve aynı üyede iki oturum arasında eski taslağın taşınmadığı, sekme değişiminde korunduğu ve örnek gönderimle sayacın temizlendiği doğrulandı. 24 oda testi ve yerel Chrome 390×844 ile 1366×768 geçti. Yalnız korumalı önizleme. Sonraki iş üyeler arası özel mesaj için mevcut arkadaşlık ve görünürlük kurallarını incelemek, yapay oturumlarla gönderici ve alıcı ayrımını sınamak.
+
 ## 2 Ocak 2027 10.59 UTC · Kitap sohbetinde eksik profil
 
 Oturumu açık olup Kevser profili bulunmayan okur artık tekrar girişe gönderilmiyor. Profil ayrı sekmede açılıyor. Okur sohbet veya etkinlik penceresinden ayrılmadan üyeliğini yeniden kontrol edebiliyor. Doğrulamadan önce adlar gizli ve gönderim kapalı kalıyor. Yapay üyeyle yerel Chrome testleri 390×844 ve 1366×768 ölçülerinde geçti. Yalnız önizleme. Sırada kitap değiştirirken sohbet odası ve taslak ayrımını kontrol et. Canlı yayın ve canlı veritabanı onayları hâlâ bekleniyor.

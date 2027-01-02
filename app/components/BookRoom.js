@@ -3,6 +3,7 @@ import {useState,useRef,useEffect,useLayoutEffect} from "react";
 import {localEventTimes,eventLabel} from "../lib/eventTime.mjs";
 import {SignInButton} from "@clerk/nextjs";
 import {useParams} from "next/navigation";
+import {roomScope} from "../lib/roomHistory.mjs";
 import {returningWindow,eventPreview,roomBookmark,restoreRoomPost,eventContext,answerLabel,readingWindow,eventPosition,restoreEvent,roomDraftKey,updateRoomDraft} from "../lib/roomHistory.mjs";
 import {roomPollExpired,roomPostOutcome,currentRoomProfile,watchRoomVisibility,visibleRoom,exampleRoom,roomPerson,roomSessionMatches,roomScoreWarning} from "../lib/roomPrivacy.mjs";
 import {readerHeaders} from "../lib/readerReplies.mjs";
@@ -69,7 +70,11 @@ function RoomContent({m,book}){
  </>;
 }
 
-export default function BookRoom({hidden=false,sample=false,bookSlug:book,title,author,userId,sessionId,relations}){
+export default function BookRoom(props){
+ return <RoomSession key={roomScope(props)} {...props}/>;
+}
+
+function RoomSession({hidden=false,sample=false,bookSlug:book,title,author,userId,sessionId,relations}){
  const {lang}=useParams();
  const [visible,setVisible]=useState(false);
  const examples=useRef([]);
@@ -249,15 +254,20 @@ export default function BookRoom({hidden=false,sample=false,bookSlug:book,title,
    return stop;
  },[open,current,kind,query]);
  return <>
-  {!hidden&&<button type="button" className={s.bubble} onClick={()=>{toggle(true);panel.current.showModal()}} aria-label={title+" sohbetini aç"}>
+  {!hidden&&<button type="button" className={s.bubble} onClick={()=>{toggle(true);panel.current.showModal()}} aria-label={title+" sohbetini aç"+(drafts.size?" · "+drafts.size+" taslak":"")}>
    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 17 2 22l6-2a10 9 0 1 0-4-3Z"/><path d="M7 11h2m2 0h2m2 0h2"/></svg>
    <span>{author}<br/>{title}</span>
+   {drafts.size>0&&<small style={{color:"#0b3040",background:"#ffdc93",padding:"3px 6px",borderRadius:8}}>{drafts.size} taslak</small>}
   </button>}
   <dialog ref={panel} className={s.panel} aria-label={title+" kitap grubu"} onClose={e=>{if(e.target!==e.currentTarget||e.currentTarget.open)return;bookmark.current=null;generation.current++;toggle(false);setFeed(null);setVisible(false)}}>
    <header><div>{author} / {title}</div>
     {current?.held&&<button className={s.gold} type="button" disabled={busy} onClick={()=>{panel.current.scrollTop=0;refresh(n=>n+1)}}>↑ {kind==="event"?"Yeni duyurular":"Yeni mesajlar"}</button>}
     <button aria-label="Kapat" onClick={()=>panel.current.close()}>×</button></header>
-   <nav>{["chat","event"].map(t=><button disabled={busy} key={t} onClick={()=>go(t)} aria-pressed={t===tab}>{t==="chat"?"Kitap Grubu":"Etkinlik / Duyuru"}</button>)}</nav>
+   <nav>{["chat","event"].map(t=>{
+     const chatDraft=Number(drafts.has(roomDraftKey(userId,book,"chat")));
+     const count=t==="chat"?chatDraft:drafts.size-chatDraft;
+     return <button disabled={busy} key={t} onClick={()=>go(t)} aria-pressed={t===tab}>{t==="chat"?"Kitap Grubu":"Etkinlik / Duyuru"}{count>0&&<small> · {count} taslak</small>}</button>
+   })}</nav>
    {sample&&<p>Örnek sohbet · Mesajlar yalnızca size görünür ve sayfa yenilenince silinir.{userId?" Örnek profil puanı 0.":""}</p>}
    {event&&<>
      <button disabled={busy} onClick={()=>go("event")}>← Duyurulara dön</button>
