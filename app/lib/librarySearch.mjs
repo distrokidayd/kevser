@@ -1,3 +1,5 @@
+import {publisherBookRef} from "./publication.mjs";
+
 export function editionCode(book){
   const code=book.edition_id??book.editionId??book.edition??book.classic_editions?.id;
   return typeof code==="string"&&/^\d+-[a-z]{2,3}(?:-[a-z0-9]{1,32})*$/.test(code)?code:"";
@@ -9,7 +11,7 @@ export function editionLabel(book){
 }
 
 export function copySections(copy){
-  if(!copy.verified||!copy.editionId||!copy.workId||!copy.language)return [];
+  if(!copy.verified||(!publisherBookRef(copy.book_slug)&&(!copy.editionId||!copy.workId||!copy.language)))return [];
   return [
     {name:"Katkılar",suffix:"?sekme=katkilar#kitap-bolumleri"},
     {name:"Çeviriler",suffix:"?sekme=ceviriler#kitap-bolumleri"}

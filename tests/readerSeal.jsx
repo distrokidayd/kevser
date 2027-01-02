@@ -1,6 +1,7 @@
 import React from "react";
 import SealPreview from "../app/components/SealPreview.js";
 import SealReturn from "../app/components/SealReturn.js";
+import CopyLinks from "../app/components/CopyLinks.js";
 
 export async function checkSeal({root,button,until,check,q}){
  root.render(<SealPreview lang="tr" target={{title:"Devlet",id:"1497"}} styles={{}}/>);
@@ -39,6 +40,19 @@ export async function checkSeal({root,button,until,check,q}){
  await until(()=>q("#muhur-ekle output")?.textContent==="70 × 4 = 280 puan","publisher reapply");
  publisher("c".repeat(32));
  await until(()=>q("#muhur-ekle output")?.textContent==="70 × 1 = 70 puan","publisher isolation");
+ const copy={book_slug:"pub-"+house+"-"+book,verified:true};
+ root.render(<CopyLinks lang="tr" copy={copy} styles={{}} label="Kitap sayfasına dön"/>);
+ await until(()=>q("main")?.querySelectorAll("a").length===3,"publisher copy shortcuts");
+ const base="/tr/publishers/"+house+"/"+book;
+ const links=[...q("main").querySelectorAll("a")];
+ for(const [i,suffix] of ["","?sekme=katkilar#kitap-bolumleri","?sekme=ceviriler#kitap-bolumleri"].entries()){
+  let destination;
+  links[i].addEventListener("click",e=>{e.preventDefault();destination=e.currentTarget.getAttribute("href")});
+  links[i].click();
+  check(destination===base+suffix,"verified publisher copy destination");
+ }
+ root.render(<CopyLinks lang="tr" copy={{...copy,verified:false}} styles={{}}/>);
+ await until(()=>!q("main a"),"unverified publisher copy");
 
  const original=window.fetch;
  let hasBook=false,required=true,message="",unexpected=false;

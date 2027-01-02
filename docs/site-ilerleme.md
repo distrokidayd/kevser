@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 16.14 UTC · Mühürden yayınevi kitabına dönüş
+
+Profilde hedeflenen yayınevi kitabının mührü doğrulanınca mühür alanında doğrudan kitaba dönüş, Katkılar ve Çeviriler bağlantıları gösteriliyor. Kitaplıkta da aynı kısayollar var. Chrome 390×844 ve 1366×768 üzerinde üç bağlantı tıklanarak yayınevi ve kitap kimlikleri doğrulandı. Doğrulanmamış örnek nüshada bağlantı gösterilmedi. Kitaplık ve mühür için 11 test geçti. Yalnız korumalı önizleme. Sırada aynı dilde iki baskı varken Katkılar ve Çeviriler arasında geçişte baskı seçimini korumak var.
+
 ## 2 Ocak 2027 15.59 UTC · Mevcut yazılı katkıları koruma
 
 `node scripts/previewPublisherSections.mjs` yalnız eski klasik baskı kısıtı bulunan ve publisher_pages kurulmuş önizlemeler için incelenebilir SQL üretir. Veritabanına bağlanmaz. İşlem tabloyu kilitlediğinden uygun bakım aralığı gerekir. Bellek içi PostgreSQL testinde kasıtlı hata sonrası geri alma, mevcut katkının bölüm ve çeviri bağlantılarının korunması, yeni yayınevi katkısı ve ikinci çalıştırmanın reddi doğrulandı. Chrome 390×844 ve 1366×768 okur testleri geçti. Uzak şema değişmedi. Sırada yayınevi kitaplarında mühür ekleme sonrası profil kitaplığından doğru kitaba dönüşü sınamak var.

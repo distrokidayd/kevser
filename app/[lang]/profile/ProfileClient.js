@@ -74,6 +74,8 @@ function MemberProfile({sessionId,activeTab,section,targetId,publisherTarget,sho
   function clearFilters(){setQuery("");setLanguage("");}
   const [booksLoading, setBooksLoading] = useState(true);
   const [booksError, setBooksError] = useState(false);
+  const targetCopy=target&&!booksLoading&&!booksError&&books.find(b=>b.verified&&
+    (publisherTarget?b.book_slug===targetSlug:b.workId===targetId));
   const destinations=filtered?libraryDestinations(results,{shelfReady:!library.loading&&!library.error,booksReady:!booksLoading&&!booksError}).filter(([id])=>showPopular||id!=="populer-raf"):[];
   const [sealCode, setSealCode] = useState("");
   const [sealMessage, setSealMessage] = useState("");
@@ -288,9 +290,10 @@ function MemberProfile({sessionId,activeTab,section,targetId,publisherTarget,sho
                 {trialSeals ? <SealPreview lang={lang} target={target} styles={styles}/> : <div id="muhur-ekle" style={{...styles.card,scrollMarginTop:130}}>
                   <h2 style={styles.cardTitle}>{target ? target.title+" · Mühür ekle" : "Kitap Ekle"}</h2>
                   {target && <p role="status">{booksLoading ? "Mühürler kontrol ediliyor…" : booksError ? "Mühür durumu kontrol edilemedi." :
-                    books.some(b=>b.verified && (publisherTarget?b.book_slug===targetSlug:b.workId===targetId))
+                    targetCopy
                     ? "Bu eser için mührünüz var. Başka bir nüsha ekleyebilirsiniz. Aynı eserde oy gücünüz dört kat olarak kalır."
                     : target.author+" · "+target.title+" için doğrulanmış mühür bulunamadı."}</p>}
+                  {targetCopy&&publisherTarget&&<CopyLinks lang={lang} copy={targetCopy} label="Kitap sayfasına dön" styles={styles}/>}
                   {target?<p style={styles.muted}>Burada yalnızca {target.title} için mühür ekleyebilirsiniz. Başka bir eserin kodu kullanılmaz. <a href={profileUrl+"?sekme=kitaplik#muhur-ekle"}>Başka bir kitap ekle</a></p>:
                   <p style={styles.muted}>Kitabın içindeki mühür kodunu gir. Sistem kodun hangi kitaba ait olduğunu tanır.</p>}
 
