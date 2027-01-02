@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 14.59 UTC · Sohbet ve yazışmanın birlikte kurulumu
+
+Önizlemenin sıfırdan kurulum ve eski temel sürümden yükseltme betiklerine eksik özel yazışma şeması eklendi. İki kurulum da bellek içi PostgreSQL üzerinde geçti. Aynı kitap grubundaki bekleyen arkadaşlık isteğiyle özel yazışma açılamadı. Kabul sonrası ileti yalnız ilgili yazışmada göründü. Çevrimdışı test dizisine özel mesaj izinleri ve tekrar gönderim denemeleri eklendi. Chrome 390×844 ve 1366×768 geçti. Hiçbir uzak veritabanına SQL uygulanmadı. Kod yalnız korumalı önizlemede. Sonraki iş mevcut önizleme kurulumları için veri değiştirmeyen bağımlılık kontrolü ve eksik yazışma şemasını güvenle ayırt etme.
+
 ## 2 Ocak 2027 14.44 UTC · Yönetimde Okur Alanı ayarları
 
 Yetkili yönetici sayfasında sohbet, etkinlik, arkadaşlık, özel mesaj ve veritabanı yapılandırması özetleniyor. Sunucu anahtarları tarayıcıya aktarılmıyor. Sohbet ve özel mesaj API’leriyle ortak koşullar kullanılıyor. Bu kontrol veritabanı işlevlerinin kurulu olduğunu doğrulamıyor. Canlı ortamda özel mesajlar kapalı kalıyor. Yapay ayarlarla 27 test ve Chrome 390×844 ile 1366×768 açma kapatma denemeleri geçti. Yalnız korumalı önizleme. Sırada sohbet ve özel mesajların gerektirdiği veritabanı işlevlerini bellek içi kurulumda birlikte doğrulamak var.

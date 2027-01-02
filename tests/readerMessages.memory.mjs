@@ -4,7 +4,7 @@ import {resolve} from "node:path";
 import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
-const {PGlite}=createRequire(import.meta.url)(resolve(process.argv[2]));
+const {PGlite}=createRequire(import.meta.url)(process.argv[2]?resolve(process.argv[2]):"@electric-sql/pglite");
 const db=new PGlite();
 const run=async(a,b,text=null,token=null,cursor=null)=>
  (await db.query("select public.reader_conversation($1,$2,$3,$4,$5) as result",[a,b,text,token,cursor])).rows[0].result;

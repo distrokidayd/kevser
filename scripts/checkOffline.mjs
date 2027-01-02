@@ -7,7 +7,7 @@ const root=fileURLToPath(new URL("../",import.meta.url));
 const browserOnly=process.argv[2]==="--browser";
 const pg=!browserOnly&&process.argv[2]?[resolve(process.argv[2])]:[];
 const cases=["previewDatabase","classicAcquisition","editionMembers","publisherReview","qualifiedSelection",
- "readerRelations","replyAuthor","replyVote","reviewApplication","sealRights","selectionRounds",
+ "readerRelations","readerMessages.memory","replyAuthor","replyVote","reviewApplication","sealRights","selectionRounds",
  "submitPublisher","targetSeal","voteCandles","writtenSections"];
 const unit=readdirSync(resolve(root,"tests")).filter(n=>n.endsWith(".test.mjs")).sort();
 const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>/^(systemroot|path|temp|tmp|userprofile|home|lang|tz)$/i.test(k)));
