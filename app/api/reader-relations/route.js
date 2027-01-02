@@ -6,6 +6,7 @@ import {socialPage} from "../../lib/socialInbox.mjs";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../lib/classicServer";
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
+import {messagesEnabled} from "../../lib/readerFeatures.mjs";
 export async function POST(request){
   if(process.env.KEVSER_READER_RELATIONS!=="enabled"||previewSealsOnly(process.env))return Response.json({error:"Kapalı"},{status:409});
   const {userId}=await auth();
@@ -30,6 +31,6 @@ export async function POST(request){
   const {data,error}=await classicDb().rpc("reader_relationship",{actor:userId,kind:input.kind,target:input.target,operation:input.operation});
   if(error)return Response.json({error:"İşlem tamamlanamadı."},{status:409});
   const messages=data?.relation==="friend"&&input.kind==="member"&&
-    process.env.VERCEL_ENV==="preview"&&process.env.KEVSER_READER_MESSAGES==="enabled";
+    messagesEnabled(process.env);
   return Response.json({...data,messages},{headers:{"Cache-Control":"no-store"}});
 }

@@ -10,16 +10,17 @@ import { useEffect, useState } from "react";
 import {useLanguage} from "../../context/LanguageContext";
 
 import {useAuth} from "@clerk/nextjs";
-export default function AdminPage({adminId,verifiedSession,bookAccess=false}) {
+import ReaderSetup from "../../components/ReaderSetup";
+export default function AdminPage({adminId,verifiedSession,bookAccess=false,setup}) {
   const {trial}=useLanguage();
   const {userId,isLoaded,sessionId}=useAuth();
   if(!isLoaded)return <p role="status">Oturum doğrulanıyor…</p>;
   if(!userId||!sessionId||userId!==adminId||sessionId!==verifiedSession)
     return <p style={{background:"#fff9ef",color:"#10333e",padding:24}}>Oturum değişti. <a href="/tr/admin">Yönetim erişimini yeniden doğrula</a></p>;
   if(trial)return <AdminWorkspace key="trial" trial/>;
-  return <AdminWorkspace bookAccess={bookAccess} key={JSON.stringify([userId,sessionId])} userId={userId} sessionId={sessionId}/>;
+  return <AdminWorkspace setup={setup} bookAccess={bookAccess} key={JSON.stringify([userId,sessionId])} userId={userId} sessionId={sessionId}/>;
 }
-function AdminWorkspace({bookAccess,userId,sessionId,trial=false}) {
+function AdminWorkspace({bookAccess,userId,sessionId,trial=false,setup}) {
   const [attempt,retry]=useState(0);
   useEffect(()=>{
     if(trial||!userId||!sessionId)return;
@@ -82,6 +83,7 @@ function AdminWorkspace({bookAccess,userId,sessionId,trial=false}) {
           <span>Gönderiler · Atıf sözlüğü · Hadis · Salih ameller · Arşiv · Sürümler · EPUB</span>
         </div><strong style={{color:"#ffda94"}}>Kitabımı düzenle →</strong>
       </a>}
+      <ReaderSetup setup={setup}/>
       <section style={styles.header}>
         <div>
           <div style={styles.kicker}>Kevser Admin</div>

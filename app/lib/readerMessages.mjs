@@ -1,9 +1,8 @@
 import {matchesReader} from "./readerReplies.mjs";
-import {previewSealsOnly} from "./sealPreview.mjs";
+import {messagesEnabled} from "./readerFeatures.mjs";
 const json=(value,status=200)=>Response.json(value,{status,headers:{"Cache-Control":"private, no-store"}});
 export async function readerMessages(request,{env,auth,classicDb,validId}){
- if(env.VERCEL_ENV!=="preview"||env.KEVSER_READER_MESSAGES!=="enabled"||
-   env.KEVSER_READER_RELATIONS!=="enabled"||previewSealsOnly(env))return json({},404);
+ if(!messagesEnabled(env))return json({},404);
  if(request.headers.get("origin")!==new URL(request.url).origin)return json({},403);
  const session=await auth();
  if(!session.userId)return json({},401);

@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 14.44 UTC · Yönetimde Okur Alanı ayarları
+
+Yetkili yönetici sayfasında sohbet, etkinlik, arkadaşlık, özel mesaj ve veritabanı yapılandırması özetleniyor. Sunucu anahtarları tarayıcıya aktarılmıyor. Sohbet ve özel mesaj API’leriyle ortak koşullar kullanılıyor. Bu kontrol veritabanı işlevlerinin kurulu olduğunu doğrulamıyor. Canlı ortamda özel mesajlar kapalı kalıyor. Yapay ayarlarla 27 test ve Chrome 390×844 ile 1366×768 açma kapatma denemeleri geçti. Yalnız korumalı önizleme. Sırada sohbet ve özel mesajların gerektirdiği veritabanı işlevlerini bellek içi kurulumda birlikte doğrulamak var.
+
 ## 2 Ocak 2027 14.29 UTC · Girişten yanıt dizisine dönüş
 
 Yanıt oylaması açıkken misafir Oyla düğmesini de görüyor. Oy kaydı hâlâ üye girişi gerektiriyor. Yanıtla ve Oyla sonrasında aynı baskı, katkı ve yanıt dizisi açılıyor. Yanıtlar gecikirse yüklenme durumu, hata olursa yeniden deneme gösteriliyor. Chrome 390×844 ve 1366×768 yapay oturum testlerinde iki düğme, gecikmeli yükleme ve ana yoruma dönüş geçti. İlgili 32 test geçti. Yalnız korumalı önizleme. Sırada üretim için gerekli sohbet, etkinlik ve mesajlaşma bağımlılıklarını örnek yapılandırmayla denetlemek ve yönetimde eksikleri görünür kılmak var.

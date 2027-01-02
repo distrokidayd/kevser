@@ -30,6 +30,7 @@ import {checkRoom} from "./tests/readerRoom.jsx";
 import {checkMessages} from "./tests/readerMessages.jsx";
 import {checkActions} from "./tests/readerActions.jsx";
 import Reader from "./app/components/ReaderBook.js";
+import ReaderSetup from "./app/components/ReaderSetup.js";
 import DiscussionReply from "./app/components/DiscussionReply.js";
 import {canShowReplyForm} from "./app/lib/readerReplies.mjs";
 let error="";
@@ -171,6 +172,12 @@ async function run(){
  await checkSeal({root,button,until,check,q});
  await checkCatalog({root,button,until,check,q});
  await checkStudio({root,button,until,check,q},${JSON.stringify([sampleReplyView("devam"),sampleReplyView("dizi")])});
+ root.render(<ReaderSetup setup={{environment:"Önizleme",rows:[["Özel yazışma",false,"KEVSER_READER_MESSAGES"]]}}/>);
+ await until(()=>q("main summary")?.textContent.includes("1 kapalı"),"admin setup");
+ q("main summary").click();
+ check(q("main").innerText.includes("KEVSER_READER_MESSAGES")&&document.documentElement.scrollWidth<=innerWidth+1,"admin dependency hint");
+ q("main summary").click();
+ check(!q("main").innerText.includes("KEVSER_READER_MESSAGES"),"close admin setup");
 }
 const finish=msg=>{q("output").textContent=msg;navigator.sendBeacon("/finish")};
 run().then(()=>finish("PASS"),e=>finish(e.message));
