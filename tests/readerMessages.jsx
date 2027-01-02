@@ -7,18 +7,45 @@ export async function checkMessages({root,button,until,check,q}){
  const previous=window.fetch;
  try{
   window.auth={userId:"a",sessionId:"session",isSignedIn:true,isLoaded:true};
-  window.fetch=async(_,opts)=>{
+  let access=true;
+  const posted=[];
+  window.fetch=async(path,opts)=>{
+   if(path==="/api/reader-messages"){
+    const data=JSON.parse(opts.body);
+    check(data.peer==="b"&&opts.headers["x-kevser-session"]==="session"&&opts.headers["x-kevser-member"]==="a","private session");
+    if(!access)return Response.json({},{status:403});
+    if(data.operation==="send"){
+     posted.push({id:data.request,body:data.body,mine:true,created_at:"2027-01-01T10:00:00Z"});
+     return Response.json({id:data.request});
+    }
+    return Response.json({items:posted,more:false});
+   }
    const {target,operation}=JSON.parse(opts.body);
    if(operation==="follow")await new Promise(resolve=>{finish=resolve});
-   return Response.json({following:operation==="follow",relation:target==="b"?"friend":"none"});
+   return Response.json({following:operation==="follow",relation:target==="b"?"friend":"none",messages:true});
   };
   const show=target=>root.render(<Controls userId="a" target={target} kind="member" enabled/>);
   show("b");
   await until(()=>button(main,"Takip et")&&main.innerText.includes("Arkadaşı"),"friend");
+  button(main,"Özel mesaj").click();
+  await until(()=>q("dialog[open] textarea"),"private composer");
+  const input=q("dialog[open] textarea");
+  Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set.call(input,"Kitap üzerine");
+  input.dispatchEvent(new Event("input",{bubbles:true}));
+  await until(()=>!button(main,"Mesajı gönder").disabled,"ready");
+  button(main,"Mesajı gönder").click();
+  await until(()=>q("dialog[open]").innerText.includes("Kitap üzerine"),"sent");
+  check(posted.length===1&&!input.value,"single send");
+  access=false;
+  button(main,"Yenile").click();
+  await until(()=>main.querySelector("dialog").innerText.includes("erişilemiyor"),"revoked");
+  check(!q("textarea")&&!main.innerText.includes("Kitap üzerine"),"revoked clears history");
+  button(main,"Kapat").click();
   button(main,"Takip et").click();
   await until(()=>finish,"pending follow");
   show("c");
   await until(()=>button(main,"Arkadaş ekle"),"second reader");
+  check(!button(main,"Özel mesaj"),"no composer for strangers");
   finish();
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   check(button(main,"Arkadaş ekle")&&!main.innerText.includes("Takip ediliyor"),"late follow response leaked");

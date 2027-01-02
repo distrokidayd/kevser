@@ -5,13 +5,14 @@ import {useAuth,SignInButton} from "@clerk/nextjs";
 
 import {readerPeople} from "../lib/readerPeople.mjs";
 import {trialKey} from "../lib/socialInbox.mjs";
+import ReaderMessages from "./ReaderMessages";
 
 export function Controls(props){
  const {sessionId}=useAuth();
  const {target,kind,trial,userId,enabled}=props;
- return <RelationActions key={JSON.stringify([userId,sessionId,kind,target,trial,enabled])} {...props}/>;
+ return <RelationActions key={JSON.stringify([userId,sessionId,kind,target,trial,enabled])} {...props} sessionId={sessionId}/>;
 }
-function RelationActions({target,kind,trial,userId,enabled,name}){
+function RelationActions({target,kind,trial,userId,enabled,name,sessionId}){
  const key=trialKey(userId,kind,target);
  const [state,set]=useState(null),[busy,lock]=useState(false),[error,warn]=useState(false);
  const member=kind==="member";
@@ -47,6 +48,8 @@ function RelationActions({target,kind,trial,userId,enabled,name}){
  return <>
    {state.following?btn("unfollow","✓ Takip ediliyor"):btn("follow","Takip et")}{" "}
    {member&&state.relation==="friend"&&<b>Arkadaşı</b>}
+   {member&&!trial&&sessionId&&state.relation==="friend"&&state.messages===true&&
+     <ReaderMessages {...{userId,sessionId,name}} peer={target}/>}
    {member&&state.relation==="sent"&&btn("cancel",trial?"İstek taslağını geri al":"İsteği geri al")}
    {member&&state.relation==="received"&&<>{btn("accept","Kabul et")} {btn("decline","Reddet")}</>}
    {member&&state.relation==="none"&&btn("request","Arkadaş ekle")}

@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 12.14 UTC · Arkadaşın mesaj penceresi
+
+Arkadaşlık yanıtında özellik açık olduğunda özel mesaj düğmesi, ayrı pencere, eski mesajlar, yenileme ve gönderim eklendi. API’nin yapay oturum testleri ve bellek içi PostgreSQL testi geçti. Chrome 390×844 ve 1366×768 testlerinde örnek mesaj gönderildi, erişim kaldırılınca yenilemede içerik temizlendi. Gerçek API kapalı, kalıcı veritabanı ve üretim değişmedi. Sırada pencere açıkken eski verilerin ekranda kalmaması, sekme değişiminde yetkiyi yeniden doğrulama ve başarısız gönderimin kimliğini koruyarak yeniden deneme kontrolü var.
+
 ## 2 Ocak 2027 11.44 UTC · İki kişilik yazışma denetimi
 
 Arkadaşlığın kabulünü her okumada ve gönderimde doğrulayan SQL ve yalnız önizleme için kapalı API eklendi. Bellek içi PostgreSQL’de 52 örnek iletiyle iki yönlü okuma, bekleyen ve kaldırılmış arkadaşlık, üçüncü kişi, anonim erişim, yinelenen gönderim ve sayfalama sınandı. Telefon ve masaüstü Chrome testleri ayrı örnek ekranla geçti. Kalıcı tablo kurulmadı. KEVSER_READER_MESSAGES etkinleştirilmedi. Sonraki adım sunucu oturumu ve API gövdesini yapay isteklerle sınamak ve arkadaş düğmesine bağlanacak pencereyi örnek yanıtlarla denemek.

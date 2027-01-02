@@ -29,5 +29,7 @@ export async function POST(request){
     return Response.json({error:"Geçersiz işlem"},{status:400});
   const {data,error}=await classicDb().rpc("reader_relationship",{actor:userId,kind:input.kind,target:input.target,operation:input.operation});
   if(error)return Response.json({error:"İşlem tamamlanamadı."},{status:409});
-  return Response.json(data,{headers:{"Cache-Control":"no-store"}});
+  const messages=data?.relation==="friend"&&input.kind==="member"&&
+    process.env.VERCEL_ENV==="preview"&&process.env.KEVSER_READER_MESSAGES==="enabled";
+  return Response.json({...data,messages},{headers:{"Cache-Control":"no-store"}});
 }
