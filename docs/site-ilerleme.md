@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 11.29 UTC · Okur değişimi ve mesaj denemesi
+
+Takip isteğinin geciken sonucu başka okurun arkadaşlık düğmelerini değiştiremiyor. /tr/mesaj-denemesi yalnız önizlemede üç kurmaca okurla çalışıyor. İlk taslakta karşılıklı arkadaşlar seçilebiliyor. Gerçek iletişim ve kalıcı kayıt yok. Telefon 390×844 ve masaüstü 1366×768 Chrome testlerinde alıcı değişiminde taslak temizliği, iki yönlü yanıt, üçüncü okurun başka yazışmayı görmemesi ve geciken takip yanıtı geçti. Sonraki adım sunucu tarafında arkadaşlık doğrulaması ve yalnız iki katılımcının okuyabildiği ileti modelini bellek içi PostgreSQL üzerinde sınamak. Önizleme örneği gerçek erişim kontrolü sağlamaz.
+
 ## 2 Ocak 2027 11.14 UTC · Sohbet taslakları
 
 Oda artık kitap, üye veya oturum değiştiğinde kendi durumunu sıfırlıyor. Balonda toplam taslak sayısı, iki sekmede kendi taslak sayıları gösteriliyor. Devlet ile Rubailer arasında ve aynı üyede iki oturum arasında eski taslağın taşınmadığı, sekme değişiminde korunduğu ve örnek gönderimle sayacın temizlendiği doğrulandı. 24 oda testi ve yerel Chrome 390×844 ile 1366×768 geçti. Yalnız korumalı önizleme. Sonraki iş üyeler arası özel mesaj için mevcut arkadaşlık ve görünürlük kurallarını incelemek, yapay oturumlarla gönderici ve alıcı ayrımını sınamak.

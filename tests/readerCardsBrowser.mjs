@@ -27,6 +27,7 @@ import {checkCatalog} from "./tests/readerCatalog.jsx";
 import {checkSeal} from "./tests/readerSeal.jsx";
 import {checkVisitor} from "./tests/readerVisitor.jsx";
 import {checkRoom} from "./tests/readerRoom.jsx";
+import {checkMessages} from "./tests/readerMessages.jsx";
 import {checkActions} from "./tests/readerActions.jsx";
 import Reader from "./app/components/ReaderBook.js";
 import DiscussionReply from "./app/components/DiscussionReply.js";
@@ -159,6 +160,7 @@ async function run(){
  await checkActions({root,button,until,check,q});
  await editions();
  await checkRoom({root,button,until,check,q});
+ await checkMessages({root,button,until,check,q});
  await checkSources({root,until,check,q});
  await checkVisitor({root,button,until,check,q});
  await checkSeal({root,button,until,check,q});
