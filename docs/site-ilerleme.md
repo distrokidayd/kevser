@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 13.44 UTC · Kitap grubunda yeni iletiler
+
+Üye menüsü açıkken sohbet en üstte olsa bile yeni iletiler okurun isteğiyle gösteriliyor. Geçmişte beklerken görünen ileti konumu kaydediliyor. Chrome 390×844 ve 1366×768 üzerinde 20 örnek iletiyle yenileme sırasında iki pikselden az kayma, açık menü ve Yeni mesajlar düğmesine basınca taslağın korunması doğrulandı. Yalnız korumalı önizleme. Sonraki iş geçici ağ hatasında sohbet ve özel yazışma taslaklarının kurtarılmasını sınamak.
+
 ## 2 Ocak 2027 13.29 UTC · Sohbette aynı kişinin kartları
 
 Aynı oturumda bir kişinin birden çok açık kartı tek sorgu kullanıyor. Takip etme, takipten çıkma, arkadaşlık isteği ve geri alma tüm açık kartlara yansıyor. Son kart kapanınca geçici durum temizleniyor. Chrome 390×844 ve 1366×768 üzerinde iki örnek ileti ve üye değişimiyle doğrulandı. Kişi, mesaj ve sohbet gizliliği için 17 test geçti. Yalnız korumalı önizleme. Sırada açık kitap grubunda yeni iletiler gelirken yazılan taslağın, kişi menüsünün ve okuma konumunun korunmasını sınamak var.

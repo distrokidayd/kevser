@@ -150,12 +150,15 @@ function RoomSession({hidden=false,sample=false,bookSlug:book,title,author,userI
        let data=await page(held);
        if(stale())return;
        if(!held&&!cursors.length){
+         // Even at the top a reader may be using a member menu or its private dialog.
+         const reading=panel.current?.querySelector("article[data-post] details[open]");
          const windowPage=kind==="event"&&returning.current?returningWindow(returning.current,data):
-           readingWindow(first,data,bookmark.current?.top??panel.current?.scrollTop);
+           readingWindow(first,data,bookmark.current?.top??(reading?1:panel.current?.scrollTop));
          if(windowPage){
            data=await page(windowPage.before,windowPage.anchor);
            if(stale())return;
            held=windowPage.before||data.held||null;
+           bookmark.current??=roomBookmark(panel.current,query);
          }
        }
        first=data.items[0]?.id;
