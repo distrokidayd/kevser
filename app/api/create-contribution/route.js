@@ -4,6 +4,8 @@ import {contributionAllowance} from "../../lib/publishMedia.mjs";
 import {writtenSubmission,submissionMatches} from "../../lib/writtenDrafts.mjs";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../lib/classicServer";
+import {publisherBookRef} from "../../lib/publication.mjs";
+import {houses} from "../../lib/houseServer";
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
 
 export async function GET(req){
@@ -41,6 +43,16 @@ export async function POST(req){
      args.p_language=body.language;
    }
    args.p_content=body.content;
+ }
+ if(body.book_slug.startsWith("pub-")){
+   const ref=publisherBookRef(body.book_slug);
+   if(!ref||body.draft&&(args.p_origin!==args.p_slug||args.p_linked.length))
+     return Response.json({ok:false,error:"Yayınevi baskısını kontrol edin."},{status:400});
+   try{
+     const [house]=await houses(ref.house);
+     if(!house?.books.some(book=>book.id===ref.book))
+       return Response.json({ok:false,error:"Bu kitap artık yayınevi sayfasında görünmüyor."},{status:404});
+   }catch{return Response.json({ok:false,error:"Yayınevi doğrulanamadı."},{status:503})}
  }
  const {data,error}=await classicDb().rpc(rpc,args);
  if(!error)return Response.json({ok:true,id:data});

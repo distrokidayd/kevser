@@ -14,6 +14,27 @@ assert.equal(sectionForEdition({origin:"246-fa",linked:[]},"246-en"),false);
 assert.equal(sectionForEdition({origin:"246-fa",linked:["246-en"]},"246-en"),true);
 await db.exec("create role anon;create role authenticated;create role service_role bypassrls;create schema storage;create table storage.buckets(id text primary key,name text,public boolean)");
 await db.exec(freshPreview());
+const house="00000000-0000-4000-a000-000000000099",book="b".repeat(32);
+const slug="pub-"+house+"-"+book;
+await db.exec("begin; set local role service_role; insert into profiles(id) values('publisher-reader')");
+await db.query("insert into publisher_pages(id,owner_id,draft,live) values($1,'owner','{}',$2)",[house,JSON.stringify({books:[{id:book,title:"Deneme",author:"Yazar",visible:true}]})]);
+const submitHouse=(origin=slug,links=[])=>db.query("select submit_written_section('publisher-reader',$1,$2,'Deneme yazısı','Türkçe','Başlık','','Şerh','{}',$3) id",[slug,origin,links]);
+await db.exec("savepoint unsealed");
+await assert.rejects(submitHouse(),{code:"P1001"});
+await db.exec("rollback to unsealed");
+await db.query("insert into seal_codes(code,book_id) select 'publisher-seal',id from books where slug=$1",[slug]);
+await db.query("select claim_target_seal('publisher-reader','publisher-seal',$1)",[slug]);
+for(const [origin,links] of [["246-fa",[]],[slug,["246-en"]]]){
+ await db.exec("savepoint mismatch");
+ await assert.rejects(submitHouse(origin,links),{code:"22023"});
+ await db.exec("rollback to mismatch");
+}
+const published=(await submitHouse()).rows[0].id;
+assert.equal((await submitHouse()).rows[0].id,published);
+assert.deepEqual((await db.query("select origin,title,category from written_sections where contribution_id=$1",[published])).rows,[{origin:slug,title:"Başlık",category:"Şerh"}]);
+await db.query("update publisher_pages set live=null where id=$1",[house]);
+await assert.rejects(submitHouse(),{code:"22023"});
+await db.exec("rollback");
 
 await db.exec(`insert into profiles(id) values('reader'),('other');
 insert into seal_codes(code,book_id,product_number,language_code) select 'seal',book_id,id,language from classic_editions where id='246-fa';

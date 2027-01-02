@@ -20,12 +20,15 @@ grant execute on function public.submit_book_comment(text,text,text,text) to ser
 -- Run only in a dedicated preview DB before enabling KEVSER_WRITTEN_V2.
 create table public.written_sections (
  contribution_id uuid primary key references public.contributions(id) on delete cascade,
- origin text not null references public.classic_editions(id),
+ origin text not null,
  linked text[] not null default '{}',
  title text not null check(char_length(title) between 1 and 60),
  summary text not null check(char_length(summary)<=140),
  category text not null check(char_length(category) between 1 and 40),
- section jsonb not null
+ section jsonb not null,
+ classic_origin text generated always as (case when origin not like 'pub-%' then origin end) stored references public.classic_editions(id),
+ publisher_origin text generated always as (case when origin like 'pub-%' then origin end) stored references public.books(slug),
+ check (publisher_origin is null or cardinality(linked)=0)
 );
 alter table public.written_sections enable row level security;
 revoke all on public.written_sections from public,anon,authenticated;
@@ -34,6 +37,15 @@ create function public.submit_written_section(p_member text,p_slug text,p_origin
 returns uuid language plpgsql security invoker set search_path='' as $$
 declare prior_id uuid; result_id uuid; source_work text; source_book uuid;
 begin
+ if p_slug like 'pub-%' then
+   select b.id into source_book from public.publisher_pages h
+   cross join lateral jsonb_array_elements(h.live->'books') item
+   join public.books b on b.slug=p_slug
+   where p_slug='pub-'||h.id||'-'||(item->>'id') and item->>'visible'='true'
+   for share of h;
+   if not found or p_origin is distinct from p_slug or cardinality(p_linked) is distinct from 0
+   then raise exception using errcode='22023',message='edition mismatch';end if;
+ else
  select e.work_id,e.book_id into source_work,source_book
  from public.classic_editions e join public.books b on b.id=e.book_id
  where e.id=p_origin and b.slug=p_slug for share of e;
@@ -41,6 +53,7 @@ begin
     cardinality(p_linked)<>(select count(*) from public.classic_editions e
        where e.work_id=source_work and e.book_id=source_book and e.id=any(p_linked))
  then raise exception using errcode='22023',message='edition mismatch';end if;
+ end if;
  perform pg_advisory_xact_lock(hashtextextended(p_member,101));
  select id into prior_id from public.contributions where book_id=source_book and user_id=p_member and content=trim(p_content) and type='commentary' limit 1;
  result_id:=public.submit_book_comment(p_member,p_slug,p_content,p_language);
@@ -54,7 +67,8 @@ begin
  end if;
  if prior_id is not null
  then raise exception using errcode='P1003',message='duplicate'; end if;
- insert into public.written_sections values(result_id,p_origin,p_linked,p_title,p_summary,p_category,p_section);
+ insert into public.written_sections(contribution_id,origin,linked,title,summary,category,section)
+ values(result_id,p_origin,p_linked,p_title,p_summary,p_category,p_section);
  return result_id;
 end $$;
 revoke all on function public.submit_written_section(text,text,text,text,text,text,text,text,jsonb,text[]) from public,anon,authenticated;

@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 15.44 UTC · Yayınevi kitaplarına yazılı katkı
+
+Yazılı katkı şeması yalnız klasik baskı kimliklerini kabul ediyordu. Önizleme kurulumunda yayınevi kitapları kendi kitap kimliklerine bağlandı. API yayınevi ve kitap görünürlüğünü denetliyor. Bellek içi PostgreSQL testlerinde mühürsüz, farklı baskıya bağlı ve yayından kaldırılmış kitap başvuruları reddedildi. Geçerli mühürle başlık ve tür korundu, tekrar gönderim tek kayıt döndürdü. Yeni kurulum, eski temel sürümden yükseltme ve Chrome 390×844 ile 1366×768 genel okur testleri geçti. Yalnız korumalı önizleme kodu. Mevcut uzak şema değişmedi. Sırada önceden kurulmuş written_sections tablosunun mevcut kayıtları korunarak güncellenmesi için ayrı, çevrimdışı sınanmış bir önizleme betiği hazırlamak var.
+
 ## 2 Ocak 2027 15.29 UTC · Yayınevi kitabında girişten dönüş
 
 Giriş dönüşü yalnız klasik kitap adreslerini tanıdığı için yayınevi kitaplarında seçili katkı kayboluyordu. Yayınevi ve kitap kimlikleri baskıyla eşleştiğinde Oyla ve Yanıtla işlemleri aynı yoruma veya yanıt dizisine dönüyor. Chrome 390×844 ve 1366×768 üzerinde yapay girişle iki kitap rotası ve iki işlem denendi. 33 test geçti. Yalnız korumalı önizleme. Sırada yayınevi kitaplarında katkı yazma, baskı kimliği ve kitaplık izinlerinin uyumunu sınamak var.
