@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 15.59 UTC · Mevcut yazılı katkıları koruma
+
+`node scripts/previewPublisherSections.mjs` yalnız eski klasik baskı kısıtı bulunan ve publisher_pages kurulmuş önizlemeler için incelenebilir SQL üretir. Veritabanına bağlanmaz. İşlem tabloyu kilitlediğinden uygun bakım aralığı gerekir. Bellek içi PostgreSQL testinde kasıtlı hata sonrası geri alma, mevcut katkının bölüm ve çeviri bağlantılarının korunması, yeni yayınevi katkısı ve ikinci çalıştırmanın reddi doğrulandı. Chrome 390×844 ve 1366×768 okur testleri geçti. Uzak şema değişmedi. Sırada yayınevi kitaplarında mühür ekleme sonrası profil kitaplığından doğru kitaba dönüşü sınamak var.
+
 ## 2 Ocak 2027 15.44 UTC · Yayınevi kitaplarına yazılı katkı
 
 Yazılı katkı şeması yalnız klasik baskı kimliklerini kabul ediyordu. Önizleme kurulumunda yayınevi kitapları kendi kitap kimliklerine bağlandı. API yayınevi ve kitap görünürlüğünü denetliyor. Bellek içi PostgreSQL testlerinde mühürsüz, farklı baskıya bağlı ve yayından kaldırılmış kitap başvuruları reddedildi. Geçerli mühürle başlık ve tür korundu, tekrar gönderim tek kayıt döndürdü. Yeni kurulum, eski temel sürümden yükseltme ve Chrome 390×844 ile 1366×768 genel okur testleri geçti. Yalnız korumalı önizleme kodu. Mevcut uzak şema değişmedi. Sırada önceden kurulmuş written_sections tablosunun mevcut kayıtları korunarak güncellenmesi için ayrı, çevrimdışı sınanmış bir önizleme betiği hazırlamak var.

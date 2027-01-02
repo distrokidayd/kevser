@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {freshPreview} from "../scripts/previewFresh.mjs";
+import {previewPublisherSections} from "../scripts/previewPublisherSections.mjs";
 import {writtenSubmission,sectionLabel,sectionForEdition} from "../app/lib/writtenDrafts.mjs";
 const {PGlite}=await import(process.argv[2]?pathToFileURL(process.argv[2]).href:"@electric-sql/pglite");
 const db=new PGlite();
@@ -14,6 +15,7 @@ assert.equal(sectionForEdition({origin:"246-fa",linked:[]},"246-en"),false);
 assert.equal(sectionForEdition({origin:"246-fa",linked:["246-en"]},"246-en"),true);
 await db.exec("create role anon;create role authenticated;create role service_role bypassrls;create schema storage;create table storage.buckets(id text primary key,name text,public boolean)");
 await db.exec(freshPreview());
+async function testPublisher(){
 const house="00000000-0000-4000-a000-000000000099",book="b".repeat(32);
 const slug="pub-"+house+"-"+book;
 await db.exec("begin; set local role service_role; insert into profiles(id) values('publisher-reader')");
@@ -35,6 +37,8 @@ assert.deepEqual((await db.query("select origin,title,category from written_sect
 await db.query("update publisher_pages set live=null where id=$1",[house]);
 await assert.rejects(submitHouse(),{code:"22023"});
 await db.exec("rollback");
+}
+await testPublisher();
 
 await db.exec(`insert into profiles(id) values('reader'),('other');
 insert into seal_codes(code,book_id,product_number,language_code) select 'seal',book_id,id,language from classic_editions where id='246-fa';
@@ -46,6 +50,25 @@ await assert.rejects(send('reader',['246-fa']),/edition mismatch/);
 await db.exec(`insert into classic_editions(id,work_id,language,is_original,source_kind,source_ref,book_id)
  select '246-en-b',work_id,language,false,'private','second.epub',book_id from classic_editions where id='246-en'`);
 const id=await send('reader',['246-en-b']);
+// Reproduce the classic-only schema around a real fixture, then upgrade it.
+await db.exec(`alter table written_sections drop column classic_origin, drop column publisher_origin;
+ alter table written_sections add foreign key(origin) references classic_editions(id);
+ create or replace function public.submit_written_section(p_member text,p_slug text,p_origin text,p_content text,p_language text,p_title text,p_summary text,p_category text,p_section jsonb,p_linked text[])
+ returns uuid language plpgsql as $$begin raise exception 'legacy fixture';end$$;`);
+const snapshot=async()=> (await db.query("select contribution_id,origin,linked,title,summary,category,section from written_sections order by contribution_id")).rows;
+const original=await snapshot();
+const upgrade=previewPublisherSections();
+await assert.rejects(db.exec(upgrade.replace("commit;","select 1/0; commit;")),/division by zero/);
+await db.exec("rollback");
+await assert.rejects(send('reader',['246-en-b']),/legacy fixture/);
+assert.deepEqual(await snapshot(),original);
+await db.exec(upgrade);
+assert.deepEqual(await snapshot(),original);
+assert.equal((await db.query("select classic_origin from written_sections where contribution_id=$1",[id])).rows[0].classic_origin,"246-fa");
+await assert.rejects(db.exec(upgrade),/Unexpected written_sections baseline/);
+await db.exec("rollback");
+assert.deepEqual(await snapshot(),original);
+await testPublisher();
 assert.equal(await send('reader',['246-en-b']),id);
 await assert.rejects(send('reader',[],draft.body,'Başka'),/duplicate/);
 const {rows}=await db.query("select length(content) n,section,title,linked from contributions c join written_sections w on w.contribution_id=c.id where c.id=$1",[id]);
