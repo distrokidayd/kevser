@@ -1,5 +1,6 @@
 import Example from "../app/[lang]/mesaj-denemesi/Example.js";
 import {Controls} from "../app/components/ReaderPeople.js";
+import SocialInbox from "../app/components/SocialInbox.js";
 
 export async function checkMessages({root,button,until,check,q}){
  const main=q("main");
@@ -27,6 +28,10 @@ export async function checkMessages({root,button,until,check,q}){
     return Response.json({items:posted.slice(Math.max(0,end-50),end),more:end>50});
    }
    const {target,operation}=JSON.parse(opts.body);
+   if(operation==="list"){
+    const friends=JSON.parse(opts.body).tab==="friends";
+    return Response.json({viewer:"a",messages:friends,rows:[{kind:"member",target:"b",name:"Deniz"}]});
+   }
    if(operation==="follow")await new Promise(resolve=>{finish=resolve});
    return Response.json({following:operation==="follow",relation:target==="b"?"friend":"none",messages:true});
   };
@@ -138,6 +143,16 @@ export async function checkMessages({root,button,until,check,q}){
   finish();
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   check(button(main,"Arkadaş ekle")&&!main.innerText.includes("Takip ediliyor"),"late follow response leaked");
+  access=true;
+  root.render(<SocialInbox member="a" sessionId="session"/>);
+  await until(()=>button(main,"Kabul et"),"pending profile request");
+  check(!button(main,"Özel mesaj"),"no private contact from pending list");
+  button(main,"Arkadaşlarım").click();
+  await until(()=>button(main,"Özel mesaj"),"profile friends");
+  button(main,"Özel mesaj").click();
+  await until(()=>q("dialog[open]")?.innerText.includes("Son ileti"),"profile conversation");
+  check(q("dialog[open]").innerText.includes("Deniz")&&requests.length===3,"same private history without send");
+  button(main,"Kapat").click();
  }finally{window.fetch=previous}
  root.render(<Example/>);
  await until(()=>q('[role="log"]'),"message example");

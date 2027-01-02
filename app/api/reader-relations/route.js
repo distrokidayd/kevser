@@ -17,6 +17,7 @@ export async function POST(request){
     try{
       const db=classicDb();
       const page=await socialPage(db,userId,input.tab,input.page);
+      if(input.tab==="friends")page.messages=messagesEnabled(process.env);
       if(input.tab==="following"){
         try{page.rows=await authorUpdates(db,page.rows,works,workPaths)}
         catch{page.updatesUnavailable=true}

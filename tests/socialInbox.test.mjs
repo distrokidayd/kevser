@@ -13,11 +13,12 @@ test("Trial follow list is per member and never creates incoming requests",()=>{
 test("Only own pending requests are shown and private fields stay server-side",async()=>{
  const tables={reader_connections:[
  {sender:"a",recipient:"b",accepted:false},{sender:"c",recipient:"a",accepted:false},
- {sender:"z",recipient:"a",accepted:true},{sender:"z",recipient:"c",accepted:false}],
+ {sender:"a",recipient:"d",accepted:true},{sender:"z",recipient:"a",accepted:true},{sender:"z",recipient:"c",accepted:false}],
  reader_follows:[{member_id:"z",target_kind:"author",target_id:"X"},{member_id:"a",target_kind:"author",target_id:"Hayyam"}],
  profiles:[{id:"c",username:"private",email:"private@example.org"},{id:"b",username:"B",email:"other@example.org"}]};
  const db={from(table){let data=tables[table];return {
    select(){return this},order(){return this},eq(k,v){data=data.filter(x=>x[k]===v);return this},
+   or(filter){assert.equal(filter,"sender.eq.a,recipient.eq.a");return this},
    in(k,v){return {data:data.filter(x=>v.includes(x[k]))}},range(a,b){return {data:data.slice(a,b+1)}}
  }}};
  assert.deepEqual((await socialPage(db,"a","received",0)).rows,[{kind:"member",target:"c",name:"Kevser okuru"}]);
@@ -25,6 +26,8 @@ test("Only own pending requests are shown and private fields stay server-side",a
  assert.deepEqual((await socialPage(db,"a","following",0)).rows,[{kind:"author",target:"Hayyam",name:"Hayyam"}]);
  await assert.rejects(socialPage(db,"","sent",0));
  await assert.rejects(socialPage(db,"a","other",0));
+ assert.deepEqual((await socialPage(db,"a","friends",0)).rows.map(r=>r.target),["d","z"]);
+ await assert.rejects(socialPage(db,"a,recipient.eq.b","friends",0));
 });
 
 import {socialProfileLinks} from "../app/lib/readerSuhuf.mjs";

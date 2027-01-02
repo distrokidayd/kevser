@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 19.00 UTC · Profilden arkadaşlara ve yazışmalara erişim
+
+Profilde Mesajlar bölümüne Arkadaşlarım sekmesi eklendi. İki yönde de kabul edilmiş arkadaşlıkları gösteriyor. Özel mesaj özelliği açık olan önizlemede aynı yazışma geçmişi buradan da açılıyor. Bekleyen isteklerde mesaj düğmesi yok. Yerel Chrome 390×844 ve 1366×768 üzerinde yapay profil listesi ve geçmişe dönüş ile 4 birim testi geçti. Üretim ayarları değişmedi. Sırada arkadaş listesinde sayfa geçişi ve üyelik değişiminde eski listenin görünmemesini sınamak var.
+
 ## 2 Ocak 2027 18.45 UTC · Yazışma geçmişinde bağlantı kesintisi
 
 Elle yenileme veya eski mesajları açma sırasında geçici ağ hatası olursa mevcut iletiler, okuma konumu ve taslak korunuyor. Erişim reddinde geçmiş yine kapanıyor. Chrome 390×844 ve 1366×768 üzerinde yapay bağlantı kesintisi ve tekrar denemeyle 50 iletiden 78 iletiye geçiş sınandı. API ve bellek içi PostgreSQL testleri geçti. Yalnız korumalı önizleme. Sırada okurun profilinden arkadaşlarına ve mevcut özel yazışmalarına ulaşma yolunu denetlemek var.

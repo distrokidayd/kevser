@@ -1,10 +1,11 @@
 "use client";
 import {useParams} from "next/navigation";
+import ReaderMessages from "./ReaderMessages";
 import {workUrl} from "../lib/classicLabels";
 import {useEffect,useState} from "react";
 import {socialTabs,trialRows,trialKey,pageSize} from "../lib/socialInbox.mjs";
 
-export default function SocialInbox({member,trial}){
+export default function SocialInbox({member,trial,sessionId}){
  const {lang}=useParams();
  const [tab,choose]=useState(trial?"following":"received"),[page,go]=useState(0);
  const [list,setList]=useState(null),[version,reload]=useState(0);
@@ -65,7 +66,7 @@ export default function SocialInbox({member,trial}){
  return <section style={{background:"#fff9ed",color:"#102838",borderRadius:15,padding:18,marginBottom:18}}>
    <h2>Arkadaşlık ve takip</h2>
    {trial&&<p>Deneme · Yalnız bu sekmedeki seçimleriniz görünür. Kimseye istek gönderilmez.</p>}
-   {Object.entries(socialTabs).filter(([key])=>!trial||key!=="received").map(([key,label])=>
+   {Object.entries(socialTabs).filter(([key])=>!trial||!["received","friends"].includes(key)).map(([key,label])=>
      <span key={key}>{button(label,()=>{setList(null);choose(key);go(0);tell("");reload(n=>n+1)},key===tab)}</span>)}
    <div role="status">{message}</div>
    {!list?<p>Yükleniyor…</p>:list.error?<p>Liste alınamadı. {button("Yeniden dene",()=>reload(n=>n+1))}</p>:<>
@@ -76,7 +77,9 @@ export default function SocialInbox({member,trial}){
        <span style={{flex:"1 1 160px",overflowWrap:"anywhere"}}><b>{row.name}</b> · {row.kind==="author"?"Eser yazarı":"Üye"}</span>
        {!trial&&row.kind==="member"&&row.handle&&<a href={"/@"+encodeURIComponent(row.handle)}
          style={{color:"#125653",textDecoration:"underline"}}>@{row.handle} · Sayfasına git →</a>}
-       {tab==="received"?<>{button("Kabul et",()=>change(row,"accept"))}{button("Reddet",()=>change(row,"decline"))}</>:
+       {tab==="friends"?(!trial&&sessionId&&list.messages===true&&row.kind==="member"&&
+         <ReaderMessages userId={member} sessionId={sessionId} name={row.name} peer={row.target}/>):
+         tab==="received"?<>{button("Kabul et",()=>change(row,"accept"))}{button("Reddet",()=>change(row,"decline"))}</>:
          tab==="sent"?button("İsteği geri al",()=>change(row,"cancel")):button("Takipten çık",()=>change(row,"unfollow"))}
        {!!row.updates?.length&&<div style={{flexBasis:"100%"}}>
          <strong>Takipten sonra kataloğa eklendi</strong>

@@ -1,5 +1,5 @@
 import {publicName} from "./publication.mjs";
-export const socialTabs={received:"Gelen istekler",sent:"Gönderilen istekler",following:"Takip ettiklerim"};
+export const socialTabs={received:"Gelen istekler",friends:"Arkadaşlarım",sent:"Gönderilen istekler",following:"Takip ettiklerim"};
 export const pageSize=12;
 export function trialKey(member,kind,target){
  return JSON.stringify(["kevser-social-preview",member,kind,target]);
@@ -24,13 +24,26 @@ export async function socialPage(db,member,tab,page){
  if(!member||!Object.hasOwn(socialTabs,tab)||!Number.isSafeInteger(page)||page<0||page>100000)throw Error("scope");
  const following=tab==="following",incoming=tab==="received";
  const peer=incoming?"sender":"recipient";
- const query=following?
+ const friends=tab==="friends";
+ // The PostgREST disjunction accepts filter syntax, so only interpolate a Clerk identifier.
+ if(friends&&!/^[A-Za-z0-9_-]+$/.test(member))throw Error("member");
+ const query=friends?
+   db.from("reader_connections").select("sender,recipient").eq("accepted",true)
+    .or("sender.eq."+member+",recipient.eq."+member):
+   following?
    db.from("reader_follows").select("target_kind,target_id,created_at").eq("member_id",member):
    db.from("reader_connections").select(peer).eq(incoming?"recipient":"sender",member).eq("accepted",false);
- const {data,error}=await query.order("created_at",{ascending:false}).order(following?"target_id":peer)
-   .range(page*pageSize,(page+1)*pageSize);
+ const sorted=query.order("created_at",{ascending:false});
+ if(friends)sorted.order("sender").order("recipient");
+ else sorted.order(following?"target_id":peer);
+ const {data,error}=await sorted.range(page*pageSize,(page+1)*pageSize);
  if(error)throw Error("read");
- const rows=data.slice(0,pageSize).map(r=>following?{kind:r.target_kind,target:r.target_id,...(r.target_kind==="author"&&r.created_at?{since:r.created_at}:{})}:{kind:"member",target:r[peer]});
+ const rows=data.slice(0,pageSize).map(r=>{
+   if(following)return {kind:r.target_kind,target:r.target_id,...(r.target_kind==="author"&&r.created_at?{since:r.created_at}:{})};
+   if(!friends)return {kind:"member",target:r[peer]};
+   if(r.sender!==member&&r.recipient!==member)throw Error("scope");
+   return {kind:"member",target:r.sender===member?r.recipient:r.sender};
+ });
  const ids=rows.filter(r=>r.kind==="member").map(r=>r.target);
  const names=new Map();
  if(ids.length){

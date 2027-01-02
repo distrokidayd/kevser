@@ -213,7 +213,7 @@ function MemberProfile({sessionId,activeTab,section,targetId,publisherTarget,sho
         </aside>
 
         <section style={styles.content}>
-          {activeTab==="messages"&&user?.id&&(trialSeals||social)&&<SocialInbox key={user.id} member={user.id} trial={trialSeals}/>}
+          {activeTab==="messages"&&user?.id&&(trialSeals||social)&&<SocialInbox key={user.id} member={user.id} sessionId={sessionId} trial={trialSeals}/>}
           {activeTab === "messages" && <MemberInbox onPublisher={()=>setActiveTab("publisher")}/>}
 
           {activeTab === "books" && (
