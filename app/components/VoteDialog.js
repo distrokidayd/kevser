@@ -5,6 +5,20 @@ import {dailyVoteUsage,submitVoteOnce,votePreview,voteLimit,readPoints,voteConte
 import {voteReturnPath} from "../lib/voteReturn.mjs";
 import {useAuth,useClerk} from "@clerk/nextjs";
 
+function signInFromReader(trigger,openSignIn,id,edition,expanded){
+  const path=voteReturnPath(window.location.pathname,id,edition);
+  const back=expanded?path?.replace("#oy-","#okur-katkisi-"):path;
+  // Close the native modal before Clerk mounts its body-level portal.
+  trigger?.closest?.("dialog[open]")?.close();
+  openSignIn(back?{forceRedirectUrl:back,signUpForceRedirectUrl:back}:{});
+}
+
+export function GuestReplyButton({id,edition}){
+  const {openSignIn}=useClerk();
+  return <button type="button" style={{background:"#254e98"}}
+    onClick={e=>signInFromReader(e.currentTarget,openSignIn,id,edition,true)}>Yanıtla</button>;
+}
+
 export default function VoteDialog({id,edition,onSaved,reply=false,title,total,compact=false}){
   const {isLoaded,isSignedIn,userId,sessionId}=useAuth();
   const {openSignIn}=useClerk();
@@ -37,10 +51,7 @@ export function VoteButtons({id,edition,onSaved,isLoaded,isSignedIn,openSignIn,s
   }
   async function open(sign,trigger){
     if(!simulate&&!isSignedIn){
-      const back=voteReturnPath(window.location.pathname,id,edition);
-      // A native modal makes Clerk's body-level sign-in portal inert.
-      trigger?.closest?.("dialog[open]")?.close();
-      openSignIn(back?{forceRedirectUrl:back,signUpForceRedirectUrl:back}:{});
+      signInFromReader(trigger,openSignIn,id,edition,compact&&!reply);
       return;
     }
     setDirection(sign);

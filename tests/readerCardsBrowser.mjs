@@ -17,7 +17,7 @@ const replySlot=page.match(/replyForm=\{(\(row,root\)=>[\s\S]*?:null)\}/)?.[1];
 assert.ok(replySlot?.includes("<DiscussionReply"));
 const bundle=await build({plugins:[{name:"sessions",setup(build){
  build.onResolve({filter:/^(?:next\/(?:navigation|link)|@clerk\/nextjs|.*\/LanguageContext)$/},()=>({path:"fake",namespace:"fixture"}));
- build.onLoad({filter:/.*/,namespace:"fixture"},()=>({contents:'export default "a";export const useRouter=()=>({}),useParams=()=>({lang:"tr"}),SignInButton=({children})=>children,useAuth=()=>window.auth,useClerk=()=>({}),useLanguage=()=>({readingLanguage:"Türkçe",loadingLanguage:false})'}));
+ build.onLoad({filter:/.*/,namespace:"fixture"},()=>({contents:'export default "a";export const useRouter=()=>({}),useParams=()=>({lang:"tr"}),SignInButton=({children})=>children,useAuth=()=>window.auth,useClerk=()=>({openSignIn:window.mockLogin}),useLanguage=()=>({readingLanguage:"Türkçe",loadingLanguage:false})'}));
 }}],outdir:"memory",external:["/kevser/*","jszip"],bundle:true,write:false,nodePaths:[deps],jsx:"automatic",loader:{".js":"jsx",".module.css":"local-css"},
  define:{"process.env.NODE_ENV":'"production"'},stdin:{resolveDir:process.cwd(),loader:"jsx",contents:`
 import {createRoot} from "react-dom/client";

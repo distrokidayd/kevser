@@ -1,4 +1,5 @@
-import VoteDialog,{VoteButtons} from "../app/components/VoteDialog.js";
+import VoteDialog,{VoteButtons,GuestReplyButton} from "../app/components/VoteDialog.js";
+import ReaderBook from "../app/components/ReaderBook.js";
 import RemoveReaderItem from "../app/components/RemoveReaderItem.js";
 
 // No HTTP writes. Verify what the controls would send and how they recover.
@@ -18,6 +19,32 @@ export async function checkActions({root,until,check,q}){
  q("#guestVote").showModal();
  q("#guestVote button").click();
  await until(()=>guestLogin,"close reader before guest login");
+ const original=location.href;
+ const id="00000000-0000-4000-a000-000000000021";
+ const post={id,status:"active",type:"commentary",score:10,title:"Giriş dönüşü",content:"Seçilen yorum"};
+ for(const action of ["Yanıtla","Oyla"]){
+  history.replaceState(null,"","/tr/books/omerhayyam/rubailer/tr");
+  let redirect;
+  window.mockLogin=options=>{if(!modal())redirect=options};
+  window.auth={isLoaded:true,isSignedIn:false};
+  const props={rows:[post],threads:[],published:[],title:"Rubailer",author:"Ömer Hayyam",editionKey:"246-tr-b",loading:"ready"};
+  root.render(<ReaderBook key={action} {...props}
+   mainVote={()=> <VoteDialog compact id={id} edition={props.editionKey}/>}
+   replyForm={()=> <GuestReplyButton id={id} edition={props.editionKey}/>}/>);
+  await until(()=>!modal()&&q("main").innerText.includes("Giriş dönüşü"),"guest card");
+  click("Sayfayı büyüt");
+  await until(()=>modal()?.innerText.includes(action),"guest "+action);
+  [...modal().querySelectorAll("button")].find(b=>b.textContent.trim()===action).click();
+  await until(()=>redirect,"login return "+action);
+  check(redirect.forceRedirectUrl===location.pathname+"?baski=246-tr-b&sekme=katkilar#okur-katkisi-"+id&&redirect.signUpForceRedirectUrl===redirect.forceRedirectUrl,"pin contribution");
+  history.replaceState(null,"",redirect.forceRedirectUrl);
+  window.auth={userId:"reader",sessionId:"test",isSignedIn:true,isLoaded:true};
+  root.render(<ReaderBook key={"signed"+action} {...props}/>);
+  await until(()=>modal()?.innerText.includes("Seçilen yorum"),"reopen selected contribution");
+  click("Sayfayı küçült");
+ }
+ history.replaceState(null,"",original);
+ delete window.mockLogin;
  for(const reply of [false,true]){
   let saved=0,reads=0,writes=0,attempts=0,removed=0;
   const requests=[];

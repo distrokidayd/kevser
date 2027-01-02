@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 14.14 UTC · Üye girişinden aynı katkıya dönüş
+
+Büyütülmüş ana yorumda Oyla veya Yanıtla seçildiğinde giriş ve kayıt dönüş adresi aynı baskıyı ve katkıyı açıyor. Oy ya da yanıt otomatik gönderilmiyor. Chrome 390×844 ve 1366×768 üzerinde yapay girişle iki eylem için pencerenin kapanması, ikinci Türkçe çevirinin korunması ve aynı katkının tekrar açılması doğrulandı. Bağlantı, oy ve yanıt testlerinin 32'si geçti. Yalnız korumalı önizleme. Sırada büyütülmüş bir yanıttan girişe gidildiğinde ana katkının yanında ilgili yanıtı da yeniden açmak var.
+
 ## 2 Ocak 2027 13.59 UTC · Bağlantı kesildiğinde yazışmalar
 
 Kitap grubu ve özel yazışma arka planda yenilenirken geçici bağlantı veya sunucu hatası son iletileri ve yazma alanını kapatmıyor. Uyarı bağlantı düzelince kalkıyor. Oturum ve izin hatalarında içerik gizleniyor. Chrome 390×844 ve 1366×768 üzerinde yapay 503 ve ağ kesintisiyle taslak, menü, odak ve toparlanma doğrulandı. İlgili 22 test geçti. Yalnız korumalı önizleme. Sonraki iş Okur Alanı kitap kartlarından oy ve yanıta geçişte oturum açıldıktan sonra aynı katkıya dönüşü sınamak.

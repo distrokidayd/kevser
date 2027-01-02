@@ -22,7 +22,7 @@ import BookSections from "./BookSections";
 import {sampleEditorKey} from "../lib/sampleContributions.mjs";
 import SampleContributions from "./SampleContributions";
 import layout from "./discussionLayout.module.css";
-import VoteDialog from "./VoteDialog";
+import VoteDialog,{GuestReplyButton} from "./VoteDialog";
 import {publicationChoices} from "../lib/editionShelf.mjs";
 import SelectionProgress from "./SelectionProgress";
 import BookTranslationDraft from "./BookTranslationDraft";
@@ -478,7 +478,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                 <ReplyAuthor key={r.id} reply={r} onSaved={loadThreads}/>:null}
               retryReplies={threadError?()=>loadThreads().catch(()=>{}):null}
               replyForm={(row,root)=>!sample&&!trialVotes&&isLoaded&&!isSignedIn&&!row.edition&&!root?.withdrawn&&!originDiscussion(row,editionKey,editions,lang,workUrl)?
-                <SignInButton mode="modal"><button type="button" style={{background:"#254e98"}} onClick={e=>e.currentTarget.closest("dialog[open]")?.close()}>Yanıtla</button></SignInButton>:
+                <GuestReplyButton id={row.id} edition={editionKey}/>:
                 !root?.withdrawn&&canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
                 <DiscussionReply mediaEnabled={replyMedia} key={JSON.stringify([row.id,root?.id,userId])} rootId={root?.id}
                   allowed={!root||row.user_id===userId||root.user_id===userId} contributionId={row.id} onSaved={loadThreads}/>:null}
