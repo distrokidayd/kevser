@@ -9,5 +9,15 @@ export default function ReaderSetup({setup}){
    {!on&&<div>{hint}</div>}
   </div>)}
   <small>Veritabanında room_page, room_at_post, post_room_once, reader_relationship ve reader_conversation işlevlerini, etkinlik görselleri için kevser-contributions deposunu kontrol edin.</small>
+  {environment==="Önizleme"&&<details style={{marginTop:12}}>
+   <summary style={{cursor:"pointer"}}>Önizleme veritabanı nasıl kontrol edilir?</summary>
+   <p>Yalnızca test projesinde <code>supabase/staging/checkReaderSetup.sql</code> sorgusunu çalıştırın. Bu sorgu mesajları okumadan beş işlevi ve özel mesaj tablosunu denetler.</p>
+   <ul>
+    <li>ok · İlgili denetim geçti.</li>
+    <li>missing veya missing_columns · İşlev, tablo ya da sütun eksik.</li>
+    <li>service_access_missing · Sunucunun erişim izni eksik.</li>
+    <li>unexpected_access · Erişim ayarlarını inceleyin. Kontrol tamamlanana kadar özelliği kapalı tutun.</li>
+   </ul>
+  </details>}
  </details>;
 }

@@ -176,6 +176,8 @@ async function run(){
  await until(()=>q("main summary")?.textContent.includes("1 kapalı"),"admin setup");
  q("main summary").click();
  check(q("main").innerText.includes("KEVSER_READER_MESSAGES")&&document.documentElement.scrollWidth<=innerWidth+1,"admin dependency hint");
+ q("main details details summary").click();
+ check(q("main").innerText.includes("checkReaderSetup.sql")&&document.documentElement.scrollWidth<=innerWidth+1,"preview diagnostic guide");
  q("main summary").click();
  check(!q("main").innerText.includes("KEVSER_READER_MESSAGES"),"close admin setup");
 }

@@ -672,5 +672,24 @@ assert.equal(await one("select count(*)::int v from classic_library where member
 await db.exec("reset role");
 await assert.rejects(db.exec(`insert into classic_editions(id,work_id,language,is_original,source_kind,source_ref,book_id)
  select '1497-grc-b',work_id,language,true,source_kind,source_ref,book_id from classic_editions where id='1497-grc'`),{code:"23505"});
+const diagnostic=readFileSync(new URL("../supabase/staging/checkReaderSetup.sql",import.meta.url),"utf8");
+async function inspectSetup(){
+ const {rows}=await db.query(diagnostic);
+ assert.equal(rows.length,6);
+ return Object.fromEntries(rows.map(row=>[row.component,row.status]));
+}
+await db.exec("begin read only");
+assert.deepEqual(Object.values(await inspectSetup()),Array(6).fill("ok"));
+await db.exec("rollback");
+await db.exec("begin; alter table reader_messages rename column request_id to missing_id");
+assert.equal((await inspectSetup()).reader_messages,"missing_columns");
+await db.exec("rollback; begin; grant select on reader_messages to authenticated");
+assert.equal((await inspectSetup()).reader_messages,"unexpected_access");
+await db.exec("rollback; begin; drop function reader_conversation(text,text,text,uuid,uuid); drop table reader_messages");
+const missing=await inspectSetup();
+assert.equal(missing.reader_messages,"missing");
+assert.equal(missing.reader_conversation,"missing");
+assert.equal(missing.room_page,"ok");
+await db.exec("rollback");
 await db.close();
 console.log((upgrade?"Incremental upgrade":order.length+" migrations")+"; 20 works, 22 editions, search, library, seal, comment and vote OK");

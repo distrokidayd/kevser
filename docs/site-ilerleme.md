@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 15.14 UTC · Önizlemede sohbet bağımlılıkları
+
+checkReaderSetup.sql yalnız sistem kataloglarını okuyarak beş işlevin ve yazışma tablosunun varlığını ve izinlerini denetliyor. Önizleme yönetiminde sonuçların anlamları açıklandı. Derleme kontrolüne sohbetin tekrar gönderim sütunları ve özellik açıksa özel mesaj tablosu eklendi. Bellek içi yeni kurulum ve yükseltmede salt okunur sorgu, eksik tablo, işlev, sütun ve hatalı izin örnekleri geçti. Chrome 390×844 ve 1366×768 üzerinde açıklamalar açıldı. Yalnız korumalı önizleme. Uzak veritabanında tanı sorgusu çalıştırılmadı. Sırada yayınevi kitaplarından girişe geçerken aynı yorum ve yanıta dönüşü sınamak var.
+
 ## 2 Ocak 2027 14.59 UTC · Sohbet ve yazışmanın birlikte kurulumu
 
 Önizlemenin sıfırdan kurulum ve eski temel sürümden yükseltme betiklerine eksik özel yazışma şeması eklendi. İki kurulum da bellek içi PostgreSQL üzerinde geçti. Aynı kitap grubundaki bekleyen arkadaşlık isteğiyle özel yazışma açılamadı. Kabul sonrası ileti yalnız ilgili yazışmada göründü. Çevrimdışı test dizisine özel mesaj izinleri ve tekrar gönderim denemeleri eklendi. Chrome 390×844 ve 1366×768 geçti. Hiçbir uzak veritabanına SQL uygulanmadı. Kod yalnız korumalı önizlemede. Sonraki iş mevcut önizleme kurulumları için veri değiştirmeyen bağımlılık kontrolü ve eksik yazışma şemasını güvenle ayırt etme.
