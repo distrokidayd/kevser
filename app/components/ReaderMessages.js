@@ -5,13 +5,15 @@ import {watchRoomVisibility} from "../lib/roomPrivacy.mjs";
 import s from "./readerMessages.module.css";
 
 const refreshWarning="Yazışma yenilenemedi. Son yüklenen iletiler gösteriliyor.";
+const sendWarning="Gönderim doğrulanamadı. Tekrar denemeden önce listeyi yenile.";
 
 export default function ReaderMessages({userId,sessionId,name,peer}){
  const dialog=useRef(null),pending=useRef(null),key=useRef(null);
  const [items,show]=useState([]),[more,older]=useState(false),[draft,edit]=useState("");
  const [notice,tell]=useState(""),[busy,lock]=useState(false),[ready,allow]=useState(false);
  const [open,toggle]=useState(false),[updates,announce]=useState(false);
- const latest=useRef(null);
+ // undefined means no authorized page is visible. null is a loaded empty conversation.
+ const latest=useRef(undefined);
  const log=useRef(null),position=useRef(null);
  useLayoutEffect(()=>{
   const box=log.current,saved=position.current;
@@ -34,7 +36,7 @@ export default function ReaderMessages({userId,sessionId,name,peer}){
  },[open,userId,sessionId,peer]);
  function clear(){
   pending.current?.abort();pending.current=null;
-  position.current=null;latest.current=null;announce(false);show([]);older(false);allow(false);lock(false);tell("");
+  position.current=null;latest.current=undefined;announce(false);show([]);older(false);allow(false);lock(false);tell("");
  }
  async function run(send=false,before=null,background=false){
   if(!dialog.current?.open||document.hidden)return;
@@ -67,12 +69,15 @@ export default function ReaderMessages({userId,sessionId,name,peer}){
    if(ctrl.signal.aborted)return;
    if(!Array.isArray(page?.items))throw Error();
    const newest=page.items.at(-1)?.id??null;
-   if(background){
+   if(background&&latest.current!==undefined){
     tell(old=>old===refreshWarning?"":old);
     announce(newest!==latest.current);
     return;
    }
-   if(!before){latest.current=newest;announce(false)}
+   if(!before){
+    latest.current=newest;announce(false);
+    tell(old=>background&&old===sendWarning?old:"");
+   }
    // Capture just before inserting, since the reader can scroll during the request.
    const anchor=before&&log.current?.firstElementChild;
    position.current=anchor?{anchor,top:anchor.getBoundingClientRect().top}:{};
@@ -84,9 +89,9 @@ export default function ReaderMessages({userId,sessionId,name,peer}){
     tell(old=>old||refreshWarning);
     return;
    }
-   show([]);older(false);allow(false);announce(false);
+   latest.current=undefined;show([]);older(false);allow(false);announce(false);
    tell(error.message==="403"?"Yazışmaya erişilemiyor. Arkadaşlık durumunu kontrol et.":
-    sent?"Mesaj gönderildi. Listeyi yenile.":send?"Gönderim doğrulanamadı. Tekrar denemeden önce listeyi yenile.":"Mesajlar yüklenemedi. Tekrar dene.");
+    sent?"Mesaj gönderildi. Listeyi yenile.":send?sendWarning:"Mesajlar yüklenemedi. Tekrar dene.");
   }finally{if(pending.current?.ctrl===ctrl){pending.current=null;lock(false)}}
  }
  return <>

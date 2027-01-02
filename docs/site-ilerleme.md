@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 18.30 UTC · Özel yazışmada arkadaşlık değişimi
+
+Arkadaşlık sona erdiğinde ilk erişim reddinde geçmiş ve yazma alanı kapanıyor. Yetki geri geldiğinde otomatik kontrol artık yazışmayı yeniden yüklüyor. Doğrulanamayan gönderim uyarısı elle yenilemeye kadar korunuyor, otomatik mesaj gönderilmiyor. Yerel Chrome 390×844 ve 1366×768, yapay API oturumu ve bellek içi PostgreSQL ile erişim iptali, geri dönüş ve yinelenen gönderim kontrolü geçti. Yalnız korumalı önizleme. Sırada özel mesajlarda eski iletiler yüklenirken geçici bağlantı hatasında konum ve taslak koruması var.
+
 ## 2 Ocak 2027 18.15 UTC · Erişilemeyen duyurunun yanıtları
 
 Yanıtları getirmeden önce sunucu duyurunun aynı kitapta bulunduğunu kontrol ediyor. Duyuru erişilemezse eski metin ve gönderme formu kapanıyor. Okur taslağını kopyalayabiliyor, erişim düzelince yeniden deneyerek sürdürebiliyor. Yerel Chrome 390×844 ve 1366×768 üzerinde yapay 404 ve yeniden deneme senaryosu ile 24 oda testi geçti. Yalnız korumalı önizleme. Sırada özel mesaj penceresi açıkken arkadaşlık sona erdiğinde geçmiş ve gönderme yetkisinin kontrolü var.

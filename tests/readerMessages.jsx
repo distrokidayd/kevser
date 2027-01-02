@@ -64,8 +64,11 @@ export async function checkMessages({root,button,until,check,q}){
   await until(()=>!button(main,"Mesajı gönder").disabled,"retry ready");
   button(main,"Mesajı gönder").click();
   await until(()=>main.innerText.includes("doğrulanamadı"),"lost response");
+  await poll();
+  await until(()=>q("textarea")?.value==="Tekrar dene","recover after lost response");
+  check(main.innerText.includes("doğrulanamadı")&&requests.length===2,"keep warning until manual check");
   button(main,"Yenile").click();
-  await until(()=>q("textarea")?.value==="Tekrar dene","kept draft");
+  await until(()=>q("textarea")?.value==="Tekrar dene"&&!button(main,"Mesajı gönder").disabled&&!main.innerText.includes("doğrulanamadı"),"kept draft");
   button(main,"Mesajı gönder").click();
   await until(()=>requests.length===3&&!q("textarea").value,"retry complete");
   check(requests[1]===requests[2]&&posted.length===2,"retry does not duplicate");
@@ -92,6 +95,14 @@ export async function checkMessages({root,button,until,check,q}){
   check(Math.abs(anchor.getBoundingClientRect().top-top)<2,"poll moved reader");
   button(main,"Yeni mesajlar").click();
   await until(()=>history.innerText.includes("Son ileti")&&atEnd(),"latest visible after refresh");
+  access=false;
+  await poll();
+  await until(()=>main.innerText.includes("erişilemiyor")&&!q("textarea"),"friendship ended while open");
+  check(!history.children.length&&!button(main,"Mesajı gönder")&&!button(main,"Daha eski mesajlar"),"revoked private controls");
+  access=true;
+  await poll();
+  await until(()=>q("textarea")&&history.innerText.includes("Son ileti"),"authorized page restored on poll");
+  check(!main.innerText.includes("erişilemiyor")&&!button(main,"Yeni mesajlar")&&requests.length===3,"no automatic resend");
   release=null;
   button(main,"Yenile").click();
   await until(()=>release,"in-flight page");
