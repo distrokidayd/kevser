@@ -86,8 +86,23 @@ export async function checkMessages({root,button,until,check,q}){
   check(history.scrollHeight>history.clientHeight&&atEnd(),"newest visible");
   history.scrollTop=100;
   const anchor=history.children[1],top=anchor.getBoundingClientRect().top;
+  const composer=q("dialog[open] textarea");
+  Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set.call(composer,"Henüz göndermedim");
+  composer.dispatchEvent(new Event("input",{bubbles:true}));
+  await until(()=>!button(main,"Mesajı gönder").disabled,"paging draft");
+  offline=true;
+  for(const [label,warning] of [["Yenile","yenilenemedi"],["Daha eski mesajlar","Eski mesajlar yüklenemedi"]]){
+   button(main,label).click();
+   await until(()=>main.innerText.includes(warning),"failed "+label);
+   check(history.children.length===50&&Math.abs(anchor.getBoundingClientRect().top-top)<2,"offline reading position");
+   check(composer.isConnected&&composer.value==="Henüz göndermedim"&&requests.length===3,"offline draft");
+  }
+  offline=false;
+  await poll();
+  check(main.innerText.includes("Eski mesajlar yüklenemedi"),"poll cannot confirm missing history");
   button(main,"Daha eski mesajlar").click();
   await until(()=>history.children.length===78,"older page");
+  check(!main.innerText.includes("Eski mesajlar yüklenemedi")&&composer.value==="Henüz göndermedim","older retry");
   check(Math.abs(anchor.getBoundingClientRect().top-top)<2,"anchor moved");
   posted.push({id:"last",mine:false,body:"Son ileti",created_at:"2027-01-01T11:30:00Z"});
   await poll();

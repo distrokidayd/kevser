@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 18.45 UTC · Yazışma geçmişinde bağlantı kesintisi
+
+Elle yenileme veya eski mesajları açma sırasında geçici ağ hatası olursa mevcut iletiler, okuma konumu ve taslak korunuyor. Erişim reddinde geçmiş yine kapanıyor. Chrome 390×844 ve 1366×768 üzerinde yapay bağlantı kesintisi ve tekrar denemeyle 50 iletiden 78 iletiye geçiş sınandı. API ve bellek içi PostgreSQL testleri geçti. Yalnız korumalı önizleme. Sırada okurun profilinden arkadaşlarına ve mevcut özel yazışmalarına ulaşma yolunu denetlemek var.
+
 ## 2 Ocak 2027 18.30 UTC · Özel yazışmada arkadaşlık değişimi
 
 Arkadaşlık sona erdiğinde ilk erişim reddinde geçmiş ve yazma alanı kapanıyor. Yetki geri geldiğinde otomatik kontrol artık yazışmayı yeniden yüklüyor. Doğrulanamayan gönderim uyarısı elle yenilemeye kadar korunuyor, otomatik mesaj gönderilmiyor. Yerel Chrome 390×844 ve 1366×768, yapay API oturumu ve bellek içi PostgreSQL ile erişim iptali, geri dönüş ve yinelenen gönderim kontrolü geçti. Yalnız korumalı önizleme. Sırada özel mesajlarda eski iletiler yüklenirken geçici bağlantı hatasında konum ve taslak koruması var.

@@ -85,8 +85,8 @@ export default function ReaderMessages({userId,sessionId,name,peer}){
    older(page.more===true);allow(true);
   }catch(error){
    if(ctrl.signal.aborted)return;
-   if(background&&error.message==="temporary"){
-    tell(old=>old||refreshWarning);
+   if(!send&&latest.current!==undefined&&error.message==="temporary"){
+    tell(old=>old||(before?"Eski mesajlar yüklenemedi. Daha eski mesajlar düğmesiyle tekrar deneyin.":refreshWarning));
     return;
    }
    latest.current=undefined;show([]);older(false);allow(false);announce(false);
