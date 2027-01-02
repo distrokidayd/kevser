@@ -271,7 +271,7 @@ export default function BookRoom({hidden=false,sample=false,bookSlug:book,title,
    </div>}
    {!current?!error&&<p>Yükleniyor…</p>:<>
     {current.offline?<p>Önizleme · {tab==="chat"?"Bu kitap için sohbet henüz açılmadı.":"Etkinlik oluşturmak için 400 profil puanı gerekir. Tüm üyeler etkinliklere yanıt verebilir."}</p>:
-     !current.signed?<SignInButton mode="modal"><button>Sohbete katılmak için giriş yap</button></SignInButton>:
+     !current.signed?<SignInButton mode="modal"><button onClick={()=>panel.current?.close()}>Sohbete katılmak için giriş yap</button></SignInButton>:
      kind==="event"&&!writing?<button className={s.gold} onClick={()=>{warn("");explainScore(true);if(!scoreWarning||drafts.has(draftKey))compose(true)}}>{drafts.has(draftKey)?"Etkinlik taslağına dön":"＋ Etkinlik oluştur"}</button>:
      <form onSubmit={send} key={query}>
        {kind==="event"&&<>

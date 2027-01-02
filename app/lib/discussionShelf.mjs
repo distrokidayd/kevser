@@ -58,5 +58,5 @@ export function selectedVersion(book,language,href){
  return rows.find(v=>href&&v.href===href)||rows[0]||coverVersions(book,"")[0];
 }
 export function openCover(pointer,detail){
- return detail===0||detail>=2||pointer==="touch"||pointer==="pen";
+ return detail<=1;
 }

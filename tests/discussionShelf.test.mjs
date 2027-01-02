@@ -38,9 +38,9 @@ test("De ve Dev önerileri, yazar seçimi, dil ve baskı hedefi",()=>{
  assert.equal(selectedVersion(work,"en").language,"en");
  assert.equal(filterShelf([work],{language:"tr"}).length,0);
 });
-test("Masaüstünde iki tık, telefonda tek dokunuş ve klavyeden Enter",()=>{
- assert.equal(openCover("mouse",1),false);
- assert.equal(openCover("mouse",2),true);
+test("Kapak ilk tıkta, dokunmayla veya Enter ile açılır, çift tık yeniden açmaz",()=>{
+ assert.equal(openCover("mouse",1),true);
+ assert.equal(openCover("mouse",2),false);
  assert.equal(openCover("touch",1),true);
  assert.equal(openCover("",0),true);
 });

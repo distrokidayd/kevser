@@ -197,12 +197,13 @@ export default function ReaderBook({refreshSelection,editionKey,discussionLink=(
       </div>
     </>}
     <dialog className={s.popup} ref={dialog} onClose={event=>{if(event.target===event.currentTarget&&!event.currentTarget.open)setView(null)}}>
-      <div className={s.line}><b>{title} · {view?.title||author}</b>
-        <button onClick={()=>{
-          if(!view?.parent)return close();
+      <div className={s.line} style={{position:"sticky",top:0,zIndex:3,background:"#fffaf0",paddingBlock:8}}><b>{title} · {view?.title||author}</b>
+        <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+        {view?.parent&&<button type="button" onClick={()=>{
           open(view.parent);
           if(view.answer)requestAnimationFrame(()=>anchor.current?.scrollIntoView());
-        }}>Sayfayı küçült　×</button></div>
+        }}>{view.details||view.answer?"← Yoruma dön":"← Listeye dön"}</button>}
+        <button type="button" onClick={close}>Sayfayı küçült　×</button></div></div>
       {view?.answer&&!answer&&<p>Yanıt artık görüntülenemiyor.</p>}
       {answer&&<article className={s.read} style={{overflowWrap:"anywhere"}}>
         <div className={s.line}><strong>Asıl yorum</strong>{scores(view.parent.row)}</div>

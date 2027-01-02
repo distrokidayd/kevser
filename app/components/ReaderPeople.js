@@ -35,7 +35,7 @@ export function Controls({target,kind,trial,userId,enabled,name}){
    return ()=>ctrl.abort();
  },[key,allowed,trial]);
  if(!trial&&!enabled||member&&target===userId)return null;
- if(!userId)return <SignInButton mode="modal"><button>Giriş yap</button></SignInButton>;
+ if(!userId)return <SignInButton mode="modal"><button onClick={e=>e.currentTarget.closest("dialog[open]")?.close()}>Giriş yap</button></SignInButton>;
  if(error)return <button onClick={()=>action("read")}>Durumu yeniden yükle</button>;
  if(!state)return <small>Yükleniyor…</small>;
  const btn=(op,label)=><button disabled={busy} onClick={()=>action(op)}>{label}</button>;

@@ -35,9 +35,11 @@ export function VoteButtons({id,edition,onSaved,isLoaded,isSignedIn,openSignIn,s
     if(!response.ok)throw Object.assign(Error(data.error),{refresh:data.refresh});
     return data;
   }
-  async function open(sign){
+  async function open(sign,trigger){
     if(!simulate&&!isSignedIn){
       const back=voteReturnPath(window.location.pathname,id,edition);
+      // A native modal makes Clerk's body-level sign-in portal inert.
+      trigger?.closest?.("dialog[open]")?.close();
       openSignIn(back?{forceRedirectUrl:back,signUpForceRedirectUrl:back}:{});
       return;
     }
@@ -81,9 +83,9 @@ export function VoteButtons({id,edition,onSaved,isLoaded,isSignedIn,openSignIn,s
   const label=direction>0?yes:no;
   const button={border:0,borderRadius:12,padding:"10px 14px",color:"white",cursor:"pointer"};
   return <>
-    {compact?<button disabled={!isLoaded||busy} style={{...button,background:"#892d3e"}} onClick={()=>open(1)}>Oyla</button>:<>
-    <button disabled={(!simulate&&!isLoaded)||busy} style={{...button,background:"#155844"}} onClick={()=>open(1)}>{yes}</button>
-    <button disabled={(!simulate&&!isLoaded)||busy} style={{...button,background:"#892d3e"}} onClick={()=>open(-1)}>{no}</button></>}
+    {compact?<button disabled={!isLoaded||busy} style={{...button,background:"#892d3e"}} onClick={e=>open(1,e.currentTarget)}>Oyla</button>:<>
+    <button disabled={(!simulate&&!isLoaded)||busy} style={{...button,background:"#155844"}} onClick={e=>open(1,e.currentTarget)}>{yes}</button>
+    <button disabled={(!simulate&&!isLoaded)||busy} style={{...button,background:"#892d3e"}} onClick={e=>open(-1,e.currentTarget)}>{no}</button></>}
     <dialog ref={dialog} aria-label={label} style={{border:0,borderRadius:18,padding:24,width:"min(390px,94vw)",boxSizing:"border-box",color:"#193b37"}}>
       <h3>{simulate?"Deneme · ":""}{label}</h3>
       {title&&<p style={{overflowWrap:"anywhere"}}><strong>{title}</strong><br/>{context.label} · {context.score}</p>}

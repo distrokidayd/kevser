@@ -478,7 +478,9 @@ export default function BookPage({sample, credits, editions, relations=false, ti
                 canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
                 <ReplyAuthor key={r.id} reply={r} onSaved={loadThreads}/>:null}
               retryReplies={threadError?()=>loadThreads().catch(()=>{}):null}
-              replyForm={(row,root)=>!root?.withdrawn&&canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
+              replyForm={(row,root)=>!sample&&!trialVotes&&isLoaded&&!isSignedIn&&!row.edition&&!root?.withdrawn&&!originDiscussion(row,editionKey,editions,lang,workUrl)?
+                <SignInButton mode="modal"><button type="button" style={{background:"#254e98"}} onClick={e=>e.currentTarget.closest("dialog[open]")?.close()}>Yanıtla</button></SignInButton>:
+                !root?.withdrawn&&canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
                 <DiscussionReply mediaEnabled={replyMedia} key={JSON.stringify([row.id,root?.id,userId])} rootId={root?.id}
                   allowed={!root||row.user_id===userId||root.user_id===userId} contributionId={row.id} onSaved={loadThreads}/>:null}
               rows={allComments} loading={commentState} media={showMedia&&!trialVotes}

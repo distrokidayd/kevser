@@ -9,7 +9,9 @@ import {mediaKind} from "../../lib/localMedia.mjs";
 import {auth} from "@clerk/nextjs/server";
 import {classicDb} from "../../lib/classicServer";
 import {previewSealsOnly} from "../../lib/sealPreview.mjs";
-const enabled=()=>process.env.VERCEL_ENV==="preview"&&process.env.KEVSER_BOOK_ROOMS==="enabled"&&!previewSealsOnly(process.env);
+const enabled=()=>process.env.VERCEL_ENV==="production"
+  ? process.env.KEVSER_BOOK_ROOMS!=="disabled"
+  : process.env.VERCEL_ENV==="preview"&&process.env.KEVSER_BOOK_ROOMS==="enabled"&&!previewSealsOnly(process.env);
 const json=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"private, no-store"}});
 function params(input,user){
  const {book,kind,event}=input;

@@ -134,7 +134,7 @@ export default function Katalog({books,lang,houses=[],initial,unavailable}){
    <span role="status">{list.length} eser <small>{list.filter(b=>b.type==="classic").length} klasik · {popular} popüler kitap · {list.filter(b=>b.type==="publisher").length} yayınevi kitabı</small></span>
   </div>
   <div className={s.help}>
-   <span>Kitabı açmak için çift tıklayın veya ekrana bir kez dokunun.</span>
+   <span>Kitabı açmak için kapağa tıklayın veya dokunun.</span>
    {(query||language||number)&&<button onClick={reset}>Seçimi temizle ×</button>}
    <a href={"/"+lang+"/books/translation-pool"}>Çeviri defteri →</a>
   </div>
