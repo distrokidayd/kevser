@@ -57,7 +57,7 @@ async function expect(first,last){
  check(document.documentElement.scrollWidth<=innerWidth+1,"overflow "+document.documentElement.scrollWidth+"/"+innerWidth);
 }
 async function replies(userId){
- const sample=false,trialVotes=false,isLoaded=true,editionKey="1-fa",replyMedia=true,loadThreads=()=>{};
+ const sample=false,trialVotes=false,isLoaded=true,isSignedIn=!!userId,editionKey="1-fa",replyMedia=true,loadThreads=()=>{};
  window.auth={userId,sessionId:"session-"+userId,isLoaded};
  const replyForm=${replySlot};
  const post={...rows[0],user_id:"writer",status:"active",source_language:"tr",score:1280};
@@ -90,7 +90,7 @@ async function replies(userId){
  }
  button(nested(),"Kapat").click();
  await until(()=>!nested(),"dismiss");
- button(modal(),"Sayfayı küçült").click();
+ button(modal(),"Yoruma dön").click();
  await until(()=>modal()?.innerText.includes("Yanıtı büyüt"),"return");
  button(modal(),"Sayfayı küçült").click();
  await until(()=>!modal(),"exit");
@@ -121,7 +121,7 @@ async function editions(){
  check(modal().querySelector("article").innerText.includes("Kart 3")&&!modal().innerText.includes("Kart 2"),"published order");
  button(modal(),"Sayfayı büyüt").click();
  await until(()=>modal()?.innerText.includes("Son 3"),"published full");
- button(modal(),"Sayfayı küçült").click();
+ button(modal(),"Listeye dön").click();
  await until(()=>modal()?.querySelectorAll("article").length===2,"back to edition");
  await dismiss();
  archive[2].click();
@@ -132,7 +132,7 @@ async function editions(){
  await dismiss();
 }
 async function run(){
- root.render(<Reader sample={[]} rows={rows} title="Rubailer" author="Ömer Hayyam" threads={[]} published={[]} editionKey="1-fa"/>);
+ root.render(<Reader sample={[]} rows={rows} people={()=> <p>Örnek yazar bilgileri</p>} title="Rubailer" author="Ömer Hayyam" threads={[]} published={[]} editionKey="1-fa"/>);
  await expect(1,3);
  const back=q('[aria-label="Önceki katkılar"]'),next=q('[aria-label="Sonraki katkılar"]');
  back.click();await expect(66,68);next.click();await expect(1,3);
@@ -144,6 +144,10 @@ async function run(){
  check(!region().innerText.includes("Son 4"),"excerpt");
  button(region(),"Sayfayı büyüt").click();
  await until(()=>q("dialog[open]")?.innerText.includes("Son 4"),"full text");
+ button(q("dialog[open]"),"Yazar ve Ayrıntılar").click();
+ await until(()=>q("dialog[open]")?.innerText.includes("Örnek yazar bilgileri"),"author details");
+ button(q("dialog[open]"),"Yoruma dön").click();
+ await until(()=>q("dialog[open]")?.innerText.includes("Son 4"),"back from author");
  const closed=new Promise(resolve=>q("dialog").addEventListener("close",resolve,{once:true}));
  button(q("dialog"),"Sayfayı küçült").click();
  await until(()=>!q("dialog[open]"),"close");await expect(4,6);

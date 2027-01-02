@@ -1,4 +1,4 @@
-import VoteDialog from "../app/components/VoteDialog.js";
+import VoteDialog,{VoteButtons} from "../app/components/VoteDialog.js";
 import RemoveReaderItem from "../app/components/RemoveReaderItem.js";
 
 // No HTTP writes. Verify what the controls would send and how they recover.
@@ -11,6 +11,13 @@ export async function checkActions({root,until,check,q}){
   check(target&&!target.disabled,label+" missing: "+scope.innerText.slice(-100));
   target.click();
  }
+ let guestLogin=false;
+ root.render(<dialog id="guestVote"><VoteButtons id="p1" compact isLoaded isSignedIn={false}
+  openSignIn={()=>{guestLogin=!document.querySelector("dialog[open]")}}/></dialog>);
+ await until(()=>q("#guestVote button"),"guest vote button");
+ q("#guestVote").showModal();
+ q("#guestVote button").click();
+ await until(()=>guestLogin,"close reader before guest login");
  for(const reply of [false,true]){
   let saved=0,reads=0,writes=0,attempts=0,removed=0;
   const requests=[];
