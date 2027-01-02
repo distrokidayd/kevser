@@ -7,7 +7,8 @@ export async function checkMessages({root,button,until,check,q}){
  const previous=window.fetch;
  try{
   window.auth={userId:"a",sessionId:"session",isSignedIn:true,isLoaded:true};
-  let access=true;
+  let access=true,lost=false,release;
+  const requests=[];
   const posted=[];
   window.fetch=async(path,opts)=>{
    if(path==="/api/reader-messages"){
@@ -15,9 +16,12 @@ export async function checkMessages({root,button,until,check,q}){
     check(data.peer==="b"&&opts.headers["x-kevser-session"]==="session"&&opts.headers["x-kevser-member"]==="a","private session");
     if(!access)return Response.json({},{status:403});
     if(data.operation==="send"){
-     posted.push({id:data.request,body:data.body,mine:true,created_at:"2027-01-01T10:00:00Z"});
+     requests.push(data.request);
+     if(!posted.some(m=>m.id===data.request))posted.push({id:data.request,body:data.body,mine:true,created_at:"2027-01-01T10:00:00Z"});
+     if(lost){lost=false;throw Error("lost response")}
      return Response.json({id:data.request});
     }
+    if(release===null)await new Promise(resolve=>{release=resolve});
     return Response.json({items:posted,more:false});
    }
    const {target,operation}=JSON.parse(opts.body);
@@ -27,8 +31,16 @@ export async function checkMessages({root,button,until,check,q}){
   const show=target=>root.render(<Controls userId="a" target={target} kind="member" enabled/>);
   show("b");
   await until(()=>button(main,"Takip et")&&main.innerText.includes("Arkadaşı"),"friend");
-  button(main,"Özel mesaj").click();
-  await until(()=>q("dialog[open] textarea"),"private composer");
+  const schedule=window.setInterval;
+  let poll;
+  try{
+   window.setInterval=(fn,ms,...args)=>{
+    if(ms===15000)poll=fn;
+    return schedule(fn,ms,...args);
+   };
+   button(main,"Özel mesaj").click();
+   await until(()=>q("dialog[open] textarea")&&poll,"private composer");
+  }finally{window.setInterval=schedule}
   const input=q("dialog[open] textarea");
   Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set.call(input,"Kitap üzerine");
   input.dispatchEvent(new Event("input",{bubbles:true}));
@@ -36,9 +48,33 @@ export async function checkMessages({root,button,until,check,q}){
   button(main,"Mesajı gönder").click();
   await until(()=>q("dialog[open]").innerText.includes("Kitap üzerine"),"sent");
   check(posted.length===1&&!input.value,"single send");
-  access=false;
+  lost=true;
+  Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set.call(input,"Tekrar dene");
+  input.dispatchEvent(new Event("input",{bubbles:true}));
+  await until(()=>!button(main,"Mesajı gönder").disabled,"retry ready");
+  button(main,"Mesajı gönder").click();
+  await until(()=>main.innerText.includes("doğrulanamadı"),"lost response");
   button(main,"Yenile").click();
+  await until(()=>q("textarea")?.value==="Tekrar dene","kept draft");
+  button(main,"Mesajı gönder").click();
+  await until(()=>requests.length===3&&!q("textarea").value,"retry complete");
+  check(requests[1]===requests[2]&&posted.length===2,"retry does not duplicate");
+  posted.push({id:"reply",body:"Okudum",mine:false,created_at:"2027-01-01T10:01:00Z"});
+  await poll();
+  await until(()=>button(main,"Yeni mesajlar"),"new message indicator");
+  check(!main.innerText.includes("Okudum"),"poll preserves reading position");
+  button(main,"Yeni mesajlar").click();
+  await until(()=>main.innerText.includes("Okudum"),"show latest message");
+  release=null;
+  button(main,"Yenile").click();
+  await until(()=>release,"in-flight page");
+  window.dispatchEvent(new Event("pagehide"));
+  await until(()=>!q("textarea")&&!main.innerText.includes("Kitap üzerine"),"hide private messages");
+  access=false;
+  window.dispatchEvent(new Event("pageshow"));
   await until(()=>main.querySelector("dialog").innerText.includes("erişilemiyor"),"revoked");
+  release();
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   check(!q("textarea")&&!main.innerText.includes("Kitap üzerine"),"revoked clears history");
   button(main,"Kapat").click();
   button(main,"Takip et").click();

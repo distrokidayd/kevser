@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 12.29 UTC · Özel yazışmaya dönüş
+
+Arka plana geçince yazışma gizleniyor ve eski istek iptal ediliyor. Dönüşte erişim yeniden denetleniyor. Açık pencerede 15 saniyede bir kontrol yeni mesajları listeyi kaydırmadan bildiriyor. Yerel Chrome 390×844 ve 1366×768 örnek oturum testleri geçti. Gecikmiş yanıt erişim kaldırıldıktan sonra geçmişi geri getirmedi. Yanıt kaybı sonrası aynı kimlikle yinelenen gönderi bir kez göründü. Korumalı önizleme, gerçek mesajlaşma kapalı. Sırada eski mesajlar yüklenirken sayfadaki okuma konumunu koruma ve yeni mesajların görünür olması var.
+
 ## 2 Ocak 2027 12.14 UTC · Arkadaşın mesaj penceresi
 
 Arkadaşlık yanıtında özellik açık olduğunda özel mesaj düğmesi, ayrı pencere, eski mesajlar, yenileme ve gönderim eklendi. API’nin yapay oturum testleri ve bellek içi PostgreSQL testi geçti. Chrome 390×844 ve 1366×768 testlerinde örnek mesaj gönderildi, erişim kaldırılınca yenilemede içerik temizlendi. Gerçek API kapalı, kalıcı veritabanı ve üretim değişmedi. Sırada pencere açıkken eski verilerin ekranda kalmaması, sekme değişiminde yetkiyi yeniden doğrulama ve başarısız gönderimin kimliğini koruyarak yeniden deneme kontrolü var.
