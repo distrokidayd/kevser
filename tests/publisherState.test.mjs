@@ -1,6 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {publisherState} from "../app/lib/publisherState.mjs";
+import {publisherState,canSaveHouse} from "../app/lib/publisherState.mjs";
+test("Yayınevi paneli yalnızca ilk oturum ve güncel onayla kayıt kabul eder",()=>{
+  const original={userId:"a",sessionId:"s1",...publisherState({role:"publisher"},null)};
+  const allowed=current=>canSaveHouse(current,"a","s1");
+  assert.equal(allowed(original),true);
+  assert.equal(allowed(null),false);
+  assert.equal(allowed({...original,userId:"b"}),false);
+  assert.equal(allowed({...original,sessionId:"s2"}),false);
+  assert.equal(allowed({...original,...publisherState(null,{status:"approved"})}),false);
+  assert.equal(canSaveHouse({approved:true},undefined,undefined),false);
+});
 test("Başvuru onayı tek başına stüdyo yetkisi vermez",()=>{
   assert.deepEqual(publisherState(null,{status:"approved"}),{approved:false,status:"sync"});
   assert.equal(publisherState(null,null).status,"none");

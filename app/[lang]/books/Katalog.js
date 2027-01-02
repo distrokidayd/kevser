@@ -43,8 +43,18 @@ function Cover({book,language}){
  </div>;
 }
 
-export default function Katalog({books,lang}){
- const [scope,setScope]=useState("kevser"),[language,setLanguage]=useState(""),[number,setNumber]=useState("");
+export default function Katalog({books,lang,houses=[],initial,unavailable}){
+ const tabs=[...publishers,...houses];
+ const fallbackScope = initial || houses.length ? "platform" : "kevser";
+ const [scope,setScope]=useState(tabs.some(t=>t.id===initial) ? initial : fallbackScope),[language,setLanguage]=useState(""),[number,setNumber]=useState("");
+ const selectedHouse=useRef(null);
+ useEffect(()=>{
+   const button=selectedHouse.current;
+   if(!button)return;
+   const rail=button.parentElement;
+   const item=button.getBoundingClientRect(),area=rail.getBoundingClientRect();
+   if(item.left<area.left||item.right>area.right)rail.scrollLeft+=item.left-area.left-(area.width-item.width)/2;
+ },[scope]);
  const [sort,setSort]=useState("print"),[query,setQuery]=useState(""),[choice,select]=useState(null);
  const [open,show]=useState(false),[active,setActive]=useState(-1);
  const {isLoaded,userId}=useAuth();
@@ -84,20 +94,20 @@ export default function Katalog({books,lang}){
    }
  }
  return <main className={s.page}>
-  <h1 className={s.sr}>Şerh Alanı</h1>
-  <div className={s.hero} role="group" aria-label="Şerh alanını seç">
+  <h1 className={s.sr}>Okur Alanı</h1>
+  <div className={s.hero} role="group" aria-label="Okur alanını seç">
    <button aria-pressed={scope==="platform"} onClick={()=>{setScope("platform");reset()}}>
     <svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><ellipse cx="16" cy="16" rx="6" ry="13"/><path d="M3 16h26M6 8q10 5 20 0M6 24q10-5 20 0"/></svg>
-    <span>Kevser Platformu <i>Şerh Alanı</i></span>
+    <span>Kevser Platformu <i>Okur Alanı</i></span>
    </button>
    <div className={s.rail}>
-    {publishers.map(p=><button key={p.id} aria-pressed={scope===p.id} onClick={()=>{setScope(p.id);reset()}}>
+    {tabs.map(p=><button key={p.id} ref={scope===p.id?selectedHouse:null} aria-pressed={scope===p.id} onClick={()=>{setScope(p.id);reset()}}>
      <svg width="35" height="35" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9Q10 4 2 6v19q7-2 14 2 7-4 14-2V6q-8-2-14 3v18M6 11l6 1m8 0 6-1M6 16l6 1m8 0 6-1"/></svg>
-     <span>{p.name} <i>Şerh Alanı</i></span>
+     <span>{p.name} <i>Okur Alanı</i></span>
     </button>)}
    </div>
   </div>
-  <div className={s.tools}>
+  {unavailable&&<p role="status">Yayınevi kitapları şu anda yüklenemedi.</p>}<div className={s.tools}>
    <div className={s.search} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))show(false)}}>
     <svg width="20" height="20" aria-hidden="true"><circle cx="8" cy="8" r="7"/><path d="m13 13 6 6"/></svg>
     <input type="search" aria-label="Kitap veya yazar adıyla ara" placeholder="Kitap veya yazar adıyla ara" autoComplete="off"
@@ -121,7 +131,7 @@ export default function Katalog({books,lang}){
     <option value="print">En çok baskı</option><option value="az">Eser adı · A–Z</option><option value="za">Eser adı · Z–A</option>
     <option value="newest">En yeniler</option><option value="oldest">En eskiler</option>
    </select>
-   <span role="status">{list.length} eser <small>{list.length-popular} klasik · {popular} popüler kitap</small></span>
+   <span role="status">{list.length} eser <small>{list.filter(b=>b.type==="classic").length} klasik · {popular} popüler kitap · {list.filter(b=>b.type==="publisher").length} yayınevi kitabı</small></span>
   </div>
   <div className={s.help}>
    <span>Kitabı açmak için çift tıklayın veya ekrana bir kez dokunun.</span>

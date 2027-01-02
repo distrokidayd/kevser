@@ -78,7 +78,7 @@ function Workspace({planId,lang="tr",member,ownerLink=null,demo=false,shelf,revi
  if(current&&studioPlanId(b)===job.id)return;
  if(job&&!confirm("Mevcut plan ("+job.id+") yerine "+b.title+" ("+studioPlanId(b)+") için yeni bir plan başlatılsın mı? Eski planın süresi sıfırlanacak. EPUB taslakları korunacak."))return;
  remember({id:studioPlanId(b),start:Date.now(),extended:false},"15 günlük çalışma planı başladı.")}
- return <main className={s.shell}><aside className={s.rail}><div className={s.brand}><b>K</b><span>Kevser<small>YAYIN EVİ</small></span></div><nav aria-label="Stüdyo">{menus.filter(([id])=>demo||id!=="sample").map(([id,name])=><button key={id} aria-current={tab===id?"page":undefined} onClick={()=>tabTo(id)}>{name}</button>)}</nav><a href={`/${lang}/profile?sekme=kitaplik`}>Kitaplığa dön ↗</a></aside>
+ return <main className={s.shell}><aside className={s.rail}><div className={s.brand}><b>K</b><span>Kevser<small>YAYIN EVİ</small></span></div><nav aria-label="Stüdyo">{menus.filter(([id])=>demo||id!=="sample").map(([id,name])=><button key={id} aria-current={tab===id?"page":undefined} onClick={()=>tabTo(id)}>{name}</button>)}{!demo&&<a href={`/${lang}/studyo/sayfam`}>Yayınevi sayfam →</a>}</nav><a href={`/${lang}/profile?sekme=kitaplik`}>Kitaplığa dön ↗</a></aside>
  <div className={s.content}><header className={s.head}><div><p className={s.kicker}>Kevser Yayın Evi</p><h1>Yayıncı stüdyosu</h1></div>{ownerLink&&<a className={s.secondary} href={ownerLink} target="_blank" rel="noreferrer">Kitabımı düzenle ↗</a>}</header>
  {notice&&<p className={s.notice} role="status">{notice}</p>}
  <div hidden={tab!=="desk"}>

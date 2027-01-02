@@ -171,3 +171,13 @@ Korumalı önizlemede /tr/studyo-onizleme sayfasından “Baskı inceleme”yi a
 “İki ayrı gök” şerhinin altında Okur A ve Okur B sırasıyla görülmeli. İkinci ileti girintili olmalı. İzin verilmeyen üçüncü yanıt tarayıcıya gönderilmemeli. Yanıtlar ikinci baskının üç, üçüncü baskının dört katkı sayısını değiştirmemeli.
 
 `/tr/studyo-onizleme?yanit=devam` doğrudan örnek baskı incelemesini açar. Şerhin altında yalnız Okur B ve “Devam iletisi” görünmeli. Tam dizi örneği `/tr/studyo-onizleme?yanit=dizi` adresinde ayrı sekmede açılır. Bu iki seçenek yalnızca yapay örnekleri karşılaştırır. Gerçek içerik için yetki vermez.
+
+## Yayınevi sayfam · 31 Aralık 2026
+
+Yerel Chrome örneğinde 390, 500 ve 1350 pikselde kitap ekleme, taslağı ayrı tutma, iki rafta yayımlama, tek kitap gizleme ve sayfayı kaldırma denendi. Bellek içi veritabanında iki yayınevi ayrı kaldı. Korumalı ortamda henüz doğrulanmadı.
+
+- Onaylı deneme profiliyle /tr/studyo/sayfam içinde iki kitap oluşturun. Birinin rafta göster işaretini kaldırın. Taslak kaydının okura görünmediğini kontrol edin.
+- Yayımlayın. İşaretli kitabın yayınevi ve ortak Okur Alanı üzerinden aynı tartışmayı açtığını doğrulayın.
+- İkinci sekmede eski sürüm açıkken ilk sekmeden değişiklik kaydedin. Eski sekmeden güncelleme ilk kaydı ezmemeli.
+- Yeni bir kitap satırını boş bırakın. Yayından kaldırmayı iptal edince sayfa görünür kalmalı. Onaylayınca sayfa ve kitaplar iki raftan kalkmalı. Paneli yeniden açınca son kayıtlı taslak korunmalı.
+- Onayı kaldırılan veya oturumu değişen örnek profil eski formdan yayın yapamamalı.

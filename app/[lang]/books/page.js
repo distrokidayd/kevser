@@ -1,3 +1,5 @@
+import {houses} from "../../lib/houseServer";
+import {houseBooks,publisherShelf} from "../../lib/house.mjs";
 import {popularEdition} from "../../lib/popularLibrary.mjs";
 import Katalog from "./Katalog";
 import books from "../../lib/klasikler.json";
@@ -23,7 +25,7 @@ async function shelfStats(slugs){
   }));
 }
 
-export default async function BooksPage({params}){
+export default async function BooksPage({params,searchParams}){
   const {lang}=await params;
   const preview=process.env.VERCEL_ENV==="preview";
   const [editions,stats]=await Promise.all([classicEditions(),shelfStats(Object.values(workPaths).map(p=>p.join("-"))).catch(()=>new Map())]);
@@ -42,5 +44,10 @@ export default async function BooksPage({params}){
     catalog.push({id,title,author,art,publisher:"kevser",type:"popular",date:books.length+index,
       number:1,count:0,versions:[{id,language,original:!row[9],credit:row[9]?"Örnek baskı":"Özgün metin",href}]});
   });
-  return <Katalog lang={lang} books={catalog}/>;
+  const list=await houses().catch(()=>null);
+  const extra=(list||[]).flatMap(h=>houseBooks(h,lang));
+  for(const book of await publisherShelf(extra,shelfStats))catalog.push(book);
+  const scope=(await searchParams)?.yayinevi;
+  return <Katalog key={String(scope)} lang={lang} books={catalog} unavailable={!list}
+    houses={(list||[]).map(({id,name})=>({id,name}))} initial={scope}/>;
 }

@@ -1,6 +1,13 @@
+export function publisherBookRef(slug){
+  if(typeof slug!=="string")return null;
+  const match=/^pub-([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})-([a-f0-9]{32})$/.exec(slug);
+  return match?{house:match[1],book:match[2]}:null;
+}
 export function publicationLink(type,paths,lang){
   const match=typeof type==="string"&&/^publication:([a-z0-9-]+):([1-9]\d{0,8})$/.exec(type);
   if(!match||Number(match[2])<2||!/^([a-z]{2})$/.test(lang))return null;
+  const publisher=publisherBookRef(match[1]);
+  if(publisher)return "/"+lang+"/publishers/"+publisher.house+"/"+publisher.book+publicationHash(match[2],true);
   const work=Object.keys(paths).find(id=>paths[id].join("-")===match[1]);
   return work?"/"+lang+"/books/eser/"+encodeURIComponent(work)+"?yayin="+match[2]+"&filtre=benim":null;
 }

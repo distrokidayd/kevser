@@ -20,6 +20,26 @@ export async function checkSeal({root,button,until,check,q}){
  await choose("Sıfırla","Deneme sıfırlandı");
  check(!panel.querySelector("li"),"reset seals");
 
+ const house="aaaaaaaa-1111-4000-8000-111111111111",book="b".repeat(32);
+ const publisher=id=>root.render(<div style={{width:360}}><SealPreview lang="tr" target={{id:"pub-"+house+"-"+id,title:"Kıyı",author:"Deniz"}} styles={{}}/></div>);
+ publisher(book);
+ await until(()=>q("#muhur-ekle output")?.textContent==="70 × 1 = 70 puan","publisher initial");
+ button(document,"örnek mührünü ekle").click();
+ await until(()=>q("#muhur-ekle output")?.textContent==="70 × 4 = 280 puan","publisher seal");
+ check(q("#muhur-ekle").textContent.includes("yanıta etkisi 70 puandır"),"reply weight");
+ check(q("#muhur-ekle a").getAttribute("href")==="/tr/publishers/"+house+"/"+book,"publisher return");
+ const slider=q("#muhur-ekle input[type=range]");
+ Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(slider,"100");
+ slider.dispatchEvent(new Event("input",{bubbles:true}));
+ await until(()=>q("#muhur-ekle output")?.textContent==="100 × 4 = 400 puan","publisher max");
+ check(q("#muhur-ekle").scrollWidth<=360,"publisher narrow layout");
+ button(document,"Sıfırla").click();
+ await until(()=>q("#muhur-ekle output")?.textContent==="70 × 1 = 70 puan","publisher reset");
+ button(document,"örnek mührünü ekle").click();
+ await until(()=>q("#muhur-ekle output")?.textContent==="70 × 4 = 280 puan","publisher reapply");
+ publisher("c".repeat(32));
+ await until(()=>q("#muhur-ekle output")?.textContent==="70 × 1 = 70 puan","publisher isolation");
+
  const original=window.fetch;
  let hasBook=false,required=true,message="",unexpected=false;
  window.fetch=async(path,options)=>{

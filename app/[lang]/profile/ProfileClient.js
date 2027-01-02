@@ -30,16 +30,17 @@ export default function ProfilePage(props) {
   const {user} = useUser();
   const {isLoaded,userId,sessionId}=useAuth();
   if(!isLoaded||(userId??null)!==(user?.id??null)||(userId&&!sessionId))return null;
-  return <MemberProfile key={JSON.stringify([userId,sessionId,props.targetId])} {...props} sessionId={sessionId}/>;
+  return <MemberProfile key={JSON.stringify([userId,sessionId,props.targetId,props.publisherTarget?.id])} {...props} sessionId={sessionId}/>;
 }
 
-function MemberProfile({sessionId,activeTab,section,targetId,showDemo,trialSeals,social}) {
+function MemberProfile({sessionId,activeTab,section,targetId,publisherTarget,showDemo,trialSeals,social}) {
   const lang = useParams()?.lang || "tr";
   const { user, isSignedIn } = useUser();
   const router = useRouter();
   const profileUrl = "/"+lang+"/profile";
-  const target=catalog.find(book=>book.id===targetId);
-  const selectedUrl = target ? profileUrl+"?sekme=kitaplik&eser="+workPaths[targetId].join("-")+"#muhur-ekle" : section ? profileUrl+"?sekme="+section : profileUrl;
+  const target=publisherTarget||catalog.find(book=>book.id===targetId);
+  const targetSlug=publisherTarget?.id||workPaths[targetId]?.join("-");
+  const selectedUrl = target ? profileUrl+"?sekme=kitaplik&eser="+targetSlug+"#muhur-ekle" : section ? profileUrl+"?sekme="+section : profileUrl;
   function setActiveTab(tab) {
     const name = {books:"kitaplik",wallet:"cuzdan",profile:"kimlik",publisher:"yayinci",messages:"mesajlar"}[tab];
     router.push(profileUrl+"?sekme="+name,{scroll:false});
@@ -120,7 +121,7 @@ function MemberProfile({sessionId,activeTab,section,targetId,showDemo,trialSeals
       const res = await fetch("/api/add-book-by-seal", {
         method: "POST",
         headers: { ...libraryHeaders(user.id,sessionId),"Content-Type": "application/json" },
-        body: JSON.stringify({ seal_code: sealCode.trim(),target:target?workPaths[targetId].join("-"):undefined }),
+        body: JSON.stringify({ seal_code: sealCode.trim(),target:targetSlug }),
       });
 
       const data = await res.json();
@@ -287,7 +288,7 @@ function MemberProfile({sessionId,activeTab,section,targetId,showDemo,trialSeals
                 {trialSeals ? <SealPreview lang={lang} target={target} styles={styles}/> : <div id="muhur-ekle" style={{...styles.card,scrollMarginTop:130}}>
                   <h2 style={styles.cardTitle}>{target ? target.title+" · Mühür ekle" : "Kitap Ekle"}</h2>
                   {target && <p role="status">{booksLoading ? "Mühürler kontrol ediliyor…" : booksError ? "Mühür durumu kontrol edilemedi." :
-                    books.some(b=>b.verified && b.workId===targetId)
+                    books.some(b=>b.verified && (publisherTarget?b.book_slug===targetSlug:b.workId===targetId))
                     ? "Bu eser için mührünüz var. Başka bir nüsha ekleyebilirsiniz. Aynı eserde oy gücünüz dört kat olarak kalır."
                     : target.author+" · "+target.title+" için doğrulanmış mühür bulunamadı."}</p>}
                   {target?<p style={styles.muted}>Burada yalnızca {target.title} için mühür ekleyebilirsiniz. Başka bir eserin kodu kullanılmaz. <a href={profileUrl+"?sekme=kitaplik#muhur-ekle"}>Başka bir kitap ekle</a></p>:

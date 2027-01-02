@@ -1,6 +1,28 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {publicationLink,publicationHash,publicName,publicationMatches} from "../app/lib/publication.mjs";
+import {publicationLink,publicationHash,publicName,publicationMatches,archiveView} from "../app/lib/publication.mjs";
+import {houseBooks} from "../app/lib/house.mjs";
+
+test("Yayınevi baskı bildirimi doğru kitabın kişisel katkı filtresini açar",()=>{
+ const id="aaaaaaaa-1111-4000-8000-111111111111";
+ const [book]=houseBooks({id,books:[{id:"b".repeat(32),language:"tr"}]},"tr");
+ const href=publicationLink("publication:"+book.id+":4",{},"tr");
+ assert.equal(href,book.versions[0].href+"#katkilarim-4");
+ const hash=href.slice(href.indexOf("#"));
+ assert.deepEqual(archiveView(hash,true),{issue:"4",onlyMine:true,inviteSignIn:false});
+ assert.equal(archiveView(hash,false).inviteSignIn,true);
+ const entries=[
+  {edition:4,user_id:"a",author:"Deniz"},
+  {edition:4,user_id:"b",author:"Deniz"},
+  {edition:3,user_id:"a",author:"Deniz"}
+ ];
+ for(const member of ["a","b",null,"a"]){
+  const filter=archiveView(hash,Boolean(member));
+  const visible=entries.filter(row=>publicationMatches(row,filter.issue,"",filter.onlyMine,member));
+  assert.deepEqual(visible.map(row=>row.user_id),member?[member]:["a","b"]);
+ }
+ assert.equal(publicationLink("publication:"+book.id.slice(0,-1)+":4",{},"tr"),null);
+});
 
 test("Baskı bildirimi bilinen esere ve ilgili baskıya gider",()=>{
  const paths={1497:["platon","devlet"]};
@@ -38,7 +60,6 @@ test("Bildirim kişisel filtreyi taşır, ortak arşiv bağlantısı tüm katkı
    assert.equal(archiveFilter(hash),null);
 });
 
-import {archiveView} from "../app/lib/publication.mjs";
 test("Misafir yayımlanmış katkıları görür, kişisel bildirim filtresi yalnız oturumla çalışır",()=>{
  for(const signedIn of [false,true]){
    assert.deepEqual(archiveView("#yayinda-2",signedIn),{issue:"2",onlyMine:false,inviteSignIn:false});
