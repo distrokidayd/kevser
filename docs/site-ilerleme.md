@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 13.29 UTC · Sohbette aynı kişinin kartları
+
+Aynı oturumda bir kişinin birden çok açık kartı tek sorgu kullanıyor. Takip etme, takipten çıkma, arkadaşlık isteği ve geri alma tüm açık kartlara yansıyor. Son kart kapanınca geçici durum temizleniyor. Chrome 390×844 ve 1366×768 üzerinde iki örnek ileti ve üye değişimiyle doğrulandı. Kişi, mesaj ve sohbet gizliliği için 17 test geçti. Yalnız korumalı önizleme. Sırada açık kitap grubunda yeni iletiler gelirken yazılan taslağın, kişi menüsünün ve okuma konumunun korunmasını sınamak var.
+
 ## 2 Ocak 2027 13.14 UTC · Kitap grubundan özel yazışmaya geçiş
 
 Sohbetin koyu tema kuralları içteki açık renkli özel yazışma başlığını, düğmelerini ve metin alanını artık etkilemiyor. Chrome 390×844 ve 1366×768 üzerinde yapay arkadaşın adına tıklama, doğru alıcıya ait yazışmayı açma, başlık rengi, kapatınca gruptaki düğmeye dönüş ve başka üyeye geçince özel içeriğin kaldırılması geçti. Yalnız korumalı önizleme. Canlı mesajlaşma açılmadı. Sırada gruptaki aynı arkadaş birden fazla ileti yazdığında arkadaşlık ve takip işlemlerinin diğer kartlara yansımasını sınamak var.

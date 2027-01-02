@@ -7,18 +7,29 @@ import {readerPeople} from "../lib/readerPeople.mjs";
 import {trialKey} from "../lib/socialInbox.mjs";
 import ReaderMessages from "./ReaderMessages";
 
+// Only mounted controls in the same session share a relationship and its pending request.
+const activeRelations=new Map();
 export function Controls(props){
  const {sessionId}=useAuth();
  const {target,kind,trial,userId,enabled}=props;
- return <RelationActions key={JSON.stringify([userId,sessionId,kind,target,trial,enabled])} {...props} sessionId={sessionId}/>;
+ const scope=JSON.stringify([userId,sessionId,kind,target,!!trial,!!enabled]);
+ return <RelationActions key={scope} {...props} scope={scope} sessionId={sessionId}/>;
 }
-function RelationActions({target,kind,trial,userId,enabled,name,sessionId}){
+function RelationActions({target,kind,trial,userId,enabled,name,sessionId,scope}){
  const key=trialKey(userId,kind,target);
- const [state,set]=useState(null),[busy,lock]=useState(false),[error,warn]=useState(false);
+ const [{state,busy,error},update]=useState({});
  const member=kind==="member";
  const allowed=!!userId&&!!target&&(!member||target!==userId)&&(enabled||trial);
- async function action(operation,signal){
-   lock(true);warn(false);
+ async function action(operation){
+   const entry=activeRelations.get(scope);
+   if(!entry||entry.value.busy)return;
+   const {signal}=entry.controller;
+   function publish(value){
+     if(signal.aborted)return;
+     entry.value=value;
+     entry.listeners.forEach(listener=>listener(value));
+   }
+   publish({state:entry.value.state,busy:true});
    try{
      let result;
      if(trial){
@@ -31,15 +42,27 @@ function RelationActions({target,kind,trial,userId,enabled,name,sessionId}){
        if(!res.ok)throw Error();
        result=await res.json();
      }
-     if(!signal?.aborted)set(result);
-   }catch{if(!signal?.aborted)warn(true)}
-   finally{if(!signal?.aborted)lock(false)}
+     publish({state:result});
+   }catch{publish({error:true})}
  }
  useEffect(()=>{
-   const ctrl=new AbortController();set(null);
-   if(allowed)action("read",ctrl.signal);
-   return ()=>ctrl.abort();
- },[key,allowed,trial]);
+   if(!allowed)return;
+   let entry=activeRelations.get(scope);
+   if(!entry){
+     entry={controller:new AbortController(),listeners:new Set(),value:{}};
+     activeRelations.set(scope,entry);
+   }
+   entry.listeners.add(update);
+   if(entry.listeners.size===1)action("read");
+   else update(entry.value);
+   return ()=>{
+     entry.listeners.delete(update);
+     if(!entry.listeners.size){
+       entry.controller.abort();
+       activeRelations.delete(scope);
+     }
+   };
+ },[scope,allowed]);
  if(!trial&&!enabled||member&&target===userId)return null;
  if(!userId)return <SignInButton mode="modal"><button onClick={e=>e.currentTarget.closest("dialog[open]")?.close()}>Giriş yap</button></SignInButton>;
  if(error)return <button onClick={()=>action("read")}>Durumu yeniden yükle</button>;

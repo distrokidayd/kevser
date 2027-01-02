@@ -5,8 +5,15 @@ export async function checkRoom({root,button,until,check,q}){
  const panel=()=>q("main dialog[open]");
  const messages=[];
  let score=0,profileReady=true;
+ let repeated=false,following=false,relation="friend",reads=0;
  window.fetch=async(path,options)=>{
-  if(path==="/api/reader-relations")return Response.json({following:false,relation:"friend",messages:true});
+  if(path==="/api/reader-relations"){
+   const {operation}=JSON.parse(options.body);
+   if(operation==="read")reads++;
+   if(operation==="follow"||operation==="unfollow")following=operation==="follow";
+   if(operation==="request"||operation==="cancel")relation=operation==="request"?"sent":"none";
+   return Response.json({following,relation,messages:relation==="friend"});
+  }
   if(path==="/api/reader-messages"){
    check(JSON.parse(options.body).peer==="poster","room private recipient");
    return Response.json({items:[{id:"private",body:"Yalnız arkadaş",mine:false,created_at:"2026-01-02T12:03:00Z"}],more:false});
@@ -19,6 +26,7 @@ export async function checkRoom({root,button,until,check,q}){
   const kind=new URL(path,location.href).searchParams.get("kind");
   const item={id:"book-event",name:"Örnek Üye",member:"poster",body:"Örnek ileti",created_at:"2026-01-02T12:00:00Z",replies:0};
   const items=kind==="answer"?[]:[kind==="event"?{...item,title:"Söyleşi"}:item];
+  if(repeated&&kind==="chat")items.push({...item,id:"second-post"});
   const data=await roomFeed({items,signed:profileReady,more:false,score},window.auth.userId,null);
   return Response.json(data);
  };
@@ -122,6 +130,20 @@ export async function checkRoom({root,button,until,check,q}){
  check(panel()?.open&&!nested()&&document.activeElement===trigger,"back to friend");
  trigger.click();
  await until(()=>nested()?.querySelector("textarea"),"private reopen");
+ repeated=true;relation="none";reads=0;
  await enter("next-reader",0);
  check(!nested()&&!panel().innerText.includes("Yalnız arkadaş")&&!panel().querySelector("details[open]"),"room private session boundary");
+ const [first,second]=panel().querySelectorAll("article");
+ first.querySelector("summary").click();
+ second.querySelector("summary").click();
+ await until(()=>button(first,"Takip et")&&button(second,"Takip et"),"same member controls");
+ check(reads===1,"one relationship read per member");
+ button(first,"Takip et").click();
+ await until(()=>button(second,"Takip ediliyor"),"follow mirrored");
+ button(second,"Arkadaş ekle").click();
+ await until(()=>button(first,"İsteği geri al"),"friend request mirrored");
+ button(first,"İsteği geri al").click();
+ await until(()=>button(second,"Arkadaş ekle"),"cancel mirrored");
+ button(second,"Takip ediliyor").click();
+ await until(()=>button(first,"Takip et"),"unfollow mirrored");
 }
