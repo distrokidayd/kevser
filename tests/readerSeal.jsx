@@ -2,6 +2,7 @@ import React from "react";
 import SealPreview from "../app/components/SealPreview.js";
 import SealReturn from "../app/components/SealReturn.js";
 import CopyLinks from "../app/components/CopyLinks.js";
+import BookSections from "../app/components/BookSections.js";
 
 export async function checkSeal({root,button,until,check,q}){
  root.render(<SealPreview lang="tr" target={{title:"Devlet",id:"1497"}} styles={{}}/>);
@@ -53,6 +54,21 @@ export async function checkSeal({root,button,until,check,q}){
  }
  root.render(<CopyLinks lang="tr" copy={{...copy,verified:false}} styles={{}}/>);
  await until(()=>!q("main a"),"unverified publisher copy");
+
+ for(const [editionId,translations,recording] of [["246-tr-b",false,false],["246-tr-b",true,false],["246-tr-b",false,true],[undefined,true,false]]){
+  root.render(<BookSections editionId={editionId} showTranslations={translations} recording={recording}/>);
+  await until(()=>q('#kitap-bolumleri [aria-current]')?.textContent===(translations?"Çeviriler":"Katkılar"),"active book tab");
+  const targets=[...q("#kitap-bolumleri").querySelectorAll("a:not([aria-current])")];
+  check(targets.length===(recording?1:2),"recording avoids leaving tab");
+  for(const [i,link] of targets.entries()){
+   let url;
+   link.addEventListener("click",e=>{e.preventDefault();url=new URL(e.currentTarget.href)},{once:true});
+   link.click();
+   check(url.searchParams.get("baski")===(editionId??null)&&url.hash==="#kitap-bolumleri"&&
+    url.searchParams.get("sekme")===(translations?"katkilar":"ceviriler")&&
+    link.target===(recording||i?"_blank":""),"preserve edition and tab destination");
+  }
+ }
 
  const original=window.fetch;
  let hasBook=false,required=true,message="",unexpected=false;

@@ -1,8 +1,9 @@
 import Link from "next/link";
+import {pinEdition} from "../lib/editionReturn.mjs";
 
-export default function BookSections({showTranslations,className,recording}){
+export default function BookSections({showTranslations,className,recording,editionId}){
   const target=showTranslations?"katkilar":"ceviriler";
-  const href="?sekme="+target+"#kitap-bolumleri";
+  const href=pinEdition("?sekme="+target,editionId)+"#kitap-bolumleri";
   function tab(name,label){
     if(name!==target)return <a aria-current="page" href="#kitap-bolumleri">{label}</a>;
     if(recording)return <a href={href} target="_blank" rel="noopener noreferrer">{label} ↗</a>;

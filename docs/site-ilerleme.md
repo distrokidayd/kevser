@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 17.30 UTC · Sekme değişiminde baskı seçimi
+
+Katkılar ve Çeviriler arasında geçişte seçilen baskı kayboluyordu. Katalogdan gelen baskı kimliği iki yönde, yeni sekmede ve kayıt sırasında korunuyor. Chrome 390×844 ve 1366×768 üzerinde 246-tr-b ve baskı parametresi olmayan bağlantılar tıklanarak kontrol edildi. 14 birim testi geçti. Yalnız korumalı önizleme. Sırada kitap sayfasında giriş sonrası aynı baskıya ve katkıya dönüşün kontrolü var.
+
 ## 2 Ocak 2027 16.14 UTC · Mühürden yayınevi kitabına dönüş
 
 Profilde hedeflenen yayınevi kitabının mührü doğrulanınca mühür alanında doğrudan kitaba dönüş, Katkılar ve Çeviriler bağlantıları gösteriliyor. Kitaplıkta da aynı kısayollar var. Chrome 390×844 ve 1366×768 üzerinde üç bağlantı tıklanarak yayınevi ve kitap kimlikleri doğrulandı. Doğrulanmamış örnek nüshada bağlantı gösterilmedi. Kitaplık ve mühür için 11 test geçti. Yalnız korumalı önizleme. Sırada aynı dilde iki baskı varken Katkılar ve Çeviriler arasında geçişte baskı seçimini korumak var.
