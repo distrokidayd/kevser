@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 14.29 UTC · Girişten yanıt dizisine dönüş
+
+Yanıt oylaması açıkken misafir Oyla düğmesini de görüyor. Oy kaydı hâlâ üye girişi gerektiriyor. Yanıtla ve Oyla sonrasında aynı baskı, katkı ve yanıt dizisi açılıyor. Yanıtlar gecikirse yüklenme durumu, hata olursa yeniden deneme gösteriliyor. Chrome 390×844 ve 1366×768 yapay oturum testlerinde iki düğme, gecikmeli yükleme ve ana yoruma dönüş geçti. İlgili 32 test geçti. Yalnız korumalı önizleme. Sırada üretim için gerekli sohbet, etkinlik ve mesajlaşma bağımlılıklarını örnek yapılandırmayla denetlemek ve yönetimde eksikleri görünür kılmak var.
+
 ## 2 Ocak 2027 14.14 UTC · Üye girişinden aynı katkıya dönüş
 
 Büyütülmüş ana yorumda Oyla veya Yanıtla seçildiğinde giriş ve kayıt dönüş adresi aynı baskıyı ve katkıyı açıyor. Oy ya da yanıt otomatik gönderilmiyor. Chrome 390×844 ve 1366×768 üzerinde yapay girişle iki eylem için pencerenin kapanması, ikinci Türkçe çevirinin korunması ve aynı katkının tekrar açılması doğrulandı. Bağlantı, oy ve yanıt testlerinin 32'si geçti. Yalnız korumalı önizleme. Sırada büyütülmüş bir yanıttan girişe gidildiğinde ana katkının yanında ilgili yanıtı da yeniden açmak var.

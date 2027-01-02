@@ -2,7 +2,7 @@
 import {cardWindow,currentWindow,shiftCards,swipeDirection} from "../lib/readerCarousel.mjs";
 import {cardPreview} from "../lib/cardPreview.mjs";
 import {editionShelf,exampleSelection} from "../lib/editionShelf.mjs";
-import {findContribution} from "../lib/readerLinks.mjs";
+import {findContribution,validAnchor} from "../lib/readerLinks.mjs";
 import {useState,useRef,useEffect,useLayoutEffect} from "react";
 import {sectionLabel} from "../lib/writtenDrafts.mjs";
 import {rankedReplies,groupSeries,currentReaderView,readerSnapshot} from "../lib/readerReplies.mjs";
@@ -64,7 +64,7 @@ function ReplyPlayer({item}){
  const Player=item.media==="audio"?"audio":"video";
  return <Player controls playsInline preload="none" style={{width:"100%",maxHeight:480}} src={"/api/reply-media?id="+encodeURIComponent(item.id)}/>;
 }
-export default function ReaderBook({refreshSelection,editionKey,discussionLink=()=>null,title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,media,loading,openVote,mainVote,round,showTranslations,people,replyPeople,reportItem,removeItem,replyForm,authorForm,replyVote,retryReplies}){
+export default function ReaderBook({refreshSelection,editionKey,discussionLink=()=>null,title,author,bookSlug,languageLabel,editionPanel,sample,rows,published,issues,threads,threadsReady=true,media,loading,openVote,mainVote,round,showTranslations,people,replyPeople,reportItem,removeItem,replyForm,authorForm,replyVote,retryReplies}){
   const [windowState,move]=useState(null),[snapshot,setView]=useState(null);
   const view=sample?snapshot:currentReaderView(snapshot,rows,published);
   const dialog=useRef(null),start=useRef(null),anchor=useRef(null);
@@ -100,7 +100,10 @@ export default function ReaderBook({refreshSelection,editionKey,discussionLink=(
       const target=findContribution(location.hash,location.search,rows,published);
       if(!target)return;
       if(target.offset!==undefined)move(cardWindow(total,current,target.offset));
-      open(target);
+      const root=new URLSearchParams(location.search).get("yanit");
+      if(target.row&&!target.row.edition&&validAnchor(root)){
+        open({answer:{id:root},parent:target,title:"Yanıt"});
+      }else open(target);
     }
     reveal();
     window.addEventListener("hashchange",reveal);
@@ -215,7 +218,8 @@ export default function ReaderBook({refreshSelection,editionKey,discussionLink=(
           open(view.parent);
         }}>{view.details||view.answer?"← Yoruma dön":"← Listeye dön"}</button>}
         <button type="button" onClick={close}>Sayfayı küçült　×</button></div></div>
-      {view?.answer&&!answer&&<p>Yanıt artık görüntülenemiyor.</p>}
+      {view?.answer&&!answer&&(retryReplies?<button onClick={retryReplies}>Yanıtları yeniden yükle</button>:
+        <p role="status">{threadsReady?"Yanıt artık görüntülenemiyor.":"Yanıt yükleniyor…"}</p>)}
       {answer&&<article className={s.read} style={{overflowWrap:"anywhere"}}>
         <div className={s.line}><strong>Asıl yorum</strong>{scores(view.parent.row)}</div>
         <details key={answer.id}><summary style={{cursor:"pointer"}}>＋ Asıl yorumu göster</summary>

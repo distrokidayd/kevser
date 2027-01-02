@@ -74,7 +74,8 @@ export async function POST(req) {
       ok: true,
       replyMedia:!!userId&&replyMediaEnabled(process.env),
       ownerRemoval:!!userId&&process.env.KEVSER_OWNER_REMOVAL==="enabled"&&!previewSealsOnly(process.env),
-      replyVotes:!!userId&&process.env.KEVSER_REPLY_VOTES==="enabled"&&!previewSealsOnly(process.env),
+      // Guests see a sign-in trigger. The vote endpoint still requires a member.
+      replyVotes:process.env.KEVSER_REPLY_VOTES==="enabled"&&!previewSealsOnly(process.env),
       authorReplies:!!userId&&process.env.KEVSER_REPLY_AUTHOR==="enabled"&&!previewSealsOnly(process.env),
       data: visible
     },{headers:{"Cache-Control":"private, no-store"}});

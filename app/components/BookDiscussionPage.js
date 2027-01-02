@@ -22,7 +22,7 @@ import BookSections from "./BookSections";
 import {sampleEditorKey} from "../lib/sampleContributions.mjs";
 import SampleContributions from "./SampleContributions";
 import layout from "./discussionLayout.module.css";
-import VoteDialog,{GuestReplyButton} from "./VoteDialog";
+import VoteDialog,{GuestReaderAction} from "./VoteDialog";
 import {publicationChoices} from "../lib/editionShelf.mjs";
 import SelectionProgress from "./SelectionProgress";
 import BookTranslationDraft from "./BookTranslationDraft";
@@ -90,6 +90,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
   const [authorReplies,allowAuthor]=useState(false);
   const threadSequence=useRef(0);
   const [threadError,setThreadError]=useState(false);
+  const [threadsReady,setThreadsReady]=useState(false);
   const commentSequence=useRef(0);
   const [returnId,setReturnId]=useState(null);
   const [receipt,setReceipt]=useState(null);
@@ -191,6 +192,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
     if(sample||showTranslations)return;
     setRound(null);
     setComments([]);
+    setThreadsReady(false);
     setThreads([]);
     allowRemoval(false);allowReplyMedia(false);allowReplyVotes(false);allowAuthor(false);
     if(!isLoaded)return;
@@ -258,6 +260,7 @@ export default function BookPage({sample, credits, editions, relations=false, ti
     allowReplyVotes(data.replyVotes===true);
     allowAuthor(data.authorReplies===true);
     setThreads(data.data);
+    setThreadsReady(true);
     } catch(error) {
       if(sequence===threadSequence.current)setThreadError(true);
       throw error;
@@ -470,15 +473,18 @@ export default function BookPage({sample, credits, editions, relations=false, ti
               mainVote={row=>!sample&&!row.edition&&row.status==="active"&&row.id&&!row.id.startsWith("demo")&&(
                 trialVotes?<a href="/tr/oy-denemesi" target="_blank" rel="noopener noreferrer">Oy denemesi ↗</a>:
                 readerVote(row))}
-              replyVote={(row,r)=>replyVotes&&Number.isSafeInteger(r.score)&&
+              threadsReady={threadsReady}
+              replyVote={(row,r)=>replyVotes&&Number.isSafeInteger(r.score)&&(
+                !sample&&!trialVotes&&isLoaded&&!isSignedIn&&!row.edition&&(!row.origin||row.origin===editionKey)?
+                <GuestReaderAction vote id={row.id} edition={editionKey} root={r.root_reply_id||r.id}/>:
                 canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
-                readerVote(r,true):null}
+                readerVote(r,true):null)}
               authorForm={(row,r)=>authorReplies&&userId===row.user_id&&Number.isSafeInteger(r.author_revision)&&
                 canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
                 <ReplyAuthor key={r.id} reply={r} onSaved={loadThreads}/>:null}
               retryReplies={threadError?()=>loadThreads().catch(()=>{}):null}
               replyForm={(row,root)=>!sample&&!trialVotes&&isLoaded&&!isSignedIn&&!row.edition&&!root?.withdrawn&&!originDiscussion(row,editionKey,editions,lang,workUrl)?
-                <GuestReplyButton id={row.id} edition={editionKey}/>:
+                <GuestReaderAction id={row.id} edition={editionKey} root={root?.id}/>:
                 !root?.withdrawn&&canShowReplyForm(row,{sample,trialVotes,isLoaded,userId,editionKey})?
                 <DiscussionReply mediaEnabled={replyMedia} key={JSON.stringify([row.id,root?.id,userId])} rootId={root?.id}
                   allowed={!root||row.user_id===userId||root.user_id===userId} contributionId={row.id} onSaved={loadThreads}/>:null}

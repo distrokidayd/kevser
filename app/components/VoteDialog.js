@@ -3,20 +3,21 @@ import {readerHeaders} from "../lib/readerReplies.mjs";
 import {useRef,useState} from "react";
 import {dailyVoteUsage,submitVoteOnce,votePreview,voteLimit,readPoints,voteContext} from "../lib/votePreview.mjs";
 import {voteReturnPath} from "../lib/voteReturn.mjs";
+import {validAnchor} from "../lib/readerLinks.mjs";
 import {useAuth,useClerk} from "@clerk/nextjs";
 
-function signInFromReader(trigger,openSignIn,id,edition,expanded){
+function signInFromReader(trigger,openSignIn,id,edition,expanded,root){
   const path=voteReturnPath(window.location.pathname,id,edition);
-  const back=expanded?path?.replace("#oy-","#okur-katkisi-"):path;
+  const back=expanded?path?.replace("#oy-",(validAnchor(root)?"&yanit="+root:"")+"#okur-katkisi-"):path;
   // Close the native modal before Clerk mounts its body-level portal.
   trigger?.closest?.("dialog[open]")?.close();
   openSignIn(back?{forceRedirectUrl:back,signUpForceRedirectUrl:back}:{});
 }
 
-export function GuestReplyButton({id,edition}){
+export function GuestReaderAction({id,edition,root,vote=false}){
   const {openSignIn}=useClerk();
-  return <button type="button" style={{background:"#254e98"}}
-    onClick={e=>signInFromReader(e.currentTarget,openSignIn,id,edition,true)}>Yanıtla</button>;
+  return <button type="button" style={{background:vote?"#963453":"#254e98"}}
+    onClick={e=>signInFromReader(e.currentTarget,openSignIn,id,edition,true,root)}>{vote?"Oyla":"Yanıtla"}</button>;
 }
 
 export default function VoteDialog({id,edition,onSaved,reply=false,title,total,compact=false}){

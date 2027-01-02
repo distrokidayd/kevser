@@ -1,4 +1,4 @@
-import VoteDialog,{VoteButtons,GuestReplyButton} from "../app/components/VoteDialog.js";
+import VoteDialog,{VoteButtons,GuestReaderAction} from "../app/components/VoteDialog.js";
 import ReaderBook from "../app/components/ReaderBook.js";
 import RemoveReaderItem from "../app/components/RemoveReaderItem.js";
 
@@ -30,7 +30,7 @@ export async function checkActions({root,until,check,q}){
   const props={rows:[post],threads:[],published:[],title:"Rubailer",author:"Ömer Hayyam",editionKey:"246-tr-b",loading:"ready"};
   root.render(<ReaderBook key={action} {...props}
    mainVote={()=> <VoteDialog compact id={id} edition={props.editionKey}/>}
-   replyForm={()=> <GuestReplyButton id={id} edition={props.editionKey}/>}/>);
+   replyForm={()=> <GuestReaderAction id={id} edition={props.editionKey}/>}/>);
   await until(()=>!modal()&&q("main").innerText.includes("Giriş dönüşü"),"guest card");
   click("Sayfayı büyüt");
   await until(()=>modal()?.innerText.includes(action),"guest "+action);
@@ -41,6 +41,33 @@ export async function checkActions({root,until,check,q}){
   window.auth={userId:"reader",sessionId:"test",isSignedIn:true,isLoaded:true};
   root.render(<ReaderBook key={"signed"+action} {...props}/>);
   await until(()=>modal()?.innerText.includes("Seçilen yorum"),"reopen selected contribution");
+  click("Sayfayı küçült");
+ }
+ const replyId="00000000-0000-4000-a000-000000000022";
+ const thread={contribution_id:id,discussion_replies:[{id:replyId,user_id:"member",score:3,content:"İlgili yanıt",created_at:"2027-01-01"}]};
+ const props={rows:[post],threads:[thread],published:[],title:"Rubailer",author:"Ömer Hayyam",editionKey:"246-tr-b",loading:"ready"};
+ for(const vote of [false,true]){
+  history.replaceState(null,"","/tr/books/omerhayyam/rubailer/tr");
+  let redirect;
+  window.mockLogin=options=>{if(!modal())redirect=options};
+  window.auth={isLoaded:true,isSignedIn:false};
+  root.render(<ReaderBook key={"reply"+vote} {...props}
+   replyForm={(_,root)=>root&&<GuestReaderAction vote={vote} id={id} edition={props.editionKey} root={root.id}/>}/>);
+  await until(()=>!modal()&&q("main").innerText.includes("1 yanıt"),"guest reply card");
+  click("Sayfayı büyüt");
+  await until(()=>modal()?.innerText.includes("Yanıtı büyüt"),"reply listed");
+  click("Yanıtı büyüt");
+  await until(()=>modal()?.innerText.includes("Asıl yorumu göster"),"reply open");
+  click(vote?"Oyla":"Yanıtla");
+  await until(()=>redirect,"guest reply login");
+  history.replaceState(null,"",redirect.forceRedirectUrl);
+  window.auth={userId:"reader",sessionId:"test",isSignedIn:true,isLoaded:true};
+  root.render(<ReaderBook key={"back"+vote} {...props} threads={[]} threadsReady={false}/>);
+  await until(()=>modal()?.innerText.includes("Yanıt yükleniyor"),"wait for thread");
+  root.render(<ReaderBook key={"back"+vote} {...props}/>);
+  await until(()=>modal()?.innerText.includes("İlgili yanıt"),"reply restored");
+  click("Yoruma dön");
+  await until(()=>modal()?.innerText.includes("Yanıtı büyüt"),"parent restored");
   click("Sayfayı küçült");
  }
  history.replaceState(null,"",original);
