@@ -46,6 +46,10 @@ export async function checkRoom({root,button,until,check,q}){
  check(panel()?.innerText.includes("Örnek ileti"),"stale close");
  await events();
  check(!button(panel(),"Etkinlik oluştur"),"guest event");
+ button(panel(),"giriş yap").click();
+ check(!panel(),"guest sign-in clears native dialog");
+ q("main button").click();
+ await until(()=>panel()?.innerText.includes("***"),"guest privacy after cancelled sign-in");
  profileReady=false;
  await enter("incomplete",0);
  check(!button(panel(),"giriş yap")&&!q("form")&&panel().innerText.includes("***")&&!panel().innerText.includes("Örnek Üye"),"missing profile privacy");

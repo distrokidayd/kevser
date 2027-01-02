@@ -3,7 +3,7 @@ import {cardWindow,currentWindow,shiftCards,swipeDirection} from "../lib/readerC
 import {cardPreview} from "../lib/cardPreview.mjs";
 import {editionShelf,exampleSelection} from "../lib/editionShelf.mjs";
 import {findContribution} from "../lib/readerLinks.mjs";
-import {useState,useRef,useEffect} from "react";
+import {useState,useRef,useEffect,useLayoutEffect} from "react";
 import {sectionLabel} from "../lib/writtenDrafts.mjs";
 import {rankedReplies,groupSeries,currentReaderView,readerSnapshot} from "../lib/readerReplies.mjs";
 import {linkedSummary,scoreSummary,replyPoints,scoreExplanation} from "../lib/scoreSummary.mjs";
@@ -68,6 +68,17 @@ export default function ReaderBook({refreshSelection,editionKey,discussionLink=(
   const [windowState,move]=useState(null),[snapshot,setView]=useState(null);
   const view=sample?snapshot:currentReaderView(snapshot,rows,published);
   const dialog=useRef(null),start=useRef(null),anchor=useRef(null);
+  const returnTarget=useRef(null);
+  useLayoutEffect(()=>{
+    const panel=dialog.current;
+    if(!snapshot||!panel?.open)return;
+    const key=returnTarget.current;
+    returnTarget.current=null;
+    const trigger=key&&Array.from(panel.querySelectorAll("[data-reader-trigger]"))
+      .find(node=>node.dataset.readerTrigger===key);
+    (trigger||panel.querySelector("button"))?.focus({preventScroll:true});
+    if(trigger)trigger.scrollIntoView({block:"center"});
+  },[snapshot]);
   const total=rows.length;
   const [qualified,changeQualified]=useState(39);
   const selection=sample?exampleSelection(qualified):round;
@@ -140,7 +151,7 @@ export default function ReaderBook({refreshSelection,editionKey,discussionLink=(
       {!sample&&row.type==="commentary"?
         <TranslatedContent contribution={row} renderCard={text=><CardBody {...cardPreview(row,text)}/>}/>:
         <CardBody {...{heading,copy,player}}/>}
-      <div className={s.foot}><span>{countLabel(row)}</span><button onClick={()=>open({row,parent:view?.list?view:null})}>⛶　Sayfayı büyüt</button></div>
+      <div className={s.foot}><span>{countLabel(row)}</span><button data-reader-trigger={"row-"+row.id} onClick={()=>open({row,parent:view?.list?view:null})}>⛶　Sayfayı büyüt</button></div>
     </article>
   }
   const row=view?.row;
@@ -200,8 +211,8 @@ export default function ReaderBook({refreshSelection,editionKey,discussionLink=(
       <div className={s.line} style={{position:"sticky",top:0,zIndex:3,background:"#fffaf0",paddingBlock:8}}><b>{title} · {view?.title||author}</b>
         <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
         {view?.parent&&<button type="button" onClick={()=>{
+          returnTarget.current=view.details?"details":view.answer?"reply-"+view.answer.id:"row-"+view.row?.id;
           open(view.parent);
-          if(view.answer)requestAnimationFrame(()=>anchor.current?.scrollIntoView());
         }}>{view.details||view.answer?"← Yoruma dön":"← Listeye dön"}</button>}
         <button type="button" onClick={close}>Sayfayı küçült　×</button></div></div>
       {view?.answer&&!answer&&<p>Yanıt artık görüntülenemiyor.</p>}
@@ -256,7 +267,7 @@ export default function ReaderBook({refreshSelection,editionKey,discussionLink=(
         {!sample&&progress&&<p>Kitap genelinde {progress.waiting} / {progress.threshold} {selection?.minimumMain!=null?"nitelikli katkı":"katkı"} toplandı. {progress.remaining?"Seçim için "+progress.remaining+(selection?.minimumMain!=null?" nitelikli katkı daha gerekiyor.":" katkı daha gerekiyor."):"Seçim eşiğine ulaşıldı."} Nitelikli katkılar arasından asıl puanı en yüksek {progress.places} katkı değerlendirmeye alınacak.</p>}
         <p>Değerlendirilecek katkı sayısı, baskı eşiğinin yarısıdır. Eşik tek sayıysa sonuç yukarı yuvarlanır. Örneğin eşik 40 iken 41 nitelikli katkı da olsa ilk 20 değerlendirilir. Baskı yayımlandığında kapağına dokunarak seçilen katkıları görebilirsiniz.</p></>}
       {view?.list&&(view.list.length?<div className={s.gallery}>{view.list.map(card)}</div>:<p>Bu baskıda seçtiğiniz dilde görüntülenebilen katkı yok.</p>)}
-      {row&&<><div className={s.line}>{scores(row)}<h2>{info(row).heading}</h2><button onClick={()=>open({details:row,parent:view})}>Yazar ve Ayrıntılar</button></div>
+      {row&&<><div className={s.line}>{scores(row)}<h2>{info(row).heading}</h2><button data-reader-trigger="details" onClick={()=>open({details:row,parent:view})}>Yazar ve Ayrıntılar</button></div>
         {explain(row)}
         <p>{info(row).name} · {info(row).kind}</p>
         {row.section&&<p>{sectionLabel(row.section)} · Kaynak baskı {row.origin}</p>}
@@ -277,7 +288,7 @@ export default function ReaderBook({refreshSelection,editionKey,discussionLink=(
           {r.title&&<h4 dir="auto">{r.title}</h4>}<ReplyBody reply={r} contributionId={row.id} excerpt/>
           {!r.withdrawn&&replyVote?.(row,r)}
           {r.author_answer&&<small>Katkı sahibi yanıtladı　</small>}
-          <button onClick={()=>open({answer:r,parent:view,title:"Yanıt"})}>{r.withdrawn?"Kalan yanıtları göster":"Yanıtı büyüt"}{r.series.length?" · "+r.series.length+" yanıt":""}</button>
+          <button data-reader-trigger={"reply-"+r.id} onClick={()=>open({answer:r,parent:view,title:"Yanıt"})}>{r.withdrawn?"Kalan yanıtları göster":"Yanıtı büyüt"}{r.series.length?" · "+r.series.length+" yanıt":""}</button>
         </article>)}
         {!discussionLink(row)&&!sample&&!row.edition&&<button onClick={()=>{close();openVote(row.id)}}>Oylama ve yanıtlar →</button>}</>}
       {view?.details&&<><h2>Yazar ve Ayrıntılar</h2><p>Tür · {info(view.details).kind}</p>

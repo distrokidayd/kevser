@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 12.59 UTC · Yorum penceresinde klavye odağı
+
+Yazar ayrıntıları ve büyütülmüş yanıt açılınca geri dönüş düğmesi odaklanıyor. Geri dönünce ilgili düğme görünür oluyor ve klavye odağını geri alıyor. Chrome 390×844 ve 1366×768 üzerinde yanıt, yazar ve kart odağı ile misafir sohbetinden girişe geçerken pencerenin kapanması ve tekrar açıldığında isimlerin gizlenmesi geçti. Clerk taklit edildi. Yalnız korumalı önizleme. Sırada kitap sohbetinde üye ayrıntılarından özel yazışmaya geçiş ve oturum değişirken açık pencerelerin kapanması var.
+
 ## 2 Ocak 2027 12.44 UTC · Yazışma geçmişi
 
 Özel mesaj penceresinde başlık ve yazma alanı görünür kalırken geçmiş kendi içinde kayıyor. Eski iletiler yüklenirken okunan mesajın ekrandaki konumu korunuyor. Yeni mesajlar düğmesi en son iletiyi gösteriyor. Chrome 390×844 ve 1366×768 testlerinde 79 örnek iletiyle ilk 50 kayıt, eski kayıtların eklenmesi, iki pikselden az konum farkı ve son mesaja dönüş doğrulandı. Yalnız korumalı önizleme. Gerçek mesajlaşma kapalı. Sonraki iş kitap sohbetinden yorumlara ve kişi ayrıntılarına geçişte iç içe pencereleri, girişten dönüşü ve klavye odağını sınamak.

@@ -93,6 +93,7 @@ async function replies(userId){
  await until(()=>!nested(),"dismiss");
  button(modal(),"Yoruma dön").click();
  await until(()=>modal()?.innerText.includes("Yanıtı büyüt"),"return");
+ check(document.activeElement.textContent.includes("Yanıtı büyüt"),"reply focus restored");
  button(modal(),"Sayfayı küçült").click();
  await until(()=>!modal(),"exit");
 }
@@ -143,15 +144,19 @@ async function run(){
  swipe(region(),110,390);swipe(region(),30,50,true);swipe(region().querySelector("button"),30,50);
  await new Promise(r=>setTimeout(r,40));await expect(4,6);
  check(!region().innerText.includes("Son 4"),"excerpt");
- button(region(),"Sayfayı büyüt").click();
+ const opener=button(region(),"Sayfayı büyüt");
+ opener.focus();opener.click();
  await until(()=>q("dialog[open]")?.innerText.includes("Son 4"),"full text");
  button(q("dialog[open]"),"Yazar ve Ayrıntılar").click();
  await until(()=>q("dialog[open]")?.innerText.includes("Örnek yazar bilgileri"),"author details");
+ check(document.activeElement===button(q("dialog[open]"),"Yoruma dön"),"author back focus");
  button(q("dialog[open]"),"Yoruma dön").click();
  await until(()=>q("dialog[open]")?.innerText.includes("Son 4"),"back from author");
+ check(document.activeElement===button(q("dialog[open]"),"Yazar ve Ayrıntılar"),"author focus restored");
  const closed=new Promise(resolve=>q("dialog").addEventListener("close",resolve,{once:true}));
  button(q("dialog"),"Sayfayı küçült").click();
  await until(()=>!q("dialog[open]"),"close");await expect(4,6);
+ check(document.activeElement===opener,"card focus restored");
  button(document,"Tümünü gör").click();
  await closed;
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
