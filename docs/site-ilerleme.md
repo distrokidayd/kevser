@@ -1,5 +1,9 @@
 # Kevser site ilerlemesi
 
+## 2 Ocak 2027 12.44 UTC · Yazışma geçmişi
+
+Özel mesaj penceresinde başlık ve yazma alanı görünür kalırken geçmiş kendi içinde kayıyor. Eski iletiler yüklenirken okunan mesajın ekrandaki konumu korunuyor. Yeni mesajlar düğmesi en son iletiyi gösteriyor. Chrome 390×844 ve 1366×768 testlerinde 79 örnek iletiyle ilk 50 kayıt, eski kayıtların eklenmesi, iki pikselden az konum farkı ve son mesaja dönüş doğrulandı. Yalnız korumalı önizleme. Gerçek mesajlaşma kapalı. Sonraki iş kitap sohbetinden yorumlara ve kişi ayrıntılarına geçişte iç içe pencereleri, girişten dönüşü ve klavye odağını sınamak.
+
 ## 2 Ocak 2027 12.29 UTC · Özel yazışmaya dönüş
 
 Arka plana geçince yazışma gizleniyor ve eski istek iptal ediliyor. Dönüşte erişim yeniden denetleniyor. Açık pencerede 15 saniyede bir kontrol yeni mesajları listeyi kaydırmadan bildiriyor. Yerel Chrome 390×844 ve 1366×768 örnek oturum testleri geçti. Gecikmiş yanıt erişim kaldırıldıktan sonra geçmişi geri getirmedi. Yanıt kaybı sonrası aynı kimlikle yinelenen gönderi bir kez göründü. Korumalı önizleme, gerçek mesajlaşma kapalı. Sırada eski mesajlar yüklenirken sayfadaki okuma konumunu koruma ve yeni mesajların görünür olması var.

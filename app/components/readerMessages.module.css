@@ -1,5 +1,11 @@
 .box{width:min(530px,94vw);max-height:88dvh;padding:18px;margin:auto;border:1px solid #d5b575;border-radius:18px;background:#fffbf1;color:#133642;overflow-wrap:anywhere;font:16px/1.45 system-ui}
 .box::backdrop{background:#031c29ac}
+.box[open]{display:flex;flex-direction:column;box-sizing:border-box;max-height:94dvh}
+.tools{display:flex;align-items:center}
+.box .tools button{flex:1;min-height:52px;padding:5px;font-size:14px}
+.history{overflow:auto;overscroll-behavior:contain;overflow-anchor:none;min-height:76px;scrollbar-gutter:stable}
+.box>header,.box>.tools,.box>div:not(.history){flex-shrink:0}
+@media(max-height:520px){.box[open]{padding:8px}.box textarea{height:46px}.box .tools button{min-height:32px}}
 .box header{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;background:#fffbf1;padding-bottom:10px}
 .box button{background:#12534e;color:white;border:none;border-radius:8px;padding:10px;margin:3px;cursor:pointer}
 .box button:disabled{opacity:.55;cursor:default}

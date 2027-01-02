@@ -22,7 +22,8 @@ export async function checkMessages({root,button,until,check,q}){
      return Response.json({id:data.request});
     }
     if(release===null)await new Promise(resolve=>{release=resolve});
-    return Response.json({items:posted,more:false});
+    const end=data.before?posted.findIndex(m=>m.id===data.before):posted.length;
+    return Response.json({items:posted.slice(Math.max(0,end-50),end),more:end>50});
    }
    const {target,operation}=JSON.parse(opts.body);
    if(operation==="follow")await new Promise(resolve=>{finish=resolve});
@@ -65,6 +66,23 @@ export async function checkMessages({root,button,until,check,q}){
   check(!main.innerText.includes("Okudum"),"poll preserves reading position");
   button(main,"Yeni mesajlar").click();
   await until(()=>main.innerText.includes("Okudum"),"show latest message");
+  for(let i=0;i<75;i++)posted.push({id:"p"+i,mine:false,body:"İleti "+i+" Kitap üzerine ".repeat(5),created_at:"2027-01-01T11:00:00Z"});
+  button(main,"Yenile").click();
+  await until(()=>button(main,"Daha eski mesajlar"),"history paging");
+  const history=q('dialog [role="log"]');
+  const atEnd=()=>Math.abs(history.scrollHeight-history.clientHeight-history.scrollTop)<2;
+  check(history.scrollHeight>history.clientHeight&&atEnd(),"newest visible");
+  history.scrollTop=100;
+  const anchor=history.children[1],top=anchor.getBoundingClientRect().top;
+  button(main,"Daha eski mesajlar").click();
+  await until(()=>history.children.length===78,"older page");
+  check(Math.abs(anchor.getBoundingClientRect().top-top)<2,"anchor moved");
+  posted.push({id:"last",mine:false,body:"Son ileti",created_at:"2027-01-01T11:30:00Z"});
+  await poll();
+  await until(()=>button(main,"Yeni mesajlar"),"update while reading");
+  check(Math.abs(anchor.getBoundingClientRect().top-top)<2,"poll moved reader");
+  button(main,"Yeni mesajlar").click();
+  await until(()=>history.innerText.includes("Son ileti")&&atEnd(),"latest visible after refresh");
   release=null;
   button(main,"Yenile").click();
   await until(()=>release,"in-flight page");

@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import {readerHeaders} from "../lib/readerReplies.mjs";
 import {watchRoomVisibility} from "../lib/roomPrivacy.mjs";
 import s from "./readerMessages.module.css";
@@ -10,6 +10,15 @@ export default function ReaderMessages({userId,sessionId,name,peer}){
  const [notice,tell]=useState(""),[busy,lock]=useState(false),[ready,allow]=useState(false);
  const [open,toggle]=useState(false),[updates,announce]=useState(false);
  const latest=useRef(null);
+ const log=useRef(null),position=useRef(null);
+ useLayoutEffect(()=>{
+  const box=log.current,saved=position.current;
+  position.current=null;
+  if(!box||!saved)return;
+  if(saved.anchor?.isConnected){
+   box.scrollTop+=saved.anchor.getBoundingClientRect().top-saved.top;
+  }else box.scrollTop=box.scrollHeight;
+ },[items]);
  useEffect(()=>{
   if(!open)return;
   let timer;
@@ -23,7 +32,7 @@ export default function ReaderMessages({userId,sessionId,name,peer}){
  },[open,userId,sessionId,peer]);
  function clear(){
   pending.current?.abort();pending.current=null;
-  latest.current=null;announce(false);show([]);older(false);allow(false);lock(false);tell("");
+  position.current=null;latest.current=null;announce(false);show([]);older(false);allow(false);lock(false);tell("");
  }
  async function run(send=false,before=null,background=false){
   if(!dialog.current?.open||document.hidden)return;
@@ -60,6 +69,9 @@ export default function ReaderMessages({userId,sessionId,name,peer}){
     return;
    }
    if(!before){latest.current=newest;announce(false)}
+   // Capture just before inserting, since the reader can scroll during the request.
+   const anchor=before&&log.current?.firstElementChild;
+   position.current=anchor?{anchor,top:anchor.getBoundingClientRect().top}:{};
    show(prev=>before?[...page.items,...prev]:page.items);
    older(page.more===true);allow(true);
   }catch(error){
@@ -76,9 +88,11 @@ export default function ReaderMessages({userId,sessionId,name,peer}){
   }}>
    <header><strong>{name||"Arkadaşın"} · Özel mesajlar</strong>
     <button type="button" onClick={()=>{clear();toggle(false);dialog.current.close()}}>Kapat</button></header>
+   <div className={s.tools}>
    <button type="button" disabled={busy} onClick={()=>run()}>{updates?"Yeni mesajlar · Yenile":"Yenile"}</button>
    {more&&items.length>0&&<button type="button" disabled={busy} onClick={()=>run(false,items[0].id)}>Daha eski mesajlar</button>}
-   <div role="log" aria-label="Yazışma">
+   </div>
+   <div className={s.history} ref={log} role="log" tabIndex={0} aria-label="Yazışma">
     {items.map(m=><div key={m.id} className={s.item} data-mine={m.mine}>
      <small>{m.mine?"Sen":name||"Arkadaşın"} · {new Date(m.created_at).toLocaleString("tr-TR")}</small>
      <div>{m.body}</div></div>)}
